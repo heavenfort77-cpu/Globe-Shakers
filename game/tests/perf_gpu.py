@@ -21,7 +21,7 @@ RECORDER = """() => { const d = new Float64Array(20000); let n = 0, last = 0, on
 GPU = """() => { const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl'); if (!gl) return 'no webgl';
   const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); }"""
 BOT = """() => { const g = window.__game; window.__botOn = true; const step = () => { if (!window.__botOn) return;
-  if (!g.busy) { if (g.stage === 'done') g.again(); else if (g.stage === 'track') g.select((g.focus + 3) % 8); else if (g.stage === 'driver' || g.stage === 'vehicle') g.select(g.focus); }
+  if (!g.busy) { if (g.stage === 'done') g.again(); else if (g.stage === 'track') { if (g.picks.cup.length >= 3) g.go(); else g.select((g.focus + 3) % 8); } else if (g.stage === 'driver' || g.stage === 'vehicle') g.select(g.focus); }
   setTimeout(step, 120); }; step(); }"""
 
 res, fails = {}, []

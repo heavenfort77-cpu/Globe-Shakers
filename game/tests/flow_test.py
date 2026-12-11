@@ -16,8 +16,14 @@ SAMPLER = """() => { window.__peak = {calls: 0, tris: 0}; const f = () => { cons
 def wait_idle(page, stage):
     page.wait_for_function(f"window.__game && window.__game.stage === '{stage}' && !window.__game.busy", timeout=60000)
 
+def pick3(page, g):
+    for k in range(3):
+        page.evaluate(f'window.__game.select({(g + k) % 8})'); wait_idle(page, 'track')
+
 def full_run(page, g, shots=None):
-    page.evaluate(f'window.__game.select({g})')
+    pick3(page, g)
+    if shots is not None: shots.append(page.screenshot())
+    page.evaluate('window.__game.go()')
     if shots is not None:
         page.wait_for_function('window.__game.busy'); shots.append(page.screenshot())
     wait_idle(page, 'driver')
@@ -59,24 +65,36 @@ with sync_playwright() as p:
     full_run(page, 2, shots)
     picks = page.evaluate('window.__game.picks')
     check('full run reaches the globe', page.evaluate('window.__game.stage') == 'done', json.dumps(picks))
-    check('home driver and ride preselected', picks == {'globe': 2, 'driver': 2, 'vehicle': 2}, json.dumps(picks))
+    check('home driver and ride of the first picked globe preselected', (picks['globe'], picks['driver'], picks['vehicle'], picks['cup']) == (2, 2, 2, [2, 3, 4]), json.dumps(picks))
 
-    # 2 back steps put things back
+    # 2 back steps put things back; the three picks survive going back to the shelf, then Back unpicks the last one
     page.evaluate('window.__game.again()'); wait_idle(page, 'track')
-    page.evaluate('window.__game.select(5)'); wait_idle(page, 'driver')
+    pick3(page, 5)
+    full = page.evaluate("[getComputedStyle(document.getElementById('go')).display, document.getElementById('grab').textContent]")
+    page.evaluate('window.__game.go()'); wait_idle(page, 'driver')
+    at = [page.evaluate(f'window.__game.globeAt({g})') for g in (5, 6, 7)]
+    spots = [[-0.62, 0, 0.12], [0, 0, 0.12], [0.62, 0, 0.12]]
+    check('after "Race these 3" the three globes stand on their table spots, in order', all(max(abs(a - b) for a, b in zip(p, q)) < 1e-3 for p, q in zip(at, spots)), str(at))
     page.evaluate('window.__game.select(window.__game.focus)'); wait_idle(page, 'vehicle')
     page.evaluate('window.__game.back()'); wait_idle(page, 'driver')
     ok1 = page.evaluate('window.__game.picks.driver') == -1
     page.evaluate('window.__game.back()'); wait_idle(page, 'track')
-    check('back twice returns to the shelf', ok1 and page.evaluate('window.__game.picks.globe') == -1)
+    ok2 = page.evaluate('window.__game.picks.cup') == [5, 6, 7]
+    page.evaluate('window.__game.back()'); wait_idle(page, 'track')
+    check('back: vehicle -> driver -> shelf keeps the 3 picks; Back on the shelf unpicks the last', ok1 and ok2 and page.evaluate('window.__game.picks.cup') == [5, 6], str(page.evaluate('window.__game.picks')))
+    check('with 3 picked: "Race these 3" shows', full[0] != 'none', str(full))
+    page.evaluate('window.__game.select(5)'); wait_idle(page, 'track')
+    check('tap a picked globe: it goes back (reselect)', page.evaluate('window.__game.picks.cup') == [6])
+    page.evaluate('window.__game.again()'); wait_idle(page, 'track')
 
     # 3 keyboard path
     f0 = page.evaluate('window.__game.focus')
     page.keyboard.press('ArrowRight'); page.keyboard.press('ArrowDown')
     check('arrow keys move focus (right +1, down +4)', page.evaluate('window.__game.focus') == (f0 + 5) % 8, f'from {f0}')
-    page.keyboard.press('Enter'); wait_idle(page, 'driver')
+    page.keyboard.press('Enter'); wait_idle(page, 'track')
+    picked = page.evaluate('window.__game.picks.cup') == [(f0 + 5) % 8]
     page.keyboard.press('Escape'); wait_idle(page, 'track')
-    check('Enter grabs, Esc goes back', page.evaluate('window.__game.picks.globe') == -1)
+    check('Enter picks, Esc puts it back', picked and page.evaluate('window.__game.picks.cup') == [])
 
     # 4 shelf switch: one shelf in view; the cup button and a swipe each switch shelves; then tap a globe twice (focus, then grab)
     def on_screen(pg, idx):
@@ -95,8 +113,8 @@ with sync_playwright() as p:
     check('swipe down shows the top shelf, swipe up the bottom one', page.evaluate('window.__game.focus') == 4)
     pos = page.evaluate("window.__game.screenOf('globe', 6)")
     page.mouse.click(pos['x'], pos['y']); page.mouse.click(pos['x'], pos['y'])
-    wait_idle(page, 'driver')
-    check('tap twice on a globe grabs it', page.evaluate('window.__game.picks.globe') == 6)
+    page.wait_for_function('window.__game.picks.cup.length === 1 && !window.__game.busy')
+    check('tap twice on a globe picks it', page.evaluate('window.__game.picks.cup') == [6])
     page.evaluate('window.__game.back()'); wait_idle(page, 'track')
 
     # 5 memory flat over 10 full runs in the same page
@@ -122,7 +140,7 @@ with sync_playwright() as p:
         pg.wait_for_function('window.__game.camRow < 0.01'); inside = on_screen(pg, [0, 1, 2, 3]) and spread(pg, 0, 3) >= 0.6
         pos = pg.evaluate("window.__game.screenOf('globe', 0)")
         pg.touchscreen.tap(pos['x'], pos['y']); pg.touchscreen.tap(pos['x'], pos['y'])
-        pg.wait_for_function("window.__game.stage === 'driver' && !window.__game.busy", timeout=60000)
+        pg.wait_for_function("window.__game.picks.cup.length === 1 && !window.__game.busy", timeout=60000)
         check(f'{nm}: top shelf of four on screen, tap grabs, no errors, look A (no blur)', inside and not errs and pg.evaluate('window.__game.dof') is False, '; '.join(errs)[:200])
         shots.append(pg.screenshot())
         pg.close()
@@ -130,7 +148,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     pg.context.route('**/assets/mittens.json', lambda r: r.abort())
     pg.goto(URL + '?speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
-    pg.evaluate('window.__game.select(0)'); pg.wait_for_function("window.__game.stage === 'driver' && !window.__game.busy", timeout=60000)
+    pick3(pg, 0); pg.evaluate('window.__game.go()'); pg.wait_for_function("window.__game.stage === 'driver' && !window.__game.busy", timeout=60000)
     check('mitten file blocked: stand-in used, game plays', not pg.evaluate('window.__game.errors') and pg.evaluate("getComputedStyle(document.getElementById('err')).display") == 'none')
     pg.close()
     b.close()
