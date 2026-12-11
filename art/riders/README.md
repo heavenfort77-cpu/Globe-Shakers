@@ -1,7 +1,7 @@
 # Riders (Globe Shakers Felt)
 
 Eight drivers, GDD section 6, one consistent felt and yarn style (the approved Kid), each its own character.
-Status 2026-12-12: **Santa sample, waiting for the owner's approval.** The other seven wait for it.
+Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **standing when picking the rider** (batch 26). The other seven come next, one by one.
 
 ## Santa
 - Reference: owner's pick "A" (needle-felted Santa photo, licence not stated; colours and features only, never copied or stored here).
@@ -20,9 +20,10 @@ Status 2026-12-12: **Santa sample, waiting for the owner's approval.** The other
 7. Muted raspberry coat (A: #BB5D6D / #A74A55 / #80191C / #411411), cream hem, two dark buttons.
 8. Cream knit mittens (A) on the wheel, cream cuffs.
 9. Darker red trousers, grey felt boots with cuffs (A).
-10. Rigid parts on bones root, body, head, hat, arm_l, arm_r. No clips yet (blockout first, after the look is approved).
+10. Rigid parts on 12 bones: root, body, head, hat, upper_l/r, fore_l/r, thigh_l/r, shin_l/r. Clips `seat` (rest pose, racing) and `stand` (select screen: body up 0.151, thighs straight down and tucked 0.12 into the coat, hands on the belly sides). Play one with an AnimationMixer at time 0.
 
 ### Numbers (code tool only)
-- 7,604 triangles (ceiling 8,000), 35 parts merged to 10 meshes (one per material), every vertex weight 1 on one bone.
+- 7,992 triangles (ceiling 8,000), 43 parts merged to 10 meshes (one per material), every vertex weight 1 on one bone.
+- Skinned meshes change shape between clips: in the game enlarge their bounding spheres (never turn culling off).
 - Draw calls per rider: 10 on phones, 26 on desktop (2 fuzz shells on felt, wool and yarn).
 - Play size: desktop race camera about 146 px wide; phone 62 px; rivals 49 and 21 px (camera distances are guesses until the race camera exists).

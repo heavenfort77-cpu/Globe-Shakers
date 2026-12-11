@@ -35,8 +35,13 @@ CHEEK = (0.105, 0.655, (0.042, 0.016, 0.032))
 ARM, ARM_R = [(0.235, -0.01, 0.45), (0.30, -0.20, 0.36), (0.16, -0.37, 0.32)], [0.072, 0.068, 0.062]
 MIT_C, MIT_R = (0.135, -0.415, 0.31), (0.055, 0.07, 0.06)
 # leg path hip -> knee -> ankle, trouser radii; boot centre and radii
-LEG, LEG_R = [(0.12, -0.05, 0.09), (0.13, -0.30, 0.11), (0.13, -0.37, 0.05), (0.13, -0.40, -0.09)], [0.085, 0.08, 0.075, 0.06]
+# (hip -> knee -> ankle: thigh and shin are separate parts so he can stand)
+LEG, LEG_R = [(0.12, -0.05, 0.09), (0.13, -0.34, 0.07), (0.13, -0.40, -0.09)], [0.085, 0.076, 0.06]
 BOOT_C, BOOT_R = (0.13, -0.44, -0.14), (0.07, 0.11, 0.065)
+# standing pose for the select screen (owner 2026-12-12): upper arm and forearm directions (Blender axes, his left side; mirrored for the right)
+STAND_UPPER, STAND_FORE = (0.45, -0.10, -0.89), (-0.25, -0.85, -0.45)
+# how far the thighs slide up inside the coat when standing, so the legs read short like A
+STAND_TUCK = 0.12
 # baked contact shade: rays per vertex, ray length, strength
 AO_RAYS, AO_LEN, AO_K = 20, 0.22, 0.95
 # ---------------- end CONFIG ----------------
@@ -153,7 +158,7 @@ def hair_fn(p):
         a = math.atan2(p.x, p.y); w = math.sin(a * LOCKS[0]) * LOCKS[1] * (0.35 + 0.65 * min(1.0, max(0.0, 0.6 - p.z / HAIR_R[2])))
         return Vector((p.x + math.sin(a) * w, y + math.cos(a) * w, z))
     return Vector((p.x, y, z))
-ellipsoid('hair', HAIR_C, HAIR_R, 'yarn_santa_beard', 'head', seg=22, ring=10, fn=hair_fn)
+ellipsoid('hair', HAIR_C, HAIR_R, 'yarn_santa_beard', 'head', seg=20, ring=10, fn=hair_fn)
 SB = []
 for s in (1, -1):
     SB += [None]; SB[-1] = ellipsoid('sideburn_%s' % 'lr'[s < 0], (s * 0.150, -0.045, 0.655), (0.034, 0.085, 0.112), 'yarn_santa_beard', 'head', 12, 8,
@@ -191,21 +196,26 @@ for s in (1, -1):
 # ---- arms with cream cuffs and knit mittens (bones: arm_l, arm_r) ----
 for s in (1, -1):
     k = 'lr'[s < 0]; A = ARM if s > 0 else mirror_x(ARM)
-    sweep('sleeve_' + k, A, ARM_R, 'felt_santa_red', 'arm_' + k, seg=14, n=5)
+    ellipsoid('shoulder_' + k, A[0], (ARM_R[0] * 1.02,) * 3, 'felt_santa_red', 'upper_' + k, 10, 6)
+    sweep('upper_' + k, A[:2], ARM_R[:2], 'felt_santa_red', 'upper_' + k, seg=14, n=3)
+    ellipsoid('elbow_' + k, A[1], (ARM_R[1] * 0.98,) * 3, 'felt_santa_red', 'upper_' + k, 12, 7)
+    sweep('fore_' + k, A[1:], ARM_R[1:], 'felt_santa_red', 'fore_' + k, seg=14, n=3)
     a, b = Vector(A[-1]), Vector(A[-1]) + (Vector(A[-1]) - Vector(A[-2])).normalized() * 0.03
-    sweep('cuff_' + k, [a - (b - a) * 0.6, a, b], [0.070, 0.071, 0.066], 'wool_santa_cream', 'arm_' + k, seg=14, n=2)
+    sweep('cuff_' + k, [a - (b - a) * 0.6, a, b], [0.070, 0.071, 0.066], 'wool_santa_cream', 'fore_' + k, seg=14, n=2)
     mc = Vector((s * MIT_C[0], MIT_C[1], MIT_C[2]))
-    ellipsoid('mitten_' + k, mc, MIT_R, 'wool_santa_cream', 'arm_' + k, 14, 8)
-    ellipsoid('thumb_' + k, mc + Vector((-s * 0.028, -0.012, 0.045)), (0.022, 0.032, 0.022), 'wool_santa_cream', 'arm_' + k, 10, 7,
+    ellipsoid('mitten_' + k, mc, MIT_R, 'wool_santa_cream', 'fore_' + k, 14, 8)
+    ellipsoid('thumb_' + k, mc + Vector((-s * 0.028, -0.012, 0.045)), (0.022, 0.032, 0.022), 'wool_santa_cream', 'fore_' + k, 10, 7,
               R=Matrix.Rotation(math.radians(-25), 3, 'X'))
 # ---- legs and grey felt boots (bone: root) ----
 for s in (1, -1):
     k = 'lr'[s < 0]; L = LEG if s > 0 else mirror_x(LEG)
-    sweep('leg_' + k, L, LEG_R, 'felt_santa_trouser', 'root', seg=12, n=3)
-    ellipsoid('boot_' + k, (s * BOOT_C[0], BOOT_C[1], BOOT_C[2]), BOOT_R, 'felt_santa_boot', 'root', 12, 8,
+    sweep('thigh_' + k, L[:2], LEG_R[:2], 'felt_santa_trouser', 'thigh_' + k, seg=12, n=3)
+    ellipsoid('knee_' + k, L[1], (LEG_R[1] * 0.98,) * 3, 'felt_santa_trouser', 'thigh_' + k, 10, 6)
+    sweep('shin_' + k, L[1:], LEG_R[1:], 'felt_santa_trouser', 'shin_' + k, seg=12, n=3)
+    ellipsoid('boot_' + k, (s * BOOT_C[0], BOOT_C[1], BOOT_C[2]), BOOT_R, 'felt_santa_boot', 'shin_' + k, 12, 8,
               fn=lambda p: Vector((p.x, p.y, p.z * (0.75 if p.z < 0 else 1.0))))
     cuff = [(0.068 + 0.022 * math.cos(a), 0.024 * math.sin(a)) for a in [2 * math.pi * q / 6 for q in range(6)]]
-    lathe_loop('bootcuff_' + k, cuff, 'felt_santa_boot', 'root', seg=12, c=(s * 0.13, -0.405, -0.075))
+    lathe_loop('bootcuff_' + k, cuff, 'felt_santa_boot', 'shin_' + k, seg=12, c=(s * 0.13, -0.405, -0.075))
 
 # ---- checks: every part closed; triangles ----
 tris, per_mat, bad = 0, {}, []
@@ -231,9 +241,12 @@ for o in allo:
 # ---- rigid rig: one bone per moving part, every vertex weight 1 ----
 arm = bpy.data.armatures.new('santa_rig'); rig = bpy.data.objects.new('santa_rig', arm); bpy.context.collection.objects.link(rig)
 bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT')
-BONES = [('root', (0, 0, -0.1), (0, 0, 0.0), None), ('body', (0, 0, 0.05), (0, 0, 0.50), 'root'),
+BONES = [('root', (0, 0, -0.2), (0, 0, -0.1), None), ('body', (0, 0, 0.05), (0, 0, 0.50), 'root'),
          ('head', (0, -0.05, 0.56), (0, -0.05, 0.80), 'body'), ('hat', (0, -0.01, 0.84), (-0.12, 0.13, 0.98), 'head'),
-         ('arm_l', ARM[0], ARM[-1], 'body'), ('arm_r', mirror_x(ARM)[0], mirror_x(ARM)[-1], 'body')]
+         ]
+for k, A, L in (('l', ARM, LEG), ('r', mirror_x(ARM), mirror_x(LEG))):
+    BONES += [('upper_' + k, A[0], A[1], 'body'), ('fore_' + k, A[1], A[2], 'upper_' + k),
+              ('thigh_' + k, L[0], L[1], 'body'), ('shin_' + k, L[1], L[2], 'thigh_' + k)]
 for n, h, t, p in BONES:
     e = arm.edit_bones.new(n); e.head, e.tail = h, t
     if p: e.parent = arm.edit_bones[p]
@@ -251,8 +264,42 @@ for m, objs in bymat.items():
     if len(objs) > 1: bpy.ops.object.join()
     objs[0].name = objs[0].data.name = 'santa_' + m
 JOINED = [objs[0] for objs in bymat.values()]
+# ---- poses as clips: 'seat' (the rest pose, for racing) and 'stand' (select screen); every bone keyed in both ----
+from mathutils import Quaternion
+def stand_deltas():
+    D, T = {}, {}
+    thigh = Vector(LEG[1]) - Vector(LEG[0]); shin = Vector(LEG[2]) - Vector(LEG[1])
+    ank_to_sole = LEG[2][2] - (BOOT_C[2] - BOOT_R[2] * 0.75)
+    T['body'] = Vector((0, 0, -STAND_TUCK + thigh.length - shin.z + ank_to_sole - (LEG[0][2] - (BOOT_C[2] - BOOT_R[2] * 0.75))))
+    for k, sg in (('l', 1), ('r', -1)):
+        D['thigh_' + k] = thigh.rotation_difference(Vector((0, 0, -1)))
+        D['shin_' + k] = Quaternion(); T['thigh_' + k] = Vector((0, 0, STAND_TUCK))
+        up = Vector(ARM[1]) - Vector(ARM[0]); fo = Vector(ARM[2]) - Vector(ARM[1])
+        if sg < 0: up.x, fo.x = -up.x, -fo.x
+        tu, tf = Vector(STAND_UPPER), Vector(STAND_FORE)
+        if sg < 0: tu.x, tf.x = -tu.x, -tf.x
+        D['upper_' + k] = up.rotation_difference(tu); D['fore_' + k] = fo.rotation_difference(tf)
+    return D, T
+SD, ST = stand_deltas()
+bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='POSE')
+rig.animation_data_create()
+for clip in ('seat', 'stand'):
+    act = bpy.data.actions.new(clip); rig.animation_data.action = act
+    for pb in rig.pose.bones:
+        pb.rotation_mode = 'QUATERNION'; pb.location = (0, 0, 0); pb.rotation_quaternion = Quaternion()
+        if clip == 'stand':
+            Bq = pb.bone.matrix_local.to_quaternion()
+            Dc = SD.get(pb.name, Quaternion()); Dp = SD.get(pb.parent.name, Quaternion()) if pb.parent else Quaternion()
+            pb.rotation_quaternion = Bq.inverted() @ Dp.inverted() @ Dc @ Bq
+            if pb.name in ST: pb.location = Bq.inverted() @ ST[pb.name]
+        for f in (0, 1):
+            pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
+    tr = rig.animation_data.nla_tracks.new(); tr.name = clip; tr.strips.new(clip, 0, act); rig.animation_data.action = None
+for pb in rig.pose.bones: pb.location = (0, 0, 0); pb.rotation_quaternion = Quaternion()
+bpy.ops.object.mode_set(mode='OBJECT')
+print('stand: body rises %.3f' % ST['body'].z)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_yup=True, export_vertex_color='ACTIVE', export_all_vertex_colors=True,
-                          export_animations=False, export_skins=True)
+                          export_animations=True, export_animation_mode='NLA_TRACKS', export_skins=True)
 info = {'meshes': len(bymat), 'triangles': tris, 'budget': BUDGET, 'parts': len(PARTS), 'materials': per_mat, 'not_closed': bad,
         'bbox_z': [min((o.matrix_world @ v.co).z for o in JOINED for v in o.data.vertices), max((o.matrix_world @ v.co).z for o in JOINED for v in o.data.vertices)]}
 json.dump(info, open(os.path.join(HERE, 'out', 'santa_info.json'), 'w'), indent=1); print(json.dumps(info))

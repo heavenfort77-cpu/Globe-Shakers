@@ -1,18 +1,18 @@
 {
  "meshes": 10,
- "triangles": 7604,
+ "triangles": 7992,
  "budget": 8000,
- "parts": 35,
+ "parts": 45,
  "materials": {
-  "felt_santa_red": 1756,
+  "felt_santa_red": 2076,
   "wool_santa_cream": 1856,
   "bead_grey": 128,
   "felt_santa_skin": 324,
-  "yarn_santa_beard": 1932,
+  "yarn_santa_beard": 1896,
   "bead": 200,
   "felt_santa_cheek": 160,
   "felt_santa_nose": 144,
-  "felt_santa_trouser": 480,
+  "felt_santa_trouser": 584,
   "felt_santa_boot": 624
  },
  "not_closed": [],

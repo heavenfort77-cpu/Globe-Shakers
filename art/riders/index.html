@@ -2,7 +2,7 @@
 <script type=importmap>{"imports":{"three":"/game/vendor/three.module.js"}}</script>
 <script type=module>
 import * as T from 'three';import {GLTFLoader} from '/game/vendor/addons/loaders/GLTFLoader.js';
-const Q=new URLSearchParams(location.search),FUZZ=+(Q.get('fuzz')??2),VIEW=Q.get('view')||'q34',RIDER=Q.get('rider')||'santa';
+const Q=new URLSearchParams(location.search),FUZZ=+(Q.get('fuzz')??2),VIEW=Q.get('view')||'q34',RIDER=Q.get('rider')||'santa',POSE=Q.get('pose')||'seat';
 // ---------------- CONFIG ----------------
 const CONFIG={
 // felt ramps per material: highlight, base, shadow, deep (Santa values measured from the owner's pick "A", 2026-12-12)
@@ -21,7 +21,9 @@ bg:'#5a4030',floor:'#F1F6FF'};
 // cameras: position, target, field of view (three.js: y up, rider faces +z)
 const VIEWS={front:[[0,.62,2.3],[0,.48,0],30],q34l:[[1.25,.85,1.85],[0,.48,0],30],q34r:[[-1.25,.85,1.85],[0,.48,0],30],side:[[2.4,.6,0],[0,.48,0],30],
 back:[[0,.95,-2.3],[0,.48,0],30],face:[[0,.72,1.05],[0,.66,0],24],
-race:[[0,1.3,-4.2],[0,.5,.4],50],rival:[[0,1.3,-12],[0,.5,.4],50],rival_far:[[0,1.3,-28],[0,.5,.4],50],select:[[.6,.9,5.2],[0,.45,0],30]};
+race:[[0,1.3,-4.2],[0,.5,.4],50],rival:[[0,1.3,-12],[0,.5,.4],50],rival_far:[[0,1.3,-28],[0,.5,.4],50],select:[[.6,.9,5.2],[0,.45,0],30],
+// standing (select screen)
+st_front:[[0,.7,3.2],[0,.58,0],30],st_q34:[[1.45,1.0,2.7],[0,.58,0],30],st_back:[[0,1.0,-3.2],[0,.58,0],30],st_side:[[3.2,.7,0],[0,.58,0],30],st_row:[[.6,1.0,8],[0,.58,0],30]};
 // ---------------- end CONFIG ----------------
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
 const s=new T.Scene();s.background=new T.Color(CONFIG.bg);const[cp,ct,fov]=VIEWS[VIEW];const cam=new T.PerspectiveCamera(fov,innerWidth/innerHeight,.05,60);cam.position.set(...cp);cam.lookAt(...ct);
@@ -59,9 +61,12 @@ const meshes=[];g.scene.traverse(o=>{if(o.isMesh)meshes.push(o)});
 for(const o of meshes){const n=o.material.name;
  if(CONFIG[n]){o.material=new T.MeshPhysicalMaterial({color:CONFIG[n][0],roughness:CONFIG[n][1],clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.4})}
  else{o.material=mk(n);if(FUZZ)for(let i=1;i<=FUZZ;i++){const m=new T.SkinnedMesh(o.geometry,mk(n,CONFIG.fuzz*i,i/FUZZ));m.bind(o.skeleton,o.bindMatrix);o.parent.add(m)}}}
-s.add(g.scene);st.scene.traverse(o=>{if(o.isMesh)o.material=new T.MeshStandardMaterial({color:o.material.name=='standin_dark'?'#2e2e33':'#6b707a',roughness:.6})});s.add(st.scene);
+const mixer=new T.AnimationMixer(g.scene),clip=g.animations.find(a=>a.name==POSE);mixer.clipAction(clip).play();mixer.update(0);g.scene.updateMatrixWorld(true);
+// skinned bounds follow the pose (culling stays on; the game enlarges the spheres instead)
+g.scene.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.update();o.computeBoundingSphere();o.boundingSphere.radius+=.05}});
+s.add(g.scene);st.scene.visible=POSE=='seat';st.scene.traverse(o=>{if(o.isMesh)o.material=new T.MeshStandardMaterial({color:o.material.name=='standin_dark'?'#2e2e33':'#6b707a',roughness:.6})});s.add(st.scene);
 r.render(s,cam);
-const box=new T.Box3().setFromObject(g.scene),pts=[];for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z])pts.push(new T.Vector3(x,y,z).project(cam));
+const box=new T.Box3().setFromObject(g.scene,true),pts=[];for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z])pts.push(new T.Vector3(x,y,z).project(cam));
 const px=a=>Math.round((Math.max(...a)-Math.min(...a))/2*(a===X?innerWidth:innerHeight)),X=pts.map(p=>p.x),Y=pts.map(p=>p.y);
 window.__info={view:VIEW,calls:r.info.render.calls,triangles:r.info.render.triangles,riderW:px(X),riderH:px(Y),size:box.getSize(new T.Vector3()).toArray().map(v=>+v.toFixed(3))};
 document.title='done';
