@@ -84,7 +84,7 @@ async function loadGltfJson(path) {
     } catch (e) { if (attempt) { console.error(path + ' failed, using plain stand-in: ' + e.message); return null; } }
   }
 }
-const [MITTENS, PG, PS, PW] = await Promise.all(['assets/mittens.json', 'assets/globe.json', 'assets/shelf.json', 'assets/wall.json'].map(loadGltfJson));
+const [MITTENS, PG, PS, PW, PI] = await Promise.all(['assets/mittens.json', 'assets/globe.json', 'assets/shelf.json', 'assets/wall.json', 'assets/interiors.json'].map(loadGltfJson));
 // prop materials by the material name Forma wrote (colours measured from the approved reference, CONFIG.props)
 const propMats = new Map();
 function propMat(name) {
@@ -119,6 +119,16 @@ function slotRow(j) { return new THREE.Vector3((j - 3.5) * C.rowGap, 0, C.rowZ);
 // inside props of one globe merged into one mesh with vertex colours (one draw call per globe)
 const propsMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
 function globeInside(d) {
+  // modelled interior (game/tools/interiors.py): parts named "<globe id>__<material>", colour taken from each part's material
+  if (PI) {
+    const parts = []; PI.scene.updateMatrixWorld(true);
+    PI.scene.traverse((o) => { if (!o.isMesh || !o.name.startsWith(d.id + '__')) return;
+      const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); geo.applyMatrix4(o.matrixWorld);
+      for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
+      const n = geo.attributes.position.count, ca = new Float32Array(n * 3); for (let k = 0; k < n; k++) o.material.color.toArray(ca, k * 3);
+      geo.setAttribute('color', new THREE.BufferAttribute(ca, 3)); parts.push(geo); });
+    if (parts.length) { const merged = mergeGeometries(parts); for (const p of parts) p.dispose(); return new THREE.Mesh(merged, propsMat); }
+  }
   const parts = [], col = new THREE.Color(), M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), Sc = new THREE.Vector3();
   for (const [shape, c, x, y, z, sx, sy, sz] of d.props) {
     const geo = GEO[shape].clone().toNonIndexed(); E.set(sy < 0 ? Math.PI : 0, 0, 0); Qn.setFromEuler(E);
@@ -140,6 +150,8 @@ if (PG) {
   for (const m of propMeshes(PG.scene)) {
     const name = m.material.name, im = new THREE.InstancedMesh(m.geometry, propMat(name), GLOBES.length);
     if (name === 'festival') { im.material = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: C.props.mats.festival.roughness }); for (let i = 0; i < GLOBES.length; i++) im.setColorAt(i, new THREE.Color(GLOBES[i].base)); }
+    // the floor inside each globe takes its festival's ground colour (snow, workshop boards, ice, night tiles...)
+    if (name === 'snow') { im.material = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: C.props.mats.snow.roughness }); for (let i = 0; i < GLOBES.length; i++) im.setColorAt(i, new THREE.Color(GLOBES[i].floor)); }
     if (name === 'glass') im.renderOrder = 1;
     // instances move between the shelf and the table: one fixed bound over that whole area keeps culling on and correct
     im.boundingSphere = bound; im.matrixAutoUpdate = false; im.updateMatrix(); globeParts.push(im); scene.add(im);
