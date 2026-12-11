@@ -555,8 +555,150 @@ HALLOWEEN_DETAIL = scarecrow(0.075, -0.135) + ghost(-0.035, -0.135, 0.03) + cand
 for gid, extra in (('workshop', WORKSHOP_DETAIL), ('ice', ICE_DETAIL), ('nye', NYE_DETAIL), ('lny', LNY_DETAIL), ('valentine', VALENTINE_DETAIL), ('easter', EASTER_DETAIL), ('halloween', HALLOWEEN_DETAIL)):
     G[gid] = G[gid] + extra
 
+# ---- batch 19 (owner 2026-12-11: "from father time onwards the detail are lacking"): a back row of buildings over the front props,
+# layered heights and lit windows, measured by edge density from the play camera (target: at least the workshop's 0.146)
+PAL.update({'city': '#4A5078', 'city_dark': '#2E3352', 'sand': '#E8C27A', 'shop_mint': '#BFE8D8', 'thatch': '#D9B26A', 'stone': '#9A96A6',
+            'moon_wall': '#B3202E', 'awning_pink': '#F29AC0'})
+def lit_building(x, y, w, d, h, rz=0.0, wall='city'):  # a city block with a grid of lit windows on its front face and a roof edge
+    out = [box(wall, w, d, h, x, y, 0, rz), box('city_dark', w + 0.004, d + 0.004, 0.005, x, y, h, rz)]
+    cols = max(2, int(w / 0.014)); rows = max(2, int((h - 0.02) / 0.02))
+    for i in range(cols):
+        for j in range(rows):
+            if (i * 7 + j * 3) % 5 == 0: continue  # a few dark windows so the grid reads as real
+            out.append(boxr('glow_gold' if (i + j) % 3 else 'glow_white', 0.0065, 0.003, 0.009, x, y, rz, -w / 2 + w * (i + 0.5) / cols, -d / 2 - 0.0012, 0.012 + j * 0.02))
+    return out
+def hourglass(x, y):  # Father Time's giant hourglass: gold ends, three posts, glass with the sand running down
+    f = floor_z(x, y)
+    out = [cyl('gold', 0.022, 0.006, x, y, 0, 12), cyl('gold', 0.022, 0.006, x, y, 0.082, 12)]
+    out += [cyl('gold', 0.0022, 0.076, x + 0.018 * math.cos(a), y + 0.018 * math.sin(a), 0.006, 6) for a in (0.6, 2.7, 4.8)]
+    out += [('ice', f'revolve({P([(0, 0), (0.015, 0), (0.016, 0.012), (0.003, 0.036), (0, 0.036)])}, segs=12) | move({x:.4f},{y:.4f},{f + 0.006:.4f})'),
+            ('ice', f'revolve({P([(0, 0), (0.003, 0), (0.016, 0.024), (0.015, 0.036), (0, 0.036)])}, segs=12) | move({x:.4f},{y:.4f},{f + 0.046:.4f})'),
+            ('sand', f'revolve({P([(0, 0), (0.0135, 0), (0, 0.014)])}, segs=12) | move({x:.4f},{y:.4f},{f + 0.007:.4f})'),
+            ('sand', f'revolve({P([(0, 0), (0.002, 0), (0.009, 0.012), (0, 0.012)])}, segs=10) | move({x:.4f},{y:.4f},{f + 0.05:.4f})'),
+            cyl('sand', 0.0009, 0.03, x, y, 0.02, 4)]
+    return out
+def ball_mast(x, y):  # the countdown ball halfway down its mast
+    return [cyl('city_dark', 0.004, 0.15, x, y, 0, 6), box('city_dark', 0.03, 0.006, 0.006, x, y, 0.15), sph('glow_white', 0.016, x, y, 0.1, segs=10),
+            ('gold', f'revolve({P([(0.0165, 0), (0.0175, 0), (0.0175, 0.003), (0.0165, 0.003)])}, segs=12) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.098:.4f})'),
+            box('glow_gold', 0.016, 0.004, 0.006, x, y - 0.004, 0.155)]
+NYE_MORE = (lit_building(-0.13, 0.145, 0.05, 0.035, 0.12, 30) + lit_building(-0.07, 0.175, 0.04, 0.03, 0.16, 12) + lit_building(0.07, 0.172, 0.045, 0.03, 0.145, -12)
+            + lit_building(0.12, 0.14, 0.05, 0.035, 0.105, -30) + [cyl('city_dark', 0.0015, 0.03, -0.07, 0.175, 0.165, 4), sph('glow_red', 0.003, -0.07, 0.175, 0.196, segs=5)]
+            + [cyl('stone', 0.008, 0.012, 0.07, 0.172, 0.15, 8), ('city_dark', f'revolve({P([(0, 0), (0.009, 0), (0, 0.008)])}, segs=8) | move(0.07,0.172,{floor_z(0.07, 0.172) + 0.162:.4f})')]
+            + hourglass(-0.15, -0.035) + ball_mast(0.155, -0.01))
+def pagoda_tower(x, y, tiers=3):  # tiers of red walls, flared dark roofs with gold edges, a gold spire
+    out = []; z = 0.0
+    for k in range(tiers):
+        w = 0.05 - (0.033 / max(1, tiers - 1)) * k * (2 / 3 if tiers > 3 else 1); h = 0.03 - 0.003 * k
+        out += [box('pagoda', w, w, h, x, y, z, 45 * 0), ('lny_roof', f'revolve({P([(0, 0), (w * 0.95, 0), (w * 0.62, 0.016), (0, 0.022)])}, segs=4) | rot(0,0,45) | move({x:.4f},{y:.4f},{floor_z(x, y) + z + h:.4f})'),
+                ('lny_gold', f'revolve({P([(w * 0.9, 0), (w * 0.96, 0), (w * 0.96, 0.003), (w * 0.9, 0.003)])}, segs=4) | rot(0,0,45) | move({x:.4f},{y:.4f},{floor_z(x, y) + z + h - 0.001:.4f})')]
+        for lx in (-w * 0.22, w * 0.22): out.append(box('glow_gold', 0.007, 0.003, 0.012, x + lx, y - w / 2 - 0.001, z + h * 0.3))
+        z += h + 0.016
+    out += [('lny_gold', f'revolve({P([(0, 0), (0.004, 0), (0, 0.03)])}, segs=6) | move({x:.4f},{y:.4f},{floor_z(x, y) + z:.4f})')]
+    return out
+def moon_gate(x, y, rz):  # a red wall with a round opening
+    f = floor_z(x, y)
+    return [('moon_wall', f'box(0.09,0.012,0.075) | cut(cyl(0.026, 0.05, segs=20) | rot(90,0,0) | move(0,0,0.002)) | move(0,0,0.0375) | rot(0,0,{rz}) | move({x:.4f},{y:.4f},{f:.4f})'),
+            ('lny_roof', f'box(0.1,0.022,0.008) | move(0,0,0.079) | rot(0,0,{rz}) | move({x:.4f},{y:.4f},{f:.4f})'),
+            ('lny_gold', f'revolve({P([(0.026, -0.0065), (0.029, -0.0065), (0.029, 0.0065), (0.026, 0.0065)])}, segs=20) | rot(90,0,0) | move(0,0,0.0395) | rot(0,0,{rz}) | move({x:.4f},{y:.4f},{f:.4f})')]
+def firecrackers(x, y, top, n=7):
+    out = [tb('pagoda', [(x, y, top), (x, y, top - 0.006 * n)], x, y, 0.0008)]
+    for k in range(n): out += [cyl('lantern', 0.0028, 0.0055, x + (0.003 if k % 2 else -0.003), y, top - 0.006 * (k + 1), 6)]
+    return out + [sph('lny_gold', 0.003, x, y, top + 0.002, segs=5)]
+def lantern_pole(x, y): return [cyl('pagoda', 0.0025, 0.12, x, y, 0, 6), box('pagoda', 0.03, 0.004, 0.004, x, y, 0.118)] + sum((lantern(x + dx, y, z, 0.6) for dx, z in ((-0.012, 0.09), (0.012, 0.09), (0.0, 0.055))), [])
+LNY_MORE = (pagoda_tower(-0.09, 0.16, 4) + pagoda_tower(0.1, 0.15, 4) +  # the moon gate was hidden behind the right house: a second tower instead
+            firecrackers(-0.06, 0.08, 0.1) + firecrackers(0.06, 0.08, 0.1)
+            + [boxr('lantern', 0.008, 0.003, 0.05, x, 0.09, 0, 0, -0.008, 0.035) for x in (-0.06, 0.06)] + [boxr('lny_gold', 0.004, 0.0035, 0.04, x, 0.09, 0, 0, -0.0095, 0.04) for x in (-0.06, 0.06)]
+            + lantern_pole(-0.16, -0.11) + [box('stone', 0.03, 0.022, 0.002, 0.0, y, 0) for y in (0.045, 0.02, -0.005, -0.03)])
+def shop_awning(x, y, rz, w, col_a='awning_pink', col_b='candy_white'):
+    out = []
+    for k in range(6): out.append(boxr((col_a, col_b)[k % 2], w / 6, 0.022, 0.003, x, y, rz, -w / 2 + w * (k + 0.5) / 6, -0.035, 0.036))
+    return out
+def rose_cart(x, y):
+    out = [box('wood', 0.034, 0.022, 0.014, x, y, 0.012), ('wheel', f'cyl(0.009, 0.004, segs=12) | rot(90,0,0) | move({x - 0.008:.4f},{y - 0.011:.4f},{floor_z(x, y) + 0.009:.4f})'),
+           ('wheel', f'cyl(0.009, 0.004, segs=12) | rot(90,0,0) | move({x - 0.008:.4f},{y + 0.015:.4f},{floor_z(x, y) + 0.009:.4f})'), tb('wood', [(x + 0.017, y, 0.02), (x + 0.032, y, 0.028)], x, y, 0.0015)]
+    out += [sph(('rose', 'candy', 'candy_white')[k % 3], 0.0045, x - 0.012 + 0.008 * (k % 4), y - 0.006 + 0.008 * (k // 4), 0.03, segs=6) for k in range(8)]
+    return out
+VALENTINE_MORE = (house2(-0.115, 0.1, 0.055, 0.045, 0.06, 25, 'shop_mint') + house2(0.115, 0.1, 0.055, 0.045, 0.06, -25, 'wall_cream')
+                  + shop_awning(-0.115, 0.1, 25, 0.055) + shop_awning(0.115, 0.1, -25, 0.055, 'tile_blue', 'candy_white')
+                  + [cyl('hedge', 0.003, 0.05, x, -0.05, 0.04, 5) for x in (-0.12, 0.12)] + heart('hedge', 0.75, -0.12, -0.05, 0.085) + heart('hedge', 0.75, 0.12, -0.05, 0.085)
+                  + rose_cart(0.135, -0.12) + light_string(fl(-0.09, 0.08, 0.06), fl(0.09, 0.08, 0.06), 0.012, 9, ('glow_pink', 'glow_white', 'glow_red')))
+def cottage(x, y, rz):  # the Easter Bunny's cottage: cream walls, thatched roof, round green door, window boxes of flowers
+    out = [box('wall_cream', 0.065, 0.05, 0.045, x, y, 0, rz), roof('thatch', 0.078, 0.064, 0.04, x, y, 0.045, rz)]
+    cx, cy = rot2(x, y, rz, 0.018, 0.01); out += [box('stone', 0.012, 0.012, 0.03, cx, cy, 0.06, rz)]
+    out += [boxr('grass_dark', 0.016, 0.004, 0.026, x, y, rz, 0, -0.0255, 0), boxr('glow_gold', 0.012, 0.003, 0.012, x, y, rz, -0.02, -0.0255, 0.018), boxr('glow_gold', 0.012, 0.003, 0.012, x, y, rz, 0.02, -0.0255, 0.018)]
+    for lx in (-0.02, 0.02):
+        out.append(boxr('wood', 0.016, 0.007, 0.005, x, y, rz, lx, -0.029, 0.012))
+        for k in range(3): X, Y = rot2(x, y, rz, lx - 0.005 + 0.005 * k, -0.03); out.append(sph(('tulip_red', 'tulip_yellow', 'tulip_pink')[k], 0.0026, X, Y, 0.019, segs=5))
+    return out
+def egg_tree(x, y):  # an Easter egg tree: bare branches hung with painted eggs
+    out = [cyl('bare', 0.005, 0.07, x, y, 0, 6)]
+    tips = []
+    for k in range(6):
+        a = k * 1.05 + 0.2; z0 = 0.05 + 0.006 * (k % 3); tip = (x + 0.04 * math.cos(a), y + 0.028 * math.sin(a), z0 + 0.035)
+        out.append(tb('bare', [(x, y, z0), (x + 0.02 * math.cos(a), y + 0.014 * math.sin(a), z0 + 0.025), tip], x, y, 0.0022)); tips.append(tip)
+    for k, (tx, ty, tz) in enumerate(tips):
+        out += [tb('wire', [(tx, ty, tz), (tx, ty, tz - 0.014)], x, y, 0.0005), sph(('egg_pink', 'egg_blue', 'egg_yellow', 'egg_lilac')[k % 4], 0.0055, tx, ty, tz - 0.02, 1, 1, 1.3, 8)]
+    return out
+def picket(a0, a1, r, n):
+    out = []
+    for k in range(n):
+        a = math.radians(a0 + (a1 - a0) * k / (n - 1)); x, y = math.cos(a) * r, math.sin(a) * r
+        out += [('fence', f'revolve({P([(0, 0), (0.003, 0), (0.003, 0.026), (0, 0.032)])}, segs=4) | move({x:.4f},{y:.4f},{floor_z(x, y):.4f})')]
+    pts = [(math.cos(math.radians(a0 + (a1 - a0) * t / 8)) * r, math.sin(math.radians(a0 + (a1 - a0) * t / 8)) * r) for t in range(9)]
+    out += [('fence', f'tube({P([(px, py, floor_z(px, py) + z) for px, py in pts])}, r=0.0015)') for z in (0.009, 0.02)]
+    return out
+EASTER_MORE = cottage(-0.12, 0.125, 20) + egg_tree(0.16, 0.08) + picket(150, 205, 0.2, 9)
+def crooked_lamp(x, y, lean):
+    return [tb('iron', [(x, y, 0), (x + lean * 0.3, y, 0.04), (x + lean, y, 0.08)], x, y, 0.0025), sph('win_orange', 0.007, x + lean, y, 0.075, 1, 1, 1.2, 8),
+            ('iron', f'revolve({P([(0, 0), (0.009, 0), (0, 0.01)])}, segs=6) | move({x + lean:.4f},{y:.4f},{floor_z(x, y) + 0.082:.4f})')]
+def mausoleum(x, y, rz):
+    out = [box('stone', 0.055, 0.042, 0.05, x, y, 0, rz), roof('grave', 0.064, 0.05, 0.022, x, y, 0.05, rz), boxr('glow_green', 0.016, 0.003, 0.03, x, y, rz, 0, -0.0215, 0)]
+    out += [boxr('grave', 0.006, 0.006, 0.05, x, y, rz, lx, -0.024, 0) for lx in (-0.022, -0.012, 0.012, 0.022)]
+    return out
+HALLOWEEN_MORE = (mausoleum(0.1, 0.15, -25) + crooked_lamp(-0.145, -0.135, 0.012) + crooked_lamp(0.135, -0.14, -0.012)
+                  + light_string(fl(-0.16, 0.08, 0.09), fl(0.16, 0.1, 0.085), 0.02, 11, ('win_orange', 'glow_green', 'win_orange'))
+                  + [boxr('win_orange', 0.012, 0.004, 0.014, 0, 0.08, 4, lx, -0.04, 0.125) for lx in (-0.025, 0.025)] + [boxr('win_orange', 0.012, 0.004, 0.014, 0.038, 0.075, -3, 0, -0.018, 0.165)])
+PAL.update({'bone': '#E8E0D0', 'web': '#F2F2F6'})
+def web(x, y, z, r):  # a spider web facing the camera: spokes and two rings
+    out = [tb('web', [(x, y, z), (x + r * math.cos(a), y, z + r * math.sin(a))], x, y, 0.0006) for a in [k * math.pi / 4 for k in range(8)]]
+    for rr in (r * 0.45, r * 0.85): out.append(tb('web', [(x + rr * math.cos(a), y, z + rr * math.sin(a)) for a in [k * math.pi / 4 for k in range(9)]], x, y, 0.0005))
+    return out
+HALLOWEEN_MORE = HALLOWEEN_MORE + (
+    [boxr('bone', 0.021, 0.003, 0.025, 0, 0.08, 4, lx, -0.0385, z - 0.0025) for lx, z in ((-0.025, 0.09), (0.025, 0.09), (-0.025, 0.04), (-0.025, 0.125), (0.025, 0.125))]
+    + [boxr('bone', 0.036, 0.016, 0.004, 0, 0.08, 4, 0.02, -0.046, 0), boxr('bone', 0.03, 0.01, 0.004, 0, 0.08, 4, 0.02, -0.05, 0.004)]
+    + [boxr('bone', 0.003, 0.003, 0.05, 0, 0.08, 4, lx, -0.053, 0.008) for lx in (0.004, 0.036)] + [boxr('haunted_roof', 0.044, 0.018, 0.004, 0, 0.08, 4, 0.02, -0.048, 0.058)]
+    + [('stone', f'cyl({0.011 - 0.001 * (k % 2):.4f}, 0.002, segs=8) | scale(1.3,1,1) | move({0.018 - 0.01 * k:.4f},{0.02 - 0.024 * k:.4f},{floor_z(0, 0) - 0.0005:.4f})') for k in range(5)]
+    + ghost(0.095, 0.0, 0.075) + ghost(-0.11, 0.055, 0.1) + web(-0.16, 0.085, 0.08, 0.022))
+HALLOWEEN_MORE = HALLOWEEN_MORE + (
+    [boxr('bone', 0.092, 0.003, 0.003, 0, 0.08, 4, 0, -0.0392, z) for z in (0.066, 0.108)]
+    + [boxr('haunted_purple', 0.006, 0.003, 0.024, 0, 0.08, 4, lx + sx * 0.0145, -0.0395, z - 0.0025) for lx, z in ((-0.025, 0.09), (0.025, 0.09), (-0.025, 0.04), (-0.025, 0.125), (0.025, 0.125)) for sx in (-1, 1)]
+    + [('win_orange', f'cyl(0.009, 0.003, segs=12) | rot(90,0,4) | move({-0.0026:.4f},{0.04:.4f},{floor_z(0, 0.08) + 0.162:.4f})'),
+       ('bone', f'revolve({P([(0.009, -0.0015), (0.0115, -0.0015), (0.0115, 0.0015), (0.009, 0.0015)])}, segs=12) | rot(90,0,4) | move({-0.0026:.4f},{0.0405:.4f},{floor_z(0, 0.08) + 0.162:.4f})')]
+    + [box('haunted', 0.014, 0.014, 0.055, -0.032, 0.095, 0.15, 12), box('haunted_roof', 0.018, 0.018, 0.005, -0.032, 0.095, 0.205, 12)])
+PAL.update({'soil': '#7A5236', 'carrot_leaf': '#4FA05A', 'sign_wood': '#6B4A35'})
+def guardian_lion(x, y, flip):  # stone guardian lion on a plinth, facing the camera
+    return [box('stone', 0.026, 0.022, 0.012, x, y, 0), sph('stone', 0.01, x, y + 0.002, 0.024, 1.1, 1.0, 1.1, 8), sph('stone', 0.009, x, y - 0.003, 0.041, segs=8),
+            sph('grave', 0.0045, x + flip * 0.006, y - 0.01, 0.046, segs=6), sph('grave', 0.0045, x - flip * 0.006, y - 0.01, 0.046, segs=6), sph('lny_gold', 0.005, x + flip * 0.009, y - 0.009, 0.017, segs=6)]
+def carrot_bed(x, y):
+    out = [box('soil', 0.05, 0.02, 0.006, x, y, 0)]
+    for k in range(6):
+        cx = x - 0.021 + 0.0084 * k
+        out += [sph('carrot', 0.0032, cx, y, 0.006, segs=5), ('carrot_leaf', f'revolve({P([(0, 0), (0.004, 0.004), (0, 0.014)])}, segs=4) | move({cx:.4f},{y:.4f},{floor_z(cx, y) + 0.008:.4f})')]
+    return out
+def boo_sign(x, y):
+    f = floor_z(x, y)
+    return [cyl('sign_wood', 0.0022, 0.03, x, y, 0, 5), box('sign_wood', 0.042, 0.004, 0.018, x, y, 0.024, -6),
+            ('bone', f'text3d("BOO", height=0.011, depth=0.002) | rot(90,0,-6) | move({x:.4f},{y - 0.002:.4f},{f + 0.033:.4f})')]
+def crow(x, y, z):
+    return [sph('coal', 0.005, x, y, z, 1.4, 0.9, 1.0, 6), sph('coal', 0.0035, x - 0.006, y, z + 0.004, segs=6), ('beak', f'revolve({P([(0, 0), (0.0015, 0), (0, 0.004)])}, segs=4) | rot(0,-90,0) | move({x - 0.009:.4f},{y:.4f},{floor_z(x, y) + z + 0.004:.4f})')]
+LNY_MORE = LNY_MORE + guardian_lion(-0.06, -0.165, 1) + guardian_lion(-0.0, -0.172, -1)
+EASTER_MORE = EASTER_MORE + carrot_bed(0.02, -0.168)
+HALLOWEEN_MORE = HALLOWEEN_MORE + boo_sign(-0.07, -0.168) + crow(0.095, -0.135, 0.05)
+for gid, extra in (('nye', NYE_MORE), ('lny', LNY_MORE), ('valentine', VALENTINE_MORE), ('easter', EASTER_MORE), ('halloween', HALLOWEEN_MORE)):
+    G[gid] = G[gid] + extra
+
 # two finishes (owner 2026-12-11): painted toys glossy, everything else (snow, felt, wood, grass, walls) matte
-GLOSS = {'disco', 'ice_pond', 'penguin_black', 'bottle', 'mandarin', 'drumskin', 'wheel', 'frost_base', 'frost_deep', 'icicle', 'navy', 'star_gold', 'lacquer_red', 'choco_box', 'box_pink', 'ribbon_red', 'iron_base', 'pumpkin_base', 'drum_red', 'hoop_green', 'cord_gold', 'roof_red', 'train_red', 'train_black', 'gold', 'gift_red', 'gift_green', 'gift_blue', 'ribbon', 'bauble_red', 'bauble_gold', 'bauble_blue',
+GLOSS = {'city', 'moon_wall', 'disco', 'ice_pond', 'penguin_black', 'bottle', 'mandarin', 'drumskin', 'wheel', 'frost_base', 'frost_deep', 'icicle', 'navy', 'star_gold', 'lacquer_red', 'choco_box', 'box_pink', 'ribbon_red', 'iron_base', 'pumpkin_base', 'drum_red', 'hoop_green', 'cord_gold', 'roof_red', 'train_red', 'train_black', 'gold', 'gift_red', 'gift_green', 'gift_blue', 'ribbon', 'bauble_red', 'bauble_gold', 'bauble_blue',
          'lantern', 'lny_gold', 'pagoda', 'lny_roof', 'red_wall', 'lion_red', 'lion_gold', 'dragon_belly', 'candy', 'candy_white', 'lolly_a', 'lolly_b',
          'egg_yellow', 'egg_blue', 'egg_pink', 'egg_lilac', 'pumpkin', 'balloon_pink', 'balloon_blue', 'balloon_gold', 'tile_pink', 'tile_blue', 'tile_gold',
          'ice', 'ice_deep', 'ice_dark', 'ice_spire', 'ice_wall', 'toy_blue', 'toy_yellow', 'toy_red', 'rail', 'belt_rail', 'clock', 'tower', 'tower_trim',
