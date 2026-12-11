@@ -1,0 +1,58 @@
+<!DOCTYPE html><meta charset=utf-8><link rel=icon href='data:,'><style>html,body{margin:0;overflow:hidden;background:#221}canvas{display:block}</style>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const Q=new URLSearchParams(location.search),EYE=Q.get('eye')||'char01',FUZZ=+(Q.get('fuzz')??2),CLOSE=Q.get('close');
+// ---------------- CONFIG ----------------
+const CONFIG={
+// felt ramps: highlight, base, shadow, deep (prismatic-rancher)
+ramps:{felt_cream:['#FFF3E6','#F7E0CF','#DDBCAF','#8F5F72'],felt_lid:['#FBE3D2','#EFC9B6','#CF9F90','#8F5F72'],felt_lilac:['#CFABCC','#B481AF','#8A568B','#5E3463'],wool_cream:['#FFFFFF','#ECE4EE','#C2B4CA','#6E4A78'],wool_red:['#EB858C', '#D23A44', '#A40D26', '#580820'],felt_blush:['#FFD1CE', '#F2A9A4', '#C46E72', '#663840'],felt_deep:['#A9704E','#7F4A34','#5A3030','#3A1F2A'],wool_blue:['#9CCBFF','#5C9BEB','#3E6FBF','#2B3F78'],yarn_hair:['#C98A5E','#9A5B3A','#6E3C2A','#45262A'],felt_nose:['#FFDCCB','#F4BFA8','#D89481','#8F5F72'],yarn_purple:['#B796E8','#8C63CF','#653FA6','#5E3463'],yarn_magenta:['#F48CCF','#DE4FAE','#AE2F84','#5E3463'],yarn_yellow:['#FFE58A','#F2C641','#C99A2A','#5E3463'],yarn_mint:['#A8EBB8','#5FCB86','#3C9A66','#5E3463'],yarn_blue:['#9CCBFF','#5C9BEB','#3E6FBF','#5E3463'],stitch:['#6E4173','#5E3463','#47264B','#2A1F2E'],lash:['#6E4234','#5A3030','#472632','#3A1F2A'],tree:['#7FCF9A','#4FA374','#2F7A58','#234F4A']},
+// direction the main light comes from (upper left front)
+key:[-.5,.72,.55],
+// fibre size, fuzz length
+fibre:1.0,knit:.5,fuzz:.018};
+// ---------------- end CONFIG ----------------
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+const s=new T.Scene(),cam=new T.PerspectiveCamera(CLOSE?26:44,innerWidth/innerHeight,.1,60);
+s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.55;
+const TL=new T.TextureLoader(),tex=async(u,c)=>{const t=await TL.loadAsync(u);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(c)t.colorSpace=T.SRGBColorSpace;return t};
+const[felt,knit,eyeT]=await Promise.all([tex('out/felt.png'),tex('out/knit.png'),tex(EYE=='kid'?'out/eye_kid.png':'out/eye_char01.png',1)]);eyeT.flipY=true;
+const VS=`attribute vec4 color;uniform float off;varying vec3 vN,vW;varying float vA;void main(){vA=color.r;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);w.xyz+=vN*off;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const FS=`uniform vec3 c0,c1,c2,c3,key;uniform sampler2D tx;uniform float sc,off,lay,bump;varying vec3 vN,vW;varying float vA;
+float tri(vec3 p,vec3 b){return texture2D(tx,p.xy).r*b.z+texture2D(tx,p.zy).r*b.x+texture2D(tx,p.xz).r*b.y;}
+void main(){vec3 N=normalize(vN),b=pow(abs(N),vec3(5.));b/=b.x+b.y+b.z;vec3 p=vW*sc;float h=tri(p,b);
+if(lay>0.&&h<.40+lay*.26)discard;
+float e=.004;vec3 g=(vec3(tri(p+vec3(e,0,0),b),tri(p+vec3(0,e,0),b),tri(p+vec3(0,0,e),b))-h)/e;g-=N*dot(g,N);vec3 n=normalize(N-g*bump);
+vec3 V=normalize(cameraPosition-vW);float d=dot(n,normalize(key))*.5+.5;float back=max(0.,dot(n,normalize(vec3(.8,.15,-.55))));
+float t=d*mix(.30,1.,smoothstep(.25,.95,vA))+(h-.46)*.32+lay*.05;
+vec3 c=mix(c3,c2,smoothstep(.06,.30,t));c=mix(c,c1,smoothstep(.34,.62,t));c=mix(c,c0,smoothstep(.70,.96,t));
+float rim=pow(1.-max(0.,dot(N,V)),3.);c=mix(c,c0,rim*.45*(.5+h));c+=vec3(1.,.52,.22)*back*(.12+rim*.35)*vA;
+gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+}`;
+const key=new T.Vector3(...CONFIG.key),mk=(n,off=0,lay=0)=>{const a=CONFIG.ramps[n]||CONFIG.ramps.felt_cream,k=n.startsWith('wool');return new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:{c0:{value:new T.Color(a[0])},c1:{value:new T.Color(a[1])},c2:{value:new T.Color(a[2])},c3:{value:new T.Color(a[3])},key:{value:key},tx:{value:k?knit:felt},sc:{value:k?CONFIG.knit:CONFIG.fibre},off:{value:off},lay:{value:lay},bump:{value:k?.05:.034}}})};
+const g=await new GLTFLoader().loadAsync('out/kid.glb'),kid=new T.Group();kid.scale.setScalar(1.5);s.add(kid);
+for(const o of[...g.scene.children]){if(!o.isMesh)continue;const n=o.material.name;kid.add(o);
+ if(n=='eye'){o.material=new T.MeshPhysicalMaterial({map:eyeT,vertexColors:true,roughness:.12,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.8});eyeT.flipY=false;eyeT.needsUpdate=true;const uv=o.geometry.attributes.uv;}
+ else{o.material=mk(n);if(FUZZ&&!['lash','stitch'].includes(n))for(let i=1;i<=FUZZ;i++){const m=new T.Mesh(o.geometry,mk(n,CONFIG.fuzz*i,i/FUZZ));kid.add(m)}}}
+// ---------------- plain stage, only to show the Kid's scale
+const key1=new T.DirectionalLight('#fff1dc',1.7);key1.position.set(...CONFIG.key).multiplyScalar(10);s.add(key1,new T.HemisphereLight('#ffe9d2','#8fa0c8',.7));
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
+let sd=5;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const bg=new T.Mesh(new T.PlaneGeometry(40,20),new T.MeshBasicMaterial({map:cv(1024,512,(x,w,h)=>{let l=x.createLinearGradient(0,0,0,h);l.addColorStop(0,'#3b1d24');l.addColorStop(.55,'#8a4a30');l.addColorStop(1,'#4a2622');x.fillStyle=l;x.fillRect(0,0,w,h);
+ x.filter='blur(14px)';x.fillStyle='#24324f';x.fillRect(150,70,150,190);x.fillStyle='#5b7bb0';x.fillRect(160,80,60,170);x.fillRect(230,80,60,170);x.fillStyle='#1e4a35';x.beginPath();x.moveTo(800,20);x.lineTo(960,470);x.lineTo(640,470);x.fill();x.filter='none';
+ for(let i=0;i<90;i++){const y=40+R()*420,hw=(y-20)/450*150;const px=800+(R()*2-1)*hw,rr=5+R()*10;x.globalAlpha=.55;x.fillStyle=['#ffd27a','#ff8a5c','#ff5f6d','#8fe3a4','#9ccbff'][i%5];x.beginPath();x.arc(px,y,rr,0,7);x.fill()}
+ for(let i=0;i<26;i++){x.globalAlpha=.25;x.fillStyle='#ffcf8a';x.beginPath();x.arc(R()*w,R()*h,8+R()*18,0,7);x.fill()}})}));bg.position.set(0,3,-9);s.add(bg);
+const RR=12,lathe=(pts,m)=>{const o=new T.Mesh(new T.LatheGeometry(pts.map(a=>new T.Vector2(...a)),160),m);o.position.z=RR;s.add(o);return o};
+lathe([[RR-.02,-1.2],[RR,-.35],[RR-.05,-.22],[RR-.02,-.08],[RR+.12,0],[RR+.5,.0],[RR+.75,-.15]],new T.MeshStandardMaterial({color:'#5a3420',roughness:.28,side:2}));
+lathe([[RR-.10,-.42],[RR-.16,-.37],[RR-.10,-.32]],new T.MeshStandardMaterial({color:'#e2b850',roughness:.25,metalness:.6,side:2}));
+const snow=new T.Mesh(new T.CircleGeometry(RR-.01,96),new T.MeshStandardMaterial({color:'#c9d4ea',roughness:.95,envMapIntensity:.35}));snow.rotation.x=-Math.PI/2;snow.position.set(0,-.72,RR);s.add(snow);
+const rd=[],cl=[];for(let i=0;i<=40;i++){const t=i/40,x=Math.sin(t*2.1)*-4.6+.6,z=11-t*9.2,w=.95;rd.push([x,z,w])}
+const rg=new T.BufferGeometry(),P=[];for(let i=0;i<40;i++){const[a,b,w]=rd[i],[c,d]=rd[i+1];P.push(a-w,-.71,b,a+w,-.71,b,c-w,-.71,d,c-w,-.71,d,a+w,-.71,b,c+w,-.71,d)}rg.setAttribute('position',new T.Float32BufferAttribute(P,3));rg.computeVertexNormals();s.add(new T.Mesh(rg,new T.MeshStandardMaterial({color:'#8b93ad',roughness:.8})));
+const cb=new T.InstancedMesh(new T.BoxGeometry(.14,.12,.26),new T.MeshStandardMaterial({roughness:.3}),164),M=new T.Matrix4();let ci=0;for(let i=0;i<41;i++)for(const q of[-1,1]){const[x,z,w]=rd[i];M.makeTranslation(x+q*w,-.66,z);cb.setMatrixAt(ci,M);cb.setColorAt(ci++,new T.Color(i%2?'#d8404a':'#fff'))}cb.count=ci;s.add(cb);
+const cone=new T.ConeGeometry(.34,.95,20);cone.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(cone.attributes.position.count*4).fill(1),4));
+for(const[x,z,k]of[[-3.1,2.4,1],[-2.5,1.8,.8],[3.3,2.2,1.1],[2.5,3.2,.8],[4.1,3.2,1.2],[3.4,5.6,1],[-5.2,3.4,1.2],[1.4,1.6,.7]]){const o=new T.Mesh(cone,mk('tree'));o.scale.setScalar(k);o.position.set(x,-.72+.475*k,z);s.add(o)}
+const sp=[];for(let i=0;i<150;i++)sp.push((R()-.5)*14,R()*6-.6,R()*8);const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));s.add(new T.Points(sg,new T.PointsMaterial({color:'#fff',size:.05,transparent:true,opacity:.85,map:cv(32,32,x=>{const a=x.createRadialGradient(16,16,0,16,16,16);a.addColorStop(0,'#fff');a.addColorStop(1,'#fff0');x.fillStyle=a;x.fillRect(0,0,32,32)}),depthWrite:false})));
+if(CLOSE){cam.position.set(0,2.4,11);cam.lookAt(0,2.1,0)}else{cam.position.set(.2,.45,9.9);cam.lookAt(0,2.45,0)}
+r.info.autoReset=false;r.compile(s,cam);r.info.reset();r.render(s,cam);document.title='done';window.__info={calls:r.info.render.calls,tris:r.info.render.triangles};
+</script>

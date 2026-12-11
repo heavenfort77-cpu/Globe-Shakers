@@ -1,0 +1,86 @@
+<!DOCTYPE html><meta charset=utf-8><link rel=icon href='data:,'><style>html,body{margin:0;overflow:hidden;background:#221}canvas{display:block}</style>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const Q=new URLSearchParams(location.search),EYE=Q.get('eye')||'char01',FUZZ=+(Q.get('fuzz')??2),CLOSE=Q.get('close');
+// ---------------- CONFIG ----------------
+const CONFIG={
+// felt ramps: highlight, base, shadow, deep (prismatic-rancher)
+ramps:{felt_cream:['#FFF3E6','#F7E0CF','#DDBCAF','#8F5F72'],felt_lid:['#FBE3D2','#EFC9B6','#CF9F90','#8F5F72'],felt_lilac:['#CFABCC','#B481AF','#8A568B','#5E3463'],snow_felt:['#FFFFFF','#F0F4FC','#C3CFE8','#8C97BE'],trunk:['#A9704E','#7F4A34','#5A3030','#3A1F2A'],wool_cream:['#FFFFFF','#ECE4EE','#C2B4CA','#6E4A78'],wool_red:['#EB858C', '#D23A44', '#A40D26', '#580820'],felt_blush:['#FFD1CE', '#F2A9A4', '#C46E72', '#663840'],felt_deep:['#A9704E','#7F4A34','#5A3030','#3A1F2A'],wool_blue:['#9CCBFF','#5C9BEB','#3E6FBF','#2B3F78'],yarn_hair:['#D8935A','#A65F36','#743F2A','#45262A'],yarn_fray:['#F0B878','#C98148','#8F5233','#5A3030'],felt_nose:['#FFDCCB','#F4BFA8','#D89481','#8F5F72'],yarn_purple:['#B796E8','#8C63CF','#653FA6','#5E3463'],yarn_magenta:['#F48CCF','#DE4FAE','#AE2F84','#5E3463'],yarn_yellow:['#FFE58A','#F2C641','#C99A2A','#5E3463'],yarn_mint:['#A8EBB8','#5FCB86','#3C9A66','#5E3463'],yarn_blue:['#9CCBFF','#5C9BEB','#3E6FBF','#5E3463'],stitch:['#6E4173','#5E3463','#47264B','#2A1F2E'],lash:['#6E4234','#5A3030','#472632','#3A1F2A'],tree:['#7FCF9A','#4FA374','#2F7A58','#234F4A']},
+// direction the main light comes from (upper left front)
+key:[-.5,.72,.55],
+// fibre size, fuzz length
+fibre:2.0,knit:1.0,fuzz:.018};
+// ---------------- end CONFIG ----------------
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+const s=new T.Scene();s.background=new T.Color('#6b4020');const cam=new T.PerspectiveCamera(CLOSE?26:44,innerWidth/innerHeight,.1,60);
+s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.55;
+const TL=new T.TextureLoader(),tex=async(u,c)=>{const t=await TL.loadAsync(u);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(c)t.colorSpace=T.SRGBColorSpace;return t};
+const[felt,knit,eyeT]=await Promise.all([tex('out/felt.png'),tex('out/knit.png'),tex(EYE=='kid'?'out/eye_kid.png':'out/eye_char01.png',1)]);eyeT.flipY=true;
+const VS=`attribute vec4 color;uniform float off;varying vec3 vN,vW,vT,vM;varying float vA,vP;
+#include <morphtarget_pars_vertex>
+void main(){vA=color.r;vP=color.g;
+#include <beginnormal_vertex>
+#include <morphinstance_vertex>
+#include <morphnormal_vertex>
+#include <begin_vertex>
+#include <morphtarget_vertex>
+mat4 mm=modelMatrix;
+#ifdef USE_INSTANCING
+mm=modelMatrix*instanceMatrix;
+#endif
+vM=normal;vT=position;
+#ifdef KNIT_UV
+vM=vec3(0.,0.,1.);vT=vec3(uv,0.);
+#endif
+vN=normalize(mat3(mm)*objectNormal);vec4 w=mm*vec4(transformed,1.);w.xyz+=vN*off;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const FS=`uniform vec3 c0,c1,c2,c3,key;uniform sampler2D tx;uniform float sc,off,lay,bump;varying vec3 vN,vW,vT,vM;varying float vA,vP;uniform float press;
+float tri(vec3 p,vec3 b){return texture2D(tx,p.xy).r*b.z+texture2D(tx,p.zy).r*b.x+texture2D(tx,p.xz).r*b.y;}
+void main(){vec3 N=normalize(vN),b=pow(abs(normalize(vM)),vec3(5.));b/=b.x+b.y+b.z;vec3 p=vT*sc;float h=tri(p,b);
+if(lay>0.&&h<.40+lay*.26)discard;
+float e=.004;vec3 g=(vec3(tri(p+vec3(e,0,0),b),tri(p+vec3(0,e,0),b),tri(p+vec3(0,0,e),b))-h)/e;g-=N*dot(g,N);float pz=press*smoothstep(.2,1.,vP);vec3 n=normalize(N-g*bump*(1.-pz*.25));
+vec3 V=normalize(cameraPosition-vW);float d=dot(n,normalize(key))*.5+.5;float back=max(0.,dot(n,normalize(vec3(.8,.15,-.55))));
+float t=d*mix(.30,1.,smoothstep(.25,.95,vA))+(h-.46)*.32+lay*.05;
+vec3 c=mix(c3,c2,smoothstep(.06,.30,t));c=mix(c,c1,smoothstep(.34,.62,t));c=mix(c,c0,smoothstep(.70,.96,t));
+float rim=pow(1.-max(0.,dot(N,V)),3.);c=mix(c,c0,rim*.45*(.5+h));c+=vec3(1.,.52,.22)*back*(.12+rim*.35)*vA;
+c=mix(c,mix(c,c0,.55)+vec3(.05),pz*.3);gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+}`;
+const HANDS=new Set(['wool_blue','wool_cream']),PR={value:0},P0={value:0},pressU=n=>n=='wool_blue'?PR:P0;const key=new T.Vector3(...CONFIG.key),mk=(n,off=0,lay=0)=>{const H=HANDS.has(n);const a=CONFIG.ramps[n]||CONFIG.ramps.felt_cream,k=n.startsWith('wool');return new T.ShaderMaterial({vertexShader:(H?'#define KNIT_UV\n':'')+VS,fragmentShader:FS,uniforms:{c0:{value:new T.Color(a[0])},c1:{value:new T.Color(a[1])},c2:{value:new T.Color(a[2])},c3:{value:new T.Color(a[3])},key:{value:key},tx:{value:k?knit:felt},sc:{value:k?CONFIG.knit:CONFIG.fibre},off:{value:off},lay:{value:lay},bump:{value:k?.1:.068},press:pressU(n)}})};
+const GL=new GLTFLoader(),[g,tg,roomT]=await Promise.all([GL.loadAsync('out/kid.glb'),GL.loadAsync('out/tree.glb'),TL.loadAsync('out/room.png')]);roomT.colorSpace=T.SRGBColorSpace;
+// outside = everything beyond the glass that swings when the globe is shaken; hands stay on the glass
+const outside=new T.Group(),kid=new T.Group(),hold=new T.Group(),hands={l:new T.Group(),r:new T.Group()},part={},K=2*Math.min(1,Math.max(.5,innerWidth/innerHeight*1.12));
+kid.scale.setScalar(K);hold.scale.setScalar(K);s.add(outside,hold);outside.add(kid);hold.add(hands.l,hands.r);const grips=[];
+const fuzz=(o,n)=>{if(FUZZ&&!['lash','stitch'].includes(n))for(let i=1;i<=FUZZ;i++){const m=new T.Mesh(o.geometry,mk(n,CONFIG.fuzz*i,i/FUZZ));if(o.morphTargetInfluences){m.morphTargetInfluences=o.morphTargetInfluences}o.add(m)}};
+for(const o of[...g.scene.children]){if(!o.isMesh)continue;const n=o.material.name,h=o.name.startsWith('hand_');part[o.name]=o;(h?hands[o.name[5]]:kid).add(o);if(h)grips.push(o);
+ if(n=='eye'){eyeT.flipY=false;eyeT.needsUpdate=true;o.material=new T.MeshPhysicalMaterial({map:eyeT,vertexColors:true,roughness:.12,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.8})}
+ else{o.material=mk(n);fuzz(o,n)}}
+// pose: gx, gy = where the Kid looks (degrees); lid = how far the top lid shuts, low = cheeks lift (degrees); reach 0..1 = hands in; grip 0..1 = wrapped
+const D=Math.PI/180,pose=(q)=>{const{gx=0,gy=0,lid=0,low=0,reach=0,grip=1,roll=0,sx=0,sy=0}=q;
+ for(const k of['eye_l','eye_r']){part[k].rotation.set(gy*D,gx*D,0)}part.lids_up.rotation.x=part.lash.rotation.x=lid*D;part.lids_low.rotation.x=-low*D;
+ for(const k in hands){const h=hands[k],d=k=='l'?1:-1,u=1-reach;h.visible=reach>0;h.position.set(d*u*1.5,-u*1.9,-u*.5);h.rotation.z=-d*u*.5}
+ for(const o of grips)o.morphTargetInfluences[0]=1-grip;PR.value=grip*reach;
+ outside.rotation.z=-roll;outside.position.set(sx,sy,0);cam.rotation.z=rz+roll*.35;cam.position.x=.2-sx*.25;cam.position.y=.55-sy*.3};
+let rz=0;
+// ---------------- the globe and the room
+const key1=new T.DirectionalLight('#fff1dc',1.7);key1.position.set(...CONFIG.key).multiplyScalar(10);s.add(key1,new T.HemisphereLight('#ffe9d2','#8fa0c8',.7));
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
+let sd=5;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const LON=74*D,LAT=39*D,bp=[],bu=[],bi=[],NX=40,NY=20;for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const a=(i/NX*2-1)*LON,e=(j/NY*2-1)*LAT;bp.push(Math.sin(a)*Math.cos(e)*40,Math.sin(e)*40+.8,-Math.cos(a)*Math.cos(e)*40+10);bu.push(i/NX,j/NY);if(i<NX&&j<NY){const k=j*(NX+1)+i;bi.push(k,k+1,k+NX+1,k+1,k+NX+2,k+NX+1)}}
+const bgG=new T.BufferGeometry();bgG.setAttribute('position',new T.Float32BufferAttribute(bp,3));bgG.setAttribute('uv',new T.Float32BufferAttribute(bu,2));bgG.setIndex(bi);outside.add(new T.Mesh(bgG,new T.MeshBasicMaterial({map:roomT,side:2,fog:false})));
+const RR=5.6,lathe=(pts,m)=>{const o=new T.Mesh(new T.LatheGeometry(pts.map(a=>new T.Vector2(...a)),160),m);o.position.z=RR;s.add(o);return o};
+lathe([[RR-.02,-1.2],[RR,-.35],[RR-.05,-.22],[RR-.02,-.08],[RR+.12,0],[RR+.5,.0],[RR+.75,-.15]],new T.MeshStandardMaterial({color:'#5a3420',roughness:.28,side:2}));
+lathe([[RR-.10,-.42],[RR-.16,-.37],[RR-.10,-.32]],new T.MeshStandardMaterial({color:'#e2b850',roughness:.25,metalness:.6,side:2}));
+const snow=new T.Mesh(new T.CircleGeometry(RR-.01,96),new T.MeshStandardMaterial({color:'#c9d4ea',roughness:.95,envMapIntensity:.35}));snow.rotation.x=-Math.PI/2;snow.position.set(0,-.72,RR);s.add(snow);
+const rd=[],cl=[];for(let i=0;i<=40;i++){const t=i/40,x=Math.sin(t*2.1)*-4.6+.6,z=11-t*9.2,w=.95;rd.push([x,z,w])}
+const rg=new T.BufferGeometry(),P=[];for(let i=0;i<40;i++){const[a,b,w]=rd[i],[c,d]=rd[i+1];P.push(a-w,-.71,b,a+w,-.71,b,c-w,-.71,d,c-w,-.71,d,a+w,-.71,b,c+w,-.71,d)}rg.setAttribute('position',new T.Float32BufferAttribute(P,3));rg.computeVertexNormals();s.add(new T.Mesh(rg,new T.MeshStandardMaterial({color:'#8b93ad',roughness:.8})));
+const cb=new T.InstancedMesh(new T.BoxGeometry(.14,.12,.26),new T.MeshStandardMaterial({roughness:.3}),164),M=new T.Matrix4();let ci=0;for(let i=0;i<41;i++)for(const q of[-1,1]){const[x,z,w]=rd[i];M.makeTranslation(x+q*w,-.66,z);cb.setMatrixAt(ci,M);cb.setColorAt(ci++,new T.Color(i%2?'#d8404a':'#fff'))}cb.count=ci;s.add(cb);
+const spots=[[-3.1,2.6,1],[-2.45,1.9,.8],[3.1,2.4,1.1],[2.45,3.3,.8],[3.8,3.5,1.2],[3.2,5.8,1],[-3.9,3.6,1.25],[1.35,1.7,.7],[-3.3,2.1,.65]],Z=new T.Object3D();
+for(const o of tg.scene.children){const n=o.material.name,mk1=(q)=>{const im=new T.InstancedMesh(o.geometry,q,spots.length);spots.forEach(([x,z,k],i)=>{Z.position.set(x,-.73,z);Z.scale.setScalar(k*1.02);Z.rotation.y=i*1.7;Z.updateMatrix();im.setMatrixAt(i,Z.matrix)});s.add(im)};mk1(mk(n));for(let i=1;i<=FUZZ;i++)mk1(mk(n,.010*i,i/FUZZ))}
+// glass: two soft window-light streaks on the inside of the dome
+const streak=(a0,a1,e0,e1,al)=>{const P=[],C=[],I=[],n=20;for(let j=0;j<=n;j++)for(let i=0;i<=4;i++){const a=(a0+(a1-a0)*i/4)*D,e=(e0+(e1-e0)*j/n)*D,R=RR-.12;P.push(Math.sin(a)*Math.cos(e)*R,Math.sin(e)*R,RR-Math.cos(a)*Math.cos(e)*R);const v=Math.sin(Math.PI*i/4)*Math.sin(Math.PI*j/n)*al;C.push(v,v,v);if(i<4&&j<n){const k=j*5+i;I.push(k,k+1,k+5,k+1,k+6,k+5)}}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('color',new T.Float32BufferAttribute(C,3));q.setIndex(I);s.add(new T.Mesh(q,new T.MeshBasicMaterial({vertexColors:true,blending:T.AdditiveBlending,transparent:true,depthWrite:false,side:2,color:'#eaf2ff'})))};streak(-44,-37,16,50,.09);streak(-35,-33.5,22,46,.07);
+const sp=[];for(let i=0;i<150;i++)sp.push((R()-.5)*14,R()*6-.6,R()*8);const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));s.add(new T.Points(sg,new T.PointsMaterial({color:'#fff',size:.05,transparent:true,opacity:.85,map:cv(32,32,x=>{const a=x.createRadialGradient(16,16,0,16,16,16);a.addColorStop(0,'#fff');a.addColorStop(1,'#fff0');x.fillStyle=a;x.fillRect(0,0,32,32)}),depthWrite:false})));
+if(CLOSE){cam.position.set(0,2.4,11);cam.lookAt(0,2.1,0)}else{cam.position.set(.2,.55,10.4);cam.lookAt(0,2.35,0)}
+rz=cam.rotation.z;const START=JSON.parse(Q.get('pose')||'{}');pose(START);
+r.info.autoReset=false;r.compile(s,cam);r.info.reset();r.render(s,cam);document.title='done';window.__pose=q=>{pose(q);r.render(s,cam)};window.__info={calls:r.info.render.calls,tris:r.info.render.triangles};
+</script>
