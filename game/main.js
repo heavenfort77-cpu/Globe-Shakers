@@ -95,6 +95,16 @@ function propMat(name) {
     emissive: m.emissive || '#000000', emissiveIntensity: m.emissiveIntensity ?? 1, transparent: m.opacity !== undefined, opacity: m.opacity ?? 1, depthWrite: m.opacity === undefined })); }
   return propMats.get(name);
 }
+// clear glass with a bright edge: more opaque and lighter where the dome turns away from the camera (cheap Fresnel)
+function glassRim(m) {
+  const r = C.glassRim, col = new THREE.Color(r.colour);
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.rimCol = { value: col }; sh.uniforms.rimK = { value: new THREE.Vector3(r.strength, r.alpha, r.power) };
+    sh.fragmentShader = 'uniform vec3 rimCol;\nuniform vec3 rimK;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+      'float rimF = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), rimK.z);\noutgoingLight += rimCol * rimF * rimK.x;\ndiffuseColor.a = clamp(diffuseColor.a + rimF * rimK.y, 0.0, 1.0);\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => 'glassRim'; m.needsUpdate = true;
+}
 function propMeshes(gltfScene) { const out = []; gltfScene.traverse((o) => { if (o.isMesh) out.push(o); }); return out; }
 
 // ---------------- room ----------------
@@ -122,24 +132,18 @@ function makeItem(kind, i, def, g, home, grabY, r) {
 function slotShelf(i) { return new THREE.Vector3(((i % 4) - 1.5) * C.shelfGap, C.shelfY[i < 4 ? 0 : 1], C.shelfZ); }
 function slotRow(j) { return new THREE.Vector3((j - 3.5) * C.rowGap, 0, C.rowZ); }
 
-// inside props of one globe merged into one mesh with vertex colours (one draw call per globe)
-const propsMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+// inside props of one globe (game/tools/interiors.py, then tools/bake_ao.py): meshes "<id>__matte", "<id>__gloss", "<id>__glow"
+// carry their colour with the contact shadows baked in (vertex colours), so each finish is one draw and no lighting is added
+const propsMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: C.props.mats.inMatte.roughness });
+const glossMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: C.props.mats.inGloss.roughness });
 const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+const IN_MAT = { matte: propsMat, gloss: glossMat, glow: glowMat };
+const BAKED = !!(PI && PI.scene.getObjectByName(GLOBES[0].id + '__matte'));
 function globeInside(d) {
-  // modelled interior (game/tools/interiors.py): parts named "<globe id>__<material>", colour taken from each part's material
-  // parts named "<id>__glow_<material>" (windows, lamps, star) go in a second, unlit mesh: one more draw, no lighting cost
-  if (PI) {
-    const lit = [], glow = []; PI.scene.updateMatrixWorld(true);
-    PI.scene.traverse((o) => { if (!o.isMesh || !o.name.startsWith(d.id + '__')) return;
-      const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); geo.applyMatrix4(o.matrixWorld);
-      for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
-      const n = geo.attributes.position.count, ca = new Float32Array(n * 3); for (let k = 0; k < n; k++) o.material.color.toArray(ca, k * 3);
-      geo.setAttribute('color', new THREE.BufferAttribute(ca, 3)); (o.name.startsWith(d.id + '__glow_') ? glow : lit).push(geo); });
-    if (lit.length) {
-      const grp = new THREE.Group(), m1 = mergeGeometries(lit); for (const p of lit) p.dispose(); grp.add(new THREE.Mesh(m1, propsMat));
-      if (glow.length) { const m2 = mergeGeometries(glow); for (const p of glow) p.dispose(); grp.add(new THREE.Mesh(m2, glowMat)); }
-      return grp;
-    }
+  if (BAKED) {
+    const grp = new THREE.Group();
+    for (const fin of ['matte', 'gloss', 'glow']) { const o = PI.scene.getObjectByName(d.id + '__' + fin); if (o) grp.add(new THREE.Mesh(o.geometry, IN_MAT[fin])); }
+    return grp;
   }
   const parts = [], col = new THREE.Color(), M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), Sc = new THREE.Vector3();
   for (const [shape, c, x, y, z, sx, sy, sz] of d.props) {
@@ -188,8 +192,10 @@ if (PG) {
     const name = m.material.name, im = new THREE.InstancedMesh(m.geometry, propMat(name), GLOBES.length);
     if (name === 'festival') { im.material = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: C.props.mats.festival.roughness }); for (let i = 0; i < GLOBES.length; i++) im.setColorAt(i, new THREE.Color(GLOBES[i].base)); }
     // the floor inside each globe takes its festival's ground colour (snow, workshop boards, ice, night tiles...)
+    // the baked interiors carry each globe's own floor with its contact shadows: the shared snow part is then not drawn
+    if (name === 'snow' && BAKED) { im.dispose(); continue; }
     if (name === 'snow') { im.material = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: C.props.mats.snow.roughness }); for (let i = 0; i < GLOBES.length; i++) im.setColorAt(i, new THREE.Color(GLOBES[i].floor)); }
-    if (name === 'glass') im.renderOrder = 1;
+    if (name === 'glass') { im.renderOrder = 1; glassRim(im.material); }
     // instances move between the shelf and the table: one fixed bound over that whole area keeps culling on and correct
     im.boundingSphere = bound; im.matrixAutoUpdate = false; im.updateMatrix(); globeParts.push(im); scene.add(im);
   }

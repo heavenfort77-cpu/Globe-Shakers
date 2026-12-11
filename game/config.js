@@ -21,7 +21,10 @@ export const CONFIG = {
   // how far the dome centre sits above the base top (dome is cut by the base)
   domeLift: 0.17,
   // glass opacity (plain stand-in, not the final glass)
-  glassOpacity: 0.2,
+  glassOpacity: 0.12,
+  // glass edge (owner 2026-12-11 "do all 6"): the dome is clear in the middle and shows a bright rim at its edge
+  // rim colour, brightness added at the edge, extra opacity at the edge, and how tight the rim is (higher = thinner)
+  glassRim: { colour: '#FFFFFF', strength: 0.55, alpha: 0.45, power: 3.0 },
 
   // shelf plank heights (top = Winter Cup, bottom = World Festival Cup)
   shelfY: [0.98, 0.18],
@@ -151,8 +154,11 @@ export const CONFIG = {
       gold: { color: '#D9B26A', metalness: 0.8, roughness: 0.3 },
       // snow mound: felt snow ramp base
       snow: { color: '#F1F6FF', roughness: 0.85 },
+      // baked interiors (owner 2026-12-11 "do all 6"): matte = snow, felt, wood, grass, walls; gloss = painted toys, ice, candy
+      inMatte: { roughness: 0.85 },
+      inGloss: { roughness: 0.3 },
       // glass: plain transparent standard material (no transmission: frame rate first)
-      glass: { color: '#dff0ff', roughness: 0.05, metalness: 0.1, opacity: 0.2 },
+      glass: { color: '#dff0ff', roughness: 0.05, metalness: 0.1, opacity: 0.12 },
       // shelf wood and its darker back panel
       shelf_wood: { color: '#633C2A', roughness: 0.5 },
       shelf_back: { color: '#3A1F2A', roughness: 0.8 },

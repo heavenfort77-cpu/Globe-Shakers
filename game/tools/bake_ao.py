@@ -1,0 +1,125 @@
+# Bakes contact shadows (ambient occlusion) into each globe's interior and writes assets/interiors.json.
+# Usage (from game/, after tools/interiors.py): python3 -I tools/bake_ao.py
+# Per globe: a fine floor grid is added, Cycles bakes AO to vertex colours on every lit part (all parts block light),
+# colour = material colour x AO, then the parts are written as three meshes: <gid>__matte, <gid>__gloss, <gid>__glow.
+import bpy, json, math, time, base64, struct, sys
+import numpy as np
+
+# ---- CONFIG ----
+# how far (m) a surface looks for nearby geometry: the size of the contact shadow
+AO_DIST = 0.035
+# Cycles samples per vertex
+SAMPLES = 48
+# AO is applied as mix(1, ao, AO_STRENGTH) so the darkest corner keeps some colour
+AO_STRENGTH = 0.8
+# floor grid: ring spacing (m) and segments round the globe
+FLOOR_STEP, FLOOR_SEGS = 0.008, 64
+
+meta = json.load(open('/tmp/interiors_meta.json'))
+PAL, GLOSS, GLOW, FLOORS, BASE_H = meta['pal'], set(meta['gloss']), set(meta['glow']), meta['floors'], meta['base_h']
+def rgb(h): return [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+def lin(c): return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+PROF = [(0, 0.016), (0.1, 0.014), (0.18, 0.009), (0.224, 0.002)]
+def fz(r):
+    for (r0, z0), (r1, z1) in zip(PROF, PROF[1:]):
+        if r <= r1: return BASE_H + z0 + (z1 - z0) * (r - r0) / (r1 - r0)
+    return BASE_H + 0.002
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath='/tmp/interiors.glb')
+sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
+sc.render.bake.target = 'VERTEX_COLORS'
+if not sc.world: sc.world = bpy.data.worlds.new('w')
+sc.world.light_settings.distance = AO_DIST
+
+def floor_obj(gid):  # top surface only (the base hides the underside); Forma Z-up = Blender Z-up after import
+    verts, faces = [(0, 0, fz(0))], []
+    rings = int(0.224 / FLOOR_STEP)
+    for k in range(1, rings + 1):
+        r = 0.224 * k / rings
+        for s in range(FLOOR_SEGS):
+            a = 2 * math.pi * s / FLOOR_SEGS; verts.append((r * math.cos(a), r * math.sin(a), fz(r)))
+    for s in range(FLOOR_SEGS): faces.append((0, 1 + s, 1 + (s + 1) % FLOOR_SEGS))
+    for k in range(1, rings):
+        b0, b1 = 1 + (k - 1) * FLOOR_SEGS, 1 + k * FLOOR_SEGS
+        for s in range(FLOOR_SEGS):
+            t = (s + 1) % FLOOR_SEGS; faces.append((b0 + s, b1 + s, b1 + t, b0 + t))
+    e0 = len(verts); b1 = 1 + (rings - 1) * FLOOR_SEGS  # a short skirt down to the base so no gap shows at the rim
+    for s in range(FLOOR_SEGS):
+        a = 2 * math.pi * s / FLOOR_SEGS; verts.append((0.224 * math.cos(a), 0.224 * math.sin(a), BASE_H - 0.004))
+    for s in range(FLOOR_SEGS):
+        t = (s + 1) % FLOOR_SEGS; faces.append((b1 + s, e0 + s, e0 + t, b1 + t))
+    me = bpy.data.meshes.new(f'{gid}__floor'); me.from_pydata(verts, [], faces); me.update()
+    ob = bpy.data.objects.new(f'{gid}__floor_{gid}', me); sc.collection.objects.link(ob)
+    ob['mat'] = 'floor_' + gid; return ob
+
+objs = [o for o in sc.objects if o.type == 'MESH']
+for o in objs:
+    o['mat'] = o.material_slots[0].material.name.split('.')[0] if o.material_slots and o.material_slots[0].material else o.name.split('__')[1].replace('glow_', '')
+for gid in FLOORS: objs.append(floor_obj(gid))
+# bake material on every object (needed by the bake; AO ignores its colour)
+bm = bpy.data.materials.new('bake'); bm.use_nodes = True
+for o in objs:
+    o.data.materials.clear(); o.data.materials.append(bm)
+    bpy.context.view_layer.objects.active = o; o.select_set(False)
+    ca = o.data.color_attributes.new('ao', 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = ca
+
+out, report, t0 = {}, {}, time.time()
+for gid in FLOORS:
+    mine = [o for o in objs if o.name.split('__')[0] == gid]
+    for o in objs: o.hide_render = o not in mine; o.select_set(False)
+    lit = [o for o in mine if o['mat'] not in GLOW]
+    for o in lit: o.select_set(True)
+    bpy.context.view_layer.objects.active = lit[0]
+    bpy.ops.object.bake(type='AO')
+    groups = {'matte': [], 'gloss': [], 'glow': []}
+    for o in mine:
+        me = o.data; me.calc_loop_triangles(); n = len(me.vertices); m = o['mat']
+        co = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+        co = (np.array(o.matrix_world, np.float32)[:3, :3] @ co.T).T + np.array(o.matrix_world.translation, np.float32)
+        ao = np.ones(n, np.float32)
+        if m not in GLOW:
+            a = np.empty(n * 4, np.float32); me.color_attributes['ao'].data.foreach_get('color', a); ao = 1 - AO_STRENGTH * (1 - a.reshape(-1, 4)[:, 0])
+        lt = len(me.loop_triangles); tl = np.empty(lt * 3, np.int32); me.loop_triangles.foreach_get('loops', tl)
+        lv = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', lv)
+        nr = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3)
+        nr = (np.array(o.matrix_world, np.float32)[:3, :3] @ nr.T).T; nr /= np.linalg.norm(nr, axis=1, keepdims=True) + 1e-9
+        # one output vertex per (vertex, rounded normal): keeps hard edges, shares smooth ones
+        key = np.concatenate([lv[:, None].astype(np.float64), np.round(nr * 1000)], 1)
+        uk, inv = np.unique(key[tl], axis=0, return_inverse=True)
+        first = np.zeros(len(uk), np.int64); first[inv.ravel()] = tl
+        vi = lv[first]
+        # shadow applied to the sRGB colour, then converted to linear (multiplying linear colour reads too weak on screen)
+        srgb = np.clip(np.array(rgb(PAL[m]), np.float32)[None, :] * ao[vi, None], 0, 1)
+        col = np.where(srgb <= 0.04045, srgb / 12.92, ((srgb + 0.055) / 1.055) ** 2.4)
+        groups['glow' if m in GLOW else 'gloss' if m in GLOSS else 'matte'].append((co[vi], nr[first], col, inv.ravel().astype(np.uint32)))
+        report.setdefault(gid, {})
+    for fin, parts in groups.items():
+        if not parts: continue
+        P, N, Cc, I, off = [], [], [], [], 0
+        for p, nn, c, ii in parts: P.append(p); N.append(nn); Cc.append(c); I.append(ii + off); off += len(p)
+        out[f'{gid}__{fin}'] = (np.concatenate(P), np.concatenate(N), np.concatenate(Cc), np.concatenate(I))
+    fl = [o for o in mine if o['mat'].startswith('floor_')][0]
+    a = np.empty(len(fl.data.vertices) * 4, np.float32); fl.data.color_attributes['ao'].data.foreach_get('color', a)
+    report[gid] = {'tris': int(sum(len(v[3]) // 3 for k, v in out.items() if k.startswith(gid + '__'))), 'floor_ao_min': round(float(a[0::4].min()), 3), 'floor_ao_mean': round(float(a[0::4].mean()), 3)}
+
+# ---- write glTF JSON with an embedded buffer (Z-up metres -> Y-up: x, z, -y) ----
+buf, views, accs, meshes, nodes = bytearray(), [], [], [], []
+def add(arr, target, comp, typ, norm=False, mm=False):
+    while len(buf) % 4: buf.append(0)
+    views.append({'buffer': 0, 'byteOffset': len(buf), 'byteLength': arr.nbytes, **({'target': target} if target else {})}); buf.extend(arr.tobytes())
+    a = {'bufferView': len(views) - 1, 'componentType': comp, 'count': len(arr), 'type': typ}
+    if norm: a['normalized'] = True
+    if mm: a['min'] = arr.min(0).tolist(); a['max'] = arr.max(0).tolist()
+    accs.append(a); return len(accs) - 1
+for name, (p, n, c, i) in out.items():
+    p = np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1).astype(np.float32); n = np.stack([n[:, 0], n[:, 2], -n[:, 1]], 1).astype(np.float32)
+    c8 = np.concatenate([np.round(c * 255), np.full((len(c), 1), 255)], 1).astype(np.uint8)
+    ia = add(p, 34962, 5126, 'VEC3', mm=True); na = add(n, 34962, 5126, 'VEC3'); ca = add(c8, 34962, 5121, 'VEC4', norm=True)
+    ii = add(i.astype(np.uint16 if len(p) < 65536 else np.uint32), 34963, 5123 if len(p) < 65536 else 5125, 'SCALAR')
+    meshes.append({'name': name, 'primitives': [{'attributes': {'POSITION': ia, 'NORMAL': na, 'COLOR_0': ca}, 'indices': ii}]})
+    nodes.append({'name': name, 'mesh': len(meshes) - 1})
+j = {'asset': {'version': '2.0', 'generator': 'globe-shakers bake_ao.py'}, 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes,
+     'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(buf), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(bytes(buf)).decode()}]}
+open('assets/interiors.json', 'w').write(json.dumps(j, separators=(',', ':')))
+print(json.dumps({'s': round(time.time() - t0, 1), 'meshes': len(meshes), 'tris': sum(v['tris'] for v in report.values()), 'bytes': len(json.dumps(j)), 'globes': report}))
