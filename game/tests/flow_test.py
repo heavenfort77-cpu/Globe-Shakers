@@ -76,7 +76,21 @@ with sync_playwright() as p:
     page.keyboard.press('Escape'); wait_idle(page, 'track')
     check('Enter grabs, Esc goes back', page.evaluate('window.__game.picks.globe') == -1)
 
-    # 4 pointer path: tap a globe twice (focus, then grab)
+    # 4 shelf switch: one shelf in view; the cup button and a swipe each switch shelves; then tap a globe twice (focus, then grab)
+    def on_screen(pg, idx):
+        return pg.evaluate("(ix) => ix.every(i => { const s = window.__game.screenOf('globe', i); return s.x > 0 && s.x < innerWidth && s.y > 0 && s.y < innerHeight && s.z > -1 && s.z < 1; })", idx)
+    def spread(pg, a, b):
+        return (pg.evaluate(f"window.__game.screenOf('globe', {b}).x") - pg.evaluate(f"window.__game.screenOf('globe', {a}).x")) / pg.evaluate('innerWidth')
+    page.evaluate('window.__game.again()'); wait_idle(page, 'track')
+    page.wait_for_function('window.__game.camRow < 0.01')
+    top = on_screen(page, [0, 1, 2, 3]) and spread(page, 0, 3) >= 0.6
+    page.click('#cup'); page.wait_for_function('window.__game.camRow > 0.99')
+    check('one shelf of four fills the width; cup button shows the other shelf', top and on_screen(page, [4, 5, 6, 7]) and spread(page, 4, 7) >= 0.6 and page.evaluate('window.__game.focus') == 4, f'spread {spread(page, 4, 7):.2f}')
+    page.mouse.move(640, 300); page.mouse.down(); page.mouse.move(640, 420, steps=4); page.mouse.up()
+    page.wait_for_function('window.__game.camRow < 0.01')
+    page.mouse.move(640, 420); page.mouse.down(); page.mouse.move(640, 300, steps=4); page.mouse.up()
+    page.wait_for_function('window.__game.camRow > 0.99')
+    check('swipe down shows the top shelf, swipe up the bottom one', page.evaluate('window.__game.focus') == 4)
     pos = page.evaluate("window.__game.screenOf('globe', 6)")
     page.mouse.click(pos['x'], pos['y']); page.mouse.click(pos['x'], pos['y'])
     wait_idle(page, 'driver')
@@ -102,11 +116,11 @@ with sync_playwright() as p:
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(URL + '?speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
         pg.wait_for_function('window.__game.info().calls > 0')
-        inside = pg.evaluate("[0,1,2,3,4,5,6,7].every(i => { const s = window.__game.screenOf('globe', i); return s.x > 0 && s.x < innerWidth && s.y > 0 && s.y < innerHeight; })")
+        pg.wait_for_function('window.__game.camRow < 0.01'); inside = on_screen(pg, [0, 1, 2, 3]) and spread(pg, 0, 3) >= 0.6
         pos = pg.evaluate("window.__game.screenOf('globe', 0)")
         pg.touchscreen.tap(pos['x'], pos['y']); pg.touchscreen.tap(pos['x'], pos['y'])
         pg.wait_for_function("window.__game.stage === 'driver' && !window.__game.busy", timeout=60000)
-        check(f'{nm}: all globes on screen, tap grabs, no errors', inside and not errs, '; '.join(errs)[:200])
+        check(f'{nm}: top shelf of four on screen, tap grabs, no errors', inside and not errs, '; '.join(errs)[:200])
         shots.append(pg.screenshot())
         pg.close()
     # 7 the mitten file blocked: retry, then the plain stand-in; the game still plays, no error card
