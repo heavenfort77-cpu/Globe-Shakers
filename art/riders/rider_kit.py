@@ -187,7 +187,9 @@ class Poser:
                     if h[0] is not None and (q - h[0]).dot(h[1]) < 0: worst = max(worst, (q - h[0]).length)
         return round(worst, 4)
 
-def finish(rider, bones, stand, budget, out_dir, ao=(20, 0.22, 0.95)):
+def finish(rider, bones, stand, budget, out_dir, ao=(20, 0.22, 0.95), hide=None):
+    """hide = {clip: [bone, ...]}: those bones scale to 0.001 in that clip (props shown in one pose only)"""
+    hide = hide or {}
     tris, per_mat, bad = 0, {}, []
     for n, (o, b) in PARTS.items():
         bm = bmesh.new(); bm.from_mesh(o.data)
@@ -240,9 +242,12 @@ def finish(rider, bones, stand, budget, out_dir, ao=(20, 0.22, 0.95)):
         act = bpy.data.actions.new(clip); rig.animation_data.action = act
         for pb in rig.pose.bones:
             pb.location, pb.rotation_quaternion = POSE[pb.name] if clip == 'stand' else ((0, 0, 0), (1, 0, 0, 0))
-            for f in (0, 1): pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
+            pb.scale = (0.001,) * 3 if pb.name in hide.get(clip, []) else (1, 1, 1)
+            for f in (0, 1):
+                pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
+                if hide: pb.keyframe_insert('scale', frame=f)
         tr = rig.animation_data.nla_tracks.new(); tr.name = clip; tr.strips.new(clip, 0, act); rig.animation_data.action = None
-    for pb in rig.pose.bones: pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0)
+    for pb in rig.pose.bones: pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0); pb.scale = (1, 1, 1)
     bpy.ops.object.mode_set(mode='OBJECT')
     out = os.path.join(out_dir, rider + '.glb')
     bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True, export_vertex_color='ACTIVE', export_all_vertex_colors=True,

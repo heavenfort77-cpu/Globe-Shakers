@@ -1,0 +1,61 @@
+{
+ "stand": {
+  "com": [
+   -0.0071,
+   -0.0713,
+   0.5112
+  ],
+  "support_x": [
+   -0.1663,
+   0.1522
+  ],
+  "support_y": [
+   -0.1321,
+   -0.0105
+  ],
+  "balanced": true,
+  "soles_on_floor": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "knee_ahead_of_ankle": {
+   "l": 0.0119,
+   "r": 0.0119
+  },
+  "dial_faces_eyes": 1.0,
+  "dial_to_eyes_m": 0.224,
+  "belly_hand_sink": 0.0004,
+  "watch_into_body": 0.0,
+  "hand_short_of_target": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "pass": true
+ },
+ "meshes": 14,
+ "triangles": 7776,
+ "budget": 8000,
+ "parts": 72,
+ "bones": 16,
+ "materials": {
+  "felt_time_trouser": 716,
+  "felt_time_shirt": 1028,
+  "felt_time_boot": 820,
+  "felt_time_vest": 584,
+  "bead_amber": 192,
+  "metal_brass": 404,
+  "felt_time_skin": 848,
+  "yarn_time_white": 1064,
+  "felt_time_hat": 744,
+  "bead": 328,
+  "felt_time_cheek": 160,
+  "felt_time_dial": 320,
+  "felt_time_rim": 424,
+  "bead_navy": 144
+ },
+ "not_closed": [],
+ "bbox_z": [
+  -0.20328569412231445,
+  1.0743446350097656
+ ]
+}

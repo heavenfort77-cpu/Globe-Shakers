@@ -52,3 +52,15 @@ Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **s
 - Posture: lean in 4 deg, head nod 6, legs straight and close inside the robe, both hands raised forward and apart at chest height, elbows down and out.
 - Checks: 6,834 triangles; parts closed; 4 meshes; 14 bones; stand pass (balanced, soles on floor, hem 3.4 cm above the floor, hands above shoulder height minus 12 cm, arms clear of the body).
 - Rounds in the batch: two leg cones read as trousers -> flat inner sides; strand-only beard read as tentacles -> beard mass with strands below; two side curls read as eyebrows -> one forelock; arms straight forward read as zombie arms, then forearms upright read as "hands up" -> hands forward, wide, chest height.
+
+## Jack Frost: APPROVED by the owner 2026-12-12 ("approved").
+
+## Father Time (batch 30, 2026-12-12, sample, waiting for the owner)
+- Reference: owner's pick, needle-felted Father Time doll (licence not stated), without the dandelion (owner). Colours and features only.
+- Owner's choices 2026-12-12: bead eyes with bushy white brows; posture "checking his pocket watch"; seated, the watch hangs at his belt.
+- Measured (500 x 1340 crop; beard raw #F3E4D8, no white balance needed): hat #94776F, waistcoat #958274, shirt #FBE5CE, trousers #908C80, boots #523E37, watch rim #979EA8, skin #EAB999.
+- Features: soft taupe hat with a rolled brim and a curled tip; bead eyes, bushy white brows, long nose bulb, rosy cheeks, moustache, short grooved white beard to the chest; white hair at the back; cream shirt with three amber buttons, open mauve waistcoat, brown belt with brass buckle, brass watch chain and two brass keys; grey trousers; pointed brown boots with turned-down cuffs and brass gear charms; felt hands with thumbs.
+- Watch: two copies on two prop bones (prop_belt on the body, prop_hand on the left forearm); `rider_kit.finish(hide=...)` keys their scale so the belt watch shows seated and the hand watch standing. Dial is a shallow dome with 4 ticks and two hands; blue-grey rim, crown and bow.
+- Posture: stoop 5 deg, head nods 22 deg to the watch, soft knees 4, feet apart 4, toes out 10; left hand holds the watch at chest height with the dial turned to his eyes (12 o'clock up); right hand rests on his belly.
+- Checks: 7,776 triangles; parts closed; 14 meshes (more materials than the others: watch dial, rim, brass, amber, navy); 16 bones (14 shared + 2 prop); stand pass (balanced, soles on floor, dial faces eyes 1.0 at 22 cm, belly hand sink 0.4 mm, watch clear of the body).
+- Rounds: 9,016 triangles at first (trimmed boots, hat, watch rims, brass); the raised watch hid half his face (lowered to chest height, head nods more).
