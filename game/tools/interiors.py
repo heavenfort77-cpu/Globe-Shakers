@@ -10,7 +10,8 @@ BASE_H, FLOOR_R = 0.14, 0.222
 
 # ---------------- palette: colour per material name (from the Felt study ramps and the approved reference) ----------------
 PAL = {
-    'pine': '#4FA374', 'pine_dark': '#2F7A58', 'snow': '#FFFFFF', 'trunk': '#7F4A34',
+    'pine': '#6BAE7E', 'pine_dark': '#2F7A58', 'snow': '#F1F6FF',  # pine and snow measured from the reference (2026-12-11)
+    'trunk': '#7F4A34',
     'wall_cream': '#F7E0CF', 'roof_red': '#A40D26', 'glow': '#FFC878', 'door': '#5A3030',
     'train_red': '#D23A44', 'train_black': '#2A2A36', 'gold': '#D9B26A',
     'wood': '#A9704E', 'belt': '#3A3A48', 'gift_red': '#D23A44', 'gift_green': '#3F9A5A', 'gift_blue': '#5C9BEB', 'ribbon': '#F2D36B',
@@ -72,10 +73,12 @@ def rot2(x, y, rz, lx, ly):
     a = math.radians(rz); return x + lx * math.cos(a) - ly * math.sin(a), y + lx * math.sin(a) + ly * math.cos(a)
 def boxr(m, sx, sy, sz, x, y, rz, lx, ly, lift): X, Y = rot2(x, y, rz, lx, ly); return box(m, sx, sy, sz, X, Y, lift, rz)
 def icicle(x, y, z): return ('snow', f'revolve({P([(0, 0), (0.0035, 0), (0, 0.014)])}, segs=5) | rot(180,0,0) | move({x:.4f},{y:.4f},{z:.4f})')
-def pine2(x, y, s=1.0):  # four tiers, each with a snow skirt on its top, like the reference
-    out = [cyl('trunk', 0.008 * s, 0.022 * s, x, y)]
-    for r, z in ((0.04, 0.016), (0.033, 0.04), (0.026, 0.062), (0.018, 0.082)):
-        out += [cone('pine', r * s, 0.034 * s, x, y, z * s), cone('snow', r * s * 0.62, 0.016 * s, x, y, (z + 0.019) * s)]
+def pine2(x, y, s=1.0):  # the reference pine: each tier green underneath with thick white snow lying on its top, a snowy tip
+    out = [cyl('trunk', 0.008 * s, 0.022 * s, x, y, 0, 8)]
+    for r, z in ((0.042, 0.016), (0.035, 0.04), (0.028, 0.062), (0.02, 0.082)):
+        out += [cone('pine', r * s, 0.03 * s, x, y, z * s, 12),
+                ('snow', f'revolve({P([(0, 0), (r * s * 0.96, 0), (r * s * 0.99, 0.004 * s), (r * s * 0.55, 0.014 * s), (0, 0.021 * s)])}, segs=12) | move({x:.4f},{y:.4f},{floor_z(x, y) + (z + 0.006) * s:.4f})')]
+    out.append(cone('snow', 0.007 * s, 0.016 * s, x, y, 0.105 * s, 8))
     return out
 def house2(x, y, w, d, h, rz, wall='wall_cream'):
     out = [box(wall, w, d, h, x, y, 0, rz), boxr('timber', w + 0.004, d + 0.004, 0.008, x, y, rz, 0, 0, 0),
@@ -198,7 +201,8 @@ for gid, parts in G.items():
     for m, e in parts: by.setdefault(m, []).append(e)
     for m, es in by.items():
         r, g, b = (int(PAL[m][i:i + 2], 16) / 255 for i in (1, 3, 5))
-        lines.append(f'{gid}__{"glow_" if m in GLOW else ""}{m} = {es[0]}' + ''.join(f' | add({e})' for e in es[1:]) + f' | mat("{m}", color=({r:.3f},{g:.3f},{b:.3f}))')
+        # smooth shading by angle (owner 2026-12-11: match the reference's soft, rounded look); hard edges above 50 degrees stay sharp
+        lines.append(f'{gid}__{"glow_" if m in GLOW else ""}{m} = {es[0]}' + ''.join(f' | add({e})' for e in es[1:]) + f' | smooth(angle=50) | mat("{m}", color=({r:.3f},{g:.3f},{b:.3f}))')
 src = '\n'.join(lines) + '\n'
 os.makedirs('art_src', exist_ok=True); open('art_src/interiors.forma', 'w').write(src)
 r = subprocess.run([FORMA, 'eval', '--scene', '--no-strict', '--json', '--out', '/tmp/interiors.glb', '--render', 'art_src/interiors_preview.png', '--size', '768', 'art_src/interiors.forma'], capture_output=True, text=True)

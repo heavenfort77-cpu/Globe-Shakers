@@ -92,7 +92,7 @@ export const CONFIG = {
   flakeSize: 0.018,
   // snow drifts as soft particles (owner 2026-12-11): puffs per drift at size 1, puff size, drift radius and height at size 1,
   // and the top and bottom whites (puffs low in a drift take the bluer white, so each heap reads as a mound)
-  drift: { puffs: 70, size: 0.024, radius: 0.027, height: 0.02, tint: ['#FFFFFF', '#D6E2F6'] },
+  drift: { puffs: 70, size: 0.024, radius: 0.027, height: 0.02, tint: ['#FFFFFF', '#DCE6F8'] },
 
   // caption time on screen in seconds
   captionTime: 2.4,
@@ -103,12 +103,27 @@ export const CONFIG = {
   weightAccel: { Heavy: -1, Medium: 0, Light: 1 },
 
   // light: hemisphere sky, ground, strength; key light colour, strength, direction
-  hemi: ['#fff4e6', '#5a3a2a', 1.3],
-  key: ['#ffe2c0', 2.2, [-1.2, 2.4, 2.0]],
+  hemi: ['#fff4e6', '#5a3a2a', 1.55],
+  key: ['#ffe2c0', 2.5, [-1.2, 2.4, 2.0]],
   // room colours: wall, shelf wood, table
   room: { wall: '#6b4020', shelf: '#a9704e', table: '#7f4a34', fog: '#4a2c18' },
   // focus ring colour
   ring: '#fff3a0',
+
+  // glowing lights like the reference's blurred room (owner 2026-12-11, look A on every device): soft additive sprites
+  glow: {
+    // sprites on the wall behind the shelf: how many, size range (scene units), where they may sit, colours (warm bokeh, a few cool)
+    wallCount: 60, wallSize: 0.22, wallArea: [[-3.2, 0.15], [3.2, 2.6]], seed: 7,
+    colours: ['#FFD08A', '#F2C14E', '#FF9A6A', '#FFE6B8', '#FFB070', '#A6C8FF', '#FF8FA6'],
+    // how bright the wall sprites are (0..1)
+    wallStrength: 0.55,
+    // halo round each garland bulb: size and strength; bulb positions [x, y] (z is in front of the shelf crown)
+    haloSize: 0.22, haloStrength: 0.8, haloZ: -0.12,
+    bulbs: [[-1.087, 1.46], [0, 1.46], [1.087, 1.46], [-1.63, 1.62], [-0.543, 1.62], [0.543, 1.62], [1.63, 1.62]],
+  },
+  // desktop look B (owner 2026-12-11): the wall and its glows rendered small, blurred, and redrawn only when the camera moves;
+  // phones keep look A (no blur). scale = blur layer size as a share of the screen; passes = blur rounds; spread = blur step in texels
+  dof: { desktop: true, scale: 0.25, passes: 2, spread: 1.6 },
 
   // modelled props (game/tools/props.py, Forma). Colours measured from the approved reference GIF (2026-12-11, 256-colour, so rounded)
   props: {
@@ -124,7 +139,7 @@ export const CONFIG = {
       // gold line: the reference highlight is #FCE9B9; this is its lit base
       gold: { color: '#D9B26A', metalness: 0.8, roughness: 0.3 },
       // snow mound: felt snow ramp base
-      snow: { color: '#F0F4FC', roughness: 0.9 },
+      snow: { color: '#F1F6FF', roughness: 0.85 },
       // glass: plain transparent standard material (no transmission: frame rate first)
       glass: { color: '#dff0ff', roughness: 0.05, metalness: 0.1, opacity: 0.2 },
       // shelf wood and its darker back panel
@@ -148,7 +163,7 @@ export const CONFIG = {
 // The eight snow globes (GDD section 7, owner 2026-12-11). base = base colour, floor = snow floor colour,
 // flake = what swirls in a shake, props = plain stand-in landmark: [shape, colour, x, y, z, sx, sy, sz]
 export const GLOBES = [
-  { id: 'village', name: 'Christmas village', cup: 'Winter Cup', driver: 'santa', base: '#b8323c', floor: '#f0f4fc', flake: '#ffffff',
+  { id: 'village', name: 'Christmas village', cup: 'Winter Cup', driver: 'santa', base: '#b8323c', floor: '#f1f6ff', flake: '#ffffff',
     // snow drifts [x, z, size] on the globe floor (soft particles)
     drifts: [[0.03, 0.07, 1.0], [-0.13, 0.13, 1.2], [0.13, 0.13, 0.9], [-0.06, 0.1, 0.7], [0.16, -0.0, 0.8], [-0.16, -0.02, 0.9]],
     props: [['cone', '#4fa374', -0.08, 0.1, -0.02, 0.07, 0.16, 0.07], ['box', '#d8935a', 0.08, 0.05, 0.03, 0.1, 0.08, 0.08], ['cone', '#a40d26', 0.08, 0.12, 0.03, 0.08, 0.06, 0.07]] },

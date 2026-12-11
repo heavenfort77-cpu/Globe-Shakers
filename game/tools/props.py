@@ -52,11 +52,11 @@ for k in range(n_sw):
         if 0 < i < 22 and i != 11: (cream if i % 2 else amber).append((x, gy, z - 0.012))
     bulbs += [(x0 + seg / 2, gy, top - sag - 0.03)]
 bulbs += [(-W / 2 + k * seg, gy, top - 0.03) for k in range(n_sw + 1)]
-shelf += f'beads_cream = {bead(0.02)} | add({bead(0.02)}, at={pts(cream[1:])}) | move({cream[0][0]:.4f},{cream[0][1]:.4f},{cream[0][2]:.4f}) | mat("bead_cream", color=(0.92,0.78,0.65))\n'.replace(
+shelf += f'beads_cream = {bead(0.02)} | add({bead(0.02)}, at={pts(cream[1:])}) | move({cream[0][0]:.4f},{cream[0][1]:.4f},{cream[0][2]:.4f}) | smooth(angle=60) | mat("bead_cream", color=(0.92,0.78,0.65))\n'.replace(
     f'at={pts(cream[1:])}) | move({cream[0][0]:.4f},{cream[0][1]:.4f},{cream[0][2]:.4f})', f'at={pts([(p[0]-cream[0][0], p[1]-cream[0][1], p[2]-cream[0][2]) for p in cream[1:]])}) | move({cream[0][0]:.4f},{cream[0][1]:.4f},{cream[0][2]:.4f})')
-shelf += f'beads_amber = {bead(0.02)} | add({bead(0.02)}, at={pts([(p[0]-amber[0][0], p[1]-amber[0][1], p[2]-amber[0][2]) for p in amber[1:]])}) | move({amber[0][0]:.4f},{amber[0][1]:.4f},{amber[0][2]:.4f}) | mat("bead_amber", color=(0.85,0.61,0.42))\n'
+shelf += f'beads_amber = {bead(0.02)} | add({bead(0.02)}, at={pts([(p[0]-amber[0][0], p[1]-amber[0][1], p[2]-amber[0][2]) for p in amber[1:]])}) | move({amber[0][0]:.4f},{amber[0][1]:.4f},{amber[0][2]:.4f}) | smooth(angle=60) | mat("bead_amber", color=(0.85,0.61,0.42))\n'
 # no rope: 1,604 triangles and a draw call for a string nobody sees at play size (frame rate first, owner 2026-12-11)
-shelf += f'bulbs = {bead(0.028, 10)} | add({bead(0.028, 10)}, at={pts([(p[0]-bulbs[0][0], p[1]-bulbs[0][1], p[2]-bulbs[0][2]) for p in bulbs[1:]])}) | move({bulbs[0][0]:.4f},{bulbs[0][1]:.4f},{bulbs[0][2]:.4f}) | mat("bulb", color=(1,0.85,0.6), emissive=(1,0.75,0.45))\n'
+shelf += f'bulbs = {bead(0.028, 10)} | add({bead(0.028, 10)}, at={pts([(p[0]-bulbs[0][0], p[1]-bulbs[0][1], p[2]-bulbs[0][2]) for p in bulbs[1:]])}) | move({bulbs[0][0]:.4f},{bulbs[0][1]:.4f},{bulbs[0][2]:.4f}) | smooth(angle=60) | mat("bulb", color=(1,0.85,0.6), emissive=(1,0.75,0.45))\n'
 
 # ---------------- wall ----------------
 wall = f'''units("m")

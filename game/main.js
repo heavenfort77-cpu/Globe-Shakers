@@ -38,6 +38,8 @@ const renderer = new THREE.WebGLRenderer({ antialias: tier !== 'low', powerPrefe
 renderer.setPixelRatio(Math.min(devicePixelRatio, tier === 'low' ? 1 : C.maxPixelRatio));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+// counts cover every render call of a frame (the blurred background is a separate call on desktop)
+renderer.info.autoReset = false;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(C.room.fog);
@@ -48,7 +50,8 @@ scene.add(new THREE.HemisphereLight(C.hemi[0], C.hemi[1], C.hemi[2]));
 const keyLight = new THREE.DirectionalLight(C.key[0], C.key[1]);
 keyLight.position.fromArray(C.key[2]);
 scene.add(keyLight);
-for (const l of scene.children) { l.matrixAutoUpdate = false; l.updateMatrix(); }
+// lights light both layers: the sharp scene (0) and the blurred background (1)
+for (const l of scene.children) { l.matrixAutoUpdate = false; l.updateMatrix(); l.layers.enableAll(); }
 
 // ---------------- shared geometry and materials (built once) ----------------
 const mats = new Map();
@@ -97,13 +100,15 @@ function propMeshes(gltfScene) { const out = []; gltfScene.traverse((o) => { if 
 // ---------------- room ----------------
 const room = new THREE.Group();
 const plankW = C.shelfGap * 4 + 0.3;
-if (PS) { for (const m of propMeshes(PS.scene)) { m.material = propMat(m.material.name); m.position.z += C.shelfZ; room.add(m); } }
+// open-backed shelf (owner's reference: warm blurred lights behind sharp toys), so the wall and its glows show between the globes
+if (PS) { for (const m of propMeshes(PS.scene)) { if (m.material.name === 'shelf_back') continue; m.material = propMat(m.material.name); m.position.z += C.shelfZ; room.add(m); } }
 else {
   for (const y of C.shelfY) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(plankW, 0.05, 0.5); p.position.set(0, y - 0.025, C.shelfZ); room.add(p); }
   for (const s of [-1, 1]) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(0.06, C.shelfY[0] + 0.8, 0.5); p.position.set(s * plankW / 2, (C.shelfY[0] + 0.8) / 2, C.shelfZ); room.add(p); }
 }
 const table = new THREE.Mesh(GEO.box, mat(C.room.table)); table.scale.set(4.2, 0.08, 2.6); table.position.set(0, -0.04, 0.55); room.add(table);
-if (PW) { for (const m of propMeshes(PW.scene)) { m.material = propMat(m.material.name); m.position.z += C.props.wallZ; room.add(m); } }
+// the wall and its glows are the background: layer 1, blurred on desktop (look B), drawn as normal on phones (look A)
+if (PW) { for (const m of propMeshes(PW.scene)) { m.material = propMat(m.material.name); m.position.z += C.props.wallZ; m.layers.set(1); room.add(m); } }
 else { const wall = new THREE.Mesh(GEO.box, mat(C.room.wall)); wall.scale.set(8, 4, 0.05); wall.position.set(0, 1.5, C.shelfZ - 0.3); room.add(wall); }
 freeze(room); scene.add(room);
 
@@ -228,6 +233,68 @@ flakeGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), C.globeR * 1.6);
 const flakeMat = new THREE.PointsMaterial({ color: '#ffffff', size: C.flakeSize, map: PUFF, transparent: true, alphaTest: 0.02, sizeAttenuation: true, depthWrite: false });
 const flakes = new THREE.Points(flakeGeo, flakeMat); flakes.matrixAutoUpdate = false; scene.add(flakes);
 let flakeGlobe = -1;
+
+// ---------------- glowing lights (look A, every device) ----------------
+function glowPoints(list, size, strength, layer) {
+  const pos = [], col = [], c = new THREE.Color();
+  for (const [x, y, z, hex] of list) { pos.push(x, y, z); c.set(hex).multiplyScalar(strength); col.push(c.r, c.g, c.b); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.PointsMaterial({ size, map: PUFF, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+  const p = new THREE.Points(g, m); p.matrixAutoUpdate = false; p.updateMatrix(); p.layers.set(layer); scene.add(p); return p;
+}
+{
+  let seed = C.glow.seed; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const [[x0, y0], [x1, y1]] = C.glow.wallArea, wall = [];
+  // just in front of the wall and behind the shelf's back panel, so they show only where the wall itself shows
+  for (let k = 0; k < C.glow.wallCount; k++) wall.push([x0 + (x1 - x0) * rnd(), y0 + (y1 - y0) * rnd(), C.props.wallZ + 0.006, C.glow.colours[k % C.glow.colours.length]]);
+  glowPoints(wall, C.glow.wallSize, C.glow.wallStrength, 1);
+  glowPoints(C.glow.bulbs.map(([x, y]) => [x, y, C.shelfZ - C.glow.haloZ, '#FFD08A']), C.glow.haloSize, C.glow.haloStrength, 0);
+}
+
+// ---------------- desktop look B: blurred background layer, redrawn only when the camera moves ----------------
+const DOF = { on: false, dirty: true, rtA: null, rtB: null, last: new Float32Array(16), fog: new THREE.Color(C.room.fog),
+  scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad: null, blur: null, copy: null };
+{
+  const vs = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  DOF.blur = new THREE.ShaderMaterial({ uniforms: { tex: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: vs, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv; void main() { vec4 c = texture2D(tex, vUv) * 0.227027;'
+      + ' c += (texture2D(tex, vUv + dir * 1.384615) + texture2D(tex, vUv - dir * 1.384615)) * 0.316216;'
+      + ' c += (texture2D(tex, vUv + dir * 3.230769) + texture2D(tex, vUv - dir * 3.230769)) * 0.070270; gl_FragColor = c; }' });
+  DOF.copy = new THREE.ShaderMaterial({ uniforms: { tex: { value: null } }, vertexShader: vs, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D tex; varying vec2 vUv; void main() { gl_FragColor = texture2D(tex, vUv);\n#include <colorspace_fragment>\n}' });
+  DOF.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), DOF.copy); DOF.quad.frustumCulled = false; DOF.scene.add(DOF.quad);
+}
+function desktopLike() { return matchMedia('(pointer: fine)').matches && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent); }
+function dofSetup() {
+  DOF.on = C.dof.desktop && tier === 'medium' && desktopLike();
+  if (!DOF.on) { dofOff(); return; }
+  const v = renderer.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(2, Math.floor(v.x * C.dof.scale)), h = Math.max(2, Math.floor(v.y * C.dof.scale));
+  DOF.rtA = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true }); DOF.rtB = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false });
+  scene.background = null; DOF.dirty = true;
+}
+function dofOff() { DOF.on = false; camera.layers.enableAll(); scene.background = DOF.fog; if (DOF.rtA) { DOF.rtA.dispose(); DOF.rtB.dispose(); DOF.rtA = DOF.rtB = null; } }
+// FRAME-START
+function camMoved() {
+  const e = camera.matrixWorld.elements; let moved = false;
+  for (let i = 0; i < 16; i++) if (DOF.last[i] !== e[i]) { DOF.last[i] = e[i]; moved = true; }
+  return moved;
+}
+function blurPass(src, dst, dx, dy) {
+  DOF.blur.uniforms.tex.value = src.texture; DOF.blur.uniforms.dir.value.set(dx * C.dof.spread / src.width, dy * C.dof.spread / src.height);
+  DOF.quad.material = DOF.blur; renderer.setRenderTarget(dst); renderer.render(DOF.scene, DOF.cam);
+}
+function renderScene() {
+  if (!DOF.on) { renderer.render(scene, camera); return; }
+  if (camMoved()) DOF.dirty = true;
+  if (DOF.dirty) {
+    camera.layers.set(1); renderer.setRenderTarget(DOF.rtA); renderer.setClearColor(DOF.fog, 1); renderer.clear(); renderer.render(scene, camera);
+    for (let k = 0; k < C.dof.passes; k++) { blurPass(DOF.rtA, DOF.rtB, 1, 0); blurPass(DOF.rtB, DOF.rtA, 0, 1); }
+    renderer.setRenderTarget(null); camera.layers.set(0); DOF.dirty = false;
+  }
+  DOF.copy.uniforms.tex.value = DOF.rtA.texture; DOF.quad.material = DOF.copy; renderer.render(DOF.scene, DOF.cam);
+  renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, camera); renderer.autoClear = true;
+}
+// FRAME-END
 
 // ---------------- the Kid's mitten (approved asset: the hand_* nodes of art/kid/out/kid.glb, copied unchanged by tools/mittens_subset.py) ----------------
 // The mitten is modelled wrapped round a 2.8 glass whose centre is (0,0,2.8), the Kid on the -z side.
@@ -386,6 +453,7 @@ function fit() {
   // view distance and fog grow with the camera's pull-back so nothing is cut off on upright phones
   const k = Math.max(S.fitK, S.fitT, 1); camera.far = 8 * k; scene.fog.near = 3.2 * k; scene.fog.far = 7.5 * k; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  if (DOF.on) { const v = renderer.getDrawingBufferSize(V.ndc); const w = Math.max(2, Math.floor(v.x * C.dof.scale)), h = Math.max(2, Math.floor(v.y * C.dof.scale)); DOF.rtA.setSize(w, h); DOF.rtB.setSize(w, h); DOF.dirty = true; }
 }
 addEventListener('resize', fit);
 
@@ -471,9 +539,9 @@ function frame(now) {
     S.t += dt;
     if (S.capT > 0) { S.capT -= dt; if (S.capT <= 0) setShow(ui.cap, false); }
     updateAct(dt); updateCamera(dt); updateFocus(dt);
-    renderer.render(scene, camera);
+    renderer.info.reset(); renderScene();
     // auto step-down if frames stay slow (never in tests: tier locked)
-    if (!TIER_LOCKED && tier === 'medium') { S.slowFrames = raw * 1000 > C.stepDownMs ? S.slowFrames + 1 : 0; if (S.slowFrames > C.stepDownFrames) { tier = 'low'; renderer.setPixelRatio(1); } }
+    if (!TIER_LOCKED && tier === 'medium') { S.slowFrames = raw * 1000 > C.stepDownMs ? S.slowFrames + 1 : 0; if (S.slowFrames > C.stepDownFrames) { tier = 'low'; renderer.setPixelRatio(1); dofOff(); } }
   } catch (err) { errors.push(String(err && err.message)); showError(); S.paused = true; }
 }
 // FRAME-END
@@ -513,8 +581,9 @@ for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = true; ha
 // warm-up must reach every piece: drawn from the table view (driver and vehicle rows, mitten held over the globe spot) and from the shelf view,
 // so nothing uploads on first use mid-play (perf dry run 2026-12-11: geometries 31 -> 36 during play before this)
 fit(); S.cam = 1; updateCamera(0); handPivot.position.copy(spot.globe).y += yc; handPivot.scale.setScalar(C.globeR / 2.8); handPivot.updateMatrix();
-renderer.compile(scene, camera); renderer.render(scene, camera);
+camera.layers.enableAll(); renderer.compile(scene, camera); renderer.render(scene, camera);
 S.cam = 0; updateCamera(0); renderer.compile(scene, camera); renderer.render(scene, camera);
+dofSetup(); DOF.dirty = true; renderer.info.reset(); renderScene();
 const warmInfo = { geometries: renderer.info.memory.geometries, programs: renderer.info.programs ? renderer.info.programs.length : 0 };
 for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = false; handPivot.visible = false;
 updateHud(); ui.load.style.display = 'none';
@@ -523,7 +592,7 @@ requestAnimationFrame(frame);
 // small read-only test hooks (listed in README)
 window.__game = {
   get stage() { return S.stage; }, get busy() { return !!act.kind; }, get focus() { return S.focus; }, get picks() { return { ...S.picks }; },
-  get errors() { return errors.slice(); }, get tier() { return tier; }, get camRow() { return S.rowB; }, get warm() { return { ...warmInfo }; },
+  get errors() { return errors.slice(); }, get tier() { return tier; }, get camRow() { return S.rowB; }, get warm() { return { ...warmInfo }; }, get dof() { return DOF.on; },
   dbg: Q.has('debug') ? { handPivot, setGrip, leftHand, globes, drivers, vehicles, place, camera, scene, renderer } : null,
   info() { const r = renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures, programs: r.programs ? r.programs.length : 0 }; },
   select(i) { if (!act.kind) { S.focus = i; updateHud(); } grabFocused(); }, back: goBack, again,
