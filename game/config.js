@@ -24,13 +24,24 @@ export const CONFIG = {
   glassOpacity: 0.2,
 
   // shelf plank heights (top = Winter Cup, bottom = World Festival Cup)
-  shelfY: [0.86, 0.18],
+  shelfY: [0.98, 0.18],
   // x spacing between globes on a shelf
   shelfGap: 0.74,
   // depth of the shelf unit (globes stand at this z)
   shelfZ: -0.42,
-  // table spot where the chosen globe is set down
-  globeSpot: [0, 0, 0.12],
+  // the Kid picks this many globes before driver and vehicle (owner 2026-12-11)
+  cupSize: 3,
+  // a picked globe is pulled this far toward the front of its shelf
+  pickForward: 0.1,
+  // where the picked globes are set down on the table, in race order; the first is where the kart goes in
+  tableSpots: [[-0.62, 0, 0.12], [0, 0, 0.12], [0.62, 0, 0.12]],
+  // the mitten works faster when it carries the three picked globes to the table (time multiplier)
+  toTableRate: 1.7,
+  // placeholder track floating above each globe (until the real tracks exist): size, height above the dome, tilt toward
+  // the camera (radians), colour when not picked and when picked
+  trackPh: { w: 0.24, d: 0.14, band: 0.022, lift: 0.035, tilt: 0.95, colour: '#9FB4D8', picked: '#F2C14E' },
+  // the race-order number badge beside each picked globe's track: size, sideways offset, height above the dome
+  badge: { size: 0.07, dx: -0.165, lift: 0.075 },
   // row of drivers or vehicles on the table (z), spacing in x
   rowZ: 0.62,
   rowGap: 0.29,
@@ -40,7 +51,7 @@ export const CONFIG = {
   vehicleSpot: [0.12, 0, 1.02],
 
   // camera on one shelf at a time, so four globes show in detail (owner, 2026-12-11): [position, look-at] per shelf
-  camRows: [[[0, 1.42, 1.86], [0, 1.15, -0.42]], [[0, 0.74, 1.86], [0, 0.47, -0.42]]],
+  camRows: [[[0, 1.56, 1.86], [0, 1.29, -0.42]], [[0, 0.76, 1.86], [0, 0.49, -0.42]]],
   // how fast the camera moves between shelves (share of the gap closed per second)
   rowSpeed: 6,
   // a vertical swipe longer than this (px) switches shelf; shorter is a tap
@@ -119,7 +130,7 @@ export const CONFIG = {
     wallStrength: 0.55,
     // halo round each garland bulb: size and strength; bulb positions [x, y] (z is in front of the shelf crown)
     haloSize: 0.22, haloStrength: 0.8, haloZ: -0.12,
-    bulbs: [[-1.087, 1.46], [0, 1.46], [1.087, 1.46], [-1.63, 1.62], [-0.543, 1.62], [0.543, 1.62], [1.63, 1.62]],
+    bulbs: [[-1.087, 1.6], [0, 1.6], [1.087, 1.6], [-1.63, 1.76], [-0.543, 1.76], [0.543, 1.76], [1.63, 1.76]],
   },
   // desktop look B (owner 2026-12-11): the wall and its glows rendered small, blurred, and redrawn only when the camera moves;
   // phones keep look A (no blur). scale = blur layer size as a share of the screen; passes = blur rounds; spread = blur step in texels
@@ -209,7 +220,11 @@ export const VEHICLES = [
 
 // Every string the player sees. Placeholder captions, proposals until Haiku writes the real lines (claude/TONE.md).
 export const TEXT = {
-  stageTrack: 'Kid picks a globe',
+  stageTrack: 'Kid picks 3 globes',
+  pickBtn: 'Pick',
+  putBack: 'Put back',
+  go: 'Race these 3',
+  raceN: 'Race ',
   cupUp: '▲ ',
   cupDown: '▼ ',
   hintSwipe: 'Swipe up or down for the other cup',

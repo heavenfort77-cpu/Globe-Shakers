@@ -11,8 +11,8 @@ os.makedirs(SRC, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 
 # ---------------- sizes (must agree with config.js) ----------------
 GR, BASE_H, LIFT = 0.28, 0.14, 0.17          # globe radius, base height, dome centre above the base top
-SHELF_W, SHELF_D, SHELF_H = 3.26, 0.5, 1.66  # shelf unit width, depth, height (stands on the table, y = 0)
-SHELF_Y = (0.86, 0.18)                       # top of each shelf board (globes stand here)
+SHELF_W, SHELF_D, SHELF_H = 3.26, 0.5, 1.8   # shelf unit width, depth, height (stands on the table, y = 0)
+SHELF_Y = (0.98, 0.18)                       # top of each shelf board; 0.8 apart so a track fits above each globe (owner 2026-12-11)
 BOARD = 0.05                                 # board thickness
 
 def pts(p): return '[' + ','.join('(' + ','.join(f'{v:.4f}' for v in q) + ')' for q in p) + ']'
