@@ -72,9 +72,12 @@ export const CONFIG = {
   single: true,
   // visible width and height (scene units) round the focused globe: globe plus its track above, room for the HUD below
   singleViewW: 0.72,
-  singleViewH: 1.2,
-  // raise the aim above the globe's centre (scene units), so the track loop clears the top and the bar clears the base
-  singleLift: 0.05,
+  singleViewH: 1.15,
+  // move the aim up (+) or down (-) from the globe's centre (scene units): down lifts the globe clear of the bottom bar
+  singleLift: -0.08,
+  // globe alone (owner 2026-12-11: "Globe alone, no shelf"): no shelf, garland or bulb halos; while choosing only the
+  // focused globe shows on the warm backdrop (plus the one sliding away and the picked ones on the table)
+  alone: true,
   // how fast the camera slides to the next globe (share of the gap closed per second)
   panSpeed: 7,
   // narrowest visible width the table camera keeps, for upright phones
@@ -253,7 +256,7 @@ export const TEXT = {
   stageVehicle: 'Pick your ride',
   stageDone: 'Into the globe!',
   hintDesktop: 'Arrows to choose, Enter to grab, Esc to go back',
-  hintTouch: 'Tap to choose, tap again to grab',
+  hintTouch: 'Tap the globe to grab it',
   back: 'Back',
   grabBtn: 'Grab',
   again: 'Pick again',

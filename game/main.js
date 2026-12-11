@@ -71,9 +71,11 @@ function freeze(o) { o.traverse((c) => { c.matrixAutoUpdate = false; c.updateMat
 const globeParts = [];
 // globes with their own base (baked into their interior, game/tools/interiors.py OWN_BASE) hide the shared base, band and trim
 const ownBase = [], ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
+// globe alone: globeOn[i] false hides globe i (its group and its instanced shell parts); see syncShown()
+const globeOn = [];
 function place(o) {
   o.updateMatrix(); const gi = o.userData.gi;
-  if (gi !== undefined) for (let k = 0; k < globeParts.length; k++) { const p = globeParts[k]; p.setMatrixAt(gi, p.userData.shellBase && ownBase[gi] ? ZERO_M : o.matrix); p.instanceMatrix.needsUpdate = true; }
+  if (gi !== undefined) for (let k = 0; k < globeParts.length; k++) { const p = globeParts[k]; p.setMatrixAt(gi, (p.userData.shellBase && ownBase[gi]) || globeOn[gi] === false ? ZERO_M : o.matrix); p.instanceMatrix.needsUpdate = true; }
 }
 
 // ---------------- assets: glTF JSON files, loaded before anything is built ----------------
@@ -113,7 +115,7 @@ function propMeshes(gltfScene) { const out = []; gltfScene.traverse((o) => { if 
 const room = new THREE.Group();
 const plankW = C.shelfGap * 4 + 0.3;
 // open-backed shelf (owner's reference: warm blurred lights behind sharp toys), so the wall and its glows show between the globes
-if (PS) { for (const m of propMeshes(PS.scene)) { if (m.material.name === 'shelf_back') continue; m.material = propMat(m.material.name); m.position.z += C.shelfZ; room.add(m); } }
+if (PS && !C.alone) { for (const m of propMeshes(PS.scene)) { if (m.material.name === 'shelf_back') continue; m.material = propMat(m.material.name); m.position.z += C.shelfZ; room.add(m); } }
 else {
   for (const y of C.shelfY) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(plankW, 0.05, 0.5); p.position.set(0, y - 0.025, C.shelfZ); room.add(p); }
   for (const s of [-1, 1]) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(0.06, C.shelfY[0] + 0.8, 0.5); p.position.set(s * plankW / 2, (C.shelfY[0] + 0.8) / 2, C.shelfZ); room.add(p); }
@@ -288,7 +290,7 @@ function glowPoints(list, size, strength, layer) {
   // just in front of the wall and behind the shelf's back panel, so they show only where the wall itself shows
   for (let k = 0; k < C.glow.wallCount; k++) wall.push([x0 + (x1 - x0) * rnd(), y0 + (y1 - y0) * rnd(), C.props.wallZ + 0.006, C.glow.colours[k % C.glow.colours.length]]);
   glowPoints(wall, C.glow.wallSize, C.glow.wallStrength, 1);
-  glowPoints(C.glow.bulbs.map(([x, y]) => [x, y, C.shelfZ - C.glow.haloZ, '#FFD08A']), C.glow.haloSize, C.glow.haloStrength, 0);
+  if (!C.alone) glowPoints(C.glow.bulbs.map(([x, y]) => [x, y, C.shelfZ - C.glow.haloZ, '#FFD08A']), C.glow.haloSize, C.glow.haloStrength, 0);
 }
 
 // ---------------- desktop look B: blurred background layer, redrawn only when the camera moves ----------------
@@ -496,14 +498,24 @@ function again() {
   if (act.kind) return;
   const d = drivers[S.picks.driver]; if (d && d.g.parent !== scene) scene.add(d.g);
   for (const L of [globes, drivers, vehicles]) for (const it of L) { it.g.position.copy(it.home); it.restY = it.home.y; it.g.scale.setScalar(1); it.scale = 1; place(it.g); }
-  for (const it of globes) it.g.visible = true; for (const it of drivers) it.g.visible = false; for (const it of vehicles) it.g.visible = false;
+  for (const it of globes) it.g.visible = true; globeOn.length = 0; leaving = -1; lastFocus = 0; for (const it of drivers) it.g.visible = false; for (const it of vehicles) it.g.visible = false;
   S.picks.globe = S.picks.driver = S.picks.vehicle = -1; S.slots.fill(-1); S.order.length = 0; syncCup(); S.stage = 'track'; S.focus = 0; S.cam = 0; S.push = 0; act.popT = -1; act.popItem = null;
   handPivot.visible = false; setGrip(0); setShow(ui.done, false); setShow(ui.cap, false); updateHud();
 }
 
 // ---------------- HUD (written only when it changes) ----------------
 function bar(n) { return Math.max(0, Math.min(5, n)) * 20; }
+// globe alone (owner 2026-12-11): while choosing only the focused globe shows, plus the one the camera is sliding away from,
+// the one the mitten holds and the picked ones on the table; called on every HUD change and when a slide ends
+let leaving = -1, lastFocus = 0;
+function setShown(it, on) { if (globeOn[it.i] === on) return; globeOn[it.i] = on; it.g.visible = on; place(it.g); }
+function syncShown() {
+  if (!C.alone) return;
+  if (S.stage === 'track' && S.focus !== lastFocus) { leaving = lastFocus; lastFocus = S.focus; }
+  for (const it of globes) setShown(it, S.cup.indexOf(it.i) >= 0 || (act.kind && act.item === it) || (S.stage === 'track' && (it.i === S.focus || it.i === leaving)));
+}
 function updateHud() {
+  syncShown();
   const st = S.stage, L = list(), it = L ? L[S.focus] : null;
   setText(ui.stage, st === 'track' ? TEXT.stageTrack + ' (' + S.cup.length + '/' + C.cupSize + ')' : st === 'driver' ? TEXT.stageDriver : st === 'vehicle' ? TEXT.stageVehicle : TEXT.stageDone);
   const picked = st === 'track' && it && S.cup.indexOf(it.i) >= 0, full = S.cup.length >= C.cupSize;
@@ -591,7 +603,8 @@ function updateCamera(dt) {
   S.rowB += (target - S.rowB) * Math.min(1, dt * C.rowSpeed);
   CAM.sp.lerpVectors(CAM.r0p, CAM.r1p, S.rowB); CAM.sl.lerpVectors(CAM.r0l, CAM.r1l, S.rowB);
   // one globe at a time: slide sideways to the focused globe's place on the shelf
-  if (C.single) { S.panX += (HOME_X[gi] - S.panX) * Math.min(1, dt * C.panSpeed); CAM.sp.x += S.panX; CAM.sl.x += S.panX; CAM.sp.y += C.singleLift; CAM.sl.y += C.singleLift; }
+  if (C.single) { S.panX += (HOME_X[gi] - S.panX) * Math.min(1, dt * C.panSpeed); CAM.sp.x += S.panX; CAM.sl.x += S.panX; CAM.sp.y += C.singleLift; CAM.sl.y += C.singleLift;
+    if (leaving >= 0 && Math.abs(HOME_X[gi] - S.panX) < 0.01 && Math.abs(target - S.rowB) < 0.01) { leaving = -1; syncShown(); } }
   V.p.lerpVectors(CAM.sp, CAM.tp, ease(S.cam)); V.l.lerpVectors(CAM.sl, CAM.tl, ease(S.cam));
   V.a.subVectors(V.p, V.l).multiplyScalar(S.fitK + (S.fitT - S.fitK) * ease(S.cam)); V.p.copy(V.l).add(V.a);
   if (S.push > 0) { const u = ease(S.push); V.p.lerp(CAM.gp, u); V.l.lerp(CAM.gl, u); }
@@ -683,7 +696,7 @@ dofSetup(); DOF.dirty = true; renderer.info.reset(); renderScene();
 for (const b of badges) b.visible = false;
 const warmInfo = { geometries: renderer.info.memory.geometries, programs: renderer.info.programs ? renderer.info.programs.length : 0 };
 for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = false; handPivot.visible = false;
-updateHud(); ui.load.style.display = 'none';
+globeOn.length = 0; updateHud(); ui.load.style.display = 'none';
 requestAnimationFrame(frame);
 
 // small read-only test hooks (listed in README)
@@ -696,6 +709,7 @@ window.__game = {
   select(i) { if (!act.kind) { S.focus = i; updateHud(); } grabFocused(); }, back: goBack, again, go: goCup, chip(k) { if (S.slots[k] >= 0) unpick(S.slots[k]); },
   // focused globe's height on screen as a share of the screen height (projected bounding sphere)
   spanOf(i) { const s = globes[i].sphere, a = s.center.clone().project(camera).y, b = s.center.clone().addScaledVector(camera.up, s.radius).project(camera).y; return Math.abs(b - a); },
+  shownGlobes() { const o = []; for (const it of globes) if (it.g.visible) o.push(it.i); return o; },
   screenOf(kind, i) { const L = kind === 'globe' ? globes : kind === 'driver' ? drivers : vehicles, v = L[i].sphere.center.clone().project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, z: v.z }; },
   ready: true,
 };
