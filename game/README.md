@@ -1,6 +1,6 @@
 # Globe Shakers GP: game (plain-shape stage)
 
-Select scene, GDD section 13 step 1: the Kid's mitten takes a snow globe off the shelf, the player picks a driver and a vehicle, the mitten drops the kart into the globe. Plain shapes; the mitten is the approved Kid asset (`assets/kid.glb`, copied unchanged from `art/kid/out/kid.glb`), shown in its approved base colours.
+Select scene, GDD section 13 step 1: the Kid's mitten takes a snow globe off the shelf, the player picks a driver and a vehicle, the mitten drops the kart into the globe. Plain shapes; the mitten is the approved Kid asset (`assets/mittens.json`: the six hand nodes of `art/kid/out/kid.glb`, copied byte for byte by `tools/mittens_subset.py`), shown in its approved base colours.
 
 ## Run
 Serve this folder (any static server), open `index.html`. Query options: `?speed=8` (test speed), `?tier=medium|low` (locks the tier), `?debug` (exposes scene objects to tests).

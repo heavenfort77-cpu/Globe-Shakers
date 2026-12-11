@@ -134,7 +134,7 @@ const flakeMat = new THREE.PointsMaterial({ color: '#ffffff', size: 0.014, sizeA
 const flakes = new THREE.Points(flakeGeo, flakeMat); flakes.matrixAutoUpdate = false; scene.add(flakes);
 let flakeGlobe = -1;
 
-// ---------------- the Kid's mitten (approved asset, art/kid/out/kid.glb; not changed) ----------------
+// ---------------- the Kid's mitten (approved asset: the hand_* nodes of art/kid/out/kid.glb, copied unchanged by tools/mittens_subset.py) ----------------
 // The mitten is modelled wrapped round a 2.8 glass whose centre is (0,0,2.8), the Kid on the -z side.
 // handInner shifts that centre to the pivot; the pivot turns it to face the camera (the Kid is the camera here).
 const handPivot = new THREE.Group(), handInner = new THREE.Group(), grips = [], leftHand = [];
@@ -382,7 +382,7 @@ ui.grab.addEventListener('click', () => { unlock(); grabFocused(); });
 ui.again.addEventListener('click', () => again());
 
 // ---------------- load, warm up under the card, start ----------------
-const gltf = await new GLTFLoader().loadAsync('assets/kid.glb');
+const gltf = await new GLTFLoader().loadAsync('assets/mittens.json');
 // approved colours from the Felt study (base tone of each ramp); the GLB's vertex colours are shading data for the felt shader
 const HAND_COL = { wool_blue: '#5C9BEB', wool_cream: '#ECE4EE', felt_lilac: '#B481AF' };
 for (const o of [...gltf.scene.children]) if (o.isMesh && o.name.startsWith('hand_')) {
