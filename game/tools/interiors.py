@@ -146,7 +146,7 @@ G['village'] = (xmas_tree(0.0, 0.07)
     + stall(-0.095, -0.065, 12) + snowman(0.085, -0.075) + lamp(-0.04, -0.01) + lamp(0.045, 0.005)
     + train(0.0, -0.15, 0)
     + fence(65, 115, 0.2, 6) + pine2(-0.17, -0.06, 0.8) + pine2(-0.18, 0.04, 0.95) + pine2(0.175, -0.04, 0.85) + pine2(0.17, 0.06, 0.75) + pine2(-0.13, 0.13, 0.7) + pine2(0.14, 0.13, 0.8)
-    + drift(0.03, -0.07, 1.0) + drift(-0.13, -0.13, 1.2) + drift(0.13, -0.13, 0.9) + drift(-0.06, -0.1, 0.7))
+    )  # snow drifts are soft particles in the game now (owner 2026-12-11: the ball drifts looked like grey rocks): config.js GLOBES[0].drifts
 # 2 Toy workshop: the workshop with a red roof and chimney, a conveyor belt carrying gifts, gift piles at the rim
 G['workshop'] = (house(0, 0.06, 0.12, 0.08, 0.07, 0, wall='wood', snow=True) + [box('door', 0.02, 0.03, 0.05, 0.04, 0.09, 0.07)]
     + [box('belt', 0.2, 0.035, 0.012, 0, -0.06, 0.006)] + [cyl('train_black', 0.007, 0.006, x, -0.06, 0, 6) for x in (-0.09, -0.03, 0.03, 0.09)]

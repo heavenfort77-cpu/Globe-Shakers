@@ -88,6 +88,11 @@ export const CONFIG = {
   flakes: 56,
   // flake fall speed
   flakeFall: 0.06,
+  // falling flake size (scene units; soft round puffs)
+  flakeSize: 0.018,
+  // snow drifts as soft particles (owner 2026-12-11): puffs per drift at size 1, puff size, drift radius and height at size 1,
+  // and the top and bottom whites (puffs low in a drift take the bluer white, so each heap reads as a mound)
+  drift: { puffs: 70, size: 0.024, radius: 0.027, height: 0.02, tint: ['#FFFFFF', '#D6E2F6'] },
 
   // caption time on screen in seconds
   captionTime: 2.4,
@@ -144,6 +149,8 @@ export const CONFIG = {
 // flake = what swirls in a shake, props = plain stand-in landmark: [shape, colour, x, y, z, sx, sy, sz]
 export const GLOBES = [
   { id: 'village', name: 'Christmas village', cup: 'Winter Cup', driver: 'santa', base: '#b8323c', floor: '#f0f4fc', flake: '#ffffff',
+    // snow drifts [x, z, size] on the globe floor (soft particles)
+    drifts: [[0.03, 0.07, 1.0], [-0.13, 0.13, 1.2], [0.13, 0.13, 0.9], [-0.06, 0.1, 0.7], [0.16, -0.0, 0.8], [-0.16, -0.02, 0.9]],
     props: [['cone', '#4fa374', -0.08, 0.1, -0.02, 0.07, 0.16, 0.07], ['box', '#d8935a', 0.08, 0.05, 0.03, 0.1, 0.08, 0.08], ['cone', '#a40d26', 0.08, 0.12, 0.03, 0.08, 0.06, 0.07]] },
   { id: 'workshop', name: 'Toy workshop', cup: 'Winter Cup', driver: 'elf', base: '#2f7a58', floor: '#e8d2b0', flake: '#f2c14e',
     props: [['box', '#a9704e', 0, 0.06, -0.04, 0.2, 0.1, 0.12], ['box', '#3a3a48', 0, 0.015, 0.08, 0.22, 0.03, 0.05], ['box', '#d23a44', -0.05, 0.04, 0.08, 0.04, 0.04, 0.04]] },

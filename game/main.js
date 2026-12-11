@@ -150,6 +150,31 @@ const globes = GLOBES.map((d, i) => {
   if (!PG) { const base = new THREE.Mesh(GEO.base, mat(d.base)); base.position.y = C.baseH / 2; g.add(base); const dome = new THREE.Mesh(GEO.dome, glass); dome.position.y = yc; g.add(dome); }
   return makeItem('globe', i, d, g, slotShelf(i), yc, C.globeR + 0.02);
 });
+// one soft round puff texture, drawn once, shared by falling flakes and snow drifts
+function softDot() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 32, 32); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const PUFF = softDot();
+// snow drifts: soft particles heaped into low mounds on the globe floor (seeded, so every load looks the same)
+const driftMat = new THREE.PointsMaterial({ size: C.drift.size, map: PUFF, vertexColors: true, transparent: true, alphaTest: 0.02, depthWrite: false, sizeAttenuation: true });
+function floorY(r) { const pr = [[0, 0.016], [0.1, 0.014], [0.18, 0.009], [0.224, 0.002]]; for (let k = 1; k < pr.length; k++) if (r <= pr[k][0]) return C.baseH + pr[k - 1][1] + (pr[k][1] - pr[k - 1][1]) * (r - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0]); return C.baseH + 0.002; }
+for (const it of globes) {
+  const dr = it.def.drifts; if (!dr) continue;
+  let seed = 1234 + it.i * 97; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const pos = [], col = [], c0 = new THREE.Color(C.drift.tint[0]), c1 = new THREE.Color(C.drift.tint[1]), c = new THREE.Color();
+  for (const [x, z, sz] of dr) {
+    const n = Math.round(C.drift.puffs * sz), R = C.drift.radius * sz, Hh = C.drift.height * sz;
+    for (let k = 0; k < n; k++) {
+      const a = rnd() * 6.283, rr = Math.sqrt(rnd()) * R, px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr * 0.8;
+      const top = Hh * (1 - (rr / R) * (rr / R)), u = Math.sqrt(rnd()), py = floorY(Math.hypot(px, pz)) + top * u + C.drift.size * 0.25;
+      pos.push(px, py, pz); c.copy(c1).lerp(c0, Math.min(1, u * (top / Hh) + 0.15 * rnd())); col.push(c.r, c.g, c.b);
+    }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const pts = new THREE.Points(geo, driftMat); pts.matrixAutoUpdate = false; pts.updateMatrix(); it.g.add(pts);
+}
 if (PG) {
   // the shell of all eight globes: one InstancedMesh per part; the festival band takes each globe's colour
   const bound = new THREE.Sphere(new THREE.Vector3().fromArray(C.props.globeBound[0]), C.props.globeBound[1]);
@@ -200,7 +225,7 @@ const flakePos = new Float32Array(C.flakes * 3);
 for (let i = 0; i < C.flakes; i++) { const a = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * C.globeR * 0.85; flakePos[i * 3] = Math.cos(a) * rr; flakePos[i * 3 + 1] = (Math.random() - 0.3) * C.globeR * 1.2; flakePos[i * 3 + 2] = Math.sin(a) * rr; }
 const flakeGeo = new THREE.BufferGeometry(); flakeGeo.setAttribute('position', new THREE.BufferAttribute(flakePos, 3));
 flakeGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), C.globeR * 1.6);
-const flakeMat = new THREE.PointsMaterial({ color: '#ffffff', size: 0.014, sizeAttenuation: true, depthWrite: false });
+const flakeMat = new THREE.PointsMaterial({ color: '#ffffff', size: C.flakeSize, map: PUFF, transparent: true, alphaTest: 0.02, sizeAttenuation: true, depthWrite: false });
 const flakes = new THREE.Points(flakeGeo, flakeMat); flakes.matrixAutoUpdate = false; scene.add(flakes);
 let flakeGlobe = -1;
 
