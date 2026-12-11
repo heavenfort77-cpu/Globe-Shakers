@@ -8,6 +8,8 @@ import numpy as np
 # ---- CONFIG ----
 # how far (m) a surface looks for nearby geometry: the size of the contact shadow
 AO_DIST = 0.035
+# write the outline normals (_ONORMAL) for the game's outline option; off while the outline is off (owner 2026-12-11 did not pick it)
+OUTLINE_NORMALS = False
 # Cycles samples per vertex
 SAMPLES = 48
 # AO is applied as mix(1, ao, AO_STRENGTH) so the darkest corner keeps some colour
@@ -96,9 +98,12 @@ for gid in FLOORS:
         report.setdefault(gid, {})
     for fin, parts in groups.items():
         if not parts: continue
-        P, N, Cc, I, off = [], [], [], [], 0
-        for p, nn, c, ii in parts: P.append(p); N.append(nn); Cc.append(c); I.append(ii + off); off += len(p)
-        out[f'{gid}__{fin}'] = (np.concatenate(P), np.concatenate(N), np.concatenate(Cc), np.concatenate(I))
+        P, N, Cc, I, ON, off = [], [], [], [], [], 0
+        for p, nn, c, ii in parts:
+            key = np.round(p * 20000).astype(np.int64); uk, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel()
+            acc = np.zeros((len(uk), 3)); np.add.at(acc, inv, nn); acc /= np.linalg.norm(acc, axis=1, keepdims=True) + 1e-12
+            P.append(p); N.append(nn); Cc.append(c); I.append(ii + off); ON.append(acc[inv]); off += len(p)
+        out[f'{gid}__{fin}'] = (np.concatenate(P), np.concatenate(N), np.concatenate(Cc), np.concatenate(I), np.concatenate(ON))
     fl = [o for o in mine if o['mat'].startswith('floor_')][0]
     a = np.empty(len(fl.data.vertices) * 4, np.float32); fl.data.color_attributes['ao'].data.foreach_get('color', a)
     report[gid] = {'tris': int(sum(len(v[3]) // 3 for k, v in out.items() if k.startswith(gid + '__'))), 'floor_ao_min': round(float(a[0::4].min()), 3), 'floor_ao_mean': round(float(a[0::4].mean()), 3)}
@@ -114,8 +119,9 @@ def add(arr, target, comp, typ, norm=False, mm=False, stride=None, count=None, m
     if norm: a['normalized'] = True
     if mm: a['min'] = (mn if mn is not None else arr.min(0)).tolist(); a['max'] = (mx if mx is not None else arr.max(0)).tolist()
     accs.append(a); return len(accs) - 1
-for name, (p, n, c, i) in out.items():
+for name, (p, n, c, i, on) in out.items():
     p = np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1).astype(np.float32); n = np.stack([n[:, 0], n[:, 2], -n[:, 1]], 1).astype(np.float32)
+    on = np.stack([on[:, 0], on[:, 2], -on[:, 1]], 1).astype(np.float32)
     c8 = np.concatenate([np.round(c * 255), np.full((len(c), 1), 255)], 1).astype(np.uint8)
     # KHR_mesh_quantization (no big inlined base64, owner rule 43): positions as normalized int16 in the mesh's own box (node
     # translation and scale undo it), normals as normalized int8 bent by that scale so lighting stays the same; 16 bytes a vertex instead of 28
@@ -125,8 +131,10 @@ for name, (p, n, c, i) in out.items():
     n8 = np.zeros((len(n), 4), np.int8); n8[:, :3] = np.round(nq * 127)
     ia = add(q, 34962, 5122, 'VEC3', norm=True, mm=True, stride=8, mn=q[:, :3].min(0), mx=q[:, :3].max(0))
     na = add(n8, 34962, 5120, 'VEC3', norm=True, stride=4); ca = add(c8, 34962, 5121, 'VEC4', norm=True)
+    oq = on * half; oq /= np.linalg.norm(oq, axis=1, keepdims=True) + 1e-12; o8 = np.zeros((len(on), 4), np.int8); o8[:, :3] = np.round(oq * 127)
+    oa = add(o8, 34962, 5120, 'VEC3', norm=True, stride=4) if OUTLINE_NORMALS else None  # _ONORMAL: averaged normal for the outline hull (game: C.outline)
     ii = add(i.astype(np.uint16 if len(p) < 65536 else np.uint32), 34963, 5123 if len(p) < 65536 else 5125, 'SCALAR')
-    meshes.append({'name': name, 'primitives': [{'attributes': {'POSITION': ia, 'NORMAL': na, 'COLOR_0': ca}, 'indices': ii}]})
+    meshes.append({'name': name, 'primitives': [{'attributes': {'POSITION': ia, 'NORMAL': na, 'COLOR_0': ca, **({'_ONORMAL': oa} if OUTLINE_NORMALS and not name.endswith('__glow') else {})}, 'indices': ii}]})
     nodes.append({'name': name, 'mesh': len(meshes) - 1, 'translation': cen.astype(float).tolist(), 'scale': half.astype(float).tolist()})
 j = {'asset': {'version': '2.0', 'generator': 'globe-shakers bake_ao.py'}, 'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'], 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes))), 'extras': {'ownBase': meta.get('own_base', [])}}], 'nodes': nodes, 'meshes': meshes,
      'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(buf), 'uri': 'data:application/gzip;base64,' + base64.b64encode(gzip.compress(bytes(buf), 9, mtime=0)).decode()}]}  # gzip: the game unpacks it with the browser's DecompressionStream (no WebAssembly)

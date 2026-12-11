@@ -132,8 +132,13 @@ export const CONFIG = {
   weightAccel: { Heavy: -1, Medium: 0, Light: 1 },
 
   // light: hemisphere sky, ground, strength; key light colour, strength, direction
-  hemi: ['#fff4e6', '#5a3a2a', 1.55],
-  key: ['#ffe2c0', 2.5, [-1.2, 2.4, 2.0]],
+  // owner 2026-12-11 "detail look like blob": less fill and a stronger key so every piece shows a lit and a shaded side (was 1.55 and 2.5)
+  hemi: ['#fff4e6', '#5a3a2a', 1.1],
+  key: ['#ffe2c0', 3.2, [-1.2, 2.4, 2.0]],
+  // thin dark outline round the pieces inside the globes (owner 2026-12-11 "detail look like blob"); width in screen pixels;
+  // two more draws per visible globe; ?outline=0 or ?outline=1 in the address overrides it for comparison
+  // off: the owner chose accurate modelling instead (2026-12-11); needs OUTLINE_NORMALS = True in tools/bake_ao.py to work
+  outline: { on: false, px: 1.6, colour: '#3A2418' },
   // room colours: wall, shelf wood, table
   room: { wall: '#6b4020', shelf: '#a9704e', table: '#7f4a34', fog: '#4a2c18' },
   // focus ring colour
@@ -214,8 +219,8 @@ export const GLOBES = [
   { id: 'easter', hazard: 'Baskets tip rolling eggs across the road', layouts: ['Meadow', 'Egg-hunt garden'], song: '', name: 'Easter', cup: 'World Festival Cup', driver: 'bunny', base: '#9fd88a', floor: '#bfe8a0', flake: '#f6c6f0',
     props: [['sphere', '#f6d36b', -0.06, 0.06, 0, 0.045, 0.06, 0.045], ['sphere', '#a6c8ff', 0.05, 0.05, 0.03, 0.04, 0.05, 0.04], ['sphere', '#f2a9c6', 0.01, 0.05, -0.07, 0.04, 0.05, 0.04]] },
   { id: 'halloween', hazard: 'Fog and fake paths', layouts: ['Graveyard', 'Haunted house'], song: 'Globe on Fire', name: 'Halloween', cup: 'World Festival Cup', driver: 'jack', base: '#3a2050', floor: '#4a4a3a', flake: '#ff8a1e',
-    // low ground fog: the same soft particles as snow drifts, in fog colours
-    drifts: [[-0.1, -0.08, 1.6], [0.1, -0.06, 1.5], [0.0, -0.14, 1.3], [-0.15, 0.06, 1.2], [0.15, 0.08, 1.2]], driftTint: ['#9AA896', '#5E6A5C'],
+    // low ground fog at the back only (owner 2026-12-11: the big front puffs read as blobs): soft particles in fog colours
+    drifts: [[-0.15, 0.06, 0.9], [0.15, 0.08, 0.9], [-0.05, 0.13, 0.8]], driftTint: ['#9AA896', '#5E6A5C'],
     props: [['sphere', '#ff8a1e', 0.05, 0.05, 0.03, 0.07, 0.055, 0.07], ['box', '#5e5a6a', -0.07, 0.08, -0.04, 0.07, 0.16, 0.07], ['cone', '#2a2a36', -0.07, 0.19, -0.04, 0.07, 0.07, 0.07]] },
 ];
 

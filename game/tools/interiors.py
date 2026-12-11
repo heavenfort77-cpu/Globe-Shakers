@@ -676,9 +676,12 @@ HALLOWEEN_MORE = HALLOWEEN_MORE + (
        ('bone', f'revolve({P([(0.009, -0.0015), (0.0115, -0.0015), (0.0115, 0.0015), (0.009, 0.0015)])}, segs=12) | rot(90,0,4) | move({-0.0026:.4f},{0.0405:.4f},{floor_z(0, 0.08) + 0.162:.4f})')]
     + [box('haunted', 0.014, 0.014, 0.055, -0.032, 0.095, 0.15, 12), box('haunted_roof', 0.018, 0.018, 0.005, -0.032, 0.095, 0.205, 12)])
 PAL.update({'soil': '#7A5236', 'carrot_leaf': '#4FA05A', 'sign_wood': '#6B4A35'})
-def guardian_lion(x, y, flip):  # stone guardian lion on a plinth, facing the camera
-    return [box('stone', 0.026, 0.022, 0.012, x, y, 0), sph('stone', 0.01, x, y + 0.002, 0.024, 1.1, 1.0, 1.1, 8), sph('stone', 0.009, x, y - 0.003, 0.041, segs=8),
-            sph('grave', 0.0045, x + flip * 0.006, y - 0.01, 0.046, segs=6), sph('grave', 0.0045, x - flip * 0.006, y - 0.01, 0.046, segs=6), sph('lny_gold', 0.005, x + flip * 0.009, y - 0.009, 0.017, segs=6)]
+def guardian_lion(x, y, flip):  # stone guardian lion, built from clear blocks (owner 2026-12-11: the ball-stack version read as a blob)
+    f = floor_z(x, y)
+    return [box('stone', 0.028, 0.024, 0.01, x, y, 0), box('stone', 0.018, 0.016, 0.02, x, y + 0.002, 0.01), box('stone', 0.005, 0.005, 0.016, x - 0.006, y - 0.007, 0.01),
+            box('stone', 0.005, 0.005, 0.016, x + 0.006, y - 0.007, 0.01), box('stone', 0.017, 0.014, 0.014, x, y - 0.002, 0.03),
+            ('grave', f'cyl(0.0125, 0.005, segs=10) | rot(90,0,0) | move({x:.4f},{y + 0.004:.4f},{f + 0.037:.4f})'),
+            box('grave', 0.007, 0.004, 0.004, x, y - 0.0095, 0.033), sph('lny_gold', 0.0045, x + flip * 0.006, y - 0.011, 0.012, segs=6)]
 def carrot_bed(x, y):
     out = [box('soil', 0.05, 0.02, 0.006, x, y, 0)]
     for k in range(6):
@@ -697,14 +700,170 @@ HALLOWEEN_MORE = HALLOWEEN_MORE + boo_sign(-0.07, -0.168) + crow(0.095, -0.135, 
 for gid, extra in (('nye', NYE_MORE), ('lny', LNY_MORE), ('valentine', VALENTINE_MORE), ('easter', EASTER_MORE), ('halloween', HALLOWEEN_MORE)):
     G[gid] = G[gid] + extra
 
+# ---- batch 20: Lunar New Year rebuilt as an accurate sample (owner 2026-12-11: "it is not lack of detail it is detail look like blob",
+# then "use skill to make accurate detail"). game-3d-asset-creation route A: each real object built part by part from its known form
+# (feature lists in the handoff; references could not be measured here), checked in a close still. The other four globes follow after approval.
+PAL.update({'tile_green': '#2E5E4E', 'blossom_deep': '#E87FA0', 'teeth': '#FFF8E8', 'mirror': '#DDE6F0', 'pole_wood': '#6B4A35'})
+def sheet_expr(rows, t): return 'sheet([' + ','.join('[' + ','.join(f'({x:.4f},{y:.4f},{z:.4f})' for x, y, z in r) + ']' for r in rows) + f'], t={t})'
+def chinese_roof(w, d, h, lift, x, y, z, rz=0.0, ridge=0.45, n=8, m='tile_green'):
+    """Hip-and-gable roof: concave slopes, a ridge along x, eave corners turned up; z is the eave height above the floor."""
+    rows = []
+    for j in range(n + 1):
+        row = []
+        for i in range(n + 1):
+            u, v = -1 + 2 * i / n, -1 + 2 * j / n
+            mu = max(0.0, (abs(u) - ridge) / (1 - ridge)); mm = max(mu, abs(v))
+            row.append((u * w / 2, v * d / 2, h * (1 - mm) ** 1.5 + lift * (abs(u) * abs(v)) ** 2.5))
+        rows.append(row)
+    f = floor_z(x, y) + z
+    out = [(m, sheet_expr(rows, 0.003) + f' | rot(0,0,{rz:.1f}) | move({x:.4f},{y:.4f},{f:.4f})')]
+    rl = w * ridge
+    if rl < 0.004: return out  # a pyramid roof (pagoda tier) has no ridge
+    out.append((m, f'box({rl:.4f},0.004,0.005) | move(0,0,{h + 0.0015:.4f}) | rot(0,0,{rz:.1f}) | move({x:.4f},{y:.4f},{f:.4f})'))
+    for sx in (-1, 1):  # ridge-end ornaments curling up
+        out.append(('lny_gold', f'revolve({P([(0, 0), (0.0035, 0), (0, 0.011)])}, segs=5) | rot(0,{-sx * 25},0) | move({sx * rl / 2:.4f},0,{h + 0.002:.4f}) | rot(0,0,{rz:.1f}) | move({x:.4f},{y:.4f},{f:.4f})'))
+    return out
+def lantern2(x, y, z, s=1.0):  # ribbed red oval, gold caps, cord and tassel
+    f = floor_z(x, y) + z
+    return [('lantern', f'revolve({P([(0, 0), (0.008 * s, 0.003 * s), (0.011 * s, 0.009 * s), (0.008 * s, 0.015 * s), (0, 0.018 * s)])}, segs=8) | move({x:.4f},{y:.4f},{f:.4f})'),
+            ('lny_gold', f'cyl({0.005 * s:.4f}, {0.003 * s:.4f}, segs=8) | move({x:.4f},{y:.4f},{f + 0.0165 * s:.4f})'), ('lny_gold', f'cyl({0.0045 * s:.4f}, {0.003 * s:.4f}, segs=8) | move({x:.4f},{y:.4f},{f - 0.0015 * s:.4f})'),
+            ('lantern', f'revolve({P([(0, 0), (0.002 * s, 0), (0, 0.012 * s)])}, segs=5) | rot(180,0,0) | move({x:.4f},{y:.4f},{f - 0.0015 * s:.4f})')]
+def paifang(x, y):  # memorial gate: two main and two side pillars on stone bases, lintels, a plaque, three curved roofs
+    out = []
+    for px, r, h in ((-0.055, 0.006, 0.1), (0.055, 0.006, 0.1), (-0.105, 0.0045, 0.072), (0.105, 0.0045, 0.072)):
+        out += [box('stone', 0.016, 0.016, 0.01, x + px, y, 0), cyl('red_wall', r, h, x + px, y, 0.01, 10)]
+    out += [box('red_wall', 0.13, 0.009, 0.01, x, y, 0.088), box('lny_gold', 0.132, 0.01, 0.003, x, y, 0.084), box('red_wall', 0.12, 0.008, 0.008, x, y, 0.064)]
+    out += [box('red_wall', 0.06, 0.007, 0.008, x + sx * 0.08, y, 0.058) for sx in (-1, 1)]
+    out += [box('lny_gold', 0.04, 0.004, 0.024, x, y - 0.006, 0.066), box('lantern', 0.034, 0.003, 0.018, x, y - 0.008, 0.069), box('glow_gold', 0.022, 0.002, 0.006, x, y - 0.0095, 0.075)]
+    out += chinese_roof(0.15, 0.045, 0.018, 0.012, x, y, 0.098) + chinese_roof(0.065, 0.035, 0.012, 0.008, x - 0.08, y, 0.068) + chinese_roof(0.065, 0.035, 0.012, 0.008, x + 0.08, y, 0.068)
+    return out
+def pagoda2(x, y, tiers=4):
+    out = []; z = 0.0
+    for k in range(tiers):
+        w = 0.046 - 0.007 * k; h = 0.028 - 0.002 * k
+        out += [box('red_wall', w, w, h, x, y, z), box('glow_gold', w * 0.3, 0.003, h * 0.45, x, y - w / 2 - 0.0012, z + h * 0.25)]
+        out += [box('lny_gold', w * 0.3 + 0.004, 0.002, h * 0.45 + 0.004, x, y - w / 2 - 0.0005, z + h * 0.25 - 0.002)]
+        out += chinese_roof(w * 1.6, w * 1.6, 0.011, 0.008, x, y, z + h, 0, 0.0, 6)
+        z += h + 0.012
+    out += [cyl('lny_gold', 0.0045 - 0.001 * k, 0.006, x, y, z + 0.006 * k, 8) for k in range(3)] + [('lny_gold', f'revolve({P([(0, 0), (0.0025, 0), (0, 0.02)])}, segs=6) | move({x:.4f},{y:.4f},{floor_z(x, y) + z + 0.018:.4f})')]
+    return out
+def hall(x, y, w, d, h, rz):  # side hall: red walls, gold door frame, lit windows, curved green roof, a lantern under the eave
+    out = [box('red_wall', w, d, h, x, y, 0, rz), boxr('lny_gold', w + 0.004, d + 0.004, 0.004, x, y, rz, 0, 0, h - 0.004)]
+    for lx in (-w * 0.28, w * 0.28): out += [boxr('lny_gold', 0.015, 0.003, 0.018, x, y, rz, lx, -d / 2 - 0.0008, h * 0.32), boxr('glow_gold', 0.011, 0.003, 0.014, x, y, rz, lx, -d / 2 - 0.0016, h * 0.34)]
+    out += [boxr('pagoda', 0.014, 0.003, h * 0.62, x, y, rz, 0, -d / 2 - 0.0008, 0)]
+    out += chinese_roof(w * 1.35, d * 1.5, h * 0.42, 0.01, x, y, h, rz)
+    X, Y = rot2(x, y, rz, 0, -d / 2 - 0.012); out += lantern2(X, Y, h * 0.55, 0.8)
+    return out
+def dragon_dance(x0, x1, y):  # body held up on poles, gold belly and scale bands, dorsal fins, head with open jaw, horns, whiskers, beard
+    N = 16; pts = []
+    for k in range(N + 1):
+        t = k / N; pts.append((x0 + (x1 - x0) * t, y + 0.014 * math.sin(t * 7.0), 0.075 + 0.022 * math.sin(t * 9.0 + 0.6)))
+    f = floor_z(0, y); P3 = [(px, py, f + pz) for px, py, pz in pts]
+    out = [('lion_red', f'tube({P(P3[:-1])}, r=0.011)'), ('lion_gold', f'tube({P([(px, py - 0.005, pz - 0.006) for px, py, pz in P3[:-1]])}, r=0.006)')]
+    for k in range(1, N - 1):
+        px, py, pz = P3[k]
+        out.append(('lny_gold', f'extrude2d({P([(-0.005, 0), (0.005, 0), (0.001, 0.011)])}, 0, 0.0015) | rot(90,0,0) | move({px:.4f},{py + 0.0008:.4f},{pz + 0.008:.4f})'))  # dorsal fin
+        if k % 3 == 1: out += [cyl('pole_wood', 0.0018, pz - f - 0.01, px, py, 0, 5)]  # dancers' poles
+    hx0, hy0, hz0 = P3[-1]; head_at = len(out); hx, hy, hz = 0.0, 0.0, 0.0
+    out += [('lion_red', f'box(0.03,0.026,0.02){bev(0.03, 0.026, 0.02)} | move({hx:.4f},{hy:.4f},{hz:.4f})'),       # head
+            ('lion_red', f'box(0.03,0.018,0.009){bev(0.03, 0.018, 0.009)} | move({hx + 0.024:.4f},{hy:.4f},{hz + 0.003:.4f})'),  # upper jaw
+            ('lion_gold', f'box(0.026,0.016,0.006){bev(0.026, 0.016, 0.006)} | rot(0,18,0) | move({hx + 0.022:.4f},{hy:.4f},{hz - 0.011:.4f})'),  # open lower jaw
+            ('teeth', f'box(0.02,0.014,0.003) | move({hx + 0.026:.4f},{hy:.4f},{hz - 0.002:.4f})'),
+            sph('penguin_white', 0.0055, hx + 0.008, hy - 0.011, hz + 0.009 - f, segs=8), sph('penguin_white', 0.0055, hx + 0.008, hy + 0.011, hz + 0.009 - f, segs=8),
+            sph('coal', 0.0028, hx + 0.012, hy - 0.014, hz + 0.009 - f, segs=6), sph('coal', 0.0028, hx + 0.012, hy + 0.014, hz + 0.009 - f, segs=6)]
+    for sy in (-1, 1):
+        out += [('lny_gold', f'tube({P([(hx - 0.004, hy + sy * 0.008, hz + 0.01), (hx - 0.014, hy + sy * 0.012, hz + 0.024), (hx - 0.028, hy + sy * 0.014, hz + 0.028)])}, r=0.0022)'),
+                ('teeth', f'tube({P([(hx + 0.034, hy + sy * 0.006, hz + 0.003), (hx + 0.04, hy + sy * 0.018, hz + 0.008), (hx + 0.036, hy + sy * 0.03, hz + 0.004)])}, r=0.0009)')]
+    out += [('lion_fur', f'revolve({P([(0, 0), (0.006, 0), (0, 0.016)])}, segs=6) | rot(180,0,0) | move({hx + 0.012:.4f},{hy:.4f},{hz - 0.012:.4f})')]
+    out += [('lion_fur', f'revolve({P([(0, 0), (0.004, 0), (0, 0.012)])}, segs=5) | rot(0,{-40 + 25 * k},0) | move({hx - 0.012:.4f},{hy:.4f},{hz + 0.008:.4f})') for k in range(3)]
+    # the head parts were written round the origin (sph adds the floor height: take it back out), then scaled 1.4 and turned 35 degrees toward the camera
+    fix = []
+    for m_, e in out[head_at:]:
+        if e.startswith('sphere'): e = e.replace(f'{floor_z(hx, hy - 0.011):.4f})', '0.0000)', 1).replace(f'{floor_z(hx, hy + 0.011):.4f})', '0.0000)', 1)
+        fix.append((m_, f'{e} | scale(1.4,1.4,1.4) | rot(0,0,-35) | move({hx0 + 0.006:.4f},{hy0:.4f},{hz0 + 0.006:.4f})'))
+    out[head_at:] = fix
+    tx, ty, tz = P3[0]
+    out += [('lny_gold', f'extrude2d({P([(0, 0), (-0.02, 0.012), (-0.016, -0.004), (-0.022, -0.014)])}, 0, 0.002) | rot(90,0,0) | move({tx:.4f},{ty + 0.001:.4f},{tz:.4f})')]
+    return out
+def lion_dance2(x, y):  # head facing the camera (-y), body trailing back
+    f = floor_z(x, y); out = [sph('lion_red', 0.021, x, y, 0.055, 1.1, 0.9, 0.95, 12)]
+    out += [box('coal', 0.03, 0.012, 0.012, x, y - 0.012, 0.031), box('lion_red', 0.034, 0.02, 0.007, x, y - 0.012, 0.022), box('teeth', 0.028, 0.004, 0.004, x, y - 0.021, 0.029),
+            box('lion_gold', 0.032, 0.006, 0.005, x, y - 0.018, 0.04)]
+    for sx in (-1, 1):
+        out += [sph('penguin_white', 0.0068, x + sx * 0.01, y - 0.017, 0.061, segs=8), sph('coal', 0.0034, x + sx * 0.0105, y - 0.023, 0.061, segs=6),
+                box('lion_gold', 0.012, 0.006, 0.004, x + sx * 0.01, y - 0.018, 0.069), ('lny_gold', f'revolve({P([(0, 0), (0.005, 0), (0, 0.012)])}, segs=5) | rot(0,{sx * 35},0) | move({x + sx * 0.019:.4f},{y:.4f},{f + 0.07:.4f})')]
+    out += [('mirror', f'cyl(0.0055, 0.002, segs=12) | rot(90,0,0) | move({x:.4f},{y - 0.019:.4f},{f + 0.075:.4f})'),
+            ('lny_gold', f'revolve({P([(0.0055, -0.001), (0.0075, -0.001), (0.0075, 0.001), (0.0055, 0.001)])}, segs=12) | rot(90,0,0) | move({x:.4f},{y - 0.0185:.4f},{f + 0.075:.4f})'),
+            ('lny_gold', f'revolve({P([(0, 0), (0.004, 0), (0, 0.014)])}, segs=6) | rot(-30,0,0) | move({x:.4f},{y - 0.008:.4f},{f + 0.082:.4f})')]
+    ring = [(x + 0.025 * math.cos(a), y - 0.006, f + 0.055 + 0.022 * math.sin(a)) for a in [k * 2 * math.pi / 14 for k in range(15)]]
+    out.append(('lion_fur', f'tube({P(ring)}, r=0.0032)'))
+    body = [(x, y + 0.016, 0.05), (x + 0.004, y + 0.04, 0.054), (x + 0.008, y + 0.065, 0.046), (x + 0.01, y + 0.085, 0.032)]
+    out += [tb('lion_red', body, x, y, 0.016), tb('lion_gold', [(px, py, pz + 0.012) for px, py, pz in body[:-1]], x, y, 0.004), tb('lion_fur', [(px, py, pz - 0.015) for px, py, pz in body], x, y, 0.0025),
+            sph('lion_fur', 0.007, x + 0.011, y + 0.094, 0.03, segs=8)]
+    for lx, ly in ((-0.008, 0.004), (0.008, 0.004), (0.002, 0.075), (0.016, 0.075)):
+        out += [cyl('lion_gold', 0.0038, 0.03, x + lx, y + ly, 0, 6), cyl('lion_fur', 0.0052, 0.005, x + lx, y + ly, 0.006, 8), cyl('coal', 0.004, 0.003, x + lx, y + ly - 0.001, 0, 6)]
+    return out
+def drum2(x, y):
+    f = floor_z(x, y); out = [('lacquer_red', f'revolve({P([(0, 0), (0.019, 0), (0.023, 0.012), (0.019, 0.024), (0, 0.024)])}, segs=16) | move({x:.4f},{y:.4f},{f + 0.028:.4f})'),
+                              cyl('drumskin', 0.0185, 0.0015, x, y, 0.052, 16), cyl('drumskin', 0.0185, 0.0015, x, y, 0.0275, 16)]
+    out += [sph('lny_gold', 0.0018, x + 0.0195 * math.cos(a), y + 0.0195 * math.sin(a), 0.0505, segs=4) for a in [k * 2 * math.pi / 10 for k in range(10)]]
+    out += [('lny_gold', f'revolve({P([(0.0228, -0.0015), (0.0236, -0.0015), (0.0236, 0.0015), (0.0228, 0.0015)])}, segs=16) | move({x:.4f},{y:.4f},{f + 0.04:.4f})')]
+    out += [tb('pole_wood', [(x + 0.012 * math.cos(a), y + 0.012 * math.sin(a), 0.03), (x + 0.024 * math.cos(a), y + 0.024 * math.sin(a), 0)], x, y, 0.0022) for a in (0.8, 2.4, 3.9, 5.5)]
+    for sx in (-1, 1):
+        out += [tb('pole_wood', [(x + sx * 0.004, y - 0.002, 0.056), (x + sx * 0.02, y - 0.014, 0.068)], x, y, 0.0012), sph('lacquer_red', 0.0028, x + sx * 0.004, y - 0.002, 0.056, segs=6)]
+    return out
+def guardian_lion2(x, y, ball_side):
+    f = floor_z(x, y)
+    out = [box('stone', 0.032, 0.026, 0.006, x, y, 0), box('stone', 0.026, 0.022, 0.008, x, y, 0.006), box('stone', 0.02, 0.016, 0.014, x, y + 0.003, 0.014),
+           box('stone', 0.016, 0.012, 0.018, x, y - 0.001, 0.018)]
+    out += [cyl('stone', 0.0028, 0.018, x + sx * 0.0055, y - 0.007, 0.014, 6) for sx in (-1, 1)]
+    out += [('stone', f'box(0.02,0.016,0.017){bev(0.02, 0.016, 0.017)} | move({x:.4f},{y - 0.003:.4f},{f + 0.036:.4f})'),
+            ('grave', f'revolve({P([(0.006, 0), (0.0125, 0), (0.0105, 0.002), (0.0135, 0.0035), (0.011, 0.005), (0.006, 0.005)])}, segs=12) | rot(90,0,0) | move({x:.4f},{y + 0.007:.4f},{f + 0.044:.4f})'),
+            sph('coal', 0.0018, x - 0.0045, y - 0.0115, 0.048, segs=5), sph('coal', 0.0018, x + 0.0045, y - 0.0115, 0.048, segs=5), box('grave', 0.008, 0.004, 0.004, x, y - 0.0115, 0.039),
+            sph('lny_gold', 0.0048, x + ball_side * 0.0055, y - 0.012, 0.019, segs=8)]
+    return out
+def mandarin2(x, y):
+    f = floor_z(x, y); out = [('lacquer_red', f'revolve({P([(0, 0), (0.014, 0), (0.019, 0.024), (0, 0.024)])}, segs=12) | move({x:.4f},{y:.4f},{f:.4f})'),
+                              ('lny_gold', f'revolve({P([(0.0168, 0), (0.0182, 0), (0.0186, 0.005), (0.0172, 0.005)])}, segs=12) | move({x:.4f},{y:.4f},{f + 0.014:.4f})'),
+                              cyl('bare', 0.003, 0.02, x, y, 0.024, 5), sph('leaf', 0.023, x, y, 0.062, 1, 1, 0.92, 12)]
+    for k in range(11):
+        a = k * 2.4; el = -0.3 + 0.8 * ((k * 0.37) % 1.0)
+        out.append(sph('mandarin', 0.0044, x + 0.022 * math.cos(a) * math.cos(el), y + 0.022 * math.sin(a) * math.cos(el), 0.062 + 0.02 * math.sin(el), segs=4))
+    for k in range(4):
+        a = k * 1.57 + 0.5; ex, ey = x + 0.02 * math.cos(a), y + 0.02 * math.sin(a)
+        out += [box('lantern', 0.006, 0.0015, 0.009, ex, ey, 0.04, math.degrees(a) + 90), sph('lny_gold', 0.0012, ex + 0.0012 * math.cos(a), ey + 0.0012 * math.sin(a), 0.045, segs=4)]
+    return out
+def plum_blossom(x, y, s=1.0):  # dark twisting branches covered in small pink flower clusters
+    out = [tb('bare', [(x, y, 0), (x + 0.004 * s, y, 0.03 * s), (x - 0.003 * s, y, 0.055 * s)], x, y, 0.004 * s)]
+    tips = [(-0.03, 0.004, 0.085), (0.028, -0.006, 0.08), (0.004, 0.02, 0.095), (-0.012, -0.018, 0.075), (0.02, 0.016, 0.09)]
+    for k, (dx, dy, dz) in enumerate(tips):
+        br = [(x - 0.003 * s, y, 0.055 * s), (x + dx * 0.5 * s, y + dy * 0.5 * s, (0.055 + (dz - 0.055) * 0.6) * s), (x + dx * s, y + dy * s, dz * s)]
+        out.append(tb('bare', br, x, y, 0.0018 * s))
+        for t in (0.35, 0.6, 0.8, 1.0):
+            px = x + (-0.003 + (dx + 0.003) * t) * s; py = y + dy * t * s; pz = (0.055 + (dz - 0.055) * t) * s
+            for j in range(2):
+                out.append(sph(('blossom', 'blossom_deep')[(k + j) % 2], 0.0045 * s, px + 0.003 * (j - 0.5) * s, py + 0.002 * s * (1 - 2 * j), pz + 0.003 * j * s, segs=4))
+    return out
+G['lny'] = (paifang(0.0, 0.115) + pagoda2(-0.135, 0.12) + pagoda2(0.135, 0.12)
+            + hall(-0.16, 0.02, 0.05, 0.04, 0.045, 25) + hall(0.16, 0.025, 0.05, 0.04, 0.045, -25)
+            + firecrackers(-0.055, 0.115, 0.095) + firecrackers(0.055, 0.115, 0.095)
+            + sum((lantern2(-0.09 + 0.03 * k, 0.07, 0.115 - 0.008 * math.sin(math.pi * k / 6), 0.75) for k in range(7)), []) + [tb('pagoda', [(-0.1, 0.07, 0.137), (0.0, 0.07, 0.126), (0.1, 0.07, 0.137)], 0, 0.07, 0.0009)]
+            + dragon_dance(-0.13, 0.1, -0.035) + lion_dance2(0.05, -0.15) + drum2(-0.085, -0.125)
+            + guardian_lion2(-0.032, -0.075, 1) + guardian_lion2(0.032, -0.075, -1)  # flanking the path under the dragon, where the camera sees them
+            + mandarin2(0.155, -0.09) + plum_blossom(-0.17, -0.06) + plum_blossom(0.18, 0.07, 0.8)
+            + [box('stone', 0.03, 0.022, 0.002, 0.0, yy, 0) for yy in (0.085, 0.055, 0.025, -0.005, -0.035, -0.065)]
+            + base_lny())
+
 # two finishes (owner 2026-12-11): painted toys glossy, everything else (snow, felt, wood, grass, walls) matte
-GLOSS = {'city', 'moon_wall', 'disco', 'ice_pond', 'penguin_black', 'bottle', 'mandarin', 'drumskin', 'wheel', 'frost_base', 'frost_deep', 'icicle', 'navy', 'star_gold', 'lacquer_red', 'choco_box', 'box_pink', 'ribbon_red', 'iron_base', 'pumpkin_base', 'drum_red', 'hoop_green', 'cord_gold', 'roof_red', 'train_red', 'train_black', 'gold', 'gift_red', 'gift_green', 'gift_blue', 'ribbon', 'bauble_red', 'bauble_gold', 'bauble_blue',
+GLOSS = {'tile_green', 'mirror', 'teeth', 'city', 'moon_wall', 'disco', 'ice_pond', 'penguin_black', 'bottle', 'mandarin', 'drumskin', 'wheel', 'frost_base', 'frost_deep', 'icicle', 'navy', 'star_gold', 'lacquer_red', 'choco_box', 'box_pink', 'ribbon_red', 'iron_base', 'pumpkin_base', 'drum_red', 'hoop_green', 'cord_gold', 'roof_red', 'train_red', 'train_black', 'gold', 'gift_red', 'gift_green', 'gift_blue', 'ribbon', 'bauble_red', 'bauble_gold', 'bauble_blue',
          'lantern', 'lny_gold', 'pagoda', 'lny_roof', 'red_wall', 'lion_red', 'lion_gold', 'dragon_belly', 'candy', 'candy_white', 'lolly_a', 'lolly_b',
          'egg_yellow', 'egg_blue', 'egg_pink', 'egg_lilac', 'pumpkin', 'balloon_pink', 'balloon_blue', 'balloon_gold', 'tile_pink', 'tile_blue', 'tile_gold',
          'ice', 'ice_deep', 'ice_dark', 'ice_spire', 'ice_wall', 'toy_blue', 'toy_yellow', 'toy_red', 'rail', 'belt_rail', 'clock', 'tower', 'tower_trim',
          'shop_pink', 'rose', 'cauldron', 'iron', 'coal', 'carrot', 'speaker', 'stage', 'sled', 'lamp', 'clock_hand', 'flag'}
 json.dump({'own_base': sorted(OWN_BASE), 'gloss': sorted(GLOSS), 'glow': sorted(GLOW), 'floors': FLOORS, 'pal': PAL, 'base_h': BASE_H}, open('/tmp/interiors_meta.json', 'w'))
 
+# crisp edges (owner 2026-12-11: "detail look like blob"): faces meeting at more than this angle keep a hard edge (was 50)
+SMOOTH_DEG = 35
 # ---------------- build: one Forma file, parts merged per globe and material ----------------
 lines = ['units("m")']
 for gid, parts in G.items():
@@ -713,7 +872,7 @@ for gid, parts in G.items():
     for m, es in by.items():
         r, g, b = (int(PAL[m][i:i + 2], 16) / 255 for i in (1, 3, 5))
         # smooth shading by angle (owner 2026-12-11: match the reference's soft, rounded look); hard edges above 50 degrees stay sharp
-        lines.append(f'{gid}__{"glow_" if m in GLOW else ""}{m} = {es[0]}' + ''.join(f' | add({e})' for e in es[1:]) + f' | smooth(angle=50) | mat("{m}", color=({r:.3f},{g:.3f},{b:.3f}))')
+        lines.append(f'{gid}__{"glow_" if m in GLOW else ""}{m} = {es[0]}' + ''.join(f' | add({e})' for e in es[1:]) + f' | smooth(angle={SMOOTH_DEG}) | mat("{m}", color=({r:.3f},{g:.3f},{b:.3f}))')
 src = '\n'.join(lines) + '\n'
 os.makedirs('art_src', exist_ok=True); open('art_src/interiors.forma', 'w').write(src)
 r = subprocess.run([FORMA, 'eval', '--scene', '--no-strict', '--json', '--out', '/tmp/interiors.glb', '--render', 'art_src/interiors_preview.png', '--size', '768', 'art_src/interiors.forma'], capture_output=True, text=True)

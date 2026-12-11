@@ -146,6 +146,13 @@ const propsMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness:
 const glossMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: C.props.mats.inGloss.roughness });
 const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
 const IN_MAT = { matte: propsMat, gloss: glossMat, glow: glowMat };
+// outline: the same mesh drawn from behind, pushed out along its averaged normal (_onormal from tools/bake_ao.py) by a fixed
+// number of screen pixels (olW, set in fit()); the glow meshes get none
+if (Q.has('outline')) C.outline.on = Q.get('outline') === '1';
+const olW = { value: 0.002 }, OUTLINE_MAT = new THREE.MeshBasicMaterial({ color: C.outline.colour, side: THREE.BackSide });
+OUTLINE_MAT.onBeforeCompile = (sh) => { sh.uniforms.olw = olW; sh.vertexShader = 'attribute vec3 _onormal;\nuniform float olw;\n' + sh.vertexShader.replace('#include <project_vertex>',
+  'vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );\nmvPosition.xyz += normalize( normalMatrix * _onormal ) * olw * -mvPosition.z;\ngl_Position = projectionMatrix * mvPosition;'); };
+OUTLINE_MAT.customProgramCacheKey = () => 'outline';
 const BAKED = !!(PI && PI.scene.getObjectByName(GLOBES[0].id + '__matte'));
 if (BAKED) for (let i = 0; i < GLOBES.length; i++) ownBase[i] = (PI.scene.userData.ownBase || []).includes(GLOBES[i].id);
 function globeInside(d) {
@@ -153,7 +160,8 @@ function globeInside(d) {
     const grp = new THREE.Group();
     // each mesh keeps its node's translation and scale: the file stores positions quantized in the mesh's own box (KHR_mesh_quantization)
     for (const fin of ['matte', 'gloss', 'glow']) { const o = PI.scene.getObjectByName(d.id + '__' + fin); if (!o) continue;
-      const m = new THREE.Mesh(o.geometry, IN_MAT[fin]); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m); }
+      const m = new THREE.Mesh(o.geometry, IN_MAT[fin]); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m);
+      if (C.outline.on && fin !== 'glow' && o.geometry.attributes._onormal) { const ol = new THREE.Mesh(o.geometry, OUTLINE_MAT); ol.position.copy(o.position); ol.quaternion.copy(o.quaternion); ol.scale.copy(o.scale); ol.updateMatrix(); ol.matrixAutoUpdate = false; grp.add(ol); } }
     return grp;
   }
   const parts = [], col = new THREE.Color(), M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), Sc = new THREE.Vector3();
@@ -554,6 +562,7 @@ function fit() {
   // view distance and fog grow with the camera's pull-back so nothing is cut off on upright phones
   // the focused globe's half width on screen, for the arrows and the details card (CSS --gx); card above the globe when the side is too narrow
   S.lift = camera.aspect < 1 ? C.singleLiftUpright : C.singleLift;
+  olW.value = C.outline.px * 2 * Math.tan(THREE.MathUtils.degToRad(C.fov / 2)) / innerHeight;
   if (C.single) { const gx = C.globeR / Math.max(C.singleViewW, C.singleViewH * camera.aspect) * innerWidth; document.documentElement.style.setProperty('--gx', gx.toFixed(0) + 'px');
     ui.gcard.classList.toggle('top', innerWidth / 2 - gx - 86 < 150); }
   const k = Math.max(S.fitK, S.fitT, 1); camera.far = 8 * k; scene.fog.near = 3.2 * k; scene.fog.far = 7.5 * k; camera.updateProjectionMatrix();
