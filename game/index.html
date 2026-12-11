@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Globe Shakers GP</title>
+<meta name="claude:search" content="A plain-shape prototype of the select scene for a kart racer set inside snow globes. A giant knitted mitten takes one of eight festival snow globes off a shelf, then the player picks a driver and a vehicle, and the mitten drops the kart into the globe. Warm toy-shelf room in simple 3D shapes, like a Mario Kart character select.">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #4a2c18; font-family: system-ui, sans-serif; color: #fff7ec; touch-action: none; user-select: none; -webkit-user-select: none; }
+  canvas { display: block; }
+  .card { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; background: #4a2c18; font-size: 20px; text-align: center; padding: 20px; }
+  #err { display: none; background: #3a1f2a; z-index: 9; }
+  #cap { display: none; position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: 80vw; background: #fff3e6; color: #472632; border-radius: 22px; padding: 10px 18px; font-size: clamp(16px, 3.2vw, 24px); font-weight: 700; box-shadow: 0 3px 0 #c2b4ca; text-align: center; }
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 10px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); pointer-events: none; }
+  #info { flex: 1; text-align: center; background: rgba(40, 22, 14, 0.72); border-radius: 16px; padding: 8px 12px; min-width: 0; }
+  #stage { font-size: 13px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.08em; }
+  #name { font-size: clamp(18px, 3vw, 26px); font-weight: 800; }
+  #detail { font-size: 14px; opacity: 0.9; }
+  #hint { font-size: 12px; opacity: 0.65; margin-top: 2px; }
+  #bars { display: none; margin: 6px auto 0; max-width: 320px; font-size: 12px; text-align: left; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+  .row span { width: 92px; }
+  .track { flex: 1; height: 8px; background: #2b1a12; border-radius: 4px; overflow: hidden; }
+  .fill { height: 100%; background: #9ccbff; width: 0; }
+  button { pointer-events: auto; min-width: 88px; min-height: 52px; border-radius: 26px; border: 0; font-size: 18px; font-weight: 800; background: #5c9beb; color: #fff; box-shadow: 0 4px 0 #3e6fbf; }
+  button:active { transform: translateY(2px); box-shadow: 0 2px 0 #3e6fbf; }
+  #back { background: #b481af; box-shadow: 0 4px 0 #8a568b; }
+  #done { display: none; background: rgba(40, 22, 14, 0.78); }
+  #done button { min-width: 160px; }
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<div id="load" class="card">Loading the shelf…</div>
+<div id="err" class="card"></div>
+<div id="cap"></div>
+<div id="hud">
+  <button id="back"></button>
+  <div id="info">
+    <div id="stage"></div>
+    <div id="name"></div>
+    <div id="detail"></div>
+    <div id="bars">
+      <div class="row"><span id="bl0"></span><div class="track"><div class="fill" id="b0"></div></div></div>
+      <div class="row"><span id="bl1"></span><div class="track"><div class="fill" id="b1"></div></div></div>
+      <div class="row"><span id="bl2"></span><div class="track"><div class="fill" id="b2"></div></div></div>
+    </div>
+    <div id="hint"></div>
+  </div>
+  <button id="grab"></button>
+</div>
+<div id="done" class="card"><div id="doneMsg"></div><button id="again"></button></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

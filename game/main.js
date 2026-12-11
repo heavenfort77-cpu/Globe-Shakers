@@ -1,0 +1,409 @@
+// Globe Shakers GP: select scene, plain shapes (GDD section 13, step 1).
+// The camera is the Kid's eyes. The Kid's approved blue mitten grabs the globe, then the driver, then the vehicle.
+// Per-frame and per-event code sits between FRAME/EVENT markers; tests/static_check.mjs scans those regions.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { CONFIG as C, GLOBES, DRIVERS, VEHICLES, TEXT, CAPTIONS } from './config.js';
+
+const Q = new URLSearchParams(location.search);
+// test speed multiplier (owner rule 12: logic tested once at the fastest speed)
+const SPEED = Math.max(1, +(Q.get('speed') || 1));
+const TIER_LOCKED = Q.has('tier');
+let tier = Q.get('tier') || C.tier;
+const errors = [];
+addEventListener('error', (e) => { errors.push(String(e.message)); showError(); });
+addEventListener('unhandledrejection', (e) => { errors.push(String(e.reason)); showError(); });
+
+// ---------------- DOM ----------------
+const $ = (id) => document.getElementById(id);
+const ui = {
+  load: $('load'), err: $('err'), cap: $('cap'), stage: $('stage'), name: $('name'), detail: $('detail'), hint: $('hint'),
+  bars: $('bars'), b: [$('b0'), $('b1'), $('b2')], bl: [$('bl0'), $('bl1'), $('bl2')], back: $('back'), grab: $('grab'),
+  done: $('done'), doneMsg: $('doneMsg'), again: $('again'),
+};
+const shown = new Map();
+function setText(el, s) { if (shown.get(el) !== s) { shown.set(el, s); el.textContent = s; } }
+function setShow(el, on) { const k = on ? '' : 'none'; if (shown.get(el.style) !== k) { shown.set(el.style, k); el.style.display = k; } }
+function setWidth(el, w) { const k = w + '%'; if (shown.get(el) !== k) { shown.set(el, k); el.style.width = k; } }
+function showError() { ui.err.textContent = TEXT.error; ui.err.style.display = 'flex'; }
+ui.bl[0].textContent = TEXT.barSpeed; ui.bl[1].textContent = TEXT.barTurn; ui.bl[2].textContent = TEXT.barAccel;
+ui.back.textContent = TEXT.back; ui.grab.textContent = TEXT.grabBtn; ui.again.textContent = TEXT.again; ui.doneMsg.textContent = TEXT.raceNext;
+const touch = matchMedia('(pointer: coarse)').matches;
+ui.hint.textContent = touch ? TEXT.hintTouch : TEXT.hintDesktop;
+
+// ---------------- renderer, camera, light ----------------
+const renderer = new THREE.WebGLRenderer({ antialias: tier !== 'low', powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, tier === 'low' ? 1 : C.maxPixelRatio));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(C.room.wall);
+scene.fog = new THREE.Fog(C.room.fog, 3.2, 7.5);
+scene.matrixAutoUpdate = false;
+const camera = new THREE.PerspectiveCamera(C.fov, innerWidth / innerHeight, 0.05, 8);
+scene.add(new THREE.HemisphereLight(C.hemi[0], C.hemi[1], C.hemi[2]));
+const keyLight = new THREE.DirectionalLight(C.key[0], C.key[1]);
+keyLight.position.fromArray(C.key[2]);
+scene.add(keyLight);
+for (const l of scene.children) { l.matrixAutoUpdate = false; l.updateMatrix(); }
+
+// ---------------- shared geometry and materials (built once) ----------------
+const mats = new Map();
+function mat(c, extra) { const k = c + (extra ? 'x' : ''); if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, ...extra })); return mats.get(k); }
+const GEO = {
+  box: new THREE.BoxGeometry(1, 1, 1), cone: new THREE.ConeGeometry(1, 1, 16), sphere: new THREE.SphereGeometry(1, 16, 12),
+  cyl: new THREE.CylinderGeometry(1, 1, 1, 20), base: new THREE.CylinderGeometry(C.baseR[1], C.baseR[0], C.baseH, 32),
+  dome: new THREE.SphereGeometry(C.globeR, 36, 24),
+};
+const yc = C.baseH + C.domeLift; // dome centre height above the globe's foot
+const floorR = Math.sqrt(C.globeR * C.globeR - C.domeLift * C.domeLift);
+GEO.floor = new THREE.CylinderGeometry(floorR, floorR, 0.01, 32);
+const glass = new THREE.MeshStandardMaterial({ color: '#dff0ff', roughness: 0.05, metalness: 0.1, transparent: true, opacity: C.glassOpacity, depthWrite: false });
+
+function freeze(o) { o.traverse((c) => { c.matrixAutoUpdate = false; c.updateMatrix(); }); }
+function place(o) { o.updateMatrix(); }
+
+// ---------------- room ----------------
+const room = new THREE.Group();
+const plankW = C.shelfGap * 4 + 0.3;
+for (const y of C.shelfY) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(plankW, 0.05, 0.5); p.position.set(0, y - 0.025, C.shelfZ); room.add(p); }
+for (const s of [-1, 1]) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(0.06, C.shelfY[0] + 0.8, 0.5); p.position.set(s * plankW / 2, (C.shelfY[0] + 0.8) / 2, C.shelfZ); room.add(p); }
+const table = new THREE.Mesh(GEO.box, mat(C.room.table)); table.scale.set(4.2, 0.08, 2.6); table.position.set(0, -0.04, 0.55); room.add(table);
+const wall = new THREE.Mesh(GEO.box, mat(C.room.wall)); wall.scale.set(8, 4, 0.05); wall.position.set(0, 1.5, C.shelfZ - 0.3); room.add(wall);
+freeze(room); scene.add(room);
+
+// ---------------- items: globes, drivers, vehicles ----------------
+// item = { kind, i, def, g (group), home (Vector3), sphere (hit test), grabY, r }
+function makeItem(kind, i, def, g, home, grabY, r) {
+  g.position.copy(home); freeze(g); scene.add(g);
+  return { kind, i, def, g, home, grabY, r, sphere: new THREE.Sphere(new THREE.Vector3(), r), scale: 1 };
+}
+function slotShelf(i) { return new THREE.Vector3(((i % 4) - 1.5) * C.shelfGap, C.shelfY[i < 4 ? 0 : 1], C.shelfZ); }
+function slotRow(j) { return new THREE.Vector3((j - 3.5) * C.rowGap, 0, C.rowZ); }
+
+const globes = GLOBES.map((d, i) => {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(GEO.base, mat(d.base)); base.position.y = C.baseH / 2; g.add(base);
+  const floor = new THREE.Mesh(GEO.floor, mat(d.floor)); floor.position.y = C.baseH + 0.005; g.add(floor);
+  for (const [shape, col, x, y, z, sx, sy, sz] of d.props) {
+    const m = new THREE.Mesh(GEO[shape], mat(col)); m.position.set(x, C.baseH + 0.01 + y, z);
+    m.scale.set(sx, Math.abs(sy), sz); if (sy < 0) m.rotation.x = Math.PI; g.add(m);
+  }
+  const dome = new THREE.Mesh(GEO.dome, glass); dome.position.y = yc; dome.renderOrder = 1; g.add(dome);
+  return makeItem('globe', i, d, g, slotShelf(i), yc, C.globeR + 0.02);
+});
+
+const driverBody = new THREE.CapsuleGeometry(0.045, 0.06, 4, 10); driverBody.translate(0, 0.075, 0);
+const driverHead = new THREE.SphereGeometry(0.042, 14, 10); driverHead.translate(0, 0.165, 0);
+const drivers = DRIVERS.map((d, i) => {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(driverBody, mat(d.colour)), new THREE.Mesh(driverHead, mat(d.trim)));
+  const it = makeItem('driver', i, d, g, slotRow(i), 0.1, 0.12); g.visible = false; return it;
+});
+
+// one merged body-and-wheels geometry per vehicle class; seatY = where the driver's feet sit
+const CLASS_DIM = { Fast: [0.12, 0.05, 0.27], Balanced: [0.13, 0.07, 0.2], Nimble: [0.12, 0.09, 0.15] };
+const vehicleGeo = {}, seatY = {};
+for (const k in CLASS_DIM) {
+  const [w, h, l] = CLASS_DIM[k], wr = 0.03, parts = [new THREE.BoxGeometry(w, h, l).translate(0, wr + h / 2, 0)];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(new THREE.CylinderGeometry(wr, wr, 0.02, 12).rotateZ(Math.PI / 2).translate(sx * (w / 2 + 0.012), wr, sz * l * 0.34));
+  vehicleGeo[k] = mergeGeometries(parts); seatY[k] = wr + h; for (const p of parts) p.dispose();
+}
+const vehicles = VEHICLES.map((d, i) => {
+  const g = new THREE.Group(); const m = new THREE.Mesh(vehicleGeo[d.cls], mat(d.colour)); m.rotation.y = 0.5; g.add(m);
+  const it = makeItem('vehicle', i, d, g, slotRow(i), 0.05, 0.13); g.visible = false; return it;
+});
+const LISTS = { track: globes, driver: drivers, vehicle: vehicles };
+const ALL = [...globes, ...drivers, ...vehicles];
+// home driver of each globe and home vehicle of each driver, looked up once
+const GLOBE_DRIVER = GLOBES.map((g) => DRIVERS.findIndex((d) => d.id === g.driver));
+const DRIVER_VEHICLE = DRIVERS.map((d) => VEHICLES.findIndex((v) => v.id === d.home));
+
+// focus ring under the focused item
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08, 8, 40), new THREE.MeshBasicMaterial({ color: C.ring }));
+ring.rotation.x = -Math.PI / 2; ring.matrixAutoUpdate = false; scene.add(ring);
+
+// snow flakes in the focused or chosen globe (one pooled Points object, positions updated in place)
+const flakePos = new Float32Array(C.flakes * 3);
+for (let i = 0; i < C.flakes; i++) { const a = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * C.globeR * 0.85; flakePos[i * 3] = Math.cos(a) * rr; flakePos[i * 3 + 1] = (Math.random() - 0.3) * C.globeR * 1.2; flakePos[i * 3 + 2] = Math.sin(a) * rr; }
+const flakeGeo = new THREE.BufferGeometry(); flakeGeo.setAttribute('position', new THREE.BufferAttribute(flakePos, 3));
+flakeGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), C.globeR * 1.6);
+const flakeMat = new THREE.PointsMaterial({ color: '#ffffff', size: 0.014, sizeAttenuation: true, depthWrite: false });
+const flakes = new THREE.Points(flakeGeo, flakeMat); flakes.matrixAutoUpdate = false; scene.add(flakes);
+let flakeGlobe = -1;
+
+// ---------------- the Kid's mitten (approved asset, art/kid/out/kid.glb; not changed) ----------------
+// The mitten is modelled wrapped round a 2.8 glass whose centre is (0,0,2.8), the Kid on the -z side.
+// handInner shifts that centre to the pivot; the pivot turns it to face the camera (the Kid is the camera here).
+const handPivot = new THREE.Group(), handInner = new THREE.Group(), grips = [], leftHand = [];
+handInner.position.set(0, 0, -2.8); handPivot.rotation.y = Math.PI; handPivot.add(handInner); handPivot.visible = false; scene.add(handPivot);
+
+// ---------------- sound: two short buffers, rendered once ----------------
+let actx = null, master = null; const SND = {};
+async function renderSound(dur, fn) { const oc = new OfflineAudioContext(1, Math.ceil(44100 * dur), 44100); fn(oc); return oc.startRendering(); }
+async function initSound() {
+  if (actx) return; actx = new AudioContext(); master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination);
+  // clink: 780 Hz plus a 1.5 kHz layer so laptops hear it (owner audio rule)
+  SND.clink = await renderSound(0.4, (oc) => { for (const [f, v] of [[780, 0.5], [1500, 0.35], [2340, 0.12]]) { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, 0); g.gain.exponentialRampToValueAtTime(0.001, 0.38); o.connect(g).connect(oc.destination); o.start(); } });
+  // thump: soft 170 Hz knock with a 2 kHz tick on top
+  SND.thump = await renderSound(0.25, (oc) => { for (const [f, v, d] of [[170, 0.7, 0.2], [2000, 0.12, 0.04]]) { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, 0); g.gain.exponentialRampToValueAtTime(0.001, d); o.connect(g).connect(oc.destination); o.start(); } });
+}
+function unlock() { if (!actx) initSound(); else if (actx.state === 'suspended') actx.resume(); }
+function play(name) { if (!actx || !SND[name] || actx.state !== 'running') return; const s = actx.createBufferSource(); s.buffer = SND[name]; s.connect(master); s.start(); }
+
+// ---------------- state ----------------
+const S = {
+  stage: 'track', focus: 0, picks: { globe: -1, driver: -1, vehicle: -1 }, paused: false, lost: false,
+  t: 0, capT: 0, cam: 0, push: 0, fitK: 1, slowFrames: 0, lastNow: 0,
+};
+// the one running action, reused for every move (no objects made per event)
+const act = { kind: '', t: 0, item: null, from: new THREE.Vector3(), to: new THREE.Vector3(), hand: new THREE.Vector3(), hs: 1, camFrom: 0, camTo: 0, popT: -1, popItem: null };
+const V = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), p: new THREE.Vector3(), l: new THREE.Vector3(), ray: new THREE.Raycaster(), ndc: new THREE.Vector2(), hit: new THREE.Vector3() };
+const CAM = { sp: new THREE.Vector3().fromArray(C.camShelf[0]), sl: new THREE.Vector3().fromArray(C.camShelf[1]), tp: new THREE.Vector3().fromArray(C.camTable[0]), tl: new THREE.Vector3().fromArray(C.camTable[1]), gp: new THREE.Vector3(), gl: new THREE.Vector3() };
+const spot = { globe: new THREE.Vector3().fromArray(C.globeSpot), driver: new THREE.Vector3().fromArray(C.driverSpot), vehicle: new THREE.Vector3().fromArray(C.vehicleSpot), top: new THREE.Vector3() };
+spot.top.copy(spot.globe).y += yc + C.globeR + 0.16;
+CAM.gl.copy(spot.globe).y += yc - 0.04; CAM.gp.copy(CAM.gl).add(V.a.set(0, 0.1, 0.5));
+const G = C.grab, GT = G.reach + G.grip + G.carry + G.release + G.exit;
+const H = C.hop, HT = H.rise + H.hover + H.snap;
+const E = C.enter, ET = G.reach + G.grip + E.carry + E.shrink + E.push;
+
+function ease(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
+function seg(t, a, d) { return ease((t - a) / d); }
+function arc(out, a, b, u, h) { out.lerpVectors(a, b, u); out.y += h * 4 * u * (1 - u); return out; }
+function setGrip(g) { for (let i = 0; i < grips.length; i++) grips[i].morphTargetInfluences[0] = 1 - g; }
+function handHome(out) { return camera.localToWorld(out.fromArray(C.handHome)); }
+function list() { return LISTS[S.stage] || null; }
+function itemPos(it) { return it.g.position; }
+
+// ---------------- starting an action (called from events) ----------------
+function startGrab(kind, it, to, camTo) {
+  act.kind = kind; act.t = 0; act.item = it; act.from.copy(it.g.position); act.to.copy(to); handHome(act.hand);
+  act.hs = C.globeR / 2.8 * C.handScale[it.kind]; act.camFrom = S.cam; act.camTo = camTo;
+  const turn = it.kind === 'globe' ? C.handTurn.globe : C.handTurn.small;
+  handPivot.rotation.set(turn[0], Math.PI + turn[1], 0); for (let i = 0; i < leftHand.length; i++) leftHand[i].visible = it.kind === 'globe';
+  handPivot.scale.setScalar(act.hs); handPivot.visible = true; setGrip(0); play('thump');
+}
+function startBack(it, to) { act.kind = 'back'; act.t = 0; act.item = it; act.from.copy(it.g.position); act.to.copy(to); act.camFrom = S.cam; act.camTo = S.cam; }
+function caption(key) { setText(ui.cap, CAPTIONS[key]); setShow(ui.cap, true); S.capT = C.captionTime; }
+function showRow(arr, on) { for (const it of arr) { it.g.visible = on; it.g.position.copy(it.home); it.scale = 1; it.g.scale.setScalar(1); place(it.g); } }
+
+// EVENT-START
+function grabFocused() {
+  if (act.kind || S.stage === 'done') return;
+  const L = list(); if (!L) return; const it = L[S.focus];
+  if (S.stage === 'track') { S.picks.globe = it.i; caption(it.def.id); startGrab('grabGlobe', it, spot.globe, 1); }
+  else if (S.stage === 'driver') { S.picks.driver = it.i; caption(it.def.id); startGrab('grabDriver', it, spot.driver, 1); }
+  else if (S.stage === 'vehicle') { S.picks.vehicle = it.i; caption(it.def.id); startGrab('grabVehicle', it, spot.vehicle, 1); }
+  updateHud();
+}
+function goBack() {
+  if (act.kind) return;
+  if (S.stage === 'driver') { const g = globes[S.picks.globe]; S.picks.globe = -1; showRow(drivers, false); caption('backLine'); startBack(g, g.home); act.camTo = 0; S.stage = 'track'; S.focus = g.i; }
+  else if (S.stage === 'vehicle') { const d = drivers[S.picks.driver]; S.picks.driver = -1; showRow(vehicles, false); for (const it of drivers) it.g.visible = true; caption('backLine'); startBack(d, d.home); S.stage = 'driver'; S.focus = d.i; }
+  updateHud();
+}
+function moveFocus(d) {
+  const L = list(); if (!L || act.kind) return;
+  S.focus = (S.focus + d + L.length) % L.length; updateHud();
+}
+function onKey(e) {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  unlock();
+  const k = e.key;
+  if (k === 'ArrowLeft' || k === 'a' || k === 'A') moveFocus(-1);
+  else if (k === 'ArrowRight' || k === 'd' || k === 'D') moveFocus(1);
+  else if ((k === 'ArrowUp' || k === 'w' || k === 'W') && S.stage === 'track') moveFocus(-4);
+  else if ((k === 'ArrowDown' || k === 's' || k === 'S') && S.stage === 'track') moveFocus(4);
+  else if (k === 'Enter' || k === ' ') { if (S.stage === 'done') again(); else grabFocused(); }
+  else if (k === 'Escape' || k === 'Backspace') goBack();
+  else return;
+  e.preventDefault();
+}
+function pickAt(x, y) {
+  const L = list(); if (!L) return -1;
+  V.ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); V.ray.setFromCamera(V.ndc, camera);
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < L.length; i++) { const it = L[i]; if (!it.g.visible) continue; if (V.ray.ray.intersectSphere(it.sphere, V.hit)) { const d = V.hit.distanceToSquared(V.ray.ray.origin); if (d < bd) { bd = d; best = i; } } }
+  return best;
+}
+function onPointerDown(e) {
+  unlock();
+  if (act.kind || S.stage === 'done') return;
+  const i = pickAt(e.clientX, e.clientY); if (i < 0) return;
+  if (i === S.focus) grabFocused(); else { S.focus = i; updateHud(); }
+}
+function onPointerMove(e) {
+  if (e.pointerType !== 'mouse' || act.kind) return;
+  const i = pickAt(e.clientX, e.clientY); if (i >= 0 && i !== S.focus) { S.focus = i; updateHud(); }
+}
+// EVENT-END
+
+// called when an action ends (from the frame loop; no objects made)
+function finish(kind) {
+  const it = act.item; act.kind = ''; handPivot.visible = false;
+  if (kind === 'grabGlobe') { S.stage = 'driver'; showRow(drivers, true); S.focus = GLOBE_DRIVER[it.i]; }
+  else if (kind === 'grabDriver') { S.stage = 'vehicle'; for (const d of drivers) if (d !== it) d.g.visible = false; showRow(vehicles, true); S.focus = DRIVER_VEHICLE[it.i]; }
+  else if (kind === 'grabVehicle') { for (const v of vehicles) if (v !== it) v.g.visible = false; act.kind = 'hop'; act.t = 0; act.item = drivers[S.picks.driver]; act.from.copy(act.item.g.position); act.to.copy(it.g.position); act.to.y += seatY[it.def.cls]; S.stage = 'snap'; }
+  else if (kind === 'hop') { const v = vehicles[S.picks.vehicle], d = act.item; v.g.add(d.g); d.g.position.set(0, seatY[v.def.cls], 0); place(d.g); act.popT = 0; act.popItem = v; play('clink'); caption('snap'); startGrab('enter', v, spot.top, 1); }
+  else if (kind === 'enter') { S.stage = 'done'; it.g.visible = false; setShow(ui.done, true); }
+  updateHud();
+}
+
+// full reset for a new run in the same page: every moved thing is put back explicitly
+function again() {
+  if (act.kind) return;
+  const d = drivers[S.picks.driver]; if (d && d.g.parent !== scene) scene.add(d.g);
+  for (const L of [globes, drivers, vehicles]) for (const it of L) { it.g.position.copy(it.home); it.g.scale.setScalar(1); it.scale = 1; place(it.g); }
+  for (const it of globes) it.g.visible = true; for (const it of drivers) it.g.visible = false; for (const it of vehicles) it.g.visible = false;
+  S.picks.globe = S.picks.driver = S.picks.vehicle = -1; S.stage = 'track'; S.focus = 0; S.cam = 0; S.push = 0; act.popT = -1; act.popItem = null;
+  handPivot.visible = false; setGrip(0); setShow(ui.done, false); setShow(ui.cap, false); updateHud();
+}
+
+// ---------------- HUD (written only when it changes) ----------------
+function bar(n) { return Math.max(0, Math.min(5, n)) * 20; }
+function updateHud() {
+  const st = S.stage, L = list(), it = L ? L[S.focus] : null;
+  setText(ui.stage, st === 'track' ? TEXT.stageTrack : st === 'driver' ? TEXT.stageDriver : st === 'vehicle' ? TEXT.stageVehicle : TEXT.stageDone);
+  setShow(ui.back, st === 'driver' || st === 'vehicle'); setShow(ui.grab, !!L);
+  setShow(ui.hint, !!L);
+  if (!it) { setText(ui.name, ''); setText(ui.detail, ''); setShow(ui.bars, false); return; }
+  const d = it.def; setText(ui.name, d.name);
+  if (st === 'track') { setText(ui.detail, d.cup); setShow(ui.bars, false); }
+  else if (st === 'driver') { setText(ui.detail, d.weight + ' · ' + d.style); setShow(ui.bars, false); }
+  else { const dr = DRIVERS[S.picks.driver], cb = C.classBars[d.cls]; setText(ui.detail, d.cls + ' · ' + d.quirk + (dr && dr.home === d.id ? ' · ' + TEXT.homeRide : ''));
+    setShow(ui.bars, true); setWidth(ui.b[0], bar(cb[0])); setWidth(ui.b[1], bar(cb[1])); setWidth(ui.b[2], bar(cb[2] + C.weightAccel[dr ? dr.weight : 'Medium'])); }
+}
+
+// ---------------- camera fit (computed on resize only) ----------------
+function fit() {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  const half = Math.tan(THREE.MathUtils.degToRad(C.fov / 2)) * camera.aspect, d0 = CAM.sp.distanceTo(CAM.sl);
+  S.fitK = Math.max(1, C.minViewWidth / 2 / (half * d0));
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', fit);
+
+// FRAME-START
+function updateAct(dt) {
+  if (!act.kind) return;
+  act.t += dt; const t = act.t, it = act.item;
+  if (act.kind === 'back') {
+    const u = seg(t, 0, C.backTime); arc(it.g.position, act.from, act.to, u, 0.08); place(it.g);
+    S.cam = act.camFrom + (act.camTo - act.camFrom) * u;
+    if (t >= C.backTime) act.kind = '';
+    return;
+  }
+  if (act.kind === 'hop') {
+    // piece-snap: rise above the seat, hover, snap down (the swell rings out after)
+    const d = it.g.position;
+    if (t < H.rise) { const u = seg(t, 0, H.rise); arc(V.a, act.from, act.to, u * 0.5, 0); d.copy(V.a); d.y = act.from.y + (act.to.y + C.hopH - act.from.y) * u; }
+    else if (t < H.rise + H.hover) { V.a.lerpVectors(act.from, act.to, 0.5 + 0.5 * seg(t, H.rise, H.hover)); d.copy(V.a); d.y = act.to.y + C.hopH; }
+    else { d.copy(act.to); d.y = act.to.y + C.hopH * (1 - seg(t, H.rise + H.hover, H.snap)); }
+    place(it.g);
+    if (t >= HT) finish('hop');
+    return;
+  }
+  // grab and enter share reach and grip; then carry, release, exit
+  const carry = act.kind === 'enter' ? E.carry : G.carry, rel = act.kind === 'enter' ? E.shrink : G.release, ex = act.kind === 'enter' ? E.push : G.exit;
+  const t1 = G.reach, t2 = t1 + G.grip, t3 = t2 + carry, t4 = t3 + rel, t5 = t4 + ex;
+  const off = it.kind === 'globe' ? C.handOffset.globe : C.handOffset.small; V.c.set(off[0], it.grabY + off[1], off[2]);
+  if (t < t1) { V.a.copy(act.from).add(V.c); handPivot.position.lerpVectors(act.hand, V.a, seg(t, 0, G.reach)); setGrip(0); }
+  else if (t < t2) { handPivot.position.copy(act.from).add(V.c); setGrip(seg(t, t1, G.grip)); }
+  else if (t < t3) {
+    const u = seg(t, t2, carry); arc(it.g.position, act.from, act.to, u, C.carryArc); place(it.g);
+    handPivot.position.copy(it.g.position).add(V.c); setGrip(1);
+    if (act.kind === 'grabGlobe') S.cam = act.camFrom + (act.camTo - act.camFrom) * u;
+  } else if (t < t4) {
+    const u = seg(t, t3, rel); setGrip(1 - u);
+    if (act.kind === 'enter') { V.b.copy(spot.globe); V.b.y += C.baseH + 0.02; it.g.position.lerpVectors(act.to, V.b, u); it.g.scale.setScalar(1 - 0.85 * u); place(it.g); }
+  } else if (t < t5) {
+    const u = seg(t, t4, ex); V.a.copy(act.to).add(V.c); handHome(V.b); handPivot.position.lerpVectors(V.a, V.b, u);
+    if (act.kind === 'enter') { S.push = u; if (u > 0.3) it.g.visible = false; }
+  } else { finish(act.kind); return; }
+  handPivot.updateMatrix();
+}
+
+function updateCamera() {
+  V.p.lerpVectors(CAM.sp, CAM.tp, ease(S.cam)); V.l.lerpVectors(CAM.sl, CAM.tl, ease(S.cam));
+  V.a.subVectors(V.p, V.l).multiplyScalar(S.fitK); V.p.copy(V.l).add(V.a);
+  if (S.push > 0) { const u = ease(S.push); V.p.lerp(CAM.gp, u); V.l.lerp(CAM.gl, u); }
+  camera.position.copy(V.p); camera.lookAt(V.l); camera.updateMatrixWorld();
+}
+
+function updateFocus(dt) {
+  const L = list();
+  // ring and bob only while choosing
+  if (L && !act.kind) {
+    const it = L[S.focus]; ring.visible = true; ring.position.copy(it.home); ring.position.y = it.home.y + 0.006;
+    const rs = it.kind === 'globe' ? C.baseR[0] + 0.05 : 0.13; ring.scale.set(rs, rs, rs); ring.updateMatrix();
+    for (let i = 0; i < L.length; i++) { const o = L[i], on = o === it; o.g.position.y = o.home.y + (on ? C.bobH * (0.5 + 0.5 * Math.sin(S.t * C.bobHz * 6.283)) : 0); place(o.g); }
+  } else ring.visible = false;
+  // flakes live in the focused globe while choosing a track, then in the chosen globe
+  const gi = S.stage === 'track' ? (act.kind === 'grabGlobe' || act.kind === 'back' ? act.item.i : S.focus) : S.picks.globe;
+  if (gi >= 0 && S.push < 1) {
+    const g = globes[gi]; flakes.visible = true; flakes.position.copy(g.g.position); flakes.position.y += yc; flakes.updateMatrix();
+    if (flakeGlobe !== gi) { flakeGlobe = gi; flakeMat.color.set(g.def.flake); }
+    const lim = C.globeR * 0.8, fall = C.flakeFall * dt;
+    for (let i = 1; i < flakePos.length; i += 3) { flakePos[i] -= fall; if (flakePos[i] < -C.domeLift + 0.02) flakePos[i] = lim; }
+    flakeGeo.attributes.position.needsUpdate = true;
+  } else flakes.visible = false;
+  // landing swell
+  if (act.popT >= 0) { act.popT += dt; const k = act.popT / C.popTime, s = 1 + C.pop * Math.sin(Math.min(1, k) * Math.PI) * (1 - Math.min(1, k)); if (act.kind !== 'enter' || act.t < G.reach + G.grip + E.carry) { act.popItem.g.scale.setScalar(s); place(act.popItem.g); } if (k >= 1) act.popT = -1; }
+  for (let i = 0; i < ALL.length; i++) { const o = ALL[i]; o.sphere.center.copy(o.g.position).y += o.grabY; }
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  try {
+    const raw = S.lastNow ? (now - S.lastNow) / 1000 : 0; S.lastNow = now;
+    if (S.paused || S.lost) return;
+    const dt = Math.min(raw, C.maxDt) * SPEED;
+    S.t += dt;
+    if (S.capT > 0) { S.capT -= dt; if (S.capT <= 0) setShow(ui.cap, false); }
+    updateAct(dt); updateCamera(); updateFocus(dt);
+    renderer.render(scene, camera);
+    // auto step-down if frames stay slow (never in tests: tier locked)
+    if (!TIER_LOCKED && tier === 'medium') { S.slowFrames = raw * 1000 > C.stepDownMs ? S.slowFrames + 1 : 0; if (S.slowFrames > C.stepDownFrames) { tier = 'low'; renderer.setPixelRatio(1); } }
+  } catch (err) { errors.push(String(err && err.message)); showError(); S.paused = true; }
+}
+// FRAME-END
+
+// ---------------- pause, context loss, input wiring ----------------
+document.addEventListener('visibilitychange', () => { S.paused = document.hidden; S.lastNow = 0; });
+renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); S.lost = true; });
+renderer.domElement.addEventListener('webglcontextrestored', () => { S.lost = false; S.lastNow = 0; });
+addEventListener('keydown', onKey);
+renderer.domElement.addEventListener('pointerdown', onPointerDown);
+renderer.domElement.addEventListener('pointermove', onPointerMove);
+ui.back.addEventListener('click', () => { unlock(); goBack(); });
+ui.grab.addEventListener('click', () => { unlock(); grabFocused(); });
+ui.again.addEventListener('click', () => again());
+
+// ---------------- load, warm up under the card, start ----------------
+const gltf = await new GLTFLoader().loadAsync('assets/kid.glb');
+// approved colours from the Felt study (base tone of each ramp); the GLB's vertex colours are shading data for the felt shader
+const HAND_COL = { wool_blue: '#5C9BEB', wool_cream: '#ECE4EE', felt_lilac: '#B481AF' };
+for (const o of [...gltf.scene.children]) if (o.isMesh && o.name.startsWith('hand_')) {
+  o.material = new THREE.MeshStandardMaterial({ color: HAND_COL[o.material.name] || '#5C9BEB', roughness: 0.95 });
+  handInner.add(o); grips.push(o); if (o.name.startsWith('hand_l_')) leftHand.push(o);
+}
+freeze(handInner); handPivot.matrixAutoUpdate = false;
+// draw every piece once so the first grab never compiles a shader mid-play
+for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = true; handPivot.visible = true;
+fit(); updateCamera(); renderer.compile(scene, camera); renderer.render(scene, camera);
+for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = false; handPivot.visible = false;
+updateHud(); ui.load.style.display = 'none';
+requestAnimationFrame(frame);
+
+// small read-only test hooks (listed in README)
+window.__game = {
+  get stage() { return S.stage; }, get busy() { return !!act.kind; }, get focus() { return S.focus; }, get picks() { return { ...S.picks }; },
+  get errors() { return errors.slice(); }, get tier() { return tier; },
+  dbg: Q.has('debug') ? { handPivot, setGrip, leftHand, globes, drivers, vehicles, place, camera, scene, renderer } : null,
+  info() { const r = renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures, programs: r.programs ? r.programs.length : 0 }; },
+  select(i) { if (!act.kind) { S.focus = i; updateHud(); } grabFocused(); }, back: goBack, again,
+  screenOf(kind, i) { const L = kind === 'globe' ? globes : kind === 'driver' ? drivers : vehicles, v = L[i].sphere.center.clone().project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; },
+  ready: true,
+};

@@ -1,0 +1,118 @@
+# Headless flow and count checks for the select scene (Linux, software GPU: correctness and counts only, never fps).
+# Usage: python3 -I tests/flow_test.py <url> <strip_out.png>
+# Waits on game conditions (stage, busy), never on wall-clock sleeps; timeouts are upper bounds only.
+import json, sys
+from playwright.sync_api import sync_playwright
+
+URL, STRIP = sys.argv[1], sys.argv[2]
+ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+results = []
+def check(name, cond, detail=''):
+    results.append((name, bool(cond), detail))
+
+SAMPLER = """() => { window.__peak = {calls: 0, tris: 0}; const f = () => { const i = window.__game.info();
+  if (i.calls > __peak.calls) __peak.calls = i.calls; if (i.tris > __peak.tris) __peak.tris = i.tris; requestAnimationFrame(f); }; f(); }"""
+
+def wait_idle(page, stage):
+    page.wait_for_function(f"window.__game && window.__game.stage === '{stage}' && !window.__game.busy", timeout=60000)
+
+def full_run(page, g, shots=None):
+    page.evaluate(f'window.__game.select({g})')
+    if shots is not None:
+        page.wait_for_function('window.__game.busy'); shots.append(page.screenshot())
+    wait_idle(page, 'driver')
+    if shots is not None: shots.append(page.screenshot())
+    page.evaluate('window.__game.select(window.__game.focus)')
+    wait_idle(page, 'vehicle')
+    if shots is not None: shots.append(page.screenshot())
+    page.evaluate('window.__game.select(window.__game.focus)')
+    if shots is not None:
+        page.wait_for_function("window.__game.stage === 'snap' || window.__game.stage === 'done'"); shots.append(page.screenshot())
+    wait_idle(page, 'done')
+    if shots is not None: shots.append(page.screenshot())
+
+with sync_playwright() as p:
+    b = p.chromium.launch(args=ARGS)
+    # desktop master, fastest game speed, tier locked
+    page = b.new_page(viewport={'width': 1280, 'height': 720})
+    logs = []
+    page.on('console', lambda m: logs.append(m.text) if m.type == 'error' else None)
+    page.on('pageerror', lambda e: logs.append(str(e)))
+    page.goto(URL + '?speed=8&tier=medium')
+    page.wait_for_function('window.__game && window.__game.ready', timeout=60000)
+    page.wait_for_function('window.__game.info().calls > 0')
+    shelf = page.evaluate('window.__game.info()')
+    shots = [page.screenshot()]
+    page.evaluate(SAMPLER)
+
+    # 1 full run with key-beat screenshots: shelf, grab, driver row, vehicle row, snap, done
+    full_run(page, 2, shots)
+    picks = page.evaluate('window.__game.picks')
+    check('full run reaches the globe', page.evaluate('window.__game.stage') == 'done', json.dumps(picks))
+    check('home driver and ride preselected', picks == {'globe': 2, 'driver': 2, 'vehicle': 2}, json.dumps(picks))
+
+    # 2 back steps put things back
+    page.evaluate('window.__game.again()'); wait_idle(page, 'track')
+    page.evaluate('window.__game.select(5)'); wait_idle(page, 'driver')
+    page.evaluate('window.__game.select(window.__game.focus)'); wait_idle(page, 'vehicle')
+    page.evaluate('window.__game.back()'); wait_idle(page, 'driver')
+    ok1 = page.evaluate('window.__game.picks.driver') == -1
+    page.evaluate('window.__game.back()'); wait_idle(page, 'track')
+    check('back twice returns to the shelf', ok1 and page.evaluate('window.__game.picks.globe') == -1)
+
+    # 3 keyboard path
+    f0 = page.evaluate('window.__game.focus')
+    page.keyboard.press('ArrowRight'); page.keyboard.press('ArrowDown')
+    check('arrow keys move focus (right +1, down +4)', page.evaluate('window.__game.focus') == (f0 + 5) % 8, f'from {f0}')
+    page.keyboard.press('Enter'); wait_idle(page, 'driver')
+    page.keyboard.press('Escape'); wait_idle(page, 'track')
+    check('Enter grabs, Esc goes back', page.evaluate('window.__game.picks.globe') == -1)
+
+    # 4 pointer path: tap a globe twice (focus, then grab)
+    pos = page.evaluate("window.__game.screenOf('globe', 6)")
+    page.mouse.click(pos['x'], pos['y']); page.mouse.click(pos['x'], pos['y'])
+    wait_idle(page, 'driver')
+    check('tap twice on a globe grabs it', page.evaluate('window.__game.picks.globe') == 6)
+    page.evaluate('window.__game.back()'); wait_idle(page, 'track')
+
+    # 5 memory flat over 10 full runs in the same page
+    m0 = page.evaluate('window.__game.info()')
+    for k in range(10):
+        page.evaluate('window.__game.again()'); wait_idle(page, 'track'); full_run(page, k % 8)
+    m1 = page.evaluate('window.__game.info()')
+    check('memory flat over 10 runs', (m0['geometries'], m0['textures'], m0['programs']) == (m1['geometries'], m1['textures'], m1['programs']),
+          f"geo {m0['geometries']}->{m1['geometries']} tex {m0['textures']}->{m1['textures']} prog {m0['programs']}->{m1['programs']}")
+    peak = page.evaluate('window.__peak')
+    check('draw calls under 500 (peak)', peak['calls'] < 500, f"shelf {shelf['calls']}, peak {peak['calls']}")
+    check('triangles under 0.5M (peak)', peak['tris'] < 500000, f"shelf {shelf['tris']}, peak {peak['tris']}")
+    check('no page errors', not logs and not page.evaluate('window.__game.errors'), '; '.join(logs)[:300])
+    page.close()
+
+    # 6 phone sizes: both ways up, every globe on screen, no errors
+    for w, h, nm in ((844, 390, 'phone sideways'), (390, 844, 'phone upright')):
+        pg = b.new_page(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True)
+        errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(URL + '?speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
+        pg.wait_for_function('window.__game.info().calls > 0')
+        inside = pg.evaluate("[0,1,2,3,4,5,6,7].every(i => { const s = window.__game.screenOf('globe', i); return s.x > 0 && s.x < innerWidth && s.y > 0 && s.y < innerHeight; })")
+        pos = pg.evaluate("window.__game.screenOf('globe', 0)")
+        pg.touchscreen.tap(pos['x'], pos['y']); pg.touchscreen.tap(pos['x'], pos['y'])
+        pg.wait_for_function("window.__game.stage === 'driver' && !window.__game.busy", timeout=60000)
+        check(f'{nm}: all globes on screen, tap grabs, no errors', inside and not errs, '; '.join(errs)[:200])
+        shots.append(pg.screenshot())
+        pg.close()
+    b.close()
+
+# strip of key beats (look once)
+from PIL import Image
+import io
+ims = [Image.open(io.BytesIO(s)).convert('RGB') for s in shots]
+H = 300; ims = [im.resize((round(im.width * H / im.height), H)) for im in ims]
+strip = Image.new('RGB', (sum(i.width for i in ims) + 6 * (len(ims) - 1), H), (20, 12, 8)); x = 0
+for im in ims: strip.paste(im, (x, 0)); x += im.width + 6
+strip.save(STRIP)
+
+fails = [r for r in results if not r[1]]
+for n, okk, d in results: print(('PASS ' if okk else 'FAIL ') + n + (f' ({d})' if d else ''))
+print(f'flow test: {len(results) - len(fails)} of {len(results)} pass')
+sys.exit(1 if fails else 0)

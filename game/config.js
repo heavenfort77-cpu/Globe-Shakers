@@ -1,0 +1,193 @@
+// Globe Shakers GP: select scene CONFIG. Every tunable value lives here.
+// Numbers marked [start] are first guesses to tune by hand.
+export const CONFIG = {
+  // quality tier: 'medium' is the default (owner rule 31); 'low' for phones that measure slow
+  tier: 'medium',
+  // pixel ratio cap on the medium tier (owner rule 31)
+  maxPixelRatio: 1.25,
+  // frame time (ms) that, held for stepDownFrames frames, drops the tier one step
+  stepDownMs: 20,
+  // frames above stepDownMs before stepping down
+  stepDownFrames: 90,
+  // largest frame step in seconds (owner rule 27)
+  maxDt: 0.05,
+
+  // snow globe radius in metres-like scene units; the approved mitten wraps a 2.8 glass, scaled to this
+  globeR: 0.28,
+  // base height of every snow globe
+  baseH: 0.14,
+  // base radius at the bottom and the top
+  baseR: [0.31, 0.27],
+  // how far the dome centre sits above the base top (dome is cut by the base)
+  domeLift: 0.17,
+  // glass opacity (plain stand-in, not the final glass)
+  glassOpacity: 0.2,
+
+  // shelf plank heights (top = Winter Cup, bottom = World Festival Cup)
+  shelfY: [0.86, 0.18],
+  // x spacing between globes on a shelf
+  shelfGap: 0.74,
+  // depth of the shelf unit (globes stand at this z)
+  shelfZ: -0.42,
+  // table spot where the chosen globe is set down
+  globeSpot: [0, 0, 0.12],
+  // row of drivers or vehicles on the table (z), spacing in x
+  rowZ: 0.62,
+  rowGap: 0.29,
+  // spot in front where the chosen driver waits
+  driverSpot: [-0.2, 0, 1.02],
+  // spot where the chosen vehicle is set down
+  vehicleSpot: [0.12, 0, 1.02],
+
+  // camera: shelf view [position, look-at], table view [position, look-at]
+  camShelf: [[0, 0.82, 2.55], [0, 0.55, 0]],
+  camTable: [[0, 1.05, 2.45], [0, 0.12, 0.5]],
+  // vertical field of view in degrees
+  fov: 42,
+  // narrowest visible width (scene units) the camera always keeps, for upright phones
+  minViewWidth: 2.9,
+
+  // mitten size per kind of grab, as a share of a globe wrap; one Kid hand size for everything [start]
+  handScale: { globe: 1.0, driver: 1.0, vehicle: 1.0 },
+  // mitten turn [tilt forward, turn sideways] in radians: both mittens hold a globe from the sides;
+  // one mitten comes over the front of a small toy (picked from a render grid, 2026-12-11) [start]
+  handTurn: { globe: [0.6, 0], small: [0.5, -0.85] },
+  // mitten offset from the item's grab point (x, up, toward the shelf), so it closes over a small toy [start]
+  handOffset: { globe: [0, 0, 0], small: [0, 0.07, -0.05] },
+  // where the mitten waits off screen, relative to the camera (right, down, forward)
+  handHome: [1.25, -0.9, -0.6],
+
+  // grab timeline in seconds [start]: reach, grip, carry, release, exit
+  grab: { reach: 0.42, grip: 0.16, carry: 0.7, release: 0.14, exit: 0.36 },
+  // carry arc height above the straight line
+  carryArc: 0.32,
+  // driver hop into the seat: rise, hover, snap (piece-snap style) [start]
+  hop: { rise: 0.18, hover: 0.12, snap: 0.14 },
+  // hop height above the seat
+  hopH: 0.24,
+  // swell on landing (share of size) and how long it rings out
+  pop: 0.07,
+  popTime: 0.2,
+  // kart goes into the globe: carry, shrink through the glass, camera push
+  enter: { carry: 0.6, shrink: 0.35, push: 0.8 },
+  // how long a Back move takes (no mitten, quick slide home)
+  backTime: 0.28,
+  // focused item bob height and speed
+  bobH: 0.03,
+  bobHz: 1.6,
+  // snow flakes in the focused globe
+  flakes: 56,
+  // flake fall speed
+  flakeFall: 0.06,
+
+  // caption time on screen in seconds
+  captionTime: 2.4,
+
+  // stat bars [start]: per vehicle class (speed, turning, acceleration), out of 5
+  classBars: { Fast: [5, 2, 3], Balanced: [4, 4, 3], Nimble: [3, 5, 4] },
+  // driver weight moves acceleration by this many bars [start]
+  weightAccel: { Heavy: -1, Medium: 0, Light: 1 },
+
+  // light: hemisphere sky, ground, strength; key light colour, strength, direction
+  hemi: ['#fff4e6', '#5a3a2a', 1.3],
+  key: ['#ffe2c0', 2.2, [-1.2, 2.4, 2.0]],
+  // room colours: wall, shelf wood, table
+  room: { wall: '#6b4020', shelf: '#a9704e', table: '#7f4a34', fog: '#4a2c18' },
+  // focus ring colour
+  ring: '#fff3a0',
+};
+
+// The eight snow globes (GDD section 7, owner 2026-12-11). base = base colour, floor = snow floor colour,
+// flake = what swirls in a shake, props = plain stand-in landmark: [shape, colour, x, y, z, sx, sy, sz]
+export const GLOBES = [
+  { id: 'village', name: 'Christmas village', cup: 'Winter Cup', driver: 'santa', base: '#b8323c', floor: '#f0f4fc', flake: '#ffffff',
+    props: [['cone', '#4fa374', -0.08, 0.1, -0.02, 0.07, 0.16, 0.07], ['box', '#d8935a', 0.08, 0.05, 0.03, 0.1, 0.08, 0.08], ['cone', '#a40d26', 0.08, 0.12, 0.03, 0.08, 0.06, 0.07]] },
+  { id: 'workshop', name: 'Toy workshop', cup: 'Winter Cup', driver: 'elf', base: '#2f7a58', floor: '#e8d2b0', flake: '#f2c14e',
+    props: [['box', '#a9704e', 0, 0.06, -0.04, 0.2, 0.1, 0.12], ['box', '#3a3a48', 0, 0.015, 0.08, 0.22, 0.03, 0.05], ['box', '#d23a44', -0.05, 0.04, 0.08, 0.04, 0.04, 0.04]] },
+  { id: 'ice', name: 'Ice palace', cup: 'Winter Cup', driver: 'frost', base: '#3e6fbf', floor: '#dff0ff', flake: '#bfe6ff',
+    props: [['cone', '#cfeaff', -0.07, 0.11, 0, 0.05, 0.2, 0.05], ['cone', '#9cccff', 0.03, 0.14, -0.04, 0.06, 0.26, 0.06], ['cone', '#cfeaff', 0.1, 0.09, 0.03, 0.04, 0.16, 0.04]] },
+  { id: 'nye', name: "New Year's Eve", cup: 'Winter Cup', driver: 'time', base: '#2b2b4a', floor: '#3a3a5c', flake: '#f2d36b',
+    props: [['box', '#c9b68a', 0, 0.1, -0.03, 0.08, 0.2, 0.08], ['cyl', '#fff3e6', 0, 0.17, 0.015, 0.06, 0.012, 0.06], ['box', '#e06fd0', 0.1, 0.01, 0.06, 0.06, 0.02, 0.06]] },
+  { id: 'lny', name: 'Lunar New Year', cup: 'World Festival Cup', driver: 'lion', base: '#a40d26', floor: '#e8c99a', flake: '#ff3b30',
+    props: [['sphere', '#e0302a', -0.07, 0.14, 0, 0.06, 0.05, 0.06], ['sphere', '#e0302a', 0.07, 0.14, 0, 0.06, 0.05, 0.06], ['box', '#7f4a34', 0, 0.06, -0.06, 0.22, 0.12, 0.05]] },
+  { id: 'valentine', name: "Valentine's", cup: 'World Festival Cup', driver: 'cupid', base: '#e86c9a', floor: '#ffe0ea', flake: '#ff8fb5',
+    props: [['sphere', '#e0305a', -0.035, 0.13, 0, 0.05, 0.05, 0.05], ['sphere', '#e0305a', 0.035, 0.13, 0, 0.05, 0.05, 0.05], ['cone', '#e0305a', 0, 0.07, 0, 0.075, -0.09, 0.05]] },
+  { id: 'easter', name: 'Easter', cup: 'World Festival Cup', driver: 'bunny', base: '#9fd88a', floor: '#bfe8a0', flake: '#f6c6f0',
+    props: [['sphere', '#f6d36b', -0.06, 0.06, 0, 0.045, 0.06, 0.045], ['sphere', '#a6c8ff', 0.05, 0.05, 0.03, 0.04, 0.05, 0.04], ['sphere', '#f2a9c6', 0.01, 0.05, -0.07, 0.04, 0.05, 0.04]] },
+  { id: 'halloween', name: 'Halloween', cup: 'World Festival Cup', driver: 'jack', base: '#3a2050', floor: '#4a4a3a', flake: '#ff8a1e',
+    props: [['sphere', '#ff8a1e', 0.05, 0.05, 0.03, 0.07, 0.055, 0.07], ['box', '#5e5a6a', -0.07, 0.08, -0.04, 0.07, 0.16, 0.07], ['cone', '#2a2a36', -0.07, 0.19, -0.04, 0.07, 0.07, 0.07]] },
+];
+
+// The eight drivers (GDD section 6). colour = body, trim = head accent.
+export const DRIVERS = [
+  { id: 'santa', name: 'Santa', weight: 'Heavy', style: 'Shoves harder', home: 'sleigh', colour: '#d23a44', trim: '#ffffff' },
+  { id: 'elf', name: 'Elf', weight: 'Medium', style: 'Carries two items', home: 'tincar', colour: '#3f9a5a', trim: '#d23a44' },
+  { id: 'frost', name: 'Jack Frost', weight: 'Medium', style: 'Tighter drift', home: 'skate', colour: '#9cccff', trim: '#ffffff' },
+  { id: 'time', name: 'Father Time', weight: 'Heavy', style: 'Shield blocks two hits', home: 'rocket', colour: '#c2b4ca', trim: '#f2d36b' },
+  { id: 'lion', name: 'Lion Dancer', weight: 'Medium', style: 'More firecrackers', home: 'dragon', colour: '#e0302a', trim: '#f2c14e' },
+  { id: 'cupid', name: 'Cupid', weight: 'Light', style: 'More hooks', home: 'choco', colour: '#f2a9c6', trim: '#fff3e6' },
+  { id: 'bunny', name: 'Easter Bunny', weight: 'Light', style: 'Quick turns, not slowed off-road', home: 'egg', colour: '#f0f4fc', trim: '#f6c6f0' },
+  { id: 'jack', name: "Jack-o'-Lantern", weight: 'Heavy', style: 'Stronger traps', home: 'cauldron', colour: '#ff8a1e', trim: '#2f7a58' },
+];
+
+// The eight vehicles (GDD section 6; Class and Quirk belong to the vehicle, team assumption).
+export const VEHICLES = [
+  { id: 'sleigh', name: 'Sleigh', cls: 'Fast', quirk: 'Grips on ice', colour: '#a40d26' },
+  { id: 'tincar', name: 'Wind-up tin toy car', cls: 'Nimble', quirk: 'Keeps speed off walls', colour: '#5c9beb' },
+  { id: 'skate', name: 'Giant ice skate', cls: 'Balanced', quirk: 'Better rocket start', colour: '#dff0ff' },
+  { id: 'rocket', name: 'Party-popper rocket', cls: 'Fast', quirk: 'Longer boosts', colour: '#e06fd0' },
+  { id: 'dragon', name: 'Dragon boat', cls: 'Fast', quirk: 'Stronger slipstream', colour: '#e0302a' },
+  { id: 'choco', name: 'Chocolate box', cls: 'Balanced', quirk: 'Starts with an item', colour: '#7f4a34' },
+  { id: 'egg', name: 'Giant egg', cls: 'Nimble', quirk: 'Recovers fastest from hits', colour: '#f6d36b' },
+  { id: 'cauldron', name: 'Cauldron', cls: 'Balanced', quirk: 'Bigger jump tricks', colour: '#3a3a48' },
+];
+
+// Every string the player sees. Placeholder captions, proposals until Haiku writes the real lines (claude/TONE.md).
+export const TEXT = {
+  stageTrack: 'Kid picks a globe',
+  stageDriver: 'Pick your driver',
+  stageVehicle: 'Pick your ride',
+  stageDone: 'Into the globe!',
+  hintDesktop: 'Arrows to choose, Enter to grab, Esc to go back',
+  hintTouch: 'Tap to choose, tap again to grab',
+  back: 'Back',
+  grabBtn: 'Grab',
+  again: 'Pick again',
+  raceNext: 'The race in this globe is the next build',
+  barSpeed: 'Top speed',
+  barTurn: 'Turning',
+  barAccel: 'Acceleration',
+  home: 'Home globe',
+  homeRide: 'Home ride',
+  error: 'Something broke. Reload the page.',
+};
+
+export const CAPTIONS = {
+  village: 'The village! Mind the choo-choo!',
+  workshop: "Workshop! Don't get boxed up!",
+  ice: 'Ice palace! Slippy socks on!',
+  nye: 'Countdown globe! Floors go BYE!',
+  lny: 'Dragon street! Duck, everybody!',
+  valentine: 'Candy hearts incoming! Bonk!',
+  easter: 'Egg meadow! Eggs roll. Toys roll.',
+  halloween: 'Spooky globe! Ooooh. Fake roads!',
+  santa: 'Santa! Big belly, big shoves!',
+  elf: 'Elf! Tiny, but two items!',
+  frost: 'Jack Frost! Cold hands, colder drifts!',
+  time: 'Father Time! Slow beard, fast rocket!',
+  lion: 'Lion Dancer! Here come the bangs!',
+  cupid: 'Cupid! Love hurts. With hooks.',
+  bunny: 'Bunny! Boing over everything!',
+  jack: 'Pumpkin head! Traps everywhere. Rude!',
+  sleigh: 'The sleigh! Zoom zoom, jingle!',
+  tincar: 'Wind-up car! Keep it wound!',
+  skate: 'A SKATE? Bold. Very bold.',
+  rocket: "Rocket! Please don't pop early.",
+  dragon: 'Boat on a road? Love it.',
+  choco: "Chocolate box! Don't eat it!",
+  egg: 'Egg car! Do NOT crack!',
+  cauldron: 'Cauldron car! Bubble bubble, vroom!',
+  snap: "And they're IN! Crowd goes wild!",
+  push: 'Shrinking you down... RACE TIME!',
+  backLine: 'Wait wait, I changed my mind!',
+};
