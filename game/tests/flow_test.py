@@ -24,8 +24,6 @@ def full_run(page, g, shots=None):
     pick3(page, g)
     if shots is not None: shots.append(page.screenshot())
     page.evaluate('window.__game.go()')
-    if shots is not None:
-        page.wait_for_function('window.__game.busy'); shots.append(page.screenshot())
     wait_idle(page, 'driver')
     if shots is not None: shots.append(page.screenshot())
     page.evaluate('window.__game.select(window.__game.focus)')
@@ -71,20 +69,24 @@ with sync_playwright() as p:
     page.evaluate('window.__game.again()'); wait_idle(page, 'track')
     pick3(page, 5)
     full = page.evaluate("[getComputedStyle(document.getElementById('go')).display, document.getElementById('grab').textContent]")
-    page.evaluate('window.__game.go()'); wait_idle(page, 'driver')
     at = [page.evaluate(f'window.__game.globeAt({g})') for g in (5, 6, 7)]
     spots = [[-0.62, 0, 0.12], [0, 0, 0.12], [0.62, 0, 0.12]]
-    check('after "Race these 3" the three globes stand on their table spots, in order', all(max(abs(a - b) for a, b in zip(p, q)) < 1e-3 for p, q in zip(at, spots)), str(at))
+    # x and z exact; y within the focus bob (CONFIG bobH 0.03), since the focused globe bobs on its spot
+    check('each picked globe goes straight onto the table, in pick order', all(abs(p[0] - q[0]) < 1e-3 and abs(p[2] - q[2]) < 1e-3 and -1e-3 < p[1] - q[1] < 0.031 for p, q in zip(at, spots)), str(at))
+    page.evaluate('window.__game.go()'); wait_idle(page, 'driver')
     page.evaluate('window.__game.select(window.__game.focus)'); wait_idle(page, 'vehicle')
     page.evaluate('window.__game.back()'); wait_idle(page, 'driver')
     ok1 = page.evaluate('window.__game.picks.driver') == -1
     page.evaluate('window.__game.back()'); wait_idle(page, 'track')
     ok2 = page.evaluate('window.__game.picks.cup') == [5, 6, 7]
     page.evaluate('window.__game.back()'); wait_idle(page, 'track')
-    check('back: vehicle -> driver -> shelf keeps the 3 picks; Back on the shelf unpicks the last', ok1 and ok2 and page.evaluate('window.__game.picks.cup') == [5, 6], str(page.evaluate('window.__game.picks')))
+    home7 = page.evaluate('window.__game.globeAt(7)')
+    check('back: vehicle -> driver -> table keeps the 3 picks; Back then sends the last one home to its shelf', ok1 and ok2 and page.evaluate('window.__game.picks.cup') == [5, 6] and abs(home7[2] - (-0.42)) < 1e-3, str(page.evaluate('window.__game.picks')))
     check('with 3 picked: "Race these 3" shows', full[0] != 'none', str(full))
     page.evaluate('window.__game.select(5)'); wait_idle(page, 'track')
-    check('tap a picked globe: it goes back (reselect)', page.evaluate('window.__game.picks.cup') == [6])
+    ok3 = page.evaluate('window.__game.picks.cup') == [6]
+    page.evaluate('window.__game.chip(1)'); wait_idle(page, 'track')
+    check('tap a picked globe or its tray chip: it goes back to the shelf (reselect)', ok3 and page.evaluate('window.__game.picks.cup') == [])
     page.evaluate('window.__game.again()'); wait_idle(page, 'track')
 
     # 3 keyboard path
