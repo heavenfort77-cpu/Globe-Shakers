@@ -26,7 +26,8 @@ const shown = new Map();
 function setText(el, s) { if (shown.get(el) !== s) { shown.set(el, s); el.textContent = s; } }
 function setShow(el, on) { const k = on ? '' : 'none'; if (shown.get(el.style) !== k) { shown.set(el.style, k); el.style.display = k; } }
 function setWidth(el, w) { const k = w + '%'; if (shown.get(el) !== k) { shown.set(el, k); el.style.width = k; } }
-function showError() { ui.err.textContent = TEXT.error; ui.err.style.display = 'flex'; }
+// the card shows the first error in small text so a phone screenshot tells the cause
+function showError() { ui.err.textContent = TEXT.error + '\n\n' + (errors[0] || '').slice(0, 160); ui.err.style.display = 'flex'; }
 ui.bl[0].textContent = TEXT.barSpeed; ui.bl[1].textContent = TEXT.barTurn; ui.bl[2].textContent = TEXT.barAccel;
 ui.back.textContent = TEXT.back; ui.grab.textContent = TEXT.grabBtn; ui.again.textContent = TEXT.again; ui.doneMsg.textContent = TEXT.raceNext;
 const touch = matchMedia('(pointer: coarse)').matches;
@@ -382,12 +383,29 @@ ui.grab.addEventListener('click', () => { unlock(); grabFocused(); });
 ui.again.addEventListener('click', () => again());
 
 // ---------------- load, warm up under the card, start ----------------
-const gltf = await new GLTFLoader().loadAsync('assets/mittens.json');
+// The viewer blocks fetch of data: URIs (proven 2026-12-11), so the embedded buffer is decoded here and handed to the loader as a blob: URL.
+async function loadMittens() {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const gj = await (await fetch('assets/mittens.json')).json(), b64 = gj.buffers[0].uri.split(',')[1], raw = atob(b64), bin = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bin])); gj.buffers[0].uri = url;
+      try { return await new GLTFLoader().parseAsync(JSON.stringify(gj), './'); } finally { URL.revokeObjectURL(url); }
+    } catch (e) { if (attempt) { console.error('mittens failed, using plain stand-in: ' + e.message); return null; } }
+  }
+}
+// plain stand-in mittens (blue balls where the approved mittens sit) so a failed load never stops the game
+function plainMittens() {
+  const sc = new THREE.Group(), g = new THREE.SphereGeometry(0.75, 16, 12);
+  for (const [n, x] of [['hand_r_stand_in', -1.9], ['hand_l_stand_in', 1.9]]) { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#5C9BEB' })); m.name = n; m.position.set(x, 1.2, 0.8); m.scale.set(1, 1.3, 0.8); sc.add(m); }
+  return { scene: sc };
+}
+const gltf = (await loadMittens()) || plainMittens();
 // approved colours from the Felt study (base tone of each ramp); the GLB's vertex colours are shading data for the felt shader
 const HAND_COL = { wool_blue: '#5C9BEB', wool_cream: '#ECE4EE', felt_lilac: '#B481AF' };
 for (const o of [...gltf.scene.children]) if (o.isMesh && o.name.startsWith('hand_')) {
-  o.material = new THREE.MeshStandardMaterial({ color: HAND_COL[o.material.name] || '#5C9BEB', roughness: 0.95 });
-  handInner.add(o); grips.push(o); if (o.name.startsWith('hand_l_')) leftHand.push(o);
+  if (!o.name.endsWith('stand_in')) o.material = new THREE.MeshStandardMaterial({ color: HAND_COL[o.material.name] || '#5C9BEB', roughness: 0.95 });
+  handInner.add(o); if (o.morphTargetInfluences) grips.push(o); if (o.name.startsWith('hand_l_')) leftHand.push(o);
 }
 freeze(handInner); handPivot.matrixAutoUpdate = false;
 // draw every piece once so the first grab never compiles a shader mid-play
