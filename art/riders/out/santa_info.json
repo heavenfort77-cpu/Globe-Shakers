@@ -1,4 +1,35 @@
 {
+ "stand": {
+  "hip_back": 0.0907,
+  "com": [
+   -0.0063,
+   0.0026,
+   0.5243
+  ],
+  "support_y": [
+   -0.073,
+   0.078
+  ],
+  "support_x": [
+   -0.2048,
+   0.2048
+  ],
+  "balanced": true,
+  "soles_on_floor": 0.0,
+  "knee_ahead_of_ankle": {
+   "l": 0.0149,
+   "r": 0.0149
+  },
+  "mitten_sink": {
+   "l": 0.0147,
+   "r": 0.0151
+  },
+  "hand_short_of_target": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "pass": true
+ },
  "meshes": 10,
  "triangles": 7992,
  "budget": 8000,

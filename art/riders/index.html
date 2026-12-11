@@ -2,7 +2,7 @@
 <script type=importmap>{"imports":{"three":"/game/vendor/three.module.js"}}</script>
 <script type=module>
 import * as T from 'three';import {GLTFLoader} from '/game/vendor/addons/loaders/GLTFLoader.js';
-const Q=new URLSearchParams(location.search),FUZZ=+(Q.get('fuzz')??2),VIEW=Q.get('view')||'q34',RIDER=Q.get('rider')||'santa',POSE=Q.get('pose')||'seat';
+const Q=new URLSearchParams(location.search),FUZZ=+(Q.get('fuzz')??2),VIEW=Q.get('view')||'q34',RIDER=Q.get('rider')||'santa',POSE=Q.get('pose')||'seat',FLAT=Q.get('flat')=='1',COM=Q.get('com')=='1';
 // ---------------- CONFIG ----------------
 const CONFIG={
 // felt ramps per material: highlight, base, shadow, deep (Santa values measured from the owner's pick "A", 2026-12-12)
@@ -58,7 +58,18 @@ const key=new T.Vector3(...CONFIG.key),mk=(n,off=0,lay=0)=>{const a=CONFIG.ramps
  uniforms:{c0:{value:new T.Color(a[0])},c1:{value:new T.Color(a[1])},c2:{value:new T.Color(a[2])},c3:{value:new T.Color(a[3])},key:{value:key},tx:{value:k?knit:felt},sc:{value:k?CONFIG.knit:CONFIG.fibre},off:{value:off},lay:{value:lay},bump:{value:k?.1:.068}}})};
 const GL=new GLTFLoader(),[g,st]=await Promise.all([GL.loadAsync(`out/${RIDER}.glb`),GL.loadAsync('out/standin.glb')]);
 const meshes=[];g.scene.traverse(o=>{if(o.isMesh)meshes.push(o)});
-for(const o of meshes){const n=o.material.name;
+// blockout pass (movement skill): one flat colour per bone, no texture, no fuzz
+const BLOCK=['#888888','#206810','#a8e890','#50c0ff','#b01898','#d860c0','#700860','#a04890','#f870e0','#fcc0f0','#50e038','#b0f0a0','#ffd040','#ffa000'];
+const flatMat=()=>new T.ShaderMaterial({vertexShader:`#include <skinning_pars_vertex>
+uniform vec3 pal[14];varying vec3 vC;varying vec3 vN;void main(){vC=pal[int(skinIndex.x+.5)];
+#include <beginnormal_vertex>
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+#include <begin_vertex>
+#include <skinning_vertex>
+vN=normalize(mat3(modelMatrix)*objectNormal);gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(transformed,1.);}`,
+fragmentShader:`varying vec3 vC;varying vec3 vN;void main(){gl_FragColor=vec4(vC*(.72+.28*max(0.,dot(normalize(vN),normalize(vec3(-.5,.72,.55))))),1.);}`,uniforms:{pal:{value:BLOCK.map(c=>new T.Color(c))}}});
+for(const o of meshes){const n=o.material.name;if(FLAT){o.material=flatMat();continue}
  if(CONFIG[n]){o.material=new T.MeshPhysicalMaterial({color:CONFIG[n][0],roughness:CONFIG[n][1],clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.4})}
  else{o.material=mk(n);if(FUZZ)for(let i=1;i<=FUZZ;i++){const m=new T.SkinnedMesh(o.geometry,mk(n,CONFIG.fuzz*i,i/FUZZ));m.bind(o.skeleton,o.bindMatrix);o.parent.add(m)}}}
 const mixer=new T.AnimationMixer(g.scene),clip=g.animations.find(a=>a.name==POSE);mixer.clipAction(clip).play();mixer.update(0);g.scene.updateMatrixWorld(true);
@@ -69,5 +80,8 @@ r.render(s,cam);
 const box=new T.Box3().setFromObject(g.scene,true),pts=[];for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z])pts.push(new T.Vector3(x,y,z).project(cam));
 const px=a=>Math.round((Math.max(...a)-Math.min(...a))/2*(a===X?innerWidth:innerHeight)),X=pts.map(p=>p.x),Y=pts.map(p=>p.y);
 window.__info={view:VIEW,calls:r.info.render.calls,triangles:r.info.render.triangles,riderW:px(X),riderH:px(Y),size:box.getSize(new T.Vector3()).toArray().map(v=>+v.toFixed(3))};
+if(COM){const info=await (await fetch(`out/${RIDER}_info.json`)).json(),[cx,cy,cz]=info.stand.com,P=new T.Vector3(cx,cz,-cy);
+ const ln=new T.Mesh(new T.CylinderGeometry(.004,.004,P.y+.19,6),new T.MeshBasicMaterial({color:'#ff2020',depthTest:false}));ln.position.set(P.x,(P.y-.19)/2,P.z);ln.renderOrder=9;s.add(ln);
+ const dot=new T.Mesh(new T.SphereGeometry(.02,12,8),new T.MeshBasicMaterial({color:'#ff2020',depthTest:false}));dot.position.copy(P);dot.renderOrder=9;s.add(dot);r.render(s,cam)}
 document.title='done';
 </script>

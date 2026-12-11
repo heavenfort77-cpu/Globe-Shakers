@@ -20,7 +20,12 @@ Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **s
 7. Muted raspberry coat (A: #BB5D6D / #A74A55 / #80191C / #411411), cream hem, two dark buttons.
 8. Cream knit mittens (A) on the wheel, cream cuffs.
 9. Darker red trousers, grey felt boots with cuffs (A).
-10. Rigid parts on 12 bones: root, body, head, hat, upper_l/r, fore_l/r, thigh_l/r, shin_l/r. Clips `seat` (rest pose, racing) and `stand` (select screen: body up 0.151, thighs straight down and tucked 0.12 into the coat, hands on the belly sides). Play one with an AnimationMixer at time 0.
+10. Rigid parts on 14 bones: root, body, head, hat, upper_l/r, fore_l/r, thigh_l/r, shin_l/r, foot_l/r. Clips `seat` (rest pose, racing) and `stand` (select screen). Play one with an AnimationMixer at time 0.
+
+### Standing posture (batch 27; every rider stands on the select screen with its OWN posture)
+- Santa, "jolly heavy": upper body leans back 4 deg to carry the belly, head nods 1.5 deg so he looks ahead, mittens resting on the belly (arm solved by two-bone IK, elbows out), soft knees 5 deg, legs apart 3 deg, toes out 14 deg, soles level.
+- Solved and checked in `build_santa.py` (`STAND_*` in CONFIG): hips slide back inside the coat until the centre of mass is over the middle of the feet; soles on the floor; knees ahead of ankles; mittens sink at most 2 cm into the coat. Results in `out/santa_info.json` (`stand`).
+- Viewer: `?pose=stand&flat=1` blockout colours per bone, `&com=1` centre-of-mass plumb line.
 
 ### Numbers (code tool only)
 - 7,992 triangles (ceiling 8,000), 43 parts merged to 10 meshes (one per material), every vertex weight 1 on one bone.

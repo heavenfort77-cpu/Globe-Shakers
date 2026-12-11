@@ -38,8 +38,15 @@ MIT_C, MIT_R = (0.135, -0.415, 0.31), (0.055, 0.07, 0.06)
 # (hip -> knee -> ankle: thigh and shin are separate parts so he can stand)
 LEG, LEG_R = [(0.12, -0.05, 0.09), (0.13, -0.34, 0.07), (0.13, -0.40, -0.09)], [0.085, 0.076, 0.06]
 BOOT_C, BOOT_R = (0.13, -0.44, -0.14), (0.07, 0.11, 0.065)
-# standing pose for the select screen (owner 2026-12-12): upper arm and forearm directions (Blender axes, his left side; mirrored for the right)
-STAND_UPPER, STAND_FORE = (0.45, -0.10, -0.89), (-0.25, -0.85, -0.45)
+# standing pose for the select screen (owner 2026-12-12: every rider stands, each with its own posture).
+# Santa: jolly heavy stance. Where his mittens rest on the belly (x from the middle, height on the coat)
+STAND_HAND = (0.17, 0.26)
+# upper body leans back to carry the belly (degrees); head nods forward so he still looks ahead (degrees, net)
+STAND_LEAN, STAND_NOD = 4.0, 1.5
+# soft knees (degrees each way from vertical), legs a little apart (degrees), toes turned out (degrees)
+STAND_KNEE, STAND_SPLAY, STAND_TOE = 5.0, 3.0, 14.0
+# elbows point out and back (pole direction for the arm solve, his left side)
+STAND_POLE = (1.0, 0.7, -0.2)
 # how far the thighs slide up inside the coat when standing, so the legs read short like A
 STAND_TUCK = 0.12
 # baked contact shade: rays per vertex, ray length, strength
@@ -212,10 +219,10 @@ for s in (1, -1):
     sweep('thigh_' + k, L[:2], LEG_R[:2], 'felt_santa_trouser', 'thigh_' + k, seg=12, n=3)
     ellipsoid('knee_' + k, L[1], (LEG_R[1] * 0.98,) * 3, 'felt_santa_trouser', 'thigh_' + k, 10, 6)
     sweep('shin_' + k, L[1:], LEG_R[1:], 'felt_santa_trouser', 'shin_' + k, seg=12, n=3)
-    ellipsoid('boot_' + k, (s * BOOT_C[0], BOOT_C[1], BOOT_C[2]), BOOT_R, 'felt_santa_boot', 'shin_' + k, 12, 8,
+    ellipsoid('boot_' + k, (s * BOOT_C[0], BOOT_C[1], BOOT_C[2]), BOOT_R, 'felt_santa_boot', 'foot_' + k, 12, 8,
               fn=lambda p: Vector((p.x, p.y, p.z * (0.75 if p.z < 0 else 1.0))))
     cuff = [(0.068 + 0.022 * math.cos(a), 0.024 * math.sin(a)) for a in [2 * math.pi * q / 6 for q in range(6)]]
-    lathe_loop('bootcuff_' + k, cuff, 'felt_santa_boot', 'shin_' + k, seg=12, c=(s * 0.13, -0.405, -0.075))
+    lathe_loop('bootcuff_' + k, cuff, 'felt_santa_boot', 'foot_' + k, seg=12, c=(s * 0.13, -0.405, -0.075))
 
 # ---- checks: every part closed; triangles ----
 tris, per_mat, bad = 0, {}, []
@@ -246,7 +253,8 @@ BONES = [('root', (0, 0, -0.2), (0, 0, -0.1), None), ('body', (0, 0, 0.05), (0, 
          ]
 for k, A, L in (('l', ARM, LEG), ('r', mirror_x(ARM), mirror_x(LEG))):
     BONES += [('upper_' + k, A[0], A[1], 'body'), ('fore_' + k, A[1], A[2], 'upper_' + k),
-              ('thigh_' + k, L[0], L[1], 'body'), ('shin_' + k, L[1], L[2], 'thigh_' + k)]
+              ('thigh_' + k, L[0], L[1], 'body'), ('shin_' + k, L[1], L[2], 'thigh_' + k),
+              ('foot_' + k, L[2], (L[2][0], BOOT_C[1] - 0.08, BOOT_C[2]), 'shin_' + k)]
 for n, h, t, p in BONES:
     e = arm.edit_bones.new(n); e.head, e.tail = h, t
     if p: e.parent = arm.edit_bones[p]
@@ -254,6 +262,75 @@ bpy.ops.object.mode_set(mode='OBJECT')
 for n, (o, b) in PARTS.items():
     g = o.vertex_groups.new(name=b); g.add(list(range(len(o.data.vertices))), 1.0, 'REPLACE')
     md = o.modifiers.new('rig', 'ARMATURE'); md.object = rig; o.parent = rig
+# ---- standing posture, solved in pose mode before the parts are merged (needs the separate parts) ----
+from mathutils import Quaternion
+bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='POSE')
+PB = rig.pose.bones; DQ = {}
+for pb in PB: pb.rotation_mode = 'QUATERNION'
+def setq(n, D):
+    pb = PB[n]; DQ[n] = D; Bq = pb.bone.matrix_local.to_quaternion(); Dp = DQ.get(pb.parent.name, Quaternion()) if pb.parent else Quaternion()
+    pb.rotation_quaternion = Bq.inverted() @ Dp.inverted() @ D @ Bq
+def setloc(n, t):
+    pb = PB[n]; Bq = pb.bone.matrix_local.to_quaternion(); Dp = DQ.get(pb.parent.name, Quaternion()) if pb.parent else Quaternion()
+    pb.location = Bq.inverted() @ Dp.inverted() @ t
+def deform(n): pb = PB[n]; return pb.matrix @ pb.bone.matrix_local.inverted()
+def upd(): bpy.context.view_layer.update()
+FLOOR = min(v.co.z for k in 'lr' for v in PARTS['boot_' + k][0].data.vertices)
+setq('body', Quaternion((1, 0, 0), math.radians(-STAND_LEAN))); setq('head', Quaternion((1, 0, 0), math.radians(STAND_NOD))); setq('hat', DQ['head'])
+kb = math.radians(STAND_KNEE); sp = math.radians(STAND_SPLAY)
+for k, sg in (('l', 1), ('r', -1)):
+    L = [Vector(p) for p in (LEG if sg > 0 else mirror_x(LEG))]
+    setq('thigh_' + k, (L[1] - L[0]).rotation_difference(Vector((sg * math.sin(sp), -math.sin(kb), -math.cos(kb)))))
+    setq('shin_' + k, (L[2] - L[1]).rotation_difference(Vector((sg * math.sin(sp), math.sin(kb), -math.cos(kb)))))
+    setq('foot_' + k, Quaternion((0, 0, 1), math.radians(sg * STAND_TOE)))
+    setloc('thigh_' + k, DQ['body'] @ Vector((0, 0, STAND_TUCK)))
+upd()
+sole = min((deform('foot_' + k) @ v.co).z for k in 'lr' for v in PARTS['boot_' + k][0].data.vertices)
+setloc('body', Vector((0, 0, FLOOR - sole))); upd()
+coat_bvh = bvh_of([PARTS['coat'][0]]); ARMREP = {}
+for k, sg in (('l', 1), ('r', -1)):
+    A = [Vector(p) for p in (ARM if sg > 0 else mirror_x(ARM))]; mc = Vector((sg * MIT_C[0], MIT_C[1], MIT_C[2]))
+    hit = coat_bvh.ray_cast(Vector((sg * STAND_HAND[0], -1, STAND_HAND[1])), Vector((0, 1, 0)))
+    T = deform('body') @ (hit[0] + hit[1] * MIT_R[1] * 1.0); S = PB['upper_' + k].head.copy()
+    Lu, Lf = (A[1] - A[0]).length, (mc - A[1]).length; d = T - S; dl = min(d.length, (Lu + Lf) * 0.999); dn = d.normalized()
+    pole = Vector((sg * STAND_POLE[0], STAND_POLE[1], STAND_POLE[2])); perp = (pole - dn * pole.dot(dn)).normalized()
+    ca = (Lu * Lu + dl * dl - Lf * Lf) / (2 * Lu * dl); E = S + dn * Lu * ca + perp * Lu * math.sqrt(max(0, 1 - ca * ca))
+    setq('upper_' + k, (A[1] - A[0]).rotation_difference(E - S)); setq('fore_' + k, (mc - A[1]).rotation_difference(S + dn * dl - E))
+    ARMREP[k] = round((d.length - dl), 4)
+upd()
+# posture checks: balance, soles flat on the floor, knees ahead of ankles, mittens resting on (not sunk into) the coat
+VOL = {}
+for n, (o, b) in PARTS.items():
+    bm = bmesh.new(); bm.from_mesh(o.data); VOL[n] = (bm.calc_volume(signed=False), sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)); bm.free()
+def balance():
+    m, c = 0.0, Vector()
+    for n, (vol, cen) in VOL.items(): c += (deform(PARTS[n][1]) @ cen) * vol; m += vol
+    ft = [deform('foot_' + k) @ v.co for k in 'lr' for v in PARTS['boot_' + k][0].data.vertices]
+    return c / m, ft, [p for p in ft if p.z < min(q.z for q in ft) + 0.02]
+hip_back = 0.0
+for it in range(3):
+    com, foot, pad = balance(); ys = [p.y for p in pad]; hip_back += com.y - (min(ys) + max(ys)) / 2
+    for k in 'lr': setloc('thigh_' + k, DQ['body'] @ Vector((0, hip_back, STAND_TUCK)))
+    upd(); sole = min((deform('foot_' + k) @ v.co).z for k in 'lr' for v in PARTS['boot_' + k][0].data.vertices)
+    setloc('body', PB['body'].location.copy() * 0 + (PB['body'].bone.matrix_local.to_quaternion() @ PB['body'].location) + Vector((0, 0, FLOOR - sole))); upd()
+mass, com = 0.0, Vector()
+for n, (o, b) in []:
+    bm = bmesh.new(); bm.from_mesh(o.data); vol = bm.calc_volume(signed=False); bm.free()
+    c = sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices); com += (deform(b) @ c) * vol; mass += vol
+com, foot, pad = balance()
+ys, xs = [p.y for p in pad], [p.x for p in pad]
+inside = lambda o, M: max([0.0] + [-(Mi @ (M @ v.co) - h[0]).dot(h[1]) for v in o.data.vertices for Mi in [deform('body').inverted()]
+                                   for h in [coat_bvh.find_nearest(Mi @ (M @ v.co))] if (Mi @ (M @ v.co) - h[0]).dot(h[1]) < 0])
+sink = {k: round(max(inside(PARTS[p + k][0], deform(PARTS[p + k][1])) for p in ('mitten_', 'thumb_', 'cuff_', 'fore_', 'elbow_')), 4) for k in 'lr'}
+knee = {k: round(PB['shin_' + k].tail.y - PB['shin_' + k].head.y, 4) for k in 'lr'}
+STAND_CHECK = {'hip_back': round(hip_back, 4), 'com': [round(v, 4) for v in com], 'support_y': [round(min(ys), 4), round(max(ys), 4)], 'support_x': [round(min(xs), 4), round(max(xs), 4)],
+               'balanced': min(ys) + 0.02 <= com.y <= max(ys) - 0.02 and min(xs) <= com.x <= max(xs),
+               'soles_on_floor': round(max(abs(min(p.z for p in foot[:len(foot) // 2]) - FLOOR), abs(min(p.z for p in foot[len(foot) // 2:]) - FLOOR)), 4),
+               'knee_ahead_of_ankle': knee, 'mitten_sink': sink, 'hand_short_of_target': ARMREP}
+STAND_CHECK['pass'] = STAND_CHECK['balanced'] and STAND_CHECK['soles_on_floor'] < 0.003 and all(v > 0 for v in knee.values()) and all(v < 0.02 for v in sink.values()) and all(v < 0.005 for v in ARMREP.values())
+STAND = {pb.name: (pb.location.copy(), pb.rotation_quaternion.copy()) for pb in PB}
+for pb in PB: pb.location = (0, 0, 0); pb.rotation_quaternion = Quaternion()
+bpy.ops.object.mode_set(mode='OBJECT'); print('STAND', json.dumps(STAND_CHECK))
 # ---- one mesh per material (draw calls); vertex groups keep each part on its own bone ----
 bymat = {}
 for n, (o, bn) in PARTS.items(): bymat.setdefault(o.data.materials[0].name, []).append(o)
@@ -264,43 +341,19 @@ for m, objs in bymat.items():
     if len(objs) > 1: bpy.ops.object.join()
     objs[0].name = objs[0].data.name = 'santa_' + m
 JOINED = [objs[0] for objs in bymat.values()]
-# ---- poses as clips: 'seat' (the rest pose, for racing) and 'stand' (select screen); every bone keyed in both ----
-from mathutils import Quaternion
-def stand_deltas():
-    D, T = {}, {}
-    thigh = Vector(LEG[1]) - Vector(LEG[0]); shin = Vector(LEG[2]) - Vector(LEG[1])
-    ank_to_sole = LEG[2][2] - (BOOT_C[2] - BOOT_R[2] * 0.75)
-    T['body'] = Vector((0, 0, -STAND_TUCK + thigh.length - shin.z + ank_to_sole - (LEG[0][2] - (BOOT_C[2] - BOOT_R[2] * 0.75))))
-    for k, sg in (('l', 1), ('r', -1)):
-        D['thigh_' + k] = thigh.rotation_difference(Vector((0, 0, -1)))
-        D['shin_' + k] = Quaternion(); T['thigh_' + k] = Vector((0, 0, STAND_TUCK))
-        up = Vector(ARM[1]) - Vector(ARM[0]); fo = Vector(ARM[2]) - Vector(ARM[1])
-        if sg < 0: up.x, fo.x = -up.x, -fo.x
-        tu, tf = Vector(STAND_UPPER), Vector(STAND_FORE)
-        if sg < 0: tu.x, tf.x = -tu.x, -tf.x
-        D['upper_' + k] = up.rotation_difference(tu); D['fore_' + k] = fo.rotation_difference(tf)
-    return D, T
-SD, ST = stand_deltas()
-bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='POSE')
-rig.animation_data_create()
+# ---- clips: 'seat' (the rest pose, racing) and 'stand' (select screen); every bone keyed in both ----
+bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='POSE'); rig.animation_data_create()
 for clip in ('seat', 'stand'):
     act = bpy.data.actions.new(clip); rig.animation_data.action = act
     for pb in rig.pose.bones:
-        pb.rotation_mode = 'QUATERNION'; pb.location = (0, 0, 0); pb.rotation_quaternion = Quaternion()
-        if clip == 'stand':
-            Bq = pb.bone.matrix_local.to_quaternion()
-            Dc = SD.get(pb.name, Quaternion()); Dp = SD.get(pb.parent.name, Quaternion()) if pb.parent else Quaternion()
-            pb.rotation_quaternion = Bq.inverted() @ Dp.inverted() @ Dc @ Bq
-            if pb.name in ST: pb.location = Bq.inverted() @ ST[pb.name]
-        for f in (0, 1):
-            pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
+        pb.location, pb.rotation_quaternion = STAND[pb.name] if clip == 'stand' else ((0, 0, 0), (1, 0, 0, 0))
+        for f in (0, 1): pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
     tr = rig.animation_data.nla_tracks.new(); tr.name = clip; tr.strips.new(clip, 0, act); rig.animation_data.action = None
-for pb in rig.pose.bones: pb.location = (0, 0, 0); pb.rotation_quaternion = Quaternion()
+for pb in rig.pose.bones: pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0)
 bpy.ops.object.mode_set(mode='OBJECT')
-print('stand: body rises %.3f' % ST['body'].z)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_yup=True, export_vertex_color='ACTIVE', export_all_vertex_colors=True,
                           export_animations=True, export_animation_mode='NLA_TRACKS', export_skins=True)
-info = {'meshes': len(bymat), 'triangles': tris, 'budget': BUDGET, 'parts': len(PARTS), 'materials': per_mat, 'not_closed': bad,
+info = {'stand': STAND_CHECK, 'meshes': len(bymat), 'triangles': tris, 'budget': BUDGET, 'parts': len(PARTS), 'materials': per_mat, 'not_closed': bad,
         'bbox_z': [min((o.matrix_world @ v.co).z for o in JOINED for v in o.data.vertices), max((o.matrix_world @ v.co).z for o in JOINED for v in o.data.vertices)]}
 json.dump(info, open(os.path.join(HERE, 'out', 'santa_info.json'), 'w'), indent=1); print(json.dumps(info))
 print('PASS' if tris <= BUDGET and not bad else 'FAIL', 'triangles %d of %d' % (tris, BUDGET), 'open parts', bad)
