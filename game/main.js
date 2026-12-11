@@ -168,7 +168,7 @@ function floorY(r) { const pr = [[0, 0.016], [0.1, 0.014], [0.18, 0.009], [0.224
 for (const it of globes) {
   const dr = it.def.drifts; if (!dr) continue;
   let seed = 1234 + it.i * 97; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const pos = [], col = [], c0 = new THREE.Color(C.drift.tint[0]), c1 = new THREE.Color(C.drift.tint[1]), c = new THREE.Color();
+  const tint = it.def.driftTint || C.drift.tint, pos = [], col = [], c0 = new THREE.Color(tint[0]), c1 = new THREE.Color(tint[1]), c = new THREE.Color();
   for (const [x, z, sz] of dr) {
     const n = Math.round(C.drift.puffs * sz), R = C.drift.radius * sz, Hh = C.drift.height * sz;
     for (let k = 0; k < n; k++) {

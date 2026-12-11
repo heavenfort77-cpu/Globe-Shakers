@@ -179,8 +179,10 @@ export const GLOBES = [
     drifts: [[0.03, 0.07, 1.0], [-0.13, 0.13, 1.2], [0.13, 0.13, 0.9], [-0.06, 0.1, 0.7], [0.16, -0.0, 0.8], [-0.16, -0.02, 0.9]],
     props: [['cone', '#4fa374', -0.08, 0.1, -0.02, 0.07, 0.16, 0.07], ['box', '#d8935a', 0.08, 0.05, 0.03, 0.1, 0.08, 0.08], ['cone', '#a40d26', 0.08, 0.12, 0.03, 0.08, 0.06, 0.07]] },
   { id: 'workshop', name: 'Toy workshop', cup: 'Winter Cup', driver: 'elf', base: '#2f7a58', floor: '#e8d2b0', flake: '#f2c14e',
+    drifts: [[-0.17, -0.06, 0.8], [0.17, -0.05, 0.9], [0.05, 0.16, 0.7]],
     props: [['box', '#a9704e', 0, 0.06, -0.04, 0.2, 0.1, 0.12], ['box', '#3a3a48', 0, 0.015, 0.08, 0.22, 0.03, 0.05], ['box', '#d23a44', -0.05, 0.04, 0.08, 0.04, 0.04, 0.04]] },
   { id: 'ice', name: 'Ice palace', cup: 'Winter Cup', driver: 'frost', base: '#3e6fbf', floor: '#dff0ff', flake: '#bfe6ff',
+    drifts: [[-0.08, 0.12, 1.0], [0.1, 0.16, 0.9], [-0.05, 0.07, 0.6], [0.06, 0.08, 0.7], [0.16, -0.1, 0.8]],
     props: [['cone', '#cfeaff', -0.07, 0.11, 0, 0.05, 0.2, 0.05], ['cone', '#9cccff', 0.03, 0.14, -0.04, 0.06, 0.26, 0.06], ['cone', '#cfeaff', 0.1, 0.09, 0.03, 0.04, 0.16, 0.04]] },
   { id: 'nye', name: "New Year's Eve", cup: 'Winter Cup', driver: 'time', base: '#2b2b4a', floor: '#3a3a5c', flake: '#f2d36b',
     props: [['box', '#c9b68a', 0, 0.1, -0.03, 0.08, 0.2, 0.08], ['cyl', '#fff3e6', 0, 0.17, 0.015, 0.06, 0.012, 0.06], ['box', '#e06fd0', 0.1, 0.01, 0.06, 0.06, 0.02, 0.06]] },
@@ -191,6 +193,8 @@ export const GLOBES = [
   { id: 'easter', name: 'Easter', cup: 'World Festival Cup', driver: 'bunny', base: '#9fd88a', floor: '#bfe8a0', flake: '#f6c6f0',
     props: [['sphere', '#f6d36b', -0.06, 0.06, 0, 0.045, 0.06, 0.045], ['sphere', '#a6c8ff', 0.05, 0.05, 0.03, 0.04, 0.05, 0.04], ['sphere', '#f2a9c6', 0.01, 0.05, -0.07, 0.04, 0.05, 0.04]] },
   { id: 'halloween', name: 'Halloween', cup: 'World Festival Cup', driver: 'jack', base: '#3a2050', floor: '#4a4a3a', flake: '#ff8a1e',
+    // low ground fog: the same soft particles as snow drifts, in fog colours
+    drifts: [[-0.1, -0.08, 1.6], [0.1, -0.06, 1.5], [0.0, -0.14, 1.3], [-0.15, 0.06, 1.2], [0.15, 0.08, 1.2]], driftTint: ['#9AA896', '#5E6A5C'],
     props: [['sphere', '#ff8a1e', 0.05, 0.05, 0.03, 0.07, 0.055, 0.07], ['box', '#5e5a6a', -0.07, 0.08, -0.04, 0.07, 0.16, 0.07], ['cone', '#2a2a36', -0.07, 0.19, -0.04, 0.07, 0.07, 0.07]] },
 ];
 
