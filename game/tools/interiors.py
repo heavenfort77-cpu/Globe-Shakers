@@ -754,41 +754,58 @@ def hall(x, y, w, d, h, rz):  # side hall: red walls, gold door frame, lit windo
     out += chinese_roof(w * 1.35, d * 1.5, h * 0.42, 0.01, x, y, h, rz)
     X, Y = rot2(x, y, rz, 0, -d / 2 - 0.012); out += lantern2(X, Y, h * 0.55, 0.8)
     return out
-def dragon_dance(x0, x1, y):  # body held up on poles, gold belly and scale bands, dorsal fins, head with open jaw, horns, whiskers, beard
+def dragon_dance(x0, x1, y):  # batch 22 (owner 2026-12-11: batch 20 dragon "neither a dragon nor a dragon dance dragon"): hooped cloth body on poles with dancers,
+    # big head (long snout, nose bulbs, open jaw, fangs, tongue, bulging eyes, brows, antlers, whiskers, beard, spiky mane), fin ridge, fan tail, the pearl it chases
     N = 16; pts = []
     for k in range(N + 1):
         t = k / N; pts.append((x0 + (x1 - x0) * t, y + 0.014 * math.sin(t * 7.0), 0.075 + 0.022 * math.sin(t * 9.0 + 0.6)))
     f = floor_z(0, y); P3 = [(px, py, f + pz) for px, py, pz in pts]
-    out = [('lion_red', f'tube({P(P3[:-1])}, r=0.011)'), ('lion_gold', f'tube({P([(px, py - 0.005, pz - 0.006) for px, py, pz in P3[:-1]])}, r=0.006)')]
+    out = [('dragon_green', f'tube({P(P3[:-1])}, r=0.011)'), ('lion_gold', f'tube({P([(px, py - 0.004, pz - 0.0065) for px, py, pz in P3[:-1]])}, r=0.0062)')]
     for k in range(1, N - 1):
         px, py, pz = P3[k]
-        out.append(('lny_gold', f'extrude2d({P([(-0.005, 0), (0.005, 0), (0.001, 0.011)])}, 0, 0.0015) | rot(90,0,0) | move({px:.4f},{py + 0.0008:.4f},{pz + 0.008:.4f})'))  # dorsal fin
-        if k % 3 == 1: out += [cyl('pole_wood', 0.0018, pz - f - 0.01, px, py, 0, 5)]  # dancers' poles
-    hx0, hy0, hz0 = P3[-1]; head_at = len(out); hx, hy, hz = 0.0, 0.0, 0.0
-    out += [('lion_red', f'box(0.03,0.026,0.02){bev(0.03, 0.026, 0.02)} | move({hx:.4f},{hy:.4f},{hz:.4f})'),       # head
-            ('lion_red', f'box(0.03,0.018,0.009){bev(0.03, 0.018, 0.009)} | move({hx + 0.024:.4f},{hy:.4f},{hz + 0.003:.4f})'),  # upper jaw
-            ('lion_gold', f'box(0.026,0.016,0.006){bev(0.026, 0.016, 0.006)} | rot(0,18,0) | move({hx + 0.022:.4f},{hy:.4f},{hz - 0.011:.4f})'),  # open lower jaw
-            ('teeth', f'box(0.02,0.014,0.003) | move({hx + 0.026:.4f},{hy:.4f},{hz - 0.002:.4f})'),
-            sph('penguin_white', 0.0055, hx + 0.008, hy - 0.011, hz + 0.009 - f, segs=8), sph('penguin_white', 0.0055, hx + 0.008, hy + 0.011, hz + 0.009 - f, segs=8),
-            sph('coal', 0.0028, hx + 0.012, hy - 0.014, hz + 0.009 - f, segs=6), sph('coal', 0.0028, hx + 0.012, hy + 0.014, hz + 0.009 - f, segs=6)]
+        out.append(('lion_red', f'extrude2d({P([(-0.006, 0), (0.006, 0), (0.002, 0.009), (-0.001, 0.016), (-0.002, 0.008)])}, 0, 0.0016) | rot(90,0,0) | move({px:.4f},{py + 0.0008:.4f},{pz + 0.008:.4f})'))  # flame fin
+        if k % 2 == 1:  # gold hoop round the body, square to it
+            tx, ty, tz = (P3[k + 1][i] - P3[k - 1][i] for i in range(3)); n = math.sqrt(tx * tx + ty * ty + tz * tz); tx, ty, tz = tx / n, ty / n, tz / n
+            ux, uy = ty, -tx; m = math.hypot(ux, uy); ux, uy = ux / m, uy / m
+            vx, vy, vz = ty * 0 - tz * uy, tz * ux - tx * 0, tx * uy - ty * ux
+            ring = [(px + 0.0115 * (ux * math.cos(q) + vx * math.sin(q)), py + 0.0115 * (uy * math.cos(q) + vy * math.sin(q)), pz + 0.0115 * vz * math.sin(q)) for q in [j * 2 * math.pi / 8 for j in range(9)]]
+            out.append(('lion_gold', f'tube({P(ring)}, r=0.0014)'))
+        if k % 3 == 1: out += [cyl('pole_wood', 0.0018, pz - f - 0.01, px, py, 0, 5)] + dancer(px, py - 0.006)
+    hx0, hy0, hz0 = P3[-1]; head_at = len(out)
+    J = ' | rot(0,45,0) | move(0.012,0,-0.006)'  # opens the lower jaw (45: 30 did not read as open)
+    out += [('dragon_green', 'box(0.034,0.034,0.03) | bevel(all, 0.008, segs=2) | move(0,0,0.004)'),  # skull
+            ('dragon_green', 'box(0.034,0.024,0.012) | bevel(all, 0.004, segs=2) | move(0.03,0,0.004)'),  # snout
+            ('lion_gold', 'box(0.03,0.008,0.003) | move(0.028,0,0.0115)'),  # gold ridge on the snout
+            ('teeth', 'box(0.03,0.022,0.003) | move(0.03,0,-0.0035)'),  # upper teeth
+            ('lion_red', 'box(0.026,0.018,0.004) | move(0.026,0,-0.006) | rot(0,22,0)'),  # red mouth inside
+            ('dragon_green', 'box(0.032,0.022,0.007) | bevel(all, 0.002) | move(0.016,0,-0.0035)' + J),  # lower jaw
+            ('teeth', 'box(0.028,0.02,0.003) | move(0.016,0,0.0015)' + J),  # lower teeth
+            ('lion_red', f'tube({P([(0.006, 0, 0.002), (0.02, 0, 0.004), (0.03, 0, 0.008), (0.036, 0, 0.014)])}, r=0.0028)' + J)]  # tongue curling out
     for sy in (-1, 1):
-        out += [('lny_gold', f'tube({P([(hx - 0.004, hy + sy * 0.008, hz + 0.01), (hx - 0.014, hy + sy * 0.012, hz + 0.024), (hx - 0.028, hy + sy * 0.014, hz + 0.028)])}, r=0.0022)'),
-                ('teeth', f'tube({P([(hx + 0.034, hy + sy * 0.006, hz + 0.003), (hx + 0.04, hy + sy * 0.018, hz + 0.008), (hx + 0.036, hy + sy * 0.03, hz + 0.004)])}, r=0.0009)')]
-    out += [('lion_fur', f'revolve({P([(0, 0), (0.006, 0), (0, 0.016)])}, segs=6) | rot(180,0,0) | move({hx + 0.012:.4f},{hy:.4f},{hz - 0.012:.4f})')]
-    out += [('lion_fur', f'revolve({P([(0, 0), (0.004, 0), (0, 0.012)])}, segs=5) | rot(0,{-40 + 25 * k},0) | move({hx - 0.012:.4f},{hy:.4f},{hz + 0.008:.4f})') for k in range(3)]
-    # the head parts were written round the origin (sph adds the floor height: take it back out), then scaled 1.4 and turned 35 degrees toward the camera
-    fix = []
-    for m_, e in out[head_at:]:
-        if e.startswith('sphere'): e = e.replace(f'{floor_z(hx, hy - 0.011):.4f})', '0.0000)', 1).replace(f'{floor_z(hx, hy + 0.011):.4f})', '0.0000)', 1)
-        fix.append((m_, f'{e} | scale(1.4,1.4,1.4) | rot(0,0,-35) | move({hx0 + 0.006:.4f},{hy0:.4f},{hz0 + 0.006:.4f})'))
-    out[head_at:] = fix
-    tx, ty, tz = P3[0]
-    out += [('lny_gold', f'extrude2d({P([(0, 0), (-0.02, 0.012), (-0.016, -0.004), (-0.022, -0.014)])}, 0, 0.002) | rot(90,0,0) | move({tx:.4f},{ty + 0.001:.4f},{tz:.4f})')]
+        out += [('dragon_green', f'sphere(0.0055, segs=8) | move(0.046,{sy * 0.006:.4f},0.009)'), ('coal', f'sphere(0.002, segs=6) | move(0.0512,{sy * 0.006:.4f},0.0105)'),  # nose bulbs, nostrils
+                ('teeth', f'revolve({P([(0, 0), (0.0025, 0), (0, 0.008)])}, segs=5) | rot(180,0,0) | move(0.044,{sy * 0.009:.4f},-0.004)'),  # fangs
+                ('penguin_white', f'sphere(0.0065, segs=10) | move(0.008,{sy * 0.012:.4f},0.018)'), ('coal', f'sphere(0.0032, segs=8) | move(0.0125,{sy * 0.0155:.4f},0.0195)'),  # bulging eyes
+                ('lion_red', f'box(0.016,0.007,0.004) | move(0.008,{sy * 0.012:.4f},0.0255)'),  # brows
+                ('lion_gold', f'tube({P([(-0.006, sy * 0.01, 0.018), (-0.018, sy * 0.016, 0.034), (-0.034, sy * 0.02, 0.04)])}, r=0.0022)'),  # antler
+                ('lion_gold', f'tube({P([(-0.016, sy * 0.015, 0.031), (-0.012, sy * 0.024, 0.042)])}, r=0.0016)'),  # antler tine
+                ('teeth', f'tube({P([(0.04, sy * 0.012, 0.004), (0.046, sy * 0.024, 0.006), (0.04, sy * 0.038, 0.0), (0.03, sy * 0.046, -0.008)])}, r=0.0012)')]  # whiskers
+    out += [('penguin_white', f'revolve({P([(0, 0), (0.002, 0), (0, 0.012)])}, segs=5) | rot(180,0,0) | move({-0.004 + 0.004 * k:.4f},{(k % 2 - 0.5) * 0.008:.4f},-0.01)') for k in range(5)]  # beard
+    out += [(('lion_red', 'penguin_white')[k % 2], f'revolve({P([(0, 0), (0.004, 0), (0, 0.016)])}, segs=5) | rot(0,-70,0) | move(0,0,0.012) | rot({k * 36},0,0) | move(-0.014,0,0.004)') for k in range(10)]  # spiky mane
+    out[head_at:] = [(m_, f'{e} | rot(0,0,-35) | move({hx0 + 0.006:.4f},{hy0:.4f},{hz0 + 0.006:.4f})') for m_, e in out[head_at:]]
+    px, py = 0.058, -0.098  # the pearl on a pole, led by a dancer: in front of the head, clear of the mouth and the mandarin tree
+    out += [cyl('pole_wood', 0.0018, 0.072, px, py, 0, 5), sph('penguin_white', 0.008, px, py, 0.08, segs=10)]  # lit, so it reads as a ball (glow read as a flat disc)
+    out += [('lion_red', f'revolve({P([(0, 0), (0.0025, 0), (0, 0.009)])}, segs=5) | rot({q},0,0) | move({px:.4f},{py:.4f},{floor_z(px, py) + 0.08:.4f})') for q in (-40, 0, 40)]  # flames
+    out += dancer(px, py - 0.006)
+    tx, ty, tz = P3[0]  # fan tail: three flame lobes
+    out += [('lion_red', f'extrude2d({P([(0, 0), (-0.03, 0.02), (-0.022, 0.004), (-0.034, -0.002), (-0.022, -0.008), (-0.03, -0.022)])}, 0, 0.002) | rot(90,0,0) | move({tx + 0.004:.4f},{ty + 0.001:.4f},{tz:.4f})')]
     return out
+def dancer(x, y):  # dragon dancer: dark trousers, gold top, head, arm up to the pole
+    return [cyl('navy', 0.0024, 0.014, x - 0.0025, y, 0, 6), cyl('navy', 0.0024, 0.014, x + 0.0025, y, 0, 6), box('lion_gold', 0.009, 0.006, 0.012, x, y, 0.014),
+            box('lion_red', 0.0095, 0.0065, 0.002, x, y, 0.016), sph('skin', 0.0035, x, y, 0.0295, segs=6), tb('lion_gold', [(x + 0.004, y, 0.024), (x + 0.002, y + 0.005, 0.032)], x, y, 0.0015)]
 # ---- batch 21 (owner 2026-12-11: batch 20 lion dance and guardian lions not approved; rebuilt from the owner's reference photos,
 # measured in his upload: yellow fur head, striped horn, mirror in a fur ring, side eyes with pompom eyeballs, striped nose, fur roll, open jaw, beard;
 # guardian lion seated on a plinth, big head with brow, eyes, nose and open mouth, curled mane, straight legs, paw on a ball, collar and pendant)
-PAL.update({'ld_fur': '#F2B21A', 'granite': '#BCC2CA', 'granite_dark': '#6E747C'})
+PAL.update({'dragon_green': '#3FA34D', 'ld_fur': '#F2B21A', 'granite': '#BCC2CA', 'granite_dark': '#6E747C'})
 def ring_y(m, cx, cy, cz, R, r, n=12):  # ring in the x-z plane (faces the camera at -y)
     return (m, f'tube({P([(cx + R * math.cos(2 * math.pi * k / n), cy, cz + R * math.sin(2 * math.pi * k / n)) for k in range(n + 1)])}, r={r:.4f})')
 def disc_y(m, r, x, y, z, t=0.0015, segs=10):  # disc facing -y; x, y absolute, z above the floor
@@ -839,21 +856,23 @@ def drum2(x, y):
 def guardian_lion2(x, y, ball_side):  # seated stone lion facing the camera (-y): head about 40% of its height (reference)
     f = floor_z(x, y)
     out = [box('stone', 0.03, 0.026, 0.006, x, y, 0), box('stone', 0.026, 0.022, 0.008, x, y, 0.006), box('granite_dark', 0.022, 0.001, 0.002, x, y - 0.011, 0.009)]  # plinth, carved band
-    out += [box('granite', 0.021, 0.016, 0.012, x, y + 0.003, 0.014), box('granite', 0.016, 0.012, 0.018, x, y + 0.001, 0.02)]  # haunches, chest
+    out += [box('granite', 0.018, 0.014, 0.008, x, y + 0.003, 0.014), ('granite', f'box(0.016,0.012,0.018) | bevel(all, 0.004, segs=2) | move({x:.4f},{y + 0.001:.4f},{f + 0.029:.4f})')]  # seat, rounded chest
+    out += [sph('granite', 0.008, x + sx * 0.0068, y + 0.004, 0.021, 0.8, 1.1, 0.9, 10) for sx in (-1, 1)]  # rounded haunches (batch 22)
     for sx in (-1, 1):  # straight front legs; the paw on the ball side rests on the ball
         lx = x + sx * 0.0052
         if sx == ball_side: out += [cyl('granite', 0.0026, 0.012, lx, y - 0.0055, 0.0225, 8), box('granite', 0.0065, 0.007, 0.003, lx, y - 0.008, 0.0215)]
         else: out += [cyl('granite', 0.0026, 0.02, lx, y - 0.0055, 0.014, 8), box('granite', 0.0065, 0.008, 0.003, lx, y - 0.0075, 0.014)]
     out += [sph('granite_dark', 0.0042, x + ball_side * 0.0052, y - 0.0085, 0.0185, segs=8)]
     out += [box('granite_dark', 0.017, 0.002, 0.0015, x, y - 0.0052, 0.032), sph('granite_dark', 0.002, x, y - 0.0066, 0.029, segs=6)]  # collar and pendant
-    out += [box('granite', 0.027, 0.006, 0.021, x, y + 0.005, 0.033), ('granite', f'box(0.017,0.014,0.016) | bevel(all, 0.004, segs=2) | move({x:.4f},{y - 0.002:.4f},{f + 0.043:.4f})')]  # flared mane behind, rounded head
+    out += [('granite', f'revolve({P([(0, 0), (0.0135, 0), (0.0135, 0.006), (0, 0.006)])}, segs=16) | rot(-90,0,0) | move({x:.4f},{y + 0.002:.4f},{f + 0.044:.4f})'),  # round mane behind the head (batch 22: the square plate read as a box)
+            ('granite', f'box(0.017,0.014,0.016) | bevel(all, 0.006, segs=3) | move({x:.4f},{y - 0.002:.4f},{f + 0.043:.4f})')]  # rounded head
     out += [box('granite', 0.016, 0.003, 0.0025, x, y - 0.0095, 0.045), box('granite', 0.014, 0.0025, 0.002, x, y - 0.0098, 0.0393),  # brow, upper lip
             box('granite', 0.006, 0.003, 0.004, x, y - 0.0105, 0.0395), box('coal', 0.012, 0.0015, 0.004, x, y - 0.0091, 0.0355),  # nose, open mouth
             box('granite', 0.01, 0.0015, 0.001, x, y - 0.0094, 0.0355)]  # lower teeth
     for sx in (-1, 1):
         out += [sph('granite', 0.0022, x + sx * 0.0042, y - 0.0092, 0.0425, segs=8), sph('coal', 0.0011, x + sx * 0.0042, y - 0.0112, 0.0425, segs=6),  # eyes
                 box('granite', 0.0015, 0.0015, 0.002, x + sx * 0.004, y - 0.0094, 0.0375)]  # fangs
-        out += [disc_y('granite_dark', 0.0021, x + sx * 0.0112, y + 0.0018, zz, 0.001, 6) for zz in (0.036, 0.0415, 0.047, 0.052)]  # mane curls on the flare, beside the face
+    out += [disc_y('granite_dark', 0.0022, x + 0.0112 * math.cos(math.radians(a)), y - 0.0012, 0.044 + 0.0112 * math.sin(math.radians(a)), 0.001, 6) for a in range(-30, 211, 30)]  # curls round the mane rim (batch 22)
     out += [('granite_dark', f'revolve({P([(0, 0), (0.0019, 0), (0.0019, 0.001), (0, 0.001)])}, segs=6) | move({x + cx:.4f},{y + cy:.4f},{f + 0.051:.4f})')
             for cx in (-0.005, 0, 0.005) for cy in (-0.004, 0.001)]  # curls on top of the head
     return out
@@ -883,7 +902,7 @@ G['lny'] = (paifang(0.0, 0.115) + pagoda2(-0.135, 0.12) + pagoda2(0.135, 0.12)
             + hall(-0.16, 0.02, 0.05, 0.04, 0.045, 25) + hall(0.16, 0.025, 0.05, 0.04, 0.045, -25)
             + firecrackers(-0.055, 0.115, 0.095) + firecrackers(0.055, 0.115, 0.095)
             + sum((lantern2(-0.09 + 0.03 * k, 0.07, 0.115 - 0.008 * math.sin(math.pi * k / 6), 0.75) for k in range(7)), []) + [tb('pagoda', [(-0.1, 0.07, 0.137), (0.0, 0.07, 0.126), (0.1, 0.07, 0.137)], 0, 0.07, 0.0009)]
-            + dragon_dance(-0.13, 0.1, -0.035) + lion_dance2(0.08, -0.15) + drum2(-0.085, -0.125)
+            + dragon_dance(-0.13, 0.1, -0.035) + lion_dance2(-0.09, -0.14) + drum2(0.085, -0.125)  # batch 22: lion dance and drum swapped so the dragon head shows
             + guardian_lion2(-0.032, -0.075, 1) + guardian_lion2(0.032, -0.075, -1)  # flanking the path under the dragon, where the camera sees them
             + mandarin2(0.155, -0.09) + plum_blossom(-0.17, -0.06) + plum_blossom(0.18, 0.07, 0.8)
             + [box('stone', 0.03, 0.022, 0.002, 0.0, yy, 0) for yy in (0.085, 0.055, 0.025, -0.005, -0.035, -0.065)]
