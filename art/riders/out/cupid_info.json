@@ -2,22 +2,22 @@
  "scale": 1.2,
  "stand": {
   "com": [
-   -0.017,
-   -0.0076,
-   0.4098
+   -0.0187,
+   -0.0142,
+   0.4702
   ],
   "toe_pad_x": [
-   -0.0472,
-   0.0137
+   -0.0524,
+   0.0152
   ],
   "toe_pad_y": [
-   -0.0402,
-   0.0246
+   -0.0438,
+   0.0152
   ],
   "balanced_on_toe": true,
   "toe_on_floor": 0.0,
-  "heel_up_m": 0.095,
-  "kicked_foot_height_m": 0.133,
+  "heel_up_m": 0.086,
+  "kicked_foot_height_m": 0.134,
   "hands_apart_m": 0.044,
   "hands_into_body": 0.0,
   "hand_short_of_target": {
@@ -43,7 +43,7 @@
  },
  "not_closed": [],
  "bbox_z": [
-  -0.15125000476837158,
-  0.7117629051208496
+  -0.14900000393390656,
+  0.7481221556663513
  ]
 }

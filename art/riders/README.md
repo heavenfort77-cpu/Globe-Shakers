@@ -123,3 +123,8 @@ Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **s
 - b37 regression found: the 1.2 scale was keyed in both clips, so seated Cupid was enlarged in the kart (unchecked). `finish(scale=)` now keys it in the stand clip only; the seat clip is back to the fitted b35 pose.
 - Bunny NECK 0.05 -> 0.025.
 - Proof: all four PASS (STAND, FACE_CLEAR, budget); soles min y -0.195 for Lion, Cupid, Bunny, Jack. Heights: Cupid 1.292, Bunny 1.188, Lion 1.23, Jack 1.213.
+
+## Batch 39 (2026-12-12): owner "the cupid look fat. not a chubby cute"
+- Cause (measured in the build): torso 0.38 m wide against a 0.27 m head, so the body was the widest part; thick limbs (leg radius 0.07).
+- Removed by: torso radii about 0.83x (max 0.158), underwear and waistband to match; head 1.14x (0.154, 0.148, 0.154), face features moved with it; arms 0.86x, legs 0.83x, hands and feet smaller; shoulders 2 cm in. Round tummy kept. Wings x 0.15 (y kept 0.18: at 0.16 the heart arrow poked through a wing).
+- Proof: PASS 5,042 tris, STAND (balanced on toe, toe on floor, hands clasped 4.4 cm apart, no sink), FACE_CLEAR; standing 1.331 m, width 0.626 m; red heart pixels on the back view 0; before/after sheet sent to the owner.

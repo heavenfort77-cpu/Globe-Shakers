@@ -11,25 +11,25 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BUDGET = 8000
 # whole-rider size (owner 2026-12-12: "cupid size"; he stood 1.08 against 1.32-1.45 for the approved riders)
 SCALE = 1.2
-# chubby baby body (z, radius) from the seat up, depth, round belly
-BODY = [(0.0, 0.17), (0.06, 0.19), (0.14, 0.19), (0.22, 0.18), (0.30, 0.165), (0.36, 0.14), (0.41, 0.10), (0.44, 0.04)]
+# baby body (z, radius) from the seat up, depth, round belly; narrower than the head so he reads cute, not fat (owner 2026-12-12: "look fat. not a chubby cute"; was 0.19 wide)
+BODY = [(0.0, 0.145), (0.06, 0.158), (0.14, 0.156), (0.22, 0.145), (0.30, 0.128), (0.36, 0.108), (0.41, 0.078), (0.44, 0.035)]
 DEPTH, BELLY = 0.92, 0.10
 # white felt underwear over the hips (owner), with a waistband
-PANTS = [(-0.006, 0.15), (0.0, 0.18), (0.05, 0.198), (0.11, 0.196), (0.13, 0.19)]
-# big baby head; small bead eyes, rosy cheeks, tiny mouth; curly golden hair cap with a few forehead curls
-HEAD_C, HEAD_R = (0.0, -0.01, 0.56), (0.135, 0.13, 0.135)
-EYE_R, EYE_X, EYE_Z = 0.017, 0.046, 0.565
-CHEEK, MOUTH = (0.08, 0.535, (0.034, 0.012, 0.026)), (0.515, (0.013, 0.006, 0.008))
+PANTS = [(-0.006, 0.128), (0.0, 0.153), (0.05, 0.167), (0.11, 0.163), (0.13, 0.157)]
+# big baby head (1.14x the b35 head, so the head is the widest part); small bead eyes, rosy cheeks, tiny mouth; curly golden hair cap with a few forehead curls
+HEAD_C, HEAD_R = (0.0, -0.01, 0.575), (0.154, 0.148, 0.154)
+EYE_R, EYE_X, EYE_Z = 0.019, 0.052, 0.581
+CHEEK, MOUTH = (0.091, 0.548, (0.037, 0.012, 0.028)), (0.526, (0.014, 0.006, 0.008))
 CURL_BUMPS = 0.012
 # white chiffon wings on his back (centre, half-width, thickness, half-height), scalloped lower edge
-WING_C, WING_R, WING_LOBES = (0.17, 0.18, 0.40), (0.135, 0.012, 0.21), 3
+WING_C, WING_R, WING_LOBES = (0.15, 0.18, 0.40), (0.135, 0.012, 0.21), 3
 # gold bow and heart arrow slung across his back
 BOW = [(0.15, 0.20, 0.50), (0.06, 0.25, 0.36), (-0.04, 0.25, 0.22), (-0.13, 0.20, 0.10)]
 # chubby arms and legs, felt hands with thumbs, bare felt feet
-ARM, ARM_R = [(0.15, 0.0, 0.39), (0.21, -0.16, 0.32), (0.12, -0.34, 0.31)], [0.05, 0.046, 0.042]
-HAND_C, HAND_R = (0.115, -0.39, 0.31), (0.038, 0.046, 0.04)
-LEG, LEG_R = [(0.08, -0.04, 0.07), (0.095, -0.29, 0.07), (0.095, -0.35, -0.09)], [0.07, 0.06, 0.05]
-FOOT_C, FOOT_R = (0.095, -0.385, -0.125), (0.045, 0.075, 0.035)
+ARM, ARM_R = [(0.13, 0.0, 0.39), (0.19, -0.16, 0.32), (0.12, -0.34, 0.31)], [0.043, 0.04, 0.037]
+HAND_C, HAND_R = (0.115, -0.39, 0.31), (0.035, 0.042, 0.037)
+LEG, LEG_R = [(0.075, -0.04, 0.07), (0.09, -0.29, 0.07), (0.09, -0.35, -0.09)], [0.058, 0.05, 0.043]
+FOOT_C, FOOT_R = (0.09, -0.385, -0.125), (0.04, 0.068, 0.032)
 # standing posture "on tiptoe, hands clasped" (owner): standing foot heel up (deg); free leg heel kicked up behind; lean, head tilt and nod (deg)
 TIPTOE, KICK_THIGH, KICK_SHIN, POINT = 32.0, 8.0, (0.0, 0.92, -0.38), 40.0
 STAND_TUCK, STAND_LEAN, STAND_TILT, STAND_NOD = 0.08, 3.0, 10.0, 6.0
@@ -43,7 +43,7 @@ body_r = lambda z: next((r0 + (r1 - r0) * (z - z0) / (z1 - z0) for (z0, r0), (z1
 # ---- body, underwear (bone: body) ----
 body = lathe_fn('body', BODY, 'felt_cupid_skin', 'body', seg=20, depth=DEPTH, fn=bodyfn)
 lathe_fn('pants', PANTS, 'felt_cupid_white', 'body', seg=20, depth=DEPTH, fn=bodyfn)
-band = [(0.196 + 0.01 * math.cos(a), 0.125 + 0.012 * math.sin(a)) for a in [2 * math.pi * q / 5 for q in range(5)]]
+band = [(0.163 + 0.01 * math.cos(a), 0.125 + 0.012 * math.sin(a)) for a in [2 * math.pi * q / 5 for q in range(5)]]
 lathe_loop('waistband', band, 'felt_cupid_white', 'body', seg=20, depth=DEPTH, belly=belly)
 # ---- wings (bone: body): thin chiffon shapes with a scalloped lower edge ----
 def wing_fn(p):
@@ -70,14 +70,14 @@ for s in (1, -1):
     p, nrm = stick([head], s * EYE_X, EYE_Z); ellipsoid('eye_' + k, p + nrm * 0.004, (EYE_R,) * 3, 'bead', 'head', 10, 6)
     p, nrm = stick([head], s * CHEEK[0], CHEEK[1]); ellipsoid('cheek_' + k, p + nrm * 0.002, CHEEK[2], 'felt_cupid_cheek', 'head', 10, 5, R=look(nrm))
 p, nrm = stick([head], 0.0, MOUTH[0]); ellipsoid('mouth', p + nrm * 0.002, MOUTH[1], 'felt_cupid_heart', 'head', 8, 4, R=look(nrm))
-p, nrm = stick([head], 0.0, 0.54); ellipsoid('nose', p + nrm * 0.004, (0.012, 0.01, 0.01), 'felt_cupid_skin', 'head', 8, 5)
+p, nrm = stick([head], 0.0, 0.553); ellipsoid('nose', p + nrm * 0.004, (0.012, 0.01, 0.01), 'felt_cupid_skin', 'head', 8, 5)
 def hair_fn(p):
     rz = HEAD_R[2] * 1.08; zn = p.z / rz
     y = p.y * 0.3 if (p.y < 0 and zn < 0.45) else p.y
     ph, th = math.acos(max(-1, min(1, zn))), math.atan2(p.y, p.x); b = 1 + CURL_BUMPS / 0.14 * math.sin(th * 7) * math.sin(ph * 6)
     return Vector((p.x * b, y * b, (p.z if p.z > 0 else p.z * 0.9) * b))
 ellipsoid('hair', HEAD_C, tuple(r * 1.08 for r in HEAD_R), 'yarn_cupid_hair', 'head', 20, 11, fn=hair_fn)
-for i, (x, z) in enumerate(((-0.05, 0.645), (0.0, 0.655), (0.05, 0.645))):
+for i, (x, z) in enumerate(((-0.057, 0.672), (0.0, 0.684), (0.057, 0.672))):
     p, nrm = stick([head], x, z)
     sweep('curl_%d' % i, [p + nrm * 0.01, p + nrm * 0.025 + Vector((0.01, 0, -0.012)), p + nrm * 0.02 + Vector((0.018, 0, -0.03)), p + nrm * 0.012 + Vector((0.006, 0, -0.028))],
           [0.014, 0.015, 0.011, 0.006], 'yarn_cupid_hair', 'head', seg=7, n=2)
@@ -100,7 +100,7 @@ for s in (1, -1):
 # ---- bones (same 14 as every rider) ----
 # root head on the common standing floor so the stand-only scale keeps his toe on it
 BONES = [('root', (0, 0, STAND_FLOOR), (0, 0, STAND_FLOOR + 0.1), None), ('body', (0, 0, 0.05), (0, 0, 0.42), 'root'),
-         ('head', (0, -0.01, 0.42), (0, -0.01, 0.68), 'body'), ('hat', (0, 0, 0.62), (0, 0, 0.72), 'head')]
+         ('head', (0, -0.01, 0.42), (0, -0.01, 0.71), 'body'), ('hat', (0, 0, 0.65), (0, 0, 0.75), 'head')]
 for k, A, L in (('l', ARM, LEG), ('r', mirror_x(ARM), mirror_x(LEG))):
     BONES += [('upper_' + k, A[0], A[1], 'body'), ('fore_' + k, A[1], A[2], 'upper_' + k),
               ('thigh_' + k, L[0], L[1], 'body'), ('shin_' + k, L[1], L[2], 'thigh_' + k),
