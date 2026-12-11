@@ -31,12 +31,12 @@ export const CONFIG = {
   shelfZ: -0.42,
   // the Kid picks this many globes before driver and vehicle (owner 2026-12-11)
   cupSize: 3,
-  // a picked globe is pulled this far toward the front of its shelf
-  pickForward: 0.1,
   // where the picked globes are set down on the table, in race order; the first is where the kart goes in
   tableSpots: [[-0.62, 0, 0.12], [0, 0, 0.12], [0.62, 0, 0.12]],
-  // the mitten works faster when it carries the three picked globes to the table (time multiplier)
-  toTableRate: 1.7,
+  // the mitten works faster when it carries a picked globe to the table or back (time multiplier)
+  toTableRate: 1.5,
+  // after a pick the camera goes back up to the shelf in this many seconds
+  camBackTime: 0.45,
   // placeholder track floating above each globe (until the real tracks exist): size, height above the dome, tilt toward
   // the camera (radians), colour when not picked and when picked
   trackPh: { w: 0.24, d: 0.14, band: 0.022, lift: 0.035, tilt: 0.95, colour: '#9FB4D8', picked: '#F2C14E' },
@@ -229,6 +229,7 @@ export const TEXT = {
   putBack: 'Put back',
   go: 'Race these 3',
   raceN: 'Race ',
+  emptySlot: 'empty',
   cupUp: '▲ ',
   cupDown: '▼ ',
   hintSwipe: 'Swipe up or down for the other cup',

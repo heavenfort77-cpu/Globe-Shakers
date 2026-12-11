@@ -27,6 +27,9 @@
   button:active { transform: translateY(2px); box-shadow: 0 2px 0 #3e6fbf; }
   #back { background: #b481af; box-shadow: 0 4px 0 #8a568b; }
   #go { background: #e0a23a; box-shadow: 0 4px 0 #8a5a1e; }
+  #tray { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 104px); display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 96vw; }
+  .chip { min-height: 44px; min-width: 0; font-size: 14px; padding: 0 14px; background: #f2c14e; color: #472632; box-shadow: 0 3px 0 #8a5a1e; border-radius: 22px; }
+  .chip:disabled { background: rgba(40, 22, 14, 0.6); color: #fff7ec; box-shadow: none; }
   #cup { font-size: 15px; padding: 0 14px; max-width: 30vw; background: #2f7a58; box-shadow: 0 4px 0 #234f4a; }
   #done { display: none; background: rgba(40, 22, 14, 0.78); }
   #done button { min-width: 160px; }
@@ -37,6 +40,7 @@
 <div id="load" class="card">Loading the shelf…</div>
 <div id="err" class="card"></div>
 <div id="cap"></div>
+<div id="tray"><button class="chip" id="c0"></button><button class="chip" id="c1"></button><button class="chip" id="c2"></button></div>
 <div id="hud">
   <button id="cup"></button>
   <button id="back"></button>

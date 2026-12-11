@@ -19,7 +19,7 @@ addEventListener('unhandledrejection', (e) => { errors.push(String(e.reason)); s
 const $ = (id) => document.getElementById(id);
 const ui = {
   load: $('load'), err: $('err'), cap: $('cap'), stage: $('stage'), name: $('name'), detail: $('detail'), hint: $('hint'),
-  bars: $('bars'), cup: $('cup'), go: $('go'), b: [$('b0'), $('b1'), $('b2')], bl: [$('bl0'), $('bl1'), $('bl2')], back: $('back'), grab: $('grab'),
+  bars: $('bars'), cup: $('cup'), go: $('go'), tray: $('tray'), chips: [$('c0'), $('c1'), $('c2')], b: [$('b0'), $('b1'), $('b2')], bl: [$('bl0'), $('bl1'), $('bl2')], back: $('back'), grab: $('grab'),
   done: $('done'), doneMsg: $('doneMsg'), again: $('again'),
 };
 const shown = new Map();
@@ -116,7 +116,8 @@ freeze(room); scene.add(room);
 // item = { kind, i, def, g (group), home (Vector3), sphere (hit test), grabY, r }
 function makeItem(kind, i, def, g, home, grabY, r) {
   g.position.copy(home); freeze(g); scene.add(g);
-  return { kind, i, def, g, home, grabY, r, sphere: new THREE.Sphere(new THREE.Vector3(), r), scale: 1 };
+  // restY: the height the item rests at now (shelf, row or table); the focus bob is measured from it
+  return { kind, i, def, g, home, restY: home.y, grabY, r, sphere: new THREE.Sphere(new THREE.Vector3(), r), scale: 1 };
 }
 function slotShelf(i) { return new THREE.Vector3(((i % 4) - 1.5) * C.shelfGap, C.shelfY[i < 4 ? 0 : 1], C.shelfZ); }
 function slotRow(j) { return new THREE.Vector3((j - 3.5) * C.rowGap, 0, C.rowZ); }
@@ -194,7 +195,6 @@ if (PG) {
   }
   for (const it of globes) place(it.g);
 }
-for (const it of globes) it.pulled = it.home.clone().add(new THREE.Vector3(0, 0, C.pickForward));
 
 // placeholder track over every globe (the real tracks come later): a flat loop, tilted to the camera, one instanced draw.
 // Its geometry carries its own offset above the dome, so it follows each globe through the same instance matrix.
@@ -219,9 +219,9 @@ for (let k = 0; k < C.cupSize; k++) { const sp = new THREE.Sprite(new THREE.Spri
 // called when the picks change: track colours and badges
 const phCol = { off: new THREE.Color(C.trackPh.colour), on: new THREE.Color(C.trackPh.picked) };
 function markCup() {
-  for (let i = 0; i < GLOBES.length; i++) trackPh.setColorAt(i, S.cup.indexOf(i) >= 0 ? phCol.on : phCol.off);
+  for (let i = 0; i < GLOBES.length; i++) trackPh.setColorAt(i, S.slots.indexOf(i) >= 0 ? phCol.on : phCol.off);
   trackPh.instanceColor.needsUpdate = true;
-  for (let k = 0; k < badges.length; k++) badges[k].visible = k < S.cup.length;
+  for (let k = 0; k < badges.length; k++) badges[k].visible = S.slots[k] >= 0;
 }
 
 const driverBody = new THREE.CapsuleGeometry(0.045, 0.06, 4, 10); driverBody.translate(0, 0.075, 0);
@@ -346,12 +346,11 @@ function play(name) { if (!actx || !SND[name] || actx.state !== 'running') retur
 
 // ---------------- state ----------------
 const S = {
-  stage: 'track', focus: 0, picks: { globe: -1, driver: -1, vehicle: -1 }, cup: [], chain: 0, paused: false, lost: false,
+  stage: 'track', focus: 0, picks: { globe: -1, driver: -1, vehicle: -1 }, cup: [], slots: [-1, -1, -1], order: [], paused: false, lost: false,
   t: 0, capT: 0, cam: 0, push: 0, fitK: 1, fitT: 1, slowFrames: 0, lastNow: 0, rowB: 0, downX: 0, downY: 0, down: false,
 };
 // the one running action, reused for every move (no objects made per event)
-const act = { kind: '', t: 0, rate: 1, item: null, from: new THREE.Vector3(), to: new THREE.Vector3(), hand: new THREE.Vector3(), hs: 1, camFrom: 0, camTo: 0, popT: -1, popItem: null,
-  multiFrom: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], multiTo: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] };
+const act = { kind: '', t: 0, rate: 1, slot: -1, item: null, from: new THREE.Vector3(), to: new THREE.Vector3(), hand: new THREE.Vector3(), hs: 1, camFrom: 0, camTo: 0, popT: -1, popItem: null };
 const V = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), p: new THREE.Vector3(), l: new THREE.Vector3(), ray: new THREE.Raycaster(), ndc: new THREE.Vector2(), hit: new THREE.Vector3() };
 const CAM = { r0p: new THREE.Vector3().fromArray(C.camRows[0][0]), r0l: new THREE.Vector3().fromArray(C.camRows[0][1]),
   r1p: new THREE.Vector3().fromArray(C.camRows[1][0]), r1l: new THREE.Vector3().fromArray(C.camRows[1][1]), sp: new THREE.Vector3(), sl: new THREE.Vector3(), tp: new THREE.Vector3().fromArray(C.camTable[0]), tl: new THREE.Vector3().fromArray(C.camTable[1]), gp: new THREE.Vector3(), gl: new THREE.Vector3() };
@@ -372,7 +371,7 @@ function itemPos(it) { return it.g.position; }
 
 // ---------------- starting an action (called from events) ----------------
 function startGrab(kind, it, to, camTo) {
-  act.kind = kind; act.t = 0; act.rate = kind === 'toTable' ? C.toTableRate : 1; act.item = it; act.from.copy(it.g.position); act.to.copy(to); handHome(act.hand);
+  act.kind = kind; act.t = 0; act.rate = kind === 'pick' || kind === 'unpick' ? C.toTableRate : 1; act.item = it; act.from.copy(it.g.position); act.to.copy(to); handHome(act.hand);
   act.hs = C.globeR / 2.8 * C.handScale[it.kind]; act.camFrom = S.cam; act.camTo = camTo;
   const turn = it.kind === 'globe' ? C.handTurn.globe : C.handTurn.small;
   handPivot.rotation.set(turn[0], Math.PI + turn[1], 0); for (let i = 0; i < leftHand.length; i++) leftHand[i].visible = it.kind === 'globe';
@@ -380,43 +379,50 @@ function startGrab(kind, it, to, camTo) {
 }
 function startBack(it, to) { act.kind = 'back'; act.t = 0; act.rate = 1; act.item = it; act.from.copy(it.g.position); act.to.copy(to); act.camFrom = S.cam; act.camTo = S.cam; }
 function caption(key) { setText(ui.cap, CAPTIONS[key]); setShow(ui.cap, true); S.capT = C.captionTime; }
-function showRow(arr, on) { for (const it of arr) { it.g.visible = on; it.g.position.copy(it.home); it.scale = 1; it.g.scale.setScalar(1); place(it.g); } }
+function showRow(arr, on) { for (const it of arr) { it.g.visible = on; it.g.position.copy(it.home); it.restY = it.home.y; it.scale = 1; it.g.scale.setScalar(1); place(it.g); } }
 
 // EVENT-START
 function grabFocused() {
   if (act.kind || S.stage === 'done') return;
   const L = list(); if (!L) return; const it = L[S.focus];
   if (S.stage === 'track') {
-    // tap a picked globe to put it back; otherwise pick it while fewer than three are picked
-    if (S.cup.indexOf(it.i) >= 0) startGrab('unpick', it, it.home, S.cam);
-    else if (S.cup.length < C.cupSize) { caption(it.def.id); startGrab('pick', it, it.pulled, S.cam); }
+    // a picked globe sits on the table: tap it to send it back to the shelf; otherwise the mitten puts it on the next free table spot
+    if (S.cup.indexOf(it.i) >= 0) unpick(it.i);
+    else if (S.cup.length < C.cupSize) { caption(it.def.id); act.slot = S.slots.indexOf(-1); startGrab('pick', it, spot.table[act.slot], 1); }
     else goCup();
   }
   else if (S.stage === 'driver') { S.picks.driver = it.i; caption(it.def.id); startGrab('grabDriver', it, spot.driver, 1); }
   else if (S.stage === 'vehicle') { S.picks.vehicle = it.i; caption(it.def.id); startGrab('grabVehicle', it, spot.vehicle, 1); }
   updateHud();
 }
-// all three picked: the mitten carries them to the table, one after another, in race order
+// send a picked globe back to its shelf spot (from a table tap, a tray chip or Back); the camera goes back up to the shelf
+function unpick(gi) {
+  if (act.kind || S.stage !== 'track' || S.cup.indexOf(gi) < 0) return;
+  const g = globes[gi]; S.focus = gi; startGrab('unpick', g, g.home, 0); updateHud();
+}
+// all three on the table: on to driver and vehicle (race order = table spot order)
 function goCup() {
   if (act.kind || S.stage !== 'track' || S.cup.length < C.cupSize) return;
-  S.chain = 0; S.stage = 'cup'; startGrab('toTable', globes[S.cup[0]], spot.table[0], 1); updateHud();
+  S.stage = 'driver'; S.picks.globe = S.cup[0]; showRow(drivers, true); S.focus = GLOBE_DRIVER[S.cup[0]]; updateHud();
 }
+function syncCup() { S.cup.length = 0; for (let k = 0; k < S.slots.length; k++) if (S.slots[k] >= 0) S.cup.push(S.slots[k]); markCup(); }
+// focus moves over the globes still on the shelf while picking, and over the three on the table once all are picked
+function focusOk(i) { return S.stage !== 'track' || (S.cup.length >= C.cupSize ? S.cup.indexOf(i) >= 0 : S.cup.indexOf(i) < 0); }
 function goBack() {
   if (act.kind) return;
-  if (S.stage === 'track') { if (S.cup.length) { const g = globes[S.cup[S.cup.length - 1]]; S.focus = g.i; startGrab('unpick', g, g.home, S.cam); } updateHud(); return; }
+  if (S.stage === 'track') { if (S.order.length) unpick(S.order[S.order.length - 1]); updateHud(); return; }
   if (S.stage === 'driver') {
-    // the three globes go back to the front of their shelves, still picked, so the Kid can change them
-    showRow(drivers, false); caption('backLine'); S.picks.globe = -1;
-    act.kind = 'backCup'; act.t = 0; act.rate = 1; act.camFrom = S.cam; act.camTo = 0;
-    for (let k = 0; k < S.cup.length; k++) { const g = globes[S.cup[k]]; act.multiFrom[k].copy(g.g.position); act.multiTo[k].copy(g.pulled); }
-    S.stage = 'track'; S.focus = S.cup[0];
+    // back to the table with the three globes still on it, so the Kid can swap one
+    showRow(drivers, false); caption('backLine'); S.picks.globe = -1; S.stage = 'track'; S.focus = S.cup[0];
   }
   else if (S.stage === 'vehicle') { const d = drivers[S.picks.driver]; S.picks.driver = -1; showRow(vehicles, false); for (const it of drivers) it.g.visible = true; caption('backLine'); startBack(d, d.home); S.stage = 'driver'; S.focus = d.i; }
   updateHud();
 }
 function moveFocus(d) {
   const L = list(); if (!L || act.kind) return;
-  S.focus = (S.focus + d + L.length) % L.length; updateHud();
+  let f = S.focus;
+  for (let n = 0; n < L.length; n++) { f = (f + d + L.length) % L.length; if (focusOk(f)) break; }
+  S.focus = f; updateHud();
 }
 function onKey(e) {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -458,13 +464,13 @@ function onPointerMove(e) {
 // called when an action ends (from the frame loop; no objects made)
 function finish(kind) {
   const it = act.item; act.kind = ''; handPivot.visible = false;
-  if (kind === 'pick') { S.cup.push(it.i); markCup(); }
-  else if (kind === 'unpick') { S.cup.splice(S.cup.indexOf(it.i), 1); markCup(); }
-  else if (kind === 'toTable') {
-    S.chain++;
-    if (S.chain < S.cup.length) startGrab('toTable', globes[S.cup[S.chain]], spot.table[S.chain], 1);
-    else { S.stage = 'driver'; S.picks.globe = S.cup[0]; showRow(drivers, true); S.focus = GLOBE_DRIVER[S.cup[0]]; }
+  if (kind === 'pick') {
+    S.slots[act.slot] = it.i; S.order.push(it.i); syncCup();
+    // fewer than three: the camera goes back up to the shelf for the next pick; three: it stays on the table
+    if (S.cup.length < C.cupSize) { moveFocus(1); act.kind = 'cam'; act.t = 0; act.rate = 1; act.camFrom = S.cam; act.camTo = 0; }
+    else S.focus = S.cup[0];
   }
+  else if (kind === 'unpick') { S.slots[S.slots.indexOf(it.i)] = -1; S.order.splice(S.order.indexOf(it.i), 1); syncCup(); }
   else if (kind === 'grabDriver') { S.stage = 'vehicle'; for (const d of drivers) if (d !== it) d.g.visible = false; showRow(vehicles, true); S.focus = DRIVER_VEHICLE[it.i]; }
   else if (kind === 'grabVehicle') { for (const v of vehicles) if (v !== it) v.g.visible = false; act.kind = 'hop'; act.t = 0; act.item = drivers[S.picks.driver]; act.from.copy(act.item.g.position); act.to.copy(it.g.position); act.to.y += seatY[it.def.cls]; S.stage = 'snap'; }
   else if (kind === 'hop') { const v = vehicles[S.picks.vehicle], d = act.item; v.g.add(d.g); d.g.position.set(0, seatY[v.def.cls], 0); place(d.g); act.popT = 0; act.popItem = v; play('clink'); caption('snap'); startGrab('enter', v, spot.top, 1); }
@@ -476,9 +482,9 @@ function finish(kind) {
 function again() {
   if (act.kind) return;
   const d = drivers[S.picks.driver]; if (d && d.g.parent !== scene) scene.add(d.g);
-  for (const L of [globes, drivers, vehicles]) for (const it of L) { it.g.position.copy(it.home); it.g.scale.setScalar(1); it.scale = 1; place(it.g); }
+  for (const L of [globes, drivers, vehicles]) for (const it of L) { it.g.position.copy(it.home); it.restY = it.home.y; it.g.scale.setScalar(1); it.scale = 1; place(it.g); }
   for (const it of globes) it.g.visible = true; for (const it of drivers) it.g.visible = false; for (const it of vehicles) it.g.visible = false;
-  S.picks.globe = S.picks.driver = S.picks.vehicle = -1; S.cup.length = 0; S.chain = 0; markCup(); S.stage = 'track'; S.focus = 0; S.cam = 0; S.push = 0; act.popT = -1; act.popItem = null;
+  S.picks.globe = S.picks.driver = S.picks.vehicle = -1; S.slots.fill(-1); S.order.length = 0; syncCup(); S.stage = 'track'; S.focus = 0; S.cam = 0; S.push = 0; act.popT = -1; act.popItem = null;
   handPivot.visible = false; setGrip(0); setShow(ui.done, false); setShow(ui.cap, false); updateHud();
 }
 
@@ -491,12 +497,14 @@ function updateHud() {
   setShow(ui.back, st === 'driver' || st === 'vehicle' || (st === 'track' && S.cup.length > 0));
   setShow(ui.grab, !!L && (st !== 'track' || picked || !full)); setText(ui.grab, st !== 'track' ? TEXT.grabBtn : picked ? TEXT.putBack : TEXT.pickBtn);
   setShow(ui.go, st === 'track' && full);
+  setShow(ui.tray, st === 'track' && S.cup.length > 0);
+  for (let k = 0; k < ui.chips.length; k++) { const g = S.slots[k]; setText(ui.chips[k], (k + 1) + ' · ' + (g >= 0 ? GLOBES[g].name : TEXT.emptySlot)); ui.chips[k].disabled = g < 0; }
   setShow(ui.hint, !!L);
   setShow(ui.cup, st === 'track');
   if (st === 'track') { const other = S.focus < 4 ? 4 : 0; setText(ui.cup, (other ? TEXT.cupDown : TEXT.cupUp) + GLOBES[other].cup); }
   if (!it) { setText(ui.name, ''); setText(ui.detail, ''); setShow(ui.bars, false); return; }
   const d = it.def; setText(ui.name, d.name);
-  if (st === 'track') { setText(ui.detail, d.cup + (picked ? ' · ' + TEXT.raceN + (S.cup.indexOf(it.i) + 1) : '')); setShow(ui.bars, false); }
+  if (st === 'track') { setText(ui.detail, d.cup + (picked ? ' · ' + TEXT.raceN + (S.slots.indexOf(it.i) + 1) : '')); setShow(ui.bars, false); }
   else if (st === 'driver') { setText(ui.detail, d.weight + ' · ' + d.style); setShow(ui.bars, false); }
   else { const dr = DRIVERS[S.picks.driver], cb = C.classBars[d.cls]; setText(ui.detail, d.cls + ' · ' + d.quirk + (dr && dr.home === d.id ? ' · ' + TEXT.homeRide : ''));
     setShow(ui.bars, true); setWidth(ui.b[0], bar(cb[0])); setWidth(ui.b[1], bar(cb[1])); setWidth(ui.b[2], bar(cb[2] + C.weightAccel[dr ? dr.weight : 'Medium'])); }
@@ -518,17 +526,15 @@ addEventListener('resize', fit);
 function updateAct(dt) {
   if (!act.kind) return;
   act.t += dt * act.rate; const t = act.t, it = act.item;
-  if (act.kind === 'backCup') {
-    const u = seg(t, 0, C.backTime * 1.5);
-    for (let k = 0; k < S.cup.length; k++) { const g = globes[S.cup[k]]; arc(g.g.position, act.multiFrom[k], act.multiTo[k], u, 0.12); place(g.g); }
-    S.cam = act.camFrom + (act.camTo - act.camFrom) * u;
-    if (t >= C.backTime * 1.5) { act.kind = ''; updateHud(); }
+  if (act.kind === 'cam') {
+    const u = seg(t, 0, C.camBackTime); S.cam = act.camFrom + (act.camTo - act.camFrom) * u;
+    if (t >= C.camBackTime) { act.kind = ''; updateHud(); }
     return;
   }
   if (act.kind === 'back') {
     const u = seg(t, 0, C.backTime); arc(it.g.position, act.from, act.to, u, 0.08); place(it.g);
     S.cam = act.camFrom + (act.camTo - act.camFrom) * u;
-    if (t >= C.backTime) act.kind = '';
+    if (t >= C.backTime) { act.kind = ''; it.restY = act.to.y; }
     return;
   }
   if (act.kind === 'hop') {
@@ -559,7 +565,7 @@ function updateAct(dt) {
     if (act.kind === 'enter') { S.push = u; if (u > 0.3) it.g.visible = false; }
   } else {
     // end exactly where the move ends, however large the last step was (a long frame or test speed can jump a whole phase)
-    if (act.kind !== 'enter') { it.g.position.copy(act.to); place(it.g); }
+    if (act.kind !== 'enter') { it.g.position.copy(act.to); it.restY = act.to.y; place(it.g); }
     S.cam = act.camTo; finish(act.kind); return;
   }
   handPivot.updateMatrix();
@@ -580,9 +586,9 @@ function updateFocus(dt) {
   const L = list();
   // ring and bob only while choosing
   if (L && !act.kind) {
-    const it = L[S.focus]; ring.visible = true; ring.position.copy(it.g.position); ring.position.y = it.home.y + 0.006;
+    const it = L[S.focus]; ring.visible = true; ring.position.copy(it.g.position); ring.position.y = it.restY + 0.006;
     const rs = it.kind === 'globe' ? C.baseR[0] + 0.05 : 0.13; ring.scale.set(rs, rs, rs); ring.updateMatrix();
-    for (let i = 0; i < L.length; i++) { const o = L[i], on = o === it; o.g.position.y = o.home.y + (on ? C.bobH * (0.5 + 0.5 * Math.sin(S.t * C.bobHz * 6.283)) : 0); place(o.g); }
+    for (let i = 0; i < L.length; i++) { const o = L[i], on = o === it; o.g.position.y = o.restY + (on ? C.bobH * (0.5 + 0.5 * Math.sin(S.t * C.bobHz * 6.283)) : 0); place(o.g); }
   } else ring.visible = false;
   // flakes live in the focused globe while choosing a track, then in the chosen globe
   const gi = S.stage === 'track' ? (act.kind && act.item && act.item.kind === 'globe' ? act.item.i : S.focus) : (S.cup.length ? S.cup[0] : -1);
@@ -596,7 +602,7 @@ function updateFocus(dt) {
   // landing swell
   if (act.popT >= 0) { act.popT += dt; const k = act.popT / C.popTime, s = 1 + C.pop * Math.sin(Math.min(1, k) * Math.PI) * (1 - Math.min(1, k)); if (act.kind !== 'enter' || act.t < G.reach + G.grip + E.carry) { act.popItem.g.scale.setScalar(s); place(act.popItem.g); } if (k >= 1) act.popT = -1; }
   for (let i = 0; i < ALL.length; i++) { const o = ALL[i]; o.sphere.center.copy(o.g.position).y += o.grabY; }
-  for (let k = 0; k < badges.length; k++) { const b = badges[k]; if (!b.visible) continue; b.position.copy(globes[S.cup[k]].g.position); b.position.x += C.badge.dx; b.position.y += yc + C.globeR + C.badge.lift; b.updateMatrix(); }
+  for (let k = 0; k < badges.length; k++) { const b = badges[k]; if (!b.visible) continue; b.position.copy(globes[S.slots[k]].g.position); b.position.x += C.badge.dx; b.position.y += yc + C.globeR + C.badge.lift; b.updateMatrix(); }
 }
 
 function frame(now) {
@@ -628,6 +634,7 @@ renderer.domElement.addEventListener('pointermove', onPointerMove);
 ui.back.addEventListener('click', () => { unlock(); goBack(); });
 ui.grab.addEventListener('click', () => { unlock(); grabFocused(); });
 ui.go.addEventListener('click', () => { unlock(); goCup(); });
+ui.chips.forEach((c, k) => c.addEventListener('click', () => { unlock(); if (S.slots[k] >= 0) unpick(S.slots[k]); }));
 ui.go.textContent = TEXT.go;
 ui.again.addEventListener('click', () => again());
 
@@ -664,12 +671,12 @@ requestAnimationFrame(frame);
 
 // small read-only test hooks (listed in README)
 window.__game = {
-  get stage() { return S.stage; }, get busy() { return !!act.kind; }, get focus() { return S.focus; }, get picks() { return { ...S.picks, cup: S.cup.slice() }; },
+  get stage() { return S.stage; }, get busy() { return !!act.kind; }, get focus() { return S.focus; }, get picks() { return { ...S.picks, cup: S.cup.slice(), slots: S.slots.slice() }; },
   globeAt(i) { const p = globes[i].g.position; return [p.x, p.y, p.z]; },
   get errors() { return errors.slice(); }, get tier() { return tier; }, get camRow() { return S.rowB; }, get warm() { return { ...warmInfo }; }, get dof() { return DOF.on; },
   dbg: Q.has('debug') ? { handPivot, setGrip, leftHand, globes, drivers, vehicles, place, camera, scene, renderer } : null,
   info() { const r = renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures, programs: r.programs ? r.programs.length : 0 }; },
-  select(i) { if (!act.kind) { S.focus = i; updateHud(); } grabFocused(); }, back: goBack, again, go: goCup,
+  select(i) { if (!act.kind) { S.focus = i; updateHud(); } grabFocused(); }, back: goBack, again, go: goCup, chip(k) { if (S.slots[k] >= 0) unpick(S.slots[k]); },
   screenOf(kind, i) { const L = kind === 'globe' ? globes : kind === 'driver' ? drivers : vehicles, v = L[i].sphere.center.clone().project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, z: v.z }; },
   ready: true,
 };
