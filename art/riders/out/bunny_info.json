@@ -1,0 +1,54 @@
+{
+ "stand": {
+  "com": [
+   0.0062,
+   -0.0058,
+   0.3947
+  ],
+  "support_x": [
+   -0.1503,
+   0.1627
+  ],
+  "support_y": [
+   -0.1013,
+   0.0895
+  ],
+  "balanced": true,
+  "soles_on_floor": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "knee_ahead_of_ankle": {
+   "l": 0.0068,
+   "r": 0.0068
+  },
+  "wave_paw_above_shoulder_m": 0.21,
+  "basket_above_floor_m": 0.391,
+  "basket_into_body": 0.0005,
+  "hand_short_of_target": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "pass": true
+ },
+ "meshes": 8,
+ "triangles": 5028,
+ "budget": 8000,
+ "parts": 39,
+ "bones": 15,
+ "materials": {
+  "felt_bunny_white": 2384,
+  "felt_bunny_coat": 1292,
+  "metal_gold": 192,
+  "bead": 200,
+  "felt_bunny_pink": 384,
+  "felt_bunny_basket": 336,
+  "felt_bunny_mint": 120,
+  "felt_bunny_lilac": 120
+ },
+ "not_closed": [],
+ "bbox_z": [
+  -0.15950000286102295,
+  0.8722684383392334
+ ]
+}

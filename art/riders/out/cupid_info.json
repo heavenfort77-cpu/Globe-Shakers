@@ -1,0 +1,48 @@
+{
+ "stand": {
+  "com": [
+   -0.017,
+   -0.0076,
+   0.4541
+  ],
+  "toe_pad_x": [
+   -0.0472,
+   0.0137
+  ],
+  "toe_pad_y": [
+   -0.0402,
+   0.0246
+  ],
+  "balanced_on_toe": true,
+  "toe_on_floor": 0.0,
+  "heel_up_m": 0.095,
+  "kicked_foot_height_m": 0.133,
+  "hands_apart_m": 0.044,
+  "hands_into_body": 0.0,
+  "hand_short_of_target": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "pass": true
+ },
+ "meshes": 8,
+ "triangles": 5042,
+ "budget": 8000,
+ "parts": 42,
+ "bones": 14,
+ "materials": {
+  "felt_cupid_skin": 2648,
+  "felt_cupid_white": 400,
+  "felt_cupid_wing": 576,
+  "metal_gold": 156,
+  "felt_cupid_heart": 208,
+  "bead": 200,
+  "felt_cupid_cheek": 160,
+  "yarn_cupid_hair": 694
+ },
+ "not_closed": [],
+ "bbox_z": [
+  -0.15125000476837158,
+  0.7117629051208496
+ ]
+}

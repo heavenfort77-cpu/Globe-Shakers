@@ -85,3 +85,23 @@ Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **s
 - Cause: the batch 32 gold bands were full rings round the hood; the lower one crossed the kid's face over the eyes, and from behind the rings read as a cage. Removed.
 - Back now: seven gold felt scales in a staggered pattern on the hood back only (a first try with three scales beside the white mane line read as a face, so the mane line went too).
 - New check in build_lion.py: FACE_CLEAR, a ray straight at each eye must hit the eye first (pass l and r). 7,814 triangles; stand pass.
+
+### Lion Dancer batch 34: white fur frill (owner's choice 2026-12-12)
+- The gold scale dots are replaced by a wavy white fur frill round the whole edge of the lion head, set behind the face (FACE_CLEAR pass). 7,718 triangles; stand pass.
+
+## Cupid (batch 35, 2026-12-12, sample, waiting for the owner)
+- Reference: owner's pick, needle-felted cherub Cupid (licence not stated). Colours and features only.
+- Owner's choices 2026-12-12: white underwear; posture on tiptoe with hands clasped; bow on his back in both poses.
+- Measured (480 x 640 crop, dim warm photo): skin #D3BFB6, hair #8F7B56, cheek #C3928B, bow gold #A9A067, heart #7D1923; wings white chiffon (read grey-cream in the photo; made white).
+- Features: chubby baby body and big head; bead eyes, rosy cheeks, tiny red mouth, nose bump; curly golden hair cap (bumped shell) with three forehead curls; white felt underwear with a waistband; two large white wings with scalloped lower edges; gold bow, string and heart arrow across his back; chubby arms with thumbs; bare felt feet.
+- Posture: weight on the left foot on tiptoe (heel up 9.5 cm), right heel kicked up behind (foot 13 cm off the floor), hands clasped at the chest (4.4 cm apart), lean 3, head tilt 10, nod 6.
+- Checks: 5,042 triangles; FACE_CLEAR pass; stand pass (balanced on the toe pad). Round: wings enlarged to match the doll.
+
+## Easter Bunny (batch 36, 2026-12-12, sample, waiting for the owner)
+- Reference: owner's pick, needle-felted Easter bunny in a blue coat with a basket of eggs (licence not stated). Colours and features only.
+- Owner's choices 2026-12-12: standing he holds the egg basket on one arm and waves; the basket is hidden while racing.
+- Measured (700 x 900 crop): white felt #F9F9FB / #E6D5DD / #CAB1B7, ear pink #C5909A, coat #B4CBEA / #888DB7 / #69799D / #42547A, gold buttons, basket #A86548, pastel eggs.
+- Features: round white head, wide-set bead eyes, pink nose, muzzle; long ears with pink insides (hat bone); periwinkle coat with rolled collar and three gold buttons; white paws; short legs, long bunny feet; pompom tail; brown basket with handle and pink, mint and lilac eggs on a prop bone (upright while it hangs from the forearm).
+- Posture: feet together, toes out 12, head tilt 8 toward the wave; left forearm carries the basket, right paw waves 21 cm above the shoulder.
+- Checks: 5,028 triangles; FACE_CLEAR pass; stand pass (basket 44 cm off the floor, 0.5 mm from the coat). Round: legs read long and thin in the lineup; tucked 0.13 into the coat (from 0.08).
+- Lineup sheet `riders_lineup.png`: all seven, front and back.

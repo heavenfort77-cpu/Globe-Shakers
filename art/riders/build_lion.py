@@ -103,10 +103,9 @@ for q in range(9):
     th = math.radians(25 + 130 * q / 8); r = body_r(0.16) + 0.036 + 0.035 * 0.34
     hem.append((r * math.cos(th), r * DEPTH * math.sin(th), 0.16))
 sweep('cape_fringe', hem, [0.024, 0.03] * 4 + [0.024], 'yarn_lion_white', 'hat', seg=6, n=2)
-# gold felt scales on the BACK of the lion head only (b32 full rings crossed the face and read as a cage from behind)
-for i, (x, z) in enumerate(((-0.05, 0.80), (0.05, 0.80), (-0.10, 0.715), (0.0, 0.715), (0.10, 0.715), (-0.05, 0.63), (0.05, 0.63))):
-    hp, hn = bvh_of([hood]).ray_cast(Vector((x, 1.0, z)), Vector((0, -1, 0)))[:2]
-    ellipsoid('scale_%d' % i, hp + hn * 0.006, (0.043, 0.011, 0.036), 'felt_lion_yellow', 'hat', 8, 4, R=look(hn))
+# white fur frill all round the edge of the lion head (owner's choice 2026-12-12; replaces the gold scale dots), set behind the face
+dz0 = 0.0
+ring('head_frill', (0, HOOD_C[1] + 0.02, HOOD_C[2] - 0.01), (0, 1, 0.08), HOOD_R[0] + 0.012, 0.036, 'yarn_lion_white', 'hat', seg=24, rseg=5, wave=(14, 0.014))
 # (the white mane line was removed in b33: with scales beside it the back read as a face)
 # check: nothing in front of the kid's eyes (seen straight on, the first thing a ray hits must be the eye itself)
 for s_ in (1, -1):
