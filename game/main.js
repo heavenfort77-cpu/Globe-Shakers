@@ -118,16 +118,22 @@ function slotRow(j) { return new THREE.Vector3((j - 3.5) * C.rowGap, 0, C.rowZ);
 
 // inside props of one globe merged into one mesh with vertex colours (one draw call per globe)
 const propsMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
 function globeInside(d) {
   // modelled interior (game/tools/interiors.py): parts named "<globe id>__<material>", colour taken from each part's material
+  // parts named "<id>__glow_<material>" (windows, lamps, star) go in a second, unlit mesh: one more draw, no lighting cost
   if (PI) {
-    const parts = []; PI.scene.updateMatrixWorld(true);
+    const lit = [], glow = []; PI.scene.updateMatrixWorld(true);
     PI.scene.traverse((o) => { if (!o.isMesh || !o.name.startsWith(d.id + '__')) return;
       const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); geo.applyMatrix4(o.matrixWorld);
       for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
       const n = geo.attributes.position.count, ca = new Float32Array(n * 3); for (let k = 0; k < n; k++) o.material.color.toArray(ca, k * 3);
-      geo.setAttribute('color', new THREE.BufferAttribute(ca, 3)); parts.push(geo); });
-    if (parts.length) { const merged = mergeGeometries(parts); for (const p of parts) p.dispose(); return new THREE.Mesh(merged, propsMat); }
+      geo.setAttribute('color', new THREE.BufferAttribute(ca, 3)); (o.name.startsWith(d.id + '__glow_') ? glow : lit).push(geo); });
+    if (lit.length) {
+      const grp = new THREE.Group(), m1 = mergeGeometries(lit); for (const p of lit) p.dispose(); grp.add(new THREE.Mesh(m1, propsMat));
+      if (glow.length) { const m2 = mergeGeometries(glow); for (const p of glow) p.dispose(); grp.add(new THREE.Mesh(m2, glowMat)); }
+      return grp;
+    }
   }
   const parts = [], col = new THREE.Color(), M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), Sc = new THREE.Vector3();
   for (const [shape, c, x, y, z, sx, sy, sz] of d.props) {

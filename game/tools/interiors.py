@@ -64,6 +64,89 @@ G['village'] = (house(-0.06, 0.04, 0.07, 0.05, 0.05, 0) + house(0.05, 0.06, 0.06
     + pine(-0.005, 0.11, 1.3) + ring_of(lambda x, y, k: pine(x, y, 0.8 + 0.15 * (k % 2)), 9, 0.19, 15, skip=(6,))
     + [box('train_red', 0.05, 0.026, 0.03, 0.09, -0.13, 0.008, 30), cyl('train_black', 0.012, 0.03, 0.105, -0.12, 0.03),
        box('train_black', 0.06, 0.03, 0.008, 0.09, -0.13, 0, 30), box('gold', 0.03, 0.022, 0.024, 0.05, -0.155, 0.006, 30)])
+# ---- village, sample v2 (owner 2026-12-11: "look too simple, do one as sample") ----
+GLOW = {'glow', 'win_orange', 'star', 'lamp_glow'}  # unlit in the game: one extra draw per globe, no lighting cost
+PAL.update({'timber': '#5A3030', 'bauble_red': '#D23A44', 'bauble_gold': '#F2C14E', 'bauble_blue': '#5C9BEB', 'star': '#FFE08A', 'lamp_glow': '#FFD08A',
+            'carrot': '#FF8A1E', 'coal': '#2A2A36', 'scarf': '#D23A44', 'awning_red': '#D23A44', 'awning_white': '#FFF6EC', 'rail': '#6E6E78', 'tie': '#7F4A34', 'sled': '#B8323C'})
+def rot2(x, y, rz, lx, ly):
+    a = math.radians(rz); return x + lx * math.cos(a) - ly * math.sin(a), y + lx * math.sin(a) + ly * math.cos(a)
+def boxr(m, sx, sy, sz, x, y, rz, lx, ly, lift): X, Y = rot2(x, y, rz, lx, ly); return box(m, sx, sy, sz, X, Y, lift, rz)
+def icicle(x, y, z): return ('snow', f'revolve({P([(0, 0), (0.0035, 0), (0, 0.014)])}, segs=5) | rot(180,0,0) | move({x:.4f},{y:.4f},{z:.4f})')
+def pine2(x, y, s=1.0):  # four tiers, each with a snow skirt on its top, like the reference
+    out = [cyl('trunk', 0.008 * s, 0.022 * s, x, y)]
+    for r, z in ((0.04, 0.016), (0.033, 0.04), (0.026, 0.062), (0.018, 0.082)):
+        out += [cone('pine', r * s, 0.034 * s, x, y, z * s), cone('snow', r * s * 0.62, 0.016 * s, x, y, (z + 0.019) * s)]
+    return out
+def house2(x, y, w, d, h, rz, wall='wall_cream'):
+    out = [box(wall, w, d, h, x, y, 0, rz), boxr('timber', w + 0.004, d + 0.004, 0.008, x, y, rz, 0, 0, 0),
+           boxr('timber', w + 0.003, d + 0.003, 0.005, x, y, rz, 0, 0, h * 0.55)]
+    for sx in (-1, 1):
+        for sy in (-1, 1): out.append(boxr('timber', 0.006, 0.006, h, x, y, rz, sx * w / 2, sy * d / 2, 0))
+    rh = h * 0.62
+    out += [roof('roof_red', w * 1.2, d * 1.22, rh, x, y, h, rz), roof('snow', w * 1.24, d * 1.26, rh * 0.42, x, y, h + rh * 0.6, rz)]
+    cx, cy = rot2(x, y, rz, w * 0.25, d * 0.15)
+    out += [box('timber', 0.014, 0.014, rh * 0.9, cx, cy, h + rh * 0.35, rz), box('snow', 0.018, 0.018, 0.006, cx, cy, h + rh * 1.25, rz)]
+    fy = -d / 2 - 0.002
+    for lx in (-w * 0.28, w * 0.28):  # two front windows with frames, glowing
+        out += [boxr('timber', 0.019, 0.003, 0.021, x, y, rz, lx, fy, h * 0.3), boxr('glow', 0.014, 0.004, 0.016, x, y, rz, lx, fy - 0.001, h * 0.32)]
+    out += [boxr('door', 0.016, 0.004, h * 0.48, x, y, rz, 0, fy, 0)]
+    wx, wy = rot2(x, y, rz, 0, fy - 0.004)
+    out += [('pine_dark', f'revolve({P([(0.005, -0.002), (0.008, -0.002), (0.008, 0.002), (0.005, 0.002)])}, segs=8) | rot(90,0,{rz:.1f}) | move({wx:.4f},{wy:.4f},{floor_z(x, y) + h * 0.33:.4f})'),
+            boxr('bauble_red', 0.005, 0.003, 0.004, x, y, rz, 0, fy - 0.006, h * 0.27)]
+    for k in range(6):  # icicles along the front eave
+        X, Y = rot2(x, y, rz, -w * 0.5 + w * (k + 0.5) / 6, -d * 0.61); out.append(icicle(X, Y, floor_z(x, y) + h - 0.001))
+    return out
+def xmas_tree(x, y, s=1.6):
+    out = pine2(x, y, s)
+    for k in range(14):
+        a = k * 2.4; t = (k % 4); r = (0.034 - 0.006 * t) * s; z = (0.022 + 0.022 * t) * s
+        out.append(ball(('bauble_red', 'bauble_gold', 'bauble_blue')[k % 3], 0.0045 * s, x + math.cos(a) * r, y + math.sin(a) * r, z, 1.0, 6))
+    out += [('star', f'box({0.016 * s:.4f},{0.004 * s:.4f},{0.016 * s:.4f}) | rot(0,45,0) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.118 * s:.4f})'),
+            ('star', f'box({0.016 * s:.4f},{0.004 * s:.4f},{0.016 * s:.4f}) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.118 * s:.4f})')]
+    out += [box(c, 0.014, 0.014, 0.012, x + dx, y + dy, 0, rz) for c, dx, dy, rz in (('gift_red', -0.03, -0.035, 15), ('gift_blue', 0.028, -0.03, -10), ('gift_green', 0.0, -0.045, 30))]
+    return out
+def lamp(x, y): return [cyl('lamp', 0.0028, 0.075, x, y, 0, 6), box('lamp', 0.012, 0.012, 0.004, x, y, 0.075), ball('lamp_glow', 0.006, x, y, 0.064, 1.0, 6)]
+def stall(x, y, rz):
+    out = [boxr('wood', 0.06, 0.03, 0.026, x, y, rz, 0, 0, 0)] + [boxr('wood', 0.004, 0.004, 0.06, x, y, rz, sx * 0.028, sy * 0.013, 0) for sx in (-1, 1) for sy in (-1, 1)]
+    for k in range(6): out.append(boxr(('awning_red', 'awning_white')[k % 2], 0.0115, 0.042, 0.004, x, y, rz, -0.0288 + 0.0115 * k, -0.004, 0.06))
+    for k in range(5): out.append(boxr('snow', 0.0115, 0.04, 0.003, x, y, rz, -0.023 + 0.0115 * k, -0.004, 0.064))
+    for k in range(5): X, Y = rot2(x, y, rz, -0.022 + 0.011 * k, -0.004); out.append(ball(('bauble_red', 'egg_yellow', 'gift_green')[k % 3], 0.004, X, Y, 0.026, 1.0, 6))
+    return out
+def snowman(x, y):
+    return [ball('snow', 0.018, x, y, -0.004), ball('snow', 0.013, x, y, 0.026), ball('snow', 0.009, x, y, 0.049),
+            ('carrot', f'revolve({P([(0, 0), (0.0025, 0), (0, 0.014)])}, segs=5) | rot(90,0,0) | move({x:.4f},{y - 0.008:.4f},{floor_z(x, y) + 0.059:.4f})'),
+            cyl('coal', 0.008, 0.002, x, y, 0.066, 8), cyl('coal', 0.0055, 0.012, x, y, 0.067, 8),
+            ('scarf', f'revolve({P([(0.0075, 0), (0.0105, 0), (0.0105, 0.004), (0.0075, 0.004)])}, segs=8) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.046:.4f})')]
+def train(x, y, rz):  # the toy train (the village hazard), parked on a short stretch of rails
+    out = [boxr('tie', 0.008, 0.028, 0.003, x, y, rz, lx, 0, 0) for lx in (-0.05, -0.03, -0.01, 0.01, 0.03, 0.05)]
+    out += [boxr('rail', 0.12, 0.003, 0.003, x, y, rz, 0, sy * 0.009, 0.003) for sy in (-1, 1)]
+    out += [boxr('train_black', 0.05, 0.022, 0.008, x, y, rz, 0.01, 0, 0.008), boxr('train_red', 0.02, 0.024, 0.03, x, y, rz, -0.01, 0, 0.016),
+            boxr('train_black', 0.026, 0.028, 0.004, x, y, rz, -0.01, 0, 0.046), boxr('glow', 0.008, 0.026, 0.008, x, y, rz, -0.01, 0, 0.03)]
+    bx, by = rot2(x, y, rz, 0.022, 0)
+    out += [('train_red', f'revolve({P([(0, 0), (0.011, 0), (0.011, 0.032), (0, 0.032)])}, segs=8) | rot(0,90,{rz:.1f}) | move({bx - 0.016 * math.cos(math.radians(rz)):.4f},{by - 0.016 * math.sin(math.radians(rz)):.4f},{floor_z(x, y) + 0.027:.4f})')]
+    cx, cy = rot2(x, y, rz, 0.032, 0); out += [cyl('train_black', 0.004, 0.016, cx, cy, 0.036, 6), cyl('gold', 0.006, 0.004, cx, cy, 0.05, 6)]
+    for lx in (-0.012, 0.006, 0.026):
+        for sy in (-1, 1):
+            X, Y = rot2(x, y, rz, lx, sy * 0.012)
+            out.append(('gold', f'revolve({P([(0, 0), (0.0065, 0), (0.0065, 0.004), (0, 0.004)])}, segs=8) | rot(90,0,{rz:.1f}) | move({X:.4f},{Y:.4f},{floor_z(x, y) + 0.0125:.4f})'))
+    out += [boxr('gift_green', 0.028, 0.022, 0.012, x, y, rz, -0.045, 0, 0.008), boxr('gift_red', 0.012, 0.012, 0.012, x, y, rz, -0.05, 0.002, 0.02), boxr('ribbon', 0.013, 0.003, 0.013, x, y, rz, -0.05, 0.002, 0.02)]
+    return out
+def fence(a0, a1, r, n):
+    out = []
+    for k in range(n):
+        a = math.radians(a0 + (a1 - a0) * k / (n - 1)); x, y = math.cos(a) * r, math.sin(a) * r
+        out += [cyl('wood', 0.003, 0.03, x, y, 0, 5), cyl('snow', 0.0038, 0.004, x, y, 0.03, 5)]
+        if k < n - 1:
+            a2 = math.radians(a0 + (a1 - a0) * (k + 0.5) / (n - 1)); xm, ym = math.cos(a2) * r, math.sin(a2) * r; ln = 2 * r * math.sin(math.radians((a1 - a0) / (n - 1) / 2))
+            for z in (0.01, 0.022): out.append(box('wood', ln, 0.003, 0.004, xm, ym, z, math.degrees(a2) + 90))
+    return out
+def drift(x, y, s): return [ball('snow', 0.02 * s, x, y, -0.012 * s, 0.45, 8)]
+G['village'] = (xmas_tree(0.0, 0.07)
+    + house2(-0.105, 0.05, 0.07, 0.055, 0.055, 18) + house2(0.105, 0.06, 0.065, 0.05, 0.06, -18) + house2(-0.03, 0.155, 0.055, 0.045, 0.045, 0) + house2(0.06, 0.15, 0.05, 0.04, 0.042, -8, 'wall_cream')
+    + stall(-0.095, -0.065, 12) + snowman(0.085, -0.075) + lamp(-0.04, -0.01) + lamp(0.045, 0.005)
+    + train(0.0, -0.15, 0)
+    + fence(65, 115, 0.2, 6) + pine2(-0.17, -0.06, 0.8) + pine2(-0.18, 0.04, 0.95) + pine2(0.175, -0.04, 0.85) + pine2(0.17, 0.06, 0.75) + pine2(-0.13, 0.13, 0.7) + pine2(0.14, 0.13, 0.8)
+    + drift(0.03, -0.07, 1.0) + drift(-0.13, -0.13, 1.2) + drift(0.13, -0.13, 0.9) + drift(-0.06, -0.1, 0.7))
 # 2 Toy workshop: the workshop with a red roof and chimney, a conveyor belt carrying gifts, gift piles at the rim
 G['workshop'] = (house(0, 0.06, 0.12, 0.08, 0.07, 0, wall='wood', snow=True) + [box('door', 0.02, 0.03, 0.05, 0.04, 0.09, 0.07)]
     + [box('belt', 0.2, 0.035, 0.012, 0, -0.06, 0.006)] + [cyl('train_black', 0.007, 0.006, x, -0.06, 0, 6) for x in (-0.09, -0.03, 0.03, 0.09)]
@@ -115,7 +198,7 @@ for gid, parts in G.items():
     for m, e in parts: by.setdefault(m, []).append(e)
     for m, es in by.items():
         r, g, b = (int(PAL[m][i:i + 2], 16) / 255 for i in (1, 3, 5))
-        lines.append(f'{gid}__{m} = {es[0]}' + ''.join(f' | add({e})' for e in es[1:]) + f' | mat("{m}", color=({r:.3f},{g:.3f},{b:.3f}))')
+        lines.append(f'{gid}__{"glow_" if m in GLOW else ""}{m} = {es[0]}' + ''.join(f' | add({e})' for e in es[1:]) + f' | mat("{m}", color=({r:.3f},{g:.3f},{b:.3f}))')
 src = '\n'.join(lines) + '\n'
 os.makedirs('art_src', exist_ok=True); open('art_src/interiors.forma', 'w').write(src)
 r = subprocess.run([FORMA, 'eval', '--scene', '--no-strict', '--json', '--out', '/tmp/interiors.glb', '--render', 'art_src/interiors_preview.png', '--size', '768', 'art_src/interiors.forma'], capture_output=True, text=True)
