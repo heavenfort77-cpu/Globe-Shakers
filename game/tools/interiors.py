@@ -313,13 +313,35 @@ FLOORS = dict(re.findall(r"id: '(\w+)'[^\n]*?floor: '(#[0-9a-fA-F]{6})'", open('
 assert len(FLOORS) == 8, FLOORS
 for gid, col in FLOORS.items():
     PAL['floor_' + gid] = col
+# ---- batch 13: each globe gets its own base (owner 2026-12-11: "8 individual would match references better") ----
+# The glass dome stays one shared size (approved mitten grip, table spots). A globe listed in OWN_BASE draws this base
+# inside its baked interior meshes (no extra draw call) and the shared base, band and trim are hidden for it in the game.
+# Footprint: radius 0.31 or less sideways (table spots are 0.62 apart); the base top is the floor height BASE_H.
+PAL.update({'drum_red': '#C8303A', 'hoop_green': '#2F7A58', 'cord_gold': '#E2B85A'})
+def base_workshop():  # a toy drum: red lacquer shell, green hoops, gold zigzag cord, a wind-up key at the back corner
+    out = [('drum_red', f'revolve({P([(0, 0.02), (0.283, 0.02)] + [(0.283, 0.02 + 0.1 * k / 8) for k in range(1, 8)] + [(0.283, 0.12), (0, 0.12)])}, segs=32)'),  # rows up the side so the baked shadow stays at the hoops
+           ('hoop_green', f'revolve({P([(0, 0), (0.296, 0), (0.302, 0.006), (0.302, 0.02), (0.296, 0.026), (0, 0.026)])}, segs=32)'),
+           ('hoop_green', f'revolve({P([(0, 0.114), (0.296, 0.114), (0.302, 0.12), (0.302, 0.132), (0.292, BASE_H), (0, BASE_H)])}, segs=32)')]
+    zz = [(0.287 * math.cos(math.radians(k * 30)), 0.287 * math.sin(math.radians(k * 30)), 0.032 if k % 2 == 0 else 0.106) for k in range(13)]
+    out.append(('cord_gold', f'tube({P(zz)}, r=0.0045)'))
+    out += [('cord_gold', f'revolve({P([(0, 0), (0.0075, 0), (0.0075, 0.004), (0, 0.006)])}, segs=8) | rot(90,0,0) | rot(0,0,{k * 30 - 90}) | move({0.288 * math.cos(math.radians(k * 30)):.4f},{0.288 * math.sin(math.radians(k * 30)):.4f},{z:.4f})')
+            for k in range(12) for z in ((0.032 if k % 2 == 0 else 0.106),)]
+    a = math.radians(45); ca, sa = math.cos(a), math.sin(a)  # key at the back-right corner, pointing away from the camera
+    out += [('cord_gold', f'cyl(0.009, 0.055, segs=8) | rot(0,90,0) | rot(0,0,45) | move({0.305 * ca:.4f},{0.305 * sa:.4f},0.075)'),
+            ('cord_gold', f'cyl(0.016, 0.012, segs=12) | rot(0,90,0) | rot(0,0,45) | move({0.335 * ca:.4f},{0.335 * sa:.4f},0.075)')]
+    for dz in (-0.034, 0.034):  # the two lobes of the key's bow, flat to the camera's side view
+        out.append(('cord_gold', f'sphere(0.03, segs=10) | scale(0.42,1,1) | rot(0,0,45) | move({0.358 * ca:.4f},{0.358 * sa:.4f},{0.075 + dz:.4f})'))
+    return out
+OWN_BASE = {'workshop': base_workshop}  # sample first (owner rule 4); the other seven follow after approval
+for gid, fn in OWN_BASE.items(): G[gid] = G[gid] + fn()
+
 # two finishes (owner 2026-12-11): painted toys glossy, everything else (snow, felt, wood, grass, walls) matte
-GLOSS = {'roof_red', 'train_red', 'train_black', 'gold', 'gift_red', 'gift_green', 'gift_blue', 'ribbon', 'bauble_red', 'bauble_gold', 'bauble_blue',
+GLOSS = {'drum_red', 'hoop_green', 'cord_gold', 'roof_red', 'train_red', 'train_black', 'gold', 'gift_red', 'gift_green', 'gift_blue', 'ribbon', 'bauble_red', 'bauble_gold', 'bauble_blue',
          'lantern', 'lny_gold', 'pagoda', 'lny_roof', 'red_wall', 'lion_red', 'lion_gold', 'dragon_belly', 'candy', 'candy_white', 'lolly_a', 'lolly_b',
          'egg_yellow', 'egg_blue', 'egg_pink', 'egg_lilac', 'pumpkin', 'balloon_pink', 'balloon_blue', 'balloon_gold', 'tile_pink', 'tile_blue', 'tile_gold',
          'ice', 'ice_deep', 'ice_dark', 'ice_spire', 'ice_wall', 'toy_blue', 'toy_yellow', 'toy_red', 'rail', 'belt_rail', 'clock', 'tower', 'tower_trim',
          'shop_pink', 'rose', 'cauldron', 'iron', 'coal', 'carrot', 'speaker', 'stage', 'sled', 'lamp', 'clock_hand', 'flag'}
-json.dump({'gloss': sorted(GLOSS), 'glow': sorted(GLOW), 'floors': FLOORS, 'pal': PAL, 'base_h': BASE_H}, open('/tmp/interiors_meta.json', 'w'))
+json.dump({'own_base': sorted(OWN_BASE), 'gloss': sorted(GLOSS), 'glow': sorted(GLOW), 'floors': FLOORS, 'pal': PAL, 'base_h': BASE_H}, open('/tmp/interiors_meta.json', 'w'))
 
 # ---------------- build: one Forma file, parts merged per globe and material ----------------
 lines = ['units("m")']

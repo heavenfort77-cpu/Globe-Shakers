@@ -69,9 +69,11 @@ const glass = new THREE.MeshStandardMaterial({ color: '#dff0ff', roughness: 0.05
 function freeze(o) { o.traverse((c) => { c.matrixAutoUpdate = false; c.updateMatrix(); }); }
 // a globe's shared parts are instanced (one draw call per part for all eight): moving a globe writes its instance matrix
 const globeParts = [];
+// globes with their own base (baked into their interior, game/tools/interiors.py OWN_BASE) hide the shared base, band and trim
+const ownBase = [], ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
 function place(o) {
   o.updateMatrix(); const gi = o.userData.gi;
-  if (gi !== undefined) for (let k = 0; k < globeParts.length; k++) { globeParts[k].setMatrixAt(gi, o.matrix); globeParts[k].instanceMatrix.needsUpdate = true; }
+  if (gi !== undefined) for (let k = 0; k < globeParts.length; k++) { const p = globeParts[k]; p.setMatrixAt(gi, p.userData.shellBase && ownBase[gi] ? ZERO_M : o.matrix); p.instanceMatrix.needsUpdate = true; }
 }
 
 // ---------------- assets: glTF JSON files, loaded before anything is built ----------------
@@ -139,6 +141,7 @@ const glossMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness:
 const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
 const IN_MAT = { matte: propsMat, gloss: glossMat, glow: glowMat };
 const BAKED = !!(PI && PI.scene.getObjectByName(GLOBES[0].id + '__matte'));
+if (BAKED) for (let i = 0; i < GLOBES.length; i++) ownBase[i] = (PI.scene.userData.ownBase || []).includes(GLOBES[i].id);
 function globeInside(d) {
   if (BAKED) {
     const grp = new THREE.Group();
@@ -196,6 +199,7 @@ if (PG) {
     if (name === 'snow' && BAKED) { im.dispose(); continue; }
     if (name === 'snow') { im.material = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: C.props.mats.snow.roughness }); for (let i = 0; i < GLOBES.length; i++) im.setColorAt(i, new THREE.Color(GLOBES[i].floor)); }
     if (name === 'glass') { im.renderOrder = 1; glassRim(im.material); }
+    im.userData.shellBase = name === 'wood' || name === 'festival' || name === 'gold';
     // instances move between the shelf and the table: one fixed bound over that whole area keeps culling on and correct
     im.boundingSphere = bound; im.matrixAutoUpdate = false; im.updateMatrix(); globeParts.push(im); scene.add(im);
   }

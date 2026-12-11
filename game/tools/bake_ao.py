@@ -119,7 +119,7 @@ for name, (p, n, c, i) in out.items():
     ii = add(i.astype(np.uint16 if len(p) < 65536 else np.uint32), 34963, 5123 if len(p) < 65536 else 5125, 'SCALAR')
     meshes.append({'name': name, 'primitives': [{'attributes': {'POSITION': ia, 'NORMAL': na, 'COLOR_0': ca}, 'indices': ii}]})
     nodes.append({'name': name, 'mesh': len(meshes) - 1})
-j = {'asset': {'version': '2.0', 'generator': 'globe-shakers bake_ao.py'}, 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes,
+j = {'asset': {'version': '2.0', 'generator': 'globe-shakers bake_ao.py'}, 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes))), 'extras': {'ownBase': meta.get('own_base', [])}}], 'nodes': nodes, 'meshes': meshes,
      'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(buf), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(bytes(buf)).decode()}]}
 open('assets/interiors.json', 'w').write(json.dumps(j, separators=(',', ':')))
 print(json.dumps({'s': round(time.time() - t0, 1), 'meshes': len(meshes), 'tris': sum(v['tris'] for v in report.values()), 'bytes': len(json.dumps(j)), 'globes': report}))
