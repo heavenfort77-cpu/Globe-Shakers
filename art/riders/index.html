@@ -1,0 +1,68 @@
+<!DOCTYPE html><meta charset=utf-8><link rel=icon href='data:,'><style>html,body{margin:0;overflow:hidden;background:#221}canvas{display:block}</style>
+<script type=importmap>{"imports":{"three":"/game/vendor/three.module.js"}}</script>
+<script type=module>
+import * as T from 'three';import {GLTFLoader} from '/game/vendor/addons/loaders/GLTFLoader.js';
+const Q=new URLSearchParams(location.search),FUZZ=+(Q.get('fuzz')??2),VIEW=Q.get('view')||'q34',RIDER=Q.get('rider')||'santa';
+// ---------------- CONFIG ----------------
+const CONFIG={
+// felt ramps per material: highlight, base, shadow, deep (Santa values measured from the owner's pick "A", 2026-12-12)
+ramps:{felt_santa_red:['#B85866','#9A3C48','#72202A','#3E1216'],felt_santa_trouser:['#9A3A44','#7A2830','#561A20','#2E0E12'],
+felt_santa_skin:['#FFEDE4','#F2D3C6','#D6AA9C','#8F5F72'],felt_santa_cheek:['#F9C9CC','#EDAFB4','#C98088','#7A4650'],
+felt_santa_nose:['#F08A94','#C9656D','#9A3F4A','#5A2430'],felt_santa_boot:['#8A7C77','#6A5C58','#4A3E3B','#2A2120'],
+wool_santa_cream:['#FFFDF6','#E9E4DA','#C4BAAD','#6E625A'],yarn_santa_beard:['#FFFFFF','#ECEEED','#C9C2B9','#8D7E77']},
+// bead eyes and buttons: colour, roughness
+bead:['#141216',.12],bead_grey:['#3a3438',.25],
+// direction the main light comes from (upper left front, as the Kid)
+key:[-.5,.72,.55],
+// fibre and knit size (the rider is about 9x smaller than the Kid, so the texture repeats more), fuzz shell spacing
+fibre:14,knit:5,fuzz:.0035,
+// backdrop: warm lamplit room colour, snow floor
+bg:'#5a4030',floor:'#F1F6FF'};
+// cameras: position, target, field of view (three.js: y up, rider faces +z)
+const VIEWS={front:[[0,.62,2.3],[0,.48,0],30],q34l:[[1.25,.85,1.85],[0,.48,0],30],q34r:[[-1.25,.85,1.85],[0,.48,0],30],side:[[2.4,.6,0],[0,.48,0],30],
+back:[[0,.95,-2.3],[0,.48,0],30],face:[[0,.72,1.05],[0,.66,0],24],
+race:[[0,1.3,-4.2],[0,.5,.4],50],rival:[[0,1.3,-12],[0,.5,.4],50],rival_far:[[0,1.3,-28],[0,.5,.4],50],select:[[.6,.9,5.2],[0,.45,0],30]};
+// ---------------- end CONFIG ----------------
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+const s=new T.Scene();s.background=new T.Color(CONFIG.bg);const[cp,ct,fov]=VIEWS[VIEW];const cam=new T.PerspectiveCamera(fov,innerWidth/innerHeight,.05,60);cam.position.set(...cp);cam.lookAt(...ct);
+{const e=new T.Scene();const b=new T.Mesh(new T.BoxGeometry(10,10,10),new T.MeshBasicMaterial({color:'#4a3426',side:1}));e.add(b);
+ const p=new T.Mesh(new T.PlaneGeometry(4,3),new T.MeshBasicMaterial({color:'#fff4e0'}));p.position.set(-2.5,3,4);p.lookAt(0,0,0);e.add(p);
+ s.environment=new T.PMREMGenerator(r).fromScene(e,.02).texture}
+s.add(new T.HemisphereLight('#fff1e0','#6a4a3a',1.2));const dl=new T.DirectionalLight('#fff2e0',2.2);dl.position.set(-2.5,3.5,3);s.add(dl);
+const fl=new T.Mesh(new T.CircleGeometry(3,64),new T.MeshStandardMaterial({color:CONFIG.floor,roughness:.95}));fl.rotation.x=-Math.PI/2;fl.position.y=-.205;s.add(fl);
+const TL=new T.TextureLoader(),tex=async u=>{const t=await TL.loadAsync(u);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t};
+const[felt,knit]=await Promise.all([tex('/art/kid/out/felt.png'),tex('/art/kid/out/knit.png')]);
+const VS=`attribute vec4 color;uniform float off;varying vec3 vN,vW,vT,vM;varying float vA;
+#include <skinning_pars_vertex>
+void main(){vA=color.r;
+#include <beginnormal_vertex>
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+#include <begin_vertex>
+#include <skinning_vertex>
+vM=normal;vT=position;vN=normalize(mat3(modelMatrix)*objectNormal);vec4 w=modelMatrix*vec4(transformed,1.);w.xyz+=vN*off;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const FS=`uniform vec3 c0,c1,c2,c3,key;uniform sampler2D tx;uniform float sc,off,lay,bump;varying vec3 vN,vW,vT,vM;varying float vA;
+float tri(vec3 p,vec3 b){return texture2D(tx,p.xy).r*b.z+texture2D(tx,p.zy).r*b.x+texture2D(tx,p.xz).r*b.y;}
+void main(){vec3 N=normalize(vN),b=pow(abs(normalize(vM)),vec3(5.));b/=b.x+b.y+b.z;vec3 p=vT*sc;float h=tri(p,b);
+if(lay>0.&&h<.40+lay*.26)discard;
+float e=.004;vec3 g=(vec3(tri(p+vec3(e,0,0),b),tri(p+vec3(0,e,0),b),tri(p+vec3(0,0,e),b))-h)/e;g-=N*dot(g,N);vec3 n=normalize(N-g*bump);
+vec3 V=normalize(cameraPosition-vW);float d=dot(n,normalize(key))*.5+.5;float back=max(0.,dot(n,normalize(vec3(.8,.15,-.55))));
+float t=d*mix(.30,1.,smoothstep(.25,.95,vA))+(h-.46)*.32+lay*.05;
+vec3 c=mix(c3,c2,smoothstep(.06,.30,t));c=mix(c,c1,smoothstep(.34,.62,t));c=mix(c,c0,smoothstep(.70,.96,t));
+float rim=pow(1.-max(0.,dot(N,V)),3.);c=mix(c,c0,rim*.45*(.5+h));c+=vec3(1.,.52,.22)*back*(.12+rim*.35)*vA;gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+}`;
+const key=new T.Vector3(...CONFIG.key),mk=(n,off=0,lay=0)=>{const a=CONFIG.ramps[n],k=n.startsWith('wool');return new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,
+ uniforms:{c0:{value:new T.Color(a[0])},c1:{value:new T.Color(a[1])},c2:{value:new T.Color(a[2])},c3:{value:new T.Color(a[3])},key:{value:key},tx:{value:k?knit:felt},sc:{value:k?CONFIG.knit:CONFIG.fibre},off:{value:off},lay:{value:lay},bump:{value:k?.1:.068}}})};
+const GL=new GLTFLoader(),[g,st]=await Promise.all([GL.loadAsync(`out/${RIDER}.glb`),GL.loadAsync('out/standin.glb')]);
+const meshes=[];g.scene.traverse(o=>{if(o.isMesh)meshes.push(o)});
+for(const o of meshes){const n=o.material.name;
+ if(CONFIG[n]){o.material=new T.MeshPhysicalMaterial({color:CONFIG[n][0],roughness:CONFIG[n][1],clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.4})}
+ else{o.material=mk(n);if(FUZZ)for(let i=1;i<=FUZZ;i++){const m=new T.SkinnedMesh(o.geometry,mk(n,CONFIG.fuzz*i,i/FUZZ));m.bind(o.skeleton,o.bindMatrix);o.parent.add(m)}}}
+s.add(g.scene);st.scene.traverse(o=>{if(o.isMesh)o.material=new T.MeshStandardMaterial({color:o.material.name=='standin_dark'?'#2e2e33':'#6b707a',roughness:.6})});s.add(st.scene);
+r.render(s,cam);
+const box=new T.Box3().setFromObject(g.scene),pts=[];for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z])pts.push(new T.Vector3(x,y,z).project(cam));
+const px=a=>Math.round((Math.max(...a)-Math.min(...a))/2*(a===X?innerWidth:innerHeight)),X=pts.map(p=>p.x),Y=pts.map(p=>p.y);
+window.__info={view:VIEW,calls:r.info.render.calls,triangles:r.info.render.triangles,riderW:px(X),riderH:px(Y),size:box.getSize(new T.Vector3()).toArray().map(v=>+v.toFixed(3))};
+document.title='done';
+</script>

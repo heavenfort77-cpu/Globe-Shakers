@@ -1,0 +1,6 @@
+units("m")
+stand_seat = box(0.52,0.44,0.06) | move(0,0.03,-0.03) | bevel(all,0.012,segs=1) | mat("standin", color=(0.42,0.44,0.48), roughness=0.7)
+stand_back = box(0.50,0.06,0.22) | bevel(all,0.012,segs=1) | rot(-12,0,0) | move(0,0.29,0.10) | mat("standin", color=(0.42,0.44,0.48), roughness=0.7)
+stand_wheel = torus(0.125,0.016) | rot(62,0,0) | move(0,-0.44,0.31) | mat("standin_dark", color=(0.18,0.18,0.2), roughness=0.5)
+stand_column = cyl(0.014,0.30) | rot(62,0,0) | move(0,-0.53,0.18) | mat("standin_dark", color=(0.18,0.18,0.2), roughness=0.5)
+stand_floor = box(0.56,0.70,0.03) | move(0,-0.30,-0.215) | mat("standin", color=(0.42,0.44,0.48), roughness=0.7)
