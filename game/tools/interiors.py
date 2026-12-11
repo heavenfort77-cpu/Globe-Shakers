@@ -332,11 +332,82 @@ def base_workshop():  # a toy drum: red lacquer shell, green hoops, gold zigzag 
     for dz in (-0.034, 0.034):  # the two lobes of the key's bow, flat to the camera's side view
         out.append(('cord_gold', f'sphere(0.03, segs=10) | scale(0.42,1,1) | rot(0,0,45) | move({0.358 * ca:.4f},{0.358 * sa:.4f},{0.075 + dz:.4f})'))
     return out
-OWN_BASE = {'workshop': base_workshop}  # sample first (owner rule 4); the other seven follow after approval
+def lathe(m, prof, segs=32, step=0.012):  # revolve with extra rows on long sides, so baked shadows stay near the corners
+    out = [prof[0]]
+    for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
+        n = max(1, int(math.hypot(r1 - r0, z1 - z0) / step)) if r0 > 0 and r1 > 0 else 1
+        out += [(r0 + (r1 - r0) * k / n, z0 + (z1 - z0) * k / n) for k in range(1, n + 1)]
+    return (m, f'revolve({P(out)}, segs={segs})')
+def around(expr_at, n, r, z, a0=0.0):  # n copies of a part facing outward round the base; expr_at builds it facing -y at the origin
+    return [expr_at(k) + f' | move(0,{-r:.4f},{z:.4f}) | rot(0,0,{a0 + k * 360 / n:.2f})' for k in range(n)]
+def ring_band(m, r0, r1, z0, z1, segs=32): return (m, f'revolve({P([(r0, z0), (r1, z0), (r1, z1), (r0, z1)])}, segs={segs})')
+PAL.update({'frost_base': '#BFE0F7', 'frost_deep': '#7FB2E0', 'icicle': '#EAF7FF', 'navy': '#22264A', 'star_gold': '#F2C14E', 'clock_face': '#FFF6E0',
+            'lacquer_red': '#A40D26', 'choco_box': '#5A3022', 'box_pink': '#F2A9C6', 'ribbon_red': '#D23A44', 'weave': '#C29560', 'weave_dark': '#8E6438',
+            'iron_base': '#2E2A36', 'haunted_purple': '#5A2E78', 'pumpkin_base': '#FF8A1E'})
+def base_ice():  # frosted crystal: ten flat facets, a deep-blue lip, icicles hanging from the rim
+    out = [lathe('frost_base', [(0, 0), (0.30, 0), (0.306, 0.02), (0.29, 0.106), (0.3, 0.114)], segs=10),
+           lathe('frost_deep', [(0, 0.114), (0.3, 0.114), (0.3, 0.128), (0.282, BASE_H), (0, BASE_H)], segs=10)]
+    for k in range(20):
+        a = math.radians(k * 18 + 9); L = (0.03, 0.045, 0.024, 0.038)[k % 4]
+        out.append(('icicle', f'revolve({P([(0, 0), (0.008, 0), (0, L)])}, segs=5) | rot(180,0,0) | move({0.296 * math.cos(a):.4f},{0.296 * math.sin(a):.4f},0.116)'))
+    return out
+def star5(R, r): return [((R if k % 2 == 0 else r) * math.sin(k * math.pi / 5), (R if k % 2 == 0 else r) * math.cos(k * math.pi / 5)) for k in range(10)]
+def base_nye():  # navy plinth with gold trims, a ring of gold stars, a little clock face at the front
+    out = [lathe('navy', [(0, 0.016), (0.29, 0.016), (0.29, 0.112), (0, 0.112)]),
+           ring_band('star_gold', 0, 0.305, 0, 0.016), ring_band('star_gold', 0, 0.302, 0.112, 0.126),
+           lathe('navy', [(0, 0.126), (0.298, 0.126), (0.284, BASE_H), (0, BASE_H)])]
+    out += [('star_gold', e) for e in around(lambda k: f'extrude2d({P(star5(0.016, 0.0068))}, 0, 0.006) | rot(90,0,0)', 9, 0.288, 0.052, 20)]
+    out += [('clock_face', 'cyl(0.034, 0.008, segs=20) | rot(90,0,0) | move(0,-0.29,0.064)'), ('star_gold', f'revolve({P([(0.034, 0), (0.04, 0), (0.04, 0.01), (0.034, 0.01)])}, segs=20) | rot(90,0,0) | move(0,-0.288,0.064)'),
+            ('clock_hand', 'box(0.003,0.003,0.026) | move(0,-0.3,0.074)'), ('clock_hand', 'box(0.018,0.003,0.003) | move(0.008,-0.3,0.064)')]
+    return out
+def base_lny():  # red lacquer octagon with a waist, a gold band, four gold feet
+    out = [lathe('lacquer_red', [(0, 0.022), (0.292, 0.022), (0.302, 0.032), (0.302, 0.05), (0.28, 0.062), (0.28, 0.1), (0.302, 0.112), (0.302, 0.128), (0.286, BASE_H), (0, BASE_H)], segs=8),
+           ring_band('lny_gold', 0.27, 0.286, 0.072, 0.09, segs=8), ring_band('lny_gold', 0.27, 0.306, 0.04, 0.046, segs=8)]
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        out.append(('lny_gold', f'sphere(0.032, segs=10) | scale(1,1,0.7) | move({0.245 * math.cos(a):.4f},{0.245 * math.sin(a):.4f},0.022)'))
+    return out
+def heart_pts(sx, sy, dy, n=40):
+    return [(sx * 16 * math.sin(t) ** 3, dy + sy * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)))
+            for t in [2 * math.pi * k / n for k in range(n)]]
+def base_valentine():  # heart-shaped chocolate box, pink lid and foot, a red bow at the point (toward the camera)
+    # a chubby heart, 0.60 wide and 0.51 deep (shelf depth 0.5, table spots 0.62 apart), point toward -y (the camera);
+    # it cannot hold the dome's circle, so a round pink lid on top carries the dome
+    H = heart_pts(0.0189, 0.0175, 0.04)
+    H2 = heart_pts(0.0194, 0.018, 0.04)
+    out = [('choco_box', f'extrude2d({P(H)}, {0.02 + 0.02 * k:.3f}, {0.04 + 0.02 * k:.3f})') for k in range(5)]
+    out += [('box_pink', f'extrude2d({P(H2)}, 0, 0.02)'), ('box_pink', f'extrude2d({P(H2)}, 0.12, 0.132)'),
+            ('box_pink', f'revolve({P([(0, 0.13), (0.236, 0.13), (0.24, 0.134), (0.232, BASE_H), (0, BASE_H)])}, segs=32)')]
+    tip = min(H, key=lambda q: q[1]); bx, by = tip[0], tip[1] + 0.01
+    out += [('ribbon_red', f'sphere(0.026, segs=10) | scale(1,0.45,0.6) | rot(0,{d * 30},0) | move({bx + d * 0.024:.4f},{by:.4f},0.1)') for d in (-1, 1)]
+    out += [('ribbon_red', f'sphere(0.011, segs=8) | move({bx:.4f},{by - 0.004:.4f},0.1)')]
+    return out
+def base_easter():  # woven basket: alternating light and dark weave rows, pastel eggs set in the side, a rope rim
+    out = [lathe('weave', [(0, 0), (0.27, 0), (0.29, 0.02), (0, 0.02)])]
+    for k in range(6):
+        z0 = 0.02 + 0.016 * k
+        out.append(lathe('weave' if k % 2 else 'weave_dark', [(0, z0), (0.29 + 0.0025 * k, z0), (0.292 + 0.0025 * k, z0 + 0.008), (0.29 + 0.0025 * (k + 1), z0 + 0.016), (0, z0 + 0.016)], segs=24))
+    out.append(('weave_dark', f'revolve({P([(0.27, 0.116), (0.304, 0.116), (0.31, 0.128), (0.304, BASE_H), (0, BASE_H), (0, 0.116)])}, segs=24)'))
+    for k in range(8):
+        a = math.radians(k * 45 + 22.5)
+        out.append((('egg_pink', 'egg_blue', 'egg_yellow', 'egg_lilac')[k % 4], f'sphere(0.022, segs=10) | scale(0.75,0.75,1) | move({0.298 * math.cos(a):.4f},{0.298 * math.sin(a):.4f},0.07)'))
+    return out
+def base_halloween():  # dark iron with a purple band, iron spikes round the rim, standing on four pumpkins
+    out = [lathe('iron_base', [(0, 0.03), (0.286, 0.03), (0.296, 0.04), (0.282, 0.06), (0.282, 0.1), (0.298, 0.112), (0.298, 0.128), (0.284, BASE_H), (0, BASE_H)], segs=7),
+           ring_band('haunted_purple', 0.27, 0.287, 0.068, 0.092, segs=7)]
+    for k in range(4):
+        a = math.radians(45 + 90 * k); x, y = 0.24 * math.cos(a), 0.24 * math.sin(a)
+        out += [('pumpkin_base', f'sphere(0.036, segs=10) | scale(1,1,0.72) | move({x:.4f},{y:.4f},0.026)'), ('stem', f'cyl(0.005, 0.012, segs=5) | move({x:.4f},{y:.4f},0.048)')]
+    for k in range(14):
+        a = math.radians(k * 360 / 14)
+        out.append(('iron', f'revolve({P([(0, 0), (0.006, 0), (0, 0.026)])}, segs=4) | move({0.292 * math.cos(a):.4f},{0.292 * math.sin(a):.4f},0.128)'))
+    return out
+# the village keeps the shared base: it is the reference's rim (chocolate #633C2A with a gold line, measured 2026-12-11)
+OWN_BASE = {'workshop': base_workshop, 'ice': base_ice, 'nye': base_nye, 'lny': base_lny, 'valentine': base_valentine, 'easter': base_easter, 'halloween': base_halloween}
 for gid, fn in OWN_BASE.items(): G[gid] = G[gid] + fn()
 
 # two finishes (owner 2026-12-11): painted toys glossy, everything else (snow, felt, wood, grass, walls) matte
-GLOSS = {'drum_red', 'hoop_green', 'cord_gold', 'roof_red', 'train_red', 'train_black', 'gold', 'gift_red', 'gift_green', 'gift_blue', 'ribbon', 'bauble_red', 'bauble_gold', 'bauble_blue',
+GLOSS = {'frost_base', 'frost_deep', 'icicle', 'navy', 'star_gold', 'lacquer_red', 'choco_box', 'box_pink', 'ribbon_red', 'iron_base', 'pumpkin_base', 'drum_red', 'hoop_green', 'cord_gold', 'roof_red', 'train_red', 'train_black', 'gold', 'gift_red', 'gift_green', 'gift_blue', 'ribbon', 'bauble_red', 'bauble_gold', 'bauble_blue',
          'lantern', 'lny_gold', 'pagoda', 'lny_roof', 'red_wall', 'lion_red', 'lion_gold', 'dragon_belly', 'candy', 'candy_white', 'lolly_a', 'lolly_b',
          'egg_yellow', 'egg_blue', 'egg_pink', 'egg_lilac', 'pumpkin', 'balloon_pink', 'balloon_blue', 'balloon_gold', 'tile_pink', 'tile_blue', 'tile_gold',
          'ice', 'ice_deep', 'ice_dark', 'ice_spire', 'ice_wall', 'toy_blue', 'toy_yellow', 'toy_red', 'rail', 'belt_rail', 'clock', 'tower', 'tower_trim',
