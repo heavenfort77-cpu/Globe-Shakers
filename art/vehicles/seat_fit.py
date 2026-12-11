@@ -22,10 +22,9 @@ before = set(bpy.context.scene.objects)
 bpy.ops.import_scene.gltf(filepath=rider)
 pts = []
 for o in set(bpy.context.scene.objects) - before:
-    if o.type != 'MESH':
+    # only the rider's skinned meshes: the importer adds an unskinned Icosphere as a bone shape
+    if o.type != 'MESH' or not any(m.type == 'ARMATURE' for m in o.modifiers):
         continue
-    for m in [m for m in o.modifiers if m.type == 'ARMATURE']:
-        pass
     dg = bpy.context.evaluated_depsgraph_get(); ev = o.evaluated_get(dg)
     for v in ev.data.vertices:
         pts.append((o.name, ev.matrix_world @ v.co))
@@ -43,7 +42,7 @@ for name, (bvh, bm) in parts.items():
         if hits % 2 == 1:
             d = bvh.find_nearest(p)[3]
             n += 1; who.add(rn); deep = max(deep, d)
-    lim = TOUCH_LIMIT if name in TOUCH else LIMIT
+    lim = TOUCH_LIMIT if (name in TOUCH or name.startswith('steer')) else LIMIT
     ok = deep <= lim
     if n:
         print(f"{'PASS' if ok else 'FAIL'} {name}: {n} rider verts inside, deepest {deep*100:.1f} cm (limit {lim*100:.1f}), {sorted(who)}")

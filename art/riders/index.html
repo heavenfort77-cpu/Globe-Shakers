@@ -2,7 +2,7 @@
 <script type=importmap>{"imports":{"three":"/game/vendor/three.module.js"}}</script>
 <script type=module>
 import * as T from 'three';import {GLTFLoader} from '/game/vendor/addons/loaders/GLTFLoader.js';
-const Q=new URLSearchParams(location.search),FUZZ=+(Q.get('fuzz')??2),VIEW=Q.get('view')||'q34',RIDER=Q.get('rider')||'santa',POSE=Q.get('pose')||'seat',FLAT=Q.get('flat')=='1',COM=Q.get('com')=='1';const VEH=Q.get('veh'),BODY=Q.get('body')||'green';
+const Q=new URLSearchParams(location.search),FUZZ=+(Q.get('fuzz')??2),VIEW=Q.get('view')||'q34',RIDER=Q.get('rider')||'santa',POSE=Q.get('pose')||'seat',FLAT=Q.get('flat')=='1',COM=Q.get('com')=='1';const VEH=Q.get('veh'),BODY=Q.get('body')||'red';
 // ---------------- CONFIG ----------------
 const CONFIG={
 // felt ramps per material: highlight, base, shadow, deep (Santa values measured from the owner's pick "A", 2026-12-12)
@@ -34,7 +34,25 @@ felt_bunny_basket:['#D69A80','#A86548','#834538','#4A2418'],felt_bunny_mint:['#D
 // bead eyes and buttons: colour, roughness
 bead:['#141216',.12],bead_grey:['#3a3438',.25],bead_amber:['#D9822B',.2],bead_navy:['#22305A',.2],metal_brass:['#C49A45',.3],metal_gold:['#D9C26A',.3],
 // vehicles (batch 40): glossy painted toy, standard materials; colour, roughness, metalness per material name; ?veh=sleigh&body=green|red
-paints:{paint_body:{green:['#2B6448',.28,0],red:['#A8222C',.28,0]},paint_gold:['#E3B457',.3,.45],paint_cream:['#F2E6CF',.45,0],paint_holly:['#4E9A4A',.35,0],paint_berry:['#C8202A',.3,0]},
+// sleigh body red: owner's choice 2026-12-12 ("red"); green kept as ?body=green
+paints:{
+// shared: gold trim, chrome, tyres
+paint_chrome:['#C9CED6',.25,.6],paint_tyre:['#2B2B30',.6,0],
+// Elf tin car: teal tin, cream rolled rims, red stripes and fenders, yellow lamp lenses
+paint_tin_body:['#3E8C93',.28,0],paint_tin_cream:['#F2E6CF',.4,0],paint_tin_red:['#C8323A',.3,0],paint_tin_lens:['#F6D35A',.2,0],
+// Jack Frost ice skate: navy boot, white cuff and laces, ice-blue cushion and snowflakes
+paint_skate_boot:['#22355E',.3,0],paint_skate_white:['#F4F7FB',.35,0],paint_skate_ice:['#A9D3F0',.25,0],
+// Father Time party-popper rocket: navy paper, pink and cream bands, black clock hands
+paint_pop_navy:['#263A6E',.3,0],paint_pop_pink:['#E86A9A',.35,0],paint_pop_cream:['#F4ECD8',.4,0],paint_pop_black:['#1E1C22',.4,0],
+// Lion Dancer dragon boat: jade hull, red mane and fins, white teeth and eyes, black pupils
+paint_boat_jade:['#2F8A6A',.3,0],paint_boat_red:['#C0392F',.3,0],paint_boat_white:['#F6F2EA',.35,0],paint_boat_black:['#16141A',.2,0],
+// Cupid chocolate box: red-pink box, pink cushion, milk chocolates, pink satin ribbon
+paint_choc_box:['#C23A55',.28,0],paint_choc_pink:['#F2B8C6',.4,0],paint_choc_brown:['#5A3422',.4,0],paint_choc_ribbon:['#F08AAE',.3,0],
+// Easter Bunny egg: mint shell, lilac and yellow bands, pink dots, green paper grass, white petals
+paint_egg_mint:['#9FD9B8',.3,0],paint_egg_lilac:['#B9A3DE',.3,0],paint_egg_yellow:['#F2D36B',.3,0],paint_egg_pink:['#F3A7B9',.3,0],paint_egg_grass:['#6CC06A',.4,0],paint_egg_white:['#FFFFFF',.35,0],
+// Jack-o'-Lantern cauldron: deep purple pot (matte-ish, dark), copper rim and handles, green brew, orange and yellow flames
+paint_cau_pot:['#4A2F5E',.45,0],paint_cau_copper:['#C07A3A',.35,.5],paint_cau_brew:['#7DDB4A',.2,0],paint_cau_orange:['#F08A2A',.3,0],paint_cau_yellow:['#F6D35A',.3,0],paint_cau_black:['#1E1C22',.5,0],
+paint_body:{green:['#2B6448',.28,0],red:['#A8222C',.28,0]},paint_gold:['#E3B457',.3,.45],paint_cream:['#F2E6CF',.45,0],paint_holly:['#4E9A4A',.35,0],paint_berry:['#C8202A',.3,0]},
 // direction the main light comes from (upper left front, as the Kid)
 key:[-.5,.72,.55],
 // fibre and knit size (the rider is about 9x smaller than the Kid, so the texture repeats more), fuzz shell spacing
