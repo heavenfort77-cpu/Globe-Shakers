@@ -144,6 +144,9 @@ with sync_playwright() as p:
     peak = page.evaluate('window.__peak')
     check('draw calls under 500 (peak)', peak['calls'] < 500, f"shelf {shelf['calls']}, peak {peak['calls']}")
     check('triangles under 0.5M (peak)', peak['tris'] < 500000, f"shelf {shelf['tris']}, peak {peak['tris']}")
+    import os
+    size = os.path.getsize(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'interiors.json'))
+    check('baked interiors load (not the plain stand-ins); interiors file under 2 MB', page.evaluate('window.__game.baked') is True and size < 2_000_000, f'{size} bytes')
     check('no page errors', not logs and not page.evaluate('window.__game.errors'), '; '.join(logs)[:300])
     page.close()
 
@@ -154,6 +157,10 @@ with sync_playwright() as p:
         pg.goto(URL + '?speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
         pg.wait_for_function('window.__game.info().calls > 0')
         pg.wait_for_function('window.__game.camRow < 0.01'); settle(pg, 0); inside = centred(pg, 0)
+        # the details card stays clear of the globe and the track loop above it (owner phone, upright: it touched the loop)
+        clear = pg.evaluate('''(() => { const c = window.__game.screenOf('globe', 0), r = window.__game.spanOf(0) * innerHeight / 2, k = document.getElementById('gcard').getBoundingClientRect();
+          const g = { l: c.x - r, r: c.x + r, t: c.y - 1.5 * r, b: c.y + 1.1 * r }; return !(Math.min(g.r, k.right) > Math.max(g.l, k.left) && Math.min(g.b, k.bottom) > Math.max(g.t, k.top)); })()''')
+        check(f'{nm}: details card clear of the globe and its track loop', clear)
         pg.mouse.move(w * 0.7, h * 0.4); pg.mouse.down(); pg.mouse.move(w * 0.3, h * 0.4, steps=4); pg.mouse.up(); settle(pg, 1); inside = inside and centred(pg, 1)
         pg.mouse.move(w * 0.3, h * 0.4); pg.mouse.down(); pg.mouse.move(w * 0.7, h * 0.4, steps=4); pg.mouse.up(); settle(pg, 0)
         pos = pg.evaluate("window.__game.screenOf('globe', 0)")
