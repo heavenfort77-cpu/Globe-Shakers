@@ -103,20 +103,30 @@ with sync_playwright() as p:
         return pg.evaluate("(ix) => ix.every(i => { const s = window.__game.screenOf('globe', i); return s.x > 0 && s.x < innerWidth && s.y > 0 && s.y < innerHeight && s.z > -1 && s.z < 1; })", idx)
     def spread(pg, a, b):
         return (pg.evaluate(f"window.__game.screenOf('globe', {b}).x") - pg.evaluate(f"window.__game.screenOf('globe', {a}).x")) / pg.evaluate('innerWidth')
+    # one globe at a time (owner 2026-12-11): the focused globe sits in the middle and is big; Right slides to the next
+    # big = at least half the screen high; on an upright phone the width limits it, so at least a third
+    def centred(pg, i):
+        return pg.evaluate(f"(() => {{ const s = window.__game.screenOf('globe', {i}); return Math.abs(s.x / innerWidth - 0.5) < 0.06 && window.__game.spanOf({i}) >= (innerWidth < innerHeight ? 0.34 : 0.5); }})()")
+    def settle(pg, i):
+        pg.wait_for_function(f"Math.abs(window.__game.screenOf('globe', {i}).x / innerWidth - 0.5) < 0.06", timeout=30000)
     page.evaluate('window.__game.again()'); wait_idle(page, 'track')
-    page.wait_for_function('window.__game.camRow < 0.01')
-    top = on_screen(page, [0, 1, 2, 3]) and spread(page, 0, 3) >= 0.6
-    page.click('#cup'); page.wait_for_function('window.__game.camRow > 0.99')
-    check('one shelf of four fills the width; cup button shows the other shelf', top and on_screen(page, [4, 5, 6, 7]) and spread(page, 4, 7) >= 0.6 and page.evaluate('window.__game.focus') == 4, f'spread {spread(page, 4, 7):.2f}')
+    page.wait_for_function('window.__game.camRow < 0.01'); settle(page, 0); first = centred(page, 0); span0 = page.evaluate('window.__game.spanOf(0)')
+    page.keyboard.press('ArrowRight'); settle(page, 1); nxt = centred(page, 1)
+    page.keyboard.press('ArrowLeft'); settle(page, 0)
+    page.click('#cup'); page.wait_for_function('window.__game.camRow > 0.99'); settle(page, 4)
+    check('one globe at a time: centred and at least half the screen high (a third upright); Right slides to the next; cup button shows the other shelf',
+          first and nxt and centred(page, 4) and page.evaluate('window.__game.focus') == 4, f'span {span0:.2f}')
     page.mouse.move(640, 300); page.mouse.down(); page.mouse.move(640, 420, steps=4); page.mouse.up()
     page.wait_for_function('window.__game.camRow < 0.01')
     page.mouse.move(640, 420); page.mouse.down(); page.mouse.move(640, 300, steps=4); page.mouse.up()
     page.wait_for_function('window.__game.camRow > 0.99')
     check('swipe down shows the top shelf, swipe up the bottom one', page.evaluate('window.__game.focus') == 4)
-    pos = page.evaluate("window.__game.screenOf('globe', 6)")
-    page.mouse.click(pos['x'], pos['y']); page.mouse.click(pos['x'], pos['y'])
+    pos = page.evaluate("window.__game.screenOf('globe', 5)")
+    page.mouse.click(pos['x'], pos['y']); settle(page, 5)
+    pos = page.evaluate("window.__game.screenOf('globe', 5)")
+    page.mouse.click(pos['x'], pos['y'])
     page.wait_for_function('window.__game.picks.cup.length === 1 && !window.__game.busy')
-    check('tap twice on a globe picks it', page.evaluate('window.__game.picks.cup') == [6])
+    check('tap the next globe: it slides to the middle; tap again picks it', page.evaluate('window.__game.picks.cup') == [5])
     page.evaluate('window.__game.back()'); wait_idle(page, 'track')
 
     # 5 memory flat over 10 full runs in the same page
@@ -139,13 +149,35 @@ with sync_playwright() as p:
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(URL + '?speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
         pg.wait_for_function('window.__game.info().calls > 0')
-        pg.wait_for_function('window.__game.camRow < 0.01'); inside = on_screen(pg, [0, 1, 2, 3]) and spread(pg, 0, 3) >= 0.6
+        pg.wait_for_function('window.__game.camRow < 0.01'); settle(pg, 0); inside = centred(pg, 0)
+        pg.mouse.move(w * 0.7, h * 0.4); pg.mouse.down(); pg.mouse.move(w * 0.3, h * 0.4, steps=4); pg.mouse.up(); settle(pg, 1); inside = inside and centred(pg, 1)
+        pg.mouse.move(w * 0.3, h * 0.4); pg.mouse.down(); pg.mouse.move(w * 0.7, h * 0.4, steps=4); pg.mouse.up(); settle(pg, 0)
         pos = pg.evaluate("window.__game.screenOf('globe', 0)")
         pg.touchscreen.tap(pos['x'], pos['y']); pg.touchscreen.tap(pos['x'], pos['y'])
         pg.wait_for_function("window.__game.picks.cup.length === 1 && !window.__game.busy", timeout=60000)
-        check(f'{nm}: top shelf of four on screen, tap grabs, no errors, look A (no blur)', inside and not errs and pg.evaluate('window.__game.dof') is False, '; '.join(errs)[:200])
+        check(f'{nm}: focused globe centred and big, swipe sideways browses, tap grabs, no errors, look A (no blur)', inside and not errs and pg.evaluate('window.__game.dof') is False, '; '.join(errs)[:200])
         shots.append(pg.screenshot())
         pg.close()
+    # 8 phone HUD (owner screenshot 2026-12-11: chips over the info card, table globes covered): with three picked,
+    # no two HUD boxes overlap, all sit inside the screen, and no HUD box covers a picked globe's centre
+    HUD = '''() => { const out = []; for (const el of document.querySelectorAll('#tray .chip, #info, #hud button')) {
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || r.width === 0) continue;
+      out.push({ id: el.id || el.textContent.slice(0, 12), l: r.left, t: r.top, r: r.right, b: r.bottom }); } return out; }'''
+    for w, h, nm in ((800, 305, 'Claude app sideways'), (844, 390, 'phone sideways'), (390, 844, 'phone upright')):
+        pg = b.new_page(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True)
+        pg.goto(URL + '?speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
+        pick3(pg, 0); pg.wait_for_function("!window.__game.busy", timeout=60000)
+        boxes = pg.evaluate(HUD); bad = []
+        for i, p1 in enumerate(boxes):
+            if p1['l'] < -1 or p1['t'] < -1 or p1['r'] > w + 1 or p1['b'] > h + 1: bad.append(p1['id'] + ' off screen')
+            for p2 in boxes[i + 1:]:
+                if min(p1['r'], p2['r']) - max(p1['l'], p2['l']) > 1 and min(p1['b'], p2['b']) - max(p1['t'], p2['t']) > 1: bad.append(p1['id'] + ' over ' + p2['id'])
+        for gi in pg.evaluate('window.__game.picks.cup'):
+            c = pg.evaluate(f"window.__game.screenOf('globe', {gi})")
+            for p1 in boxes:
+                if p1['l'] <= c['x'] <= p1['r'] and p1['t'] <= c['y'] <= p1['b']: bad.append(f"{p1['id']} covers globe {gi}")
+        check(f'{nm} {w}x{h}: HUD boxes do not overlap and leave the picked globes clear', not bad, '; '.join(bad)[:300])
+        shots.append(pg.screenshot()); pg.close()
     # 7 the mitten file blocked: retry, then the plain stand-in; the game still plays, no error card
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     pg.context.route('**/assets/mittens.json', lambda r: r.abort())
