@@ -676,12 +676,6 @@ HALLOWEEN_MORE = HALLOWEEN_MORE + (
        ('bone', f'revolve({P([(0.009, -0.0015), (0.0115, -0.0015), (0.0115, 0.0015), (0.009, 0.0015)])}, segs=12) | rot(90,0,4) | move({-0.0026:.4f},{0.0405:.4f},{floor_z(0, 0.08) + 0.162:.4f})')]
     + [box('haunted', 0.014, 0.014, 0.055, -0.032, 0.095, 0.15, 12), box('haunted_roof', 0.018, 0.018, 0.005, -0.032, 0.095, 0.205, 12)])
 PAL.update({'soil': '#7A5236', 'carrot_leaf': '#4FA05A', 'sign_wood': '#6B4A35'})
-def guardian_lion(x, y, flip):  # stone guardian lion, built from clear blocks (owner 2026-12-11: the ball-stack version read as a blob)
-    f = floor_z(x, y)
-    return [box('stone', 0.028, 0.024, 0.01, x, y, 0), box('stone', 0.018, 0.016, 0.02, x, y + 0.002, 0.01), box('stone', 0.005, 0.005, 0.016, x - 0.006, y - 0.007, 0.01),
-            box('stone', 0.005, 0.005, 0.016, x + 0.006, y - 0.007, 0.01), box('stone', 0.017, 0.014, 0.014, x, y - 0.002, 0.03),
-            ('grave', f'cyl(0.0125, 0.005, segs=10) | rot(90,0,0) | move({x:.4f},{y + 0.004:.4f},{f + 0.037:.4f})'),
-            box('grave', 0.007, 0.004, 0.004, x, y - 0.0095, 0.033), sph('lny_gold', 0.0045, x + flip * 0.006, y - 0.011, 0.012, segs=6)]
 def carrot_bed(x, y):
     out = [box('soil', 0.05, 0.02, 0.006, x, y, 0)]
     for k in range(6):
@@ -694,7 +688,6 @@ def boo_sign(x, y):
             ('bone', f'text3d("BOO", height=0.011, depth=0.002) | rot(90,0,-6) | move({x:.4f},{y - 0.002:.4f},{f + 0.033:.4f})')]
 def crow(x, y, z):
     return [sph('coal', 0.005, x, y, z, 1.4, 0.9, 1.0, 6), sph('coal', 0.0035, x - 0.006, y, z + 0.004, segs=6), ('beak', f'revolve({P([(0, 0), (0.0015, 0), (0, 0.004)])}, segs=4) | rot(0,-90,0) | move({x - 0.009:.4f},{y:.4f},{floor_z(x, y) + z + 0.004:.4f})')]
-LNY_MORE = LNY_MORE + guardian_lion(-0.06, -0.165, 1) + guardian_lion(-0.0, -0.172, -1)
 EASTER_MORE = EASTER_MORE + carrot_bed(0.02, -0.168)
 HALLOWEEN_MORE = HALLOWEEN_MORE + boo_sign(-0.07, -0.168) + crow(0.095, -0.135, 0.05)
 for gid, extra in (('nye', NYE_MORE), ('lny', LNY_MORE), ('valentine', VALENTINE_MORE), ('easter', EASTER_MORE), ('halloween', HALLOWEEN_MORE)):
@@ -805,7 +798,7 @@ def dancer(x, y):  # dragon dancer: dark trousers, gold top, head, arm up to the
 # ---- batch 21 (owner 2026-12-11: batch 20 lion dance and guardian lions not approved; rebuilt from the owner's reference photos,
 # measured in his upload: yellow fur head, striped horn, mirror in a fur ring, side eyes with pompom eyeballs, striped nose, fur roll, open jaw, beard;
 # guardian lion seated on a plinth, big head with brow, eyes, nose and open mouth, curled mane, straight legs, paw on a ball, collar and pendant)
-PAL.update({'dragon_green': '#3FA34D', 'ld_fur': '#F2B21A', 'granite': '#BCC2CA', 'granite_dark': '#6E747C'})
+PAL.update({'dragon_green': '#3FA34D', 'ld_fur': '#F2B21A'})  # guardian lions removed (owner 2026-12-11, batch 23)
 def ring_y(m, cx, cy, cz, R, r, n=12):  # ring in the x-z plane (faces the camera at -y)
     return (m, f'tube({P([(cx + R * math.cos(2 * math.pi * k / n), cy, cz + R * math.sin(2 * math.pi * k / n)) for k in range(n + 1)])}, r={r:.4f})')
 def disc_y(m, r, x, y, z, t=0.0015, segs=10):  # disc facing -y; x, y absolute, z above the floor
@@ -853,29 +846,6 @@ def drum2(x, y):
     for sx in (-1, 1):
         out += [tb('pole_wood', [(x + sx * 0.004, y - 0.002, 0.056), (x + sx * 0.02, y - 0.014, 0.068)], x, y, 0.0012), sph('lacquer_red', 0.0028, x + sx * 0.004, y - 0.002, 0.056, segs=6)]
     return out
-def guardian_lion2(x, y, ball_side):  # seated stone lion facing the camera (-y): head about 40% of its height (reference)
-    f = floor_z(x, y)
-    out = [box('stone', 0.03, 0.026, 0.006, x, y, 0), box('stone', 0.026, 0.022, 0.008, x, y, 0.006), box('granite_dark', 0.022, 0.001, 0.002, x, y - 0.011, 0.009)]  # plinth, carved band
-    out += [box('granite', 0.018, 0.014, 0.008, x, y + 0.003, 0.014), ('granite', f'box(0.016,0.012,0.018) | bevel(all, 0.004, segs=2) | move({x:.4f},{y + 0.001:.4f},{f + 0.029:.4f})')]  # seat, rounded chest
-    out += [sph('granite', 0.008, x + sx * 0.0068, y + 0.004, 0.021, 0.8, 1.1, 0.9, 10) for sx in (-1, 1)]  # rounded haunches (batch 22)
-    for sx in (-1, 1):  # straight front legs; the paw on the ball side rests on the ball
-        lx = x + sx * 0.0052
-        if sx == ball_side: out += [cyl('granite', 0.0026, 0.012, lx, y - 0.0055, 0.0225, 8), box('granite', 0.0065, 0.007, 0.003, lx, y - 0.008, 0.0215)]
-        else: out += [cyl('granite', 0.0026, 0.02, lx, y - 0.0055, 0.014, 8), box('granite', 0.0065, 0.008, 0.003, lx, y - 0.0075, 0.014)]
-    out += [sph('granite_dark', 0.0042, x + ball_side * 0.0052, y - 0.0085, 0.0185, segs=8)]
-    out += [box('granite_dark', 0.017, 0.002, 0.0015, x, y - 0.0052, 0.032), sph('granite_dark', 0.002, x, y - 0.0066, 0.029, segs=6)]  # collar and pendant
-    out += [('granite', f'revolve({P([(0, 0), (0.0135, 0), (0.0135, 0.006), (0, 0.006)])}, segs=16) | rot(-90,0,0) | move({x:.4f},{y + 0.002:.4f},{f + 0.044:.4f})'),  # round mane behind the head (batch 22: the square plate read as a box)
-            ('granite', f'box(0.017,0.014,0.016) | bevel(all, 0.006, segs=3) | move({x:.4f},{y - 0.002:.4f},{f + 0.043:.4f})')]  # rounded head
-    out += [box('granite', 0.016, 0.003, 0.0025, x, y - 0.0095, 0.045), box('granite', 0.014, 0.0025, 0.002, x, y - 0.0098, 0.0393),  # brow, upper lip
-            box('granite', 0.006, 0.003, 0.004, x, y - 0.0105, 0.0395), box('coal', 0.012, 0.0015, 0.004, x, y - 0.0091, 0.0355),  # nose, open mouth
-            box('granite', 0.01, 0.0015, 0.001, x, y - 0.0094, 0.0355)]  # lower teeth
-    for sx in (-1, 1):
-        out += [sph('granite', 0.0022, x + sx * 0.0042, y - 0.0092, 0.0425, segs=8), sph('coal', 0.0011, x + sx * 0.0042, y - 0.0112, 0.0425, segs=6),  # eyes
-                box('granite', 0.0015, 0.0015, 0.002, x + sx * 0.004, y - 0.0094, 0.0375)]  # fangs
-    out += [disc_y('granite_dark', 0.0022, x + 0.0112 * math.cos(math.radians(a)), y - 0.0012, 0.044 + 0.0112 * math.sin(math.radians(a)), 0.001, 6) for a in range(-30, 211, 30)]  # curls round the mane rim (batch 22)
-    out += [('granite_dark', f'revolve({P([(0, 0), (0.0019, 0), (0.0019, 0.001), (0, 0.001)])}, segs=6) | move({x + cx:.4f},{y + cy:.4f},{f + 0.051:.4f})')
-            for cx in (-0.005, 0, 0.005) for cy in (-0.004, 0.001)]  # curls on top of the head
-    return out
 def mandarin2(x, y):
     f = floor_z(x, y); out = [('lacquer_red', f'revolve({P([(0, 0), (0.014, 0), (0.019, 0.024), (0, 0.024)])}, segs=12) | move({x:.4f},{y:.4f},{f:.4f})'),
                               ('lny_gold', f'revolve({P([(0.0168, 0), (0.0182, 0), (0.0186, 0.005), (0.0172, 0.005)])}, segs=12) | move({x:.4f},{y:.4f},{f + 0.014:.4f})'),
@@ -903,7 +873,6 @@ G['lny'] = (paifang(0.0, 0.115) + pagoda2(-0.135, 0.12) + pagoda2(0.135, 0.12)
             + firecrackers(-0.055, 0.115, 0.095) + firecrackers(0.055, 0.115, 0.095)
             + sum((lantern2(-0.09 + 0.03 * k, 0.07, 0.115 - 0.008 * math.sin(math.pi * k / 6), 0.75) for k in range(7)), []) + [tb('pagoda', [(-0.1, 0.07, 0.137), (0.0, 0.07, 0.126), (0.1, 0.07, 0.137)], 0, 0.07, 0.0009)]
             + dragon_dance(-0.13, 0.1, -0.035) + lion_dance2(-0.09, -0.14) + drum2(0.085, -0.125)  # batch 22: lion dance and drum swapped so the dragon head shows
-            + guardian_lion2(-0.032, -0.075, 1) + guardian_lion2(0.032, -0.075, -1)  # flanking the path under the dragon, where the camera sees them
             + mandarin2(0.155, -0.09) + plum_blossom(-0.17, -0.06) + plum_blossom(0.18, 0.07, 0.8)
             + [box('stone', 0.03, 0.022, 0.002, 0.0, yy, 0) for yy in (0.085, 0.055, 0.025, -0.005, -0.035, -0.065)]
             + base_lny())
