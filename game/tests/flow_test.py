@@ -51,6 +51,7 @@ with sync_playwright() as p:
     page.wait_for_function('window.__game.info().calls > 0')
     shelf = page.evaluate('window.__game.info()')
     warm = page.evaluate('window.__game.warm')
+    check('desktop uses look B (blurred background)', page.evaluate('window.__game.dof') is True)
     shots = [page.screenshot()]
     page.evaluate(SAMPLER)
 
@@ -122,7 +123,7 @@ with sync_playwright() as p:
         pos = pg.evaluate("window.__game.screenOf('globe', 0)")
         pg.touchscreen.tap(pos['x'], pos['y']); pg.touchscreen.tap(pos['x'], pos['y'])
         pg.wait_for_function("window.__game.stage === 'driver' && !window.__game.busy", timeout=60000)
-        check(f'{nm}: top shelf of four on screen, tap grabs, no errors', inside and not errs, '; '.join(errs)[:200])
+        check(f'{nm}: top shelf of four on screen, tap grabs, no errors, look A (no blur)', inside and not errs and pg.evaluate('window.__game.dof') is False, '; '.join(errs)[:200])
         shots.append(pg.screenshot())
         pg.close()
     # 7 the mitten file blocked: retry, then the plain stand-in; the game still plays, no error card
