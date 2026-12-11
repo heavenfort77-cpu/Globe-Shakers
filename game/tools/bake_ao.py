@@ -2,7 +2,7 @@
 # Usage (from game/, after tools/interiors.py): python3 -I tools/bake_ao.py
 # Per globe: a fine floor grid is added, Cycles bakes AO to vertex colours on every lit part (all parts block light),
 # colour = material colour x AO, then the parts are written as three meshes: <gid>__matte, <gid>__gloss, <gid>__glow.
-import bpy, json, math, time, base64, struct, sys
+import bpy, json, math, time, base64, struct, sys, gzip
 import numpy as np
 
 # ---- CONFIG ----
@@ -105,21 +105,30 @@ for gid in FLOORS:
 
 # ---- write glTF JSON with an embedded buffer (Z-up metres -> Y-up: x, z, -y) ----
 buf, views, accs, meshes, nodes = bytearray(), [], [], [], []
-def add(arr, target, comp, typ, norm=False, mm=False):
+def add(arr, target, comp, typ, norm=False, mm=False, stride=None, count=None, mn=None, mx=None):
     while len(buf) % 4: buf.append(0)
-    views.append({'buffer': 0, 'byteOffset': len(buf), 'byteLength': arr.nbytes, **({'target': target} if target else {})}); buf.extend(arr.tobytes())
-    a = {'bufferView': len(views) - 1, 'componentType': comp, 'count': len(arr), 'type': typ}
+    v = {'buffer': 0, 'byteOffset': len(buf), 'byteLength': arr.nbytes, **({'target': target} if target else {})}
+    if stride: v['byteStride'] = stride
+    views.append(v); buf.extend(arr.tobytes())
+    a = {'bufferView': len(views) - 1, 'componentType': comp, 'count': count or len(arr), 'type': typ}
     if norm: a['normalized'] = True
-    if mm: a['min'] = arr.min(0).tolist(); a['max'] = arr.max(0).tolist()
+    if mm: a['min'] = (mn if mn is not None else arr.min(0)).tolist(); a['max'] = (mx if mx is not None else arr.max(0)).tolist()
     accs.append(a); return len(accs) - 1
 for name, (p, n, c, i) in out.items():
     p = np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1).astype(np.float32); n = np.stack([n[:, 0], n[:, 2], -n[:, 1]], 1).astype(np.float32)
     c8 = np.concatenate([np.round(c * 255), np.full((len(c), 1), 255)], 1).astype(np.uint8)
-    ia = add(p, 34962, 5126, 'VEC3', mm=True); na = add(n, 34962, 5126, 'VEC3'); ca = add(c8, 34962, 5121, 'VEC4', norm=True)
+    # KHR_mesh_quantization (no big inlined base64, owner rule 43): positions as normalized int16 in the mesh's own box (node
+    # translation and scale undo it), normals as normalized int8 bent by that scale so lighting stays the same; 16 bytes a vertex instead of 28
+    lo, hi = p.min(0), p.max(0); cen = (lo + hi) / 2; half = np.maximum((hi - lo) / 2, 1e-6)
+    q = np.zeros((len(p), 4), np.int16); q[:, :3] = np.round((p - cen) / half * 32767)
+    nq = n * half; nq /= np.linalg.norm(nq, axis=1, keepdims=True) + 1e-12
+    n8 = np.zeros((len(n), 4), np.int8); n8[:, :3] = np.round(nq * 127)
+    ia = add(q, 34962, 5122, 'VEC3', norm=True, mm=True, stride=8, mn=q[:, :3].min(0), mx=q[:, :3].max(0))
+    na = add(n8, 34962, 5120, 'VEC3', norm=True, stride=4); ca = add(c8, 34962, 5121, 'VEC4', norm=True)
     ii = add(i.astype(np.uint16 if len(p) < 65536 else np.uint32), 34963, 5123 if len(p) < 65536 else 5125, 'SCALAR')
     meshes.append({'name': name, 'primitives': [{'attributes': {'POSITION': ia, 'NORMAL': na, 'COLOR_0': ca}, 'indices': ii}]})
-    nodes.append({'name': name, 'mesh': len(meshes) - 1})
-j = {'asset': {'version': '2.0', 'generator': 'globe-shakers bake_ao.py'}, 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes))), 'extras': {'ownBase': meta.get('own_base', [])}}], 'nodes': nodes, 'meshes': meshes,
-     'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(buf), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(bytes(buf)).decode()}]}
+    nodes.append({'name': name, 'mesh': len(meshes) - 1, 'translation': cen.astype(float).tolist(), 'scale': half.astype(float).tolist()})
+j = {'asset': {'version': '2.0', 'generator': 'globe-shakers bake_ao.py'}, 'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'], 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes))), 'extras': {'ownBase': meta.get('own_base', [])}}], 'nodes': nodes, 'meshes': meshes,
+     'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(buf), 'uri': 'data:application/gzip;base64,' + base64.b64encode(gzip.compress(bytes(buf), 9, mtime=0)).decode()}]}  # gzip: the game unpacks it with the browser's DecompressionStream (no WebAssembly)
 open('assets/interiors.json', 'w').write(json.dumps(j, separators=(',', ':')))
 print(json.dumps({'s': round(time.time() - t0, 1), 'meshes': len(meshes), 'tris': sum(v['tris'] for v in report.values()), 'bytes': len(json.dumps(j)), 'globes': report}))

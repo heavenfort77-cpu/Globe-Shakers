@@ -84,8 +84,11 @@ function place(o) {
 async function loadGltfJson(path) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const gj = await (await fetch(path)).json(), b64 = gj.buffers[0].uri.split(',')[1], raw = atob(b64), bin = new Uint8Array(raw.length);
+      const gj = await (await fetch(path)).json(), b64 = gj.buffers[0].uri.split(',')[1], raw = atob(b64);
+      let bin = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+      // a gzip-packed buffer (tools/bake_ao.py) is unpacked by the browser itself: no WebAssembly, so no viewer policy can block it
+      if (gj.buffers[0].uri.startsWith('data:application/gzip')) bin = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
       const url = URL.createObjectURL(new Blob([bin])); gj.buffers[0].uri = url;
       try { return await new GLTFLoader().parseAsync(JSON.stringify(gj), './'); } finally { URL.revokeObjectURL(url); }
     } catch (e) { if (attempt) { console.error(path + ' failed, using plain stand-in: ' + e.message); return null; } }
@@ -148,7 +151,9 @@ if (BAKED) for (let i = 0; i < GLOBES.length; i++) ownBase[i] = (PI.scene.userDa
 function globeInside(d) {
   if (BAKED) {
     const grp = new THREE.Group();
-    for (const fin of ['matte', 'gloss', 'glow']) { const o = PI.scene.getObjectByName(d.id + '__' + fin); if (o) grp.add(new THREE.Mesh(o.geometry, IN_MAT[fin])); }
+    // each mesh keeps its node's translation and scale: the file stores positions quantized in the mesh's own box (KHR_mesh_quantization)
+    for (const fin of ['matte', 'gloss', 'glow']) { const o = PI.scene.getObjectByName(d.id + '__' + fin); if (!o) continue;
+      const m = new THREE.Mesh(o.geometry, IN_MAT[fin]); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m); }
     return grp;
   }
   const parts = [], col = new THREE.Color(), M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), Sc = new THREE.Vector3();
@@ -360,7 +365,7 @@ function play(name) { if (!actx || !SND[name] || actx.state !== 'running') retur
 // ---------------- state ----------------
 const S = {
   stage: 'track', focus: 0, picks: { globe: -1, driver: -1, vehicle: -1 }, cup: [], slots: [-1, -1, -1], order: [], paused: false, lost: false,
-  t: 0, capT: 0, cam: 0, push: 0, fitK: 1, fitT: 1, slowFrames: 0, lastNow: 0, rowB: 0, panX: 0, downX: 0, downY: 0, down: false,
+  t: 0, capT: 0, cam: 0, push: 0, fitK: 1, fitT: 1, slowFrames: 0, lastNow: 0, rowB: 0, panX: 0, lift: 0, downX: 0, downY: 0, down: false,
 };
 // the one running action, reused for every move (no objects made per event)
 const act = { kind: '', t: 0, rate: 1, slot: -1, item: null, from: new THREE.Vector3(), to: new THREE.Vector3(), hand: new THREE.Vector3(), hs: 1, camFrom: 0, camTo: 0, popT: -1, popItem: null };
@@ -548,6 +553,7 @@ function fit() {
   S.fitK = C.single ? Math.max(C.singleViewW / 2 / (half * d0), C.singleViewH / 2 / (halfV * d0)) : Math.max(C.minShelfFit, C.shelfViewWidth / 2 / (half * d0)); S.fitT = Math.max(1, C.tableViewWidth / 2 / (half * dT));
   // view distance and fog grow with the camera's pull-back so nothing is cut off on upright phones
   // the focused globe's half width on screen, for the arrows and the details card (CSS --gx); card above the globe when the side is too narrow
+  S.lift = camera.aspect < 1 ? C.singleLiftUpright : C.singleLift;
   if (C.single) { const gx = C.globeR / Math.max(C.singleViewW, C.singleViewH * camera.aspect) * innerWidth; document.documentElement.style.setProperty('--gx', gx.toFixed(0) + 'px');
     ui.gcard.classList.toggle('top', innerWidth / 2 - gx - 86 < 150); }
   const k = Math.max(S.fitK, S.fitT, 1); camera.far = 8 * k; scene.fog.near = 3.2 * k; scene.fog.far = 7.5 * k; camera.updateProjectionMatrix();
@@ -611,7 +617,7 @@ function updateCamera(dt) {
   S.rowB += (target - S.rowB) * Math.min(1, dt * C.rowSpeed);
   CAM.sp.lerpVectors(CAM.r0p, CAM.r1p, S.rowB); CAM.sl.lerpVectors(CAM.r0l, CAM.r1l, S.rowB);
   // one globe at a time: slide sideways to the focused globe's place on the shelf
-  if (C.single) { S.panX += (HOME_X[gi] - S.panX) * Math.min(1, dt * C.panSpeed); CAM.sp.x += S.panX; CAM.sl.x += S.panX; CAM.sp.y += C.singleLift; CAM.sl.y += C.singleLift;
+  if (C.single) { S.panX += (HOME_X[gi] - S.panX) * Math.min(1, dt * C.panSpeed); CAM.sp.x += S.panX; CAM.sl.x += S.panX; CAM.sp.y += S.lift; CAM.sl.y += S.lift;
     if (leaving >= 0 && Math.abs(HOME_X[gi] - S.panX) < 0.01 && Math.abs(target - S.rowB) < 0.01) { leaving = -1; syncShown(); } }
   V.p.lerpVectors(CAM.sp, CAM.tp, ease(S.cam)); V.l.lerpVectors(CAM.sl, CAM.tl, ease(S.cam));
   V.a.subVectors(V.p, V.l).multiplyScalar(S.fitK + (S.fitT - S.fitK) * ease(S.cam)); V.p.copy(V.l).add(V.a);
@@ -714,7 +720,7 @@ requestAnimationFrame(frame);
 window.__game = {
   get stage() { return S.stage; }, get busy() { return !!act.kind; }, get focus() { return S.focus; }, get picks() { return { ...S.picks, cup: S.cup.slice(), slots: S.slots.slice() }; },
   globeAt(i) { const p = globes[i].g.position; return [p.x, p.y, p.z]; },
-  get errors() { return errors.slice(); }, get tier() { return tier; }, get camRow() { return S.rowB; }, get warm() { return { ...warmInfo }; }, get dof() { return DOF.on; },
+  get errors() { return errors.slice(); }, get baked() { return BAKED; }, get tier() { return tier; }, get camRow() { return S.rowB; }, get warm() { return { ...warmInfo }; }, get dof() { return DOF.on; },
   dbg: Q.has('debug') ? { handPivot, setGrip, leftHand, globes, drivers, vehicles, place, camera, scene, renderer } : null,
   info() { const r = renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures, programs: r.programs ? r.programs.length : 0 }; },
   select(i) { if (!act.kind) { S.focus = i; updateHud(); } grabFocused(); }, back: goBack, again, go: goCup, chip(k) { if (S.slots[k] >= 0) unpick(S.slots[k]); },

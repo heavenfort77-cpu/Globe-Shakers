@@ -297,7 +297,6 @@ G['lny'] = ([box('pagoda', 0.014, 0.014, 0.12, -0.06, 0.09), box('pagoda', 0.014
     + sum((lantern(-0.12 + 0.04 * k, 0.03, 0.12 - 0.012 * math.sin(math.pi * k / 6), 0.6) for k in range(7)), [])
     + [box('pagoda', 0.25, 0.002, 0.002, 0, 0.03, 0.15)]
     + dragon(-0.13, 0.14, -0.06)
-    + [ball('lion_red', 0.02, -0.03, -0.14, 0.0, 0.9, 10), ball('lion_gold', 0.012, -0.03, -0.155, 0.02, 1.0, 8), box('glow_white', 0.004, 0.003, 0.004, -0.035, -0.166, 0.034), box('glow_white', 0.004, 0.003, 0.004, -0.025, -0.166, 0.034)]
     + blossom_tree(-0.16, -0.04, 0.9) + blossom_tree(0.17, 0.0, 0.8) + blossom_tree(0.0, 0.18, 0.7))
 # 6 Valentine's (Cupid): candy shop with a glowing heart sign and striped awning, a rose maze, a rose heart arch, lollipops, cupcakes, benches, heart balloons
 def heart_arch(cx, cy, s):
@@ -447,8 +446,117 @@ def base_halloween():  # dark iron with a purple band, iron spikes round the rim
 OWN_BASE = {'workshop': base_workshop, 'ice': base_ice, 'nye': base_nye, 'lny': base_lny, 'valentine': base_valentine, 'easter': base_easter, 'halloween': base_halloween}
 for gid, fn in OWN_BASE.items(): G[gid] = G[gid] + fn()
 
+# ---- batch 18: the other seven globes at the village's detail level (owner 2026-12-11: "work on all") ----
+PAL.update({'horse_white': '#F7F2EC', 'navy': '#22264A', 'skin': '#F2C9A8', 'ice_pond': '#CFE9FF', 'penguin_black': '#22262E', 'penguin_white': '#F7F8FC',
+            'beak': '#F2A23A', 'disco': '#D8DCE8', 'cloth': '#FFF6E0', 'bottle': '#2F5A3A', 'drumskin': '#F3E3C0', 'mandarin': '#FF9A1E', 'leaf': '#3F8A4F',
+            'ghost': '#F0F2FF', 'scarecrow': '#9A7448', 'witch': '#2A2238', 'tulip_red': '#E0405A', 'tulip_yellow': '#F6D36B', 'tulip_pink': '#F29AC0',
+            'teddy_pink': '#F2A9C6', 'lion_fur': '#FFF3E6', 'lion_leg': '#F2C14E', 'candle': '#FFF3E6', 'wheel': '#3A3A48'})
+def sph(m, r, x, y, z, sx=1.0, sy=1.0, sz=1.0, segs=8):  # sphere centred at height z above the floor at (x, y)
+    return (m, f'sphere({r:.4f}, segs={segs}) | scale({sx},{sy},{sz}) | move({x:.4f},{y:.4f},{floor_z(x, y) + z:.4f})')
+def tb(m, pts, x0, y0, r):  # tube through points given relative to the floor at (x0, y0)
+    f = floor_z(x0, y0); return (m, f'tube({P([(px, py, f + pz) for px, py, pz in pts])}, r={r:.4f})')
+def fl(x, y, z): return (x, y, floor_z(x, y) + z)
+def soldier(x, y):  # wind-up toy soldier: navy legs, red coat, white strap, tall black hat
+    return [cyl('hoop_green', 0.009, 0.003, x, y, 0, 10), box('navy', 0.009, 0.006, 0.014, x, y, 0.003), cyl('drum_red', 0.0062, 0.017, x, y, 0.016, 8),
+            box('candy_white', 0.002, 0.0125, 0.0165, x, y, 0.0165, 0), sph('skin', 0.0052, x, y, 0.038), cyl('coal', 0.0056, 0.014, x, y, 0.041, 8), sph('gold', 0.0022, x, y - 0.006, 0.046, segs=6)]
+def rocking_horse(x, y):  # facing -x
+    out = [tb('drum_red', [(x - 0.03, y + sy * 0.007, 0.008), (x - 0.012, y + sy * 0.007, 0.001), (x + 0.012, y + sy * 0.007, 0.001), (x + 0.03, y + sy * 0.007, 0.008)], x, y, 0.002) for sy in (-1, 1)]
+    out += [cyl('horse_white', 0.0026, 0.016, x + dx, y + dy, 0.003, 6) for dx in (-0.012, 0.012) for dy in (-0.006, 0.006)]
+    out += [sph('horse_white', 0.011, x, y, 0.026, 1.6, 0.85, 0.85, 10), box('drum_red', 0.014, 0.017, 0.004, x, y, 0.034), cyl('horse_white', 0.005, 0.014, x - 0.017, y, 0.028, 6),
+            sph('horse_white', 0.0068, x - 0.022, y, 0.045, 1.4, 0.8, 0.9, 8), tb('teddy', [(x - 0.012, y, 0.04), (x - 0.017, y, 0.048), (x - 0.02, y, 0.052)], x, y, 0.0028),
+            tb('teddy', [(x + 0.017, y, 0.03), (x + 0.025, y, 0.024), (x + 0.028, y, 0.014)], x, y, 0.0025), sph('coal', 0.0015, x - 0.026, y - 0.005, 0.047, segs=5)]
+    return out
+def abc_blocks(x, y): return [box('toy_blue', 0.016, 0.016, 0.016, x, y, 0, 10), box('toy_yellow', 0.016, 0.016, 0.016, x + 0.018, y + 0.002, 0, -8), box('toy_red', 0.015, 0.015, 0.015, x + 0.009, y + 0.001, 0.016, 25)]
+def teddy(x, y, col='teddy', heart_col=None):  # sitting bear, optionally holding a heart
+    out = [sph(col, 0.012, x, y, 0.012, 1.0, 0.9, 1.0, 10), sph(col, 0.0085, x, y - 0.002, 0.03, segs=10), sph(col, 0.0034, x - 0.007, y, 0.037, segs=6), sph(col, 0.0034, x + 0.007, y, 0.037, segs=6),
+           sph('cloth', 0.0036, x, y - 0.009, 0.028, segs=6), sph('coal', 0.0014, x, y - 0.012, 0.029, segs=5),
+           sph(col, 0.0045, x - 0.008, y - 0.009, 0.004, 1.0, 1.4, 0.9, 6), sph(col, 0.0045, x + 0.008, y - 0.009, 0.004, 1.0, 1.4, 0.9, 6)]
+    if heart_col: out += heart(heart_col, 0.45, x, y - 0.016, 0.01)
+    return out
+WORKSHOP_DETAIL = (light_string(fl(-0.16, -0.1, 0.072), fl(0.16, -0.1, 0.072), 0.022, 13)
+                   + soldier(-0.075, -0.115) + soldier(-0.05, -0.122) + soldier(-0.025, -0.129)
+                   + rocking_horse(0.07, -0.125) + abc_blocks(0.005, -0.095) + teddy(0.118, -0.07))
+def penguin(x, y, rz=0.0):
+    a = math.radians(rz); fx, fy = -math.sin(a) * 0.006, -math.cos(a) * 0.006
+    return [sph('penguin_black', 0.009, x, y, 0.012, 0.9, 0.85, 1.35, 10), sph('penguin_white', 0.0068, x + fx, y + fy, 0.011, 0.8, 0.6, 1.2, 8), sph('penguin_black', 0.0062, x, y, 0.027, segs=8),
+            ('beak', f'revolve({P([(0, 0), (0.0022, 0), (0, 0.006)])}, segs=5) | rot(90,0,{rz:.1f}) | move({x + fx * 1.3:.4f},{y + fy * 1.3:.4f},{floor_z(x, y) + 0.027:.4f})'),
+            sph('beak', 0.003, x - 0.003, y + fy * 0.3, 0.001, 1.4, 1.0, 0.5, 5), sph('beak', 0.003, x + 0.003, y + fy * 0.3, 0.001, 1.4, 1.0, 0.5, 5)]
+def crystal_lamp(x, y): return [cyl('ice_deep', 0.0025, 0.05, x, y, 0, 6), ('glow_blue', f'revolve({P([(0, 0), (0.007, 0.008), (0, 0.022)])}, segs=6) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.05:.4f})')]
+ICE_DETAIL = ([('ice_pond', f'cyl(0.045, 0.003, segs=24) | scale(1.3,0.8,1) | move(-0.075,-0.14,{floor_z(-0.075, -0.14) - 0.001:.4f})')]
+              + penguin(-0.09, -0.135, 15) + penguin(-0.06, -0.148, -20) + penguin(0.075, -0.135, -10)
+              + crystal_lamp(-0.04, -0.045) + crystal_lamp(0.04, -0.045)
+              + light_string(fl(-0.075, 0.0, 0.12), fl(0.075, 0.0, 0.12), 0.03, 12, ('glow_blue', 'glow_white')))
+def party_table(x, y):
+    return [cyl('coal', 0.003, 0.028, x, y, 0, 6), cyl('coal', 0.01, 0.003, x, y, 0, 10), cyl('cloth', 0.021, 0.004, x, y, 0.028, 16),
+            ('gold', f'revolve({P([(0, 0), (0.0025, 0), (0.0006, 0.004), (0.0006, 0.008), (0.004, 0.014), (0, 0.012)])}, segs=6) | move({x - 0.008:.4f},{y - 0.004:.4f},{floor_z(x, y) + 0.032:.4f})'),
+            ('gold', f'revolve({P([(0, 0), (0.0025, 0), (0.0006, 0.004), (0.0006, 0.008), (0.004, 0.014), (0, 0.012)])}, segs=6) | move({x + 0.002:.4f},{y - 0.011:.4f},{floor_z(x, y) + 0.032:.4f})'),
+            cyl('disco', 0.007, 0.01, x + 0.008, y + 0.004, 0.032, 10), cyl('bottle', 0.003, 0.016, x + 0.008, y + 0.004, 0.034, 8), cyl('bottle', 0.0012, 0.006, x + 0.008, y + 0.004, 0.05, 6),
+            cyl('candle', 0.0022, 0.008, x - 0.004, y + 0.009, 0.032, 6), sph('glow_gold', 0.0022, x - 0.004, y + 0.009, 0.042, 1, 1, 1.5, 5)]
+NYE_DETAIL = ([cyl('gold', 0.003, 0.13, x, -0.075, 0, 6) for x in (-0.15, 0.15)] + [sph('gold', 0.005, x, -0.075, 0.132, segs=6) for x in (-0.15, 0.15)]
+              + light_string(fl(-0.15, -0.075, 0.128), fl(0.15, -0.075, 0.128), 0.02, 16, ('glow_gold', 'glow_pink', 'glow_blue', 'glow_white'))
+              + [tb('wire', [(0, -0.075, 0.108), (0, -0.075, 0.094)], 0, -0.075, 0.0008), sph('disco', 0.017, 0, -0.075, 0.077, segs=8)]
+              + [sph('glow_white', 0.0025, 0.012 * math.cos(a), -0.075 - 0.014, 0.077 + 0.012 * math.sin(a), segs=4) for a in (0.4, 1.9, 3.6, 5.0)]
+              + party_table(-0.125, -0.125) + party_table(0.125, -0.13))
+def lion_dance(x, y):  # lion-dance costume facing -x: big head with eyes and horn, cloth body with a gold belly line, four legs
+    out = [('lion_red', f'box(0.036,0.032,0.026){bev(0.036, 0.032, 0.026)} | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.046:.4f})'),
+           ('lion_gold', f'box(0.03,0.028,0.008){bev(0.03, 0.028, 0.008)} | move({x - 0.004:.4f},{y:.4f},{floor_z(x, y) + 0.03:.4f})'),
+           sph('penguin_white', 0.0068, x - 0.017, y - 0.008, 0.052, segs=8), sph('penguin_white', 0.0068, x - 0.017, y + 0.008, 0.052, segs=8),
+           sph('coal', 0.0032, x - 0.023, y - 0.008, 0.053, segs=6), sph('coal', 0.0032, x - 0.023, y + 0.008, 0.053, segs=6),
+           ('lny_gold', f'revolve({P([(0, 0), (0.005, 0), (0, 0.018)])}, segs=6) | rot(0,-20,0) | move({x - 0.004:.4f},{y:.4f},{floor_z(x, y) + 0.059:.4f})'),
+           sph('lion_fur', 0.006, x + 0.004, y - 0.013, 0.06, segs=6), sph('lion_fur', 0.006, x + 0.004, y + 0.013, 0.06, segs=6), sph('lion_fur', 0.007, x + 0.012, y, 0.062, segs=6)]
+    body = [(x + 0.016, y, 0.046), (x + 0.04, y, 0.05), (x + 0.065, y, 0.044), (x + 0.085, y, 0.032)]
+    out += [tb('lion_red', body, x, y, 0.016), tb('lion_gold', [(px, py, pz - 0.013) for px, py, pz in body], x, y, 0.005), sph('lion_fur', 0.008, x + 0.093, y, 0.03, segs=8)]
+    out += [cyl('lion_leg', 0.004, 0.03, x + dx, y + dy, 0, 6) for dx in (0.008, 0.07) for dy in (-0.008, 0.008)]
+    return out
+def lny_drum(x, y):
+    return [cyl('pagoda', 0.0025, 0.03, x + 0.018 * math.cos(a), y + 0.018 * math.sin(a), 0, 5) for a in (0.5, 2.6, 4.7)] + \
+           [cyl('lacquer_red', 0.023, 0.024, x, y, 0.026, 16), cyl('drumskin', 0.021, 0.002, x, y, 0.05, 16),
+            ('lny_gold', f'revolve({P([(0.0228, 0), (0.0245, 0), (0.0245, 0.003), (0.0228, 0.003)])}, segs=16) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.046:.4f})'),
+            ('pagoda', f'cyl(0.0015, 0.03, segs=4) | rot(0,60,30) | move({x + 0.01:.4f},{y - 0.01:.4f},{floor_z(x, y) + 0.055:.4f})')]
+def mandarin_tree(x, y):
+    out = [cyl('lacquer_red', 0.018, 0.022, x, y, 0, 12), cyl('lny_gold', 0.0195, 0.004, x, y, 0.02, 12), cyl('bare', 0.003, 0.02, x, y, 0.022, 5), sph('leaf', 0.022, x, y, 0.058, 1, 1, 0.9, 10)]
+    out += [sph('mandarin', 0.0042, x + 0.02 * math.cos(a), y + 0.02 * math.sin(a), 0.058 + 0.01 * math.sin(3 * a), segs=6) for a in [k * 1.05 + 0.3 for k in range(6)]]
+    return out
+LNY_DETAIL = lion_dance(0.03, -0.13) + lny_drum(-0.09, -0.13) + mandarin_tree(0.15, -0.085)
+def picnic(x, y):
+    out = [box(('candy', 'candy_white')[(i + j) % 2], 0.012, 0.012, 0.002, x - 0.018 + 0.012 * i, y - 0.012 + 0.012 * j, 0) for i in range(4) for j in range(3)]
+    H = [(0.0007 * 16 * math.sin(t) ** 3, 0.0007 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in [2 * math.pi * k / 24 for k in range(24)]]
+    f = floor_z(x, y)
+    out += [('choco_box', f'extrude2d({P([(x - 0.004 + px, y + py) for px, py in H])}, {f + 0.002:.4f}, {f + 0.009:.4f})'), ('box_pink', f'extrude2d({P([(x - 0.004 + px, y + py) for px, py in H])}, {f + 0.009:.4f}, {f + 0.011:.4f})')]
+    out += [cyl('cloth', 0.004, 0.006, x + dx, y + dy, 0.002, 8) for dx, dy in ((0.014, -0.006), (0.016, 0.007))]
+    return out
+VALENTINE_DETAIL = (picnic(0.0, -0.085) + teddy(0.09, -0.055, 'teddy_pink', 'candy')
+                    + light_string(fl(-0.04, 0.03, 0.074), fl(0.06, 0.066, 0.08), 0.015, 8, ('glow_pink', 'glow_white')))
+def tulip(x, y, col): return [cyl('stem', 0.0013, 0.026, x, y, 0, 4), (col, f'revolve({P([(0, 0), (0.0055, 0.003), (0.006, 0.011), (0, 0.009)])}, segs=6) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.024:.4f})')]
+def wheelbarrow(x, y):  # facing -x: red tray of eggs, one wheel at the front, two handles and legs at the back
+    out = [('sled_red', f'box(0.036,0.026,0.012) | bevel(all, 0.002) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.022:.4f})'),
+           ('wheel', f'cyl(0.009, 0.005, segs=12) | rot(90,0,0) | move({x - 0.022:.4f},{y + 0.0025:.4f},{floor_z(x, y) + 0.009:.4f})')]
+    out += [tb('wood', [(x - 0.022, y + sy * 0.004, 0.01), (x + 0.02, y + sy * 0.01, 0.02), (x + 0.036, y + sy * 0.012, 0.026)], x, y, 0.0016) for sy in (-1, 1)]
+    out += [cyl('wood', 0.0016, 0.018, x + 0.014, y + sy * 0.01, 0, 4) for sy in (-1, 1)]
+    out += [sph(c, 0.006, x + dx, y + dy, 0.032, 1, 1, 1.3, 8) for c, dx, dy in (('egg_pink', -0.008, -0.005), ('egg_blue', 0.004, 0.005), ('egg_yellow', 0.009, -0.004), ('egg_lilac', -0.004, 0.006))]
+    return out
+def bunting(p0, p1, n, cols=('egg_pink', 'egg_blue', 'egg_yellow', 'egg_lilac')):
+    out = [('wire', f'tube({P([(p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, p0[2] + (p1[2] - p0[2]) * t - 0.012 * 4 * t * (1 - t)) for t in [k / 10 for k in range(11)]])}, r=0.0009)')]
+    for k in range(n):
+        t = (k + 0.5) / n; x, y, z = (p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, p0[2] + (p1[2] - p0[2]) * t - 0.012 * 4 * t * (1 - t))
+        out.append((cols[k % len(cols)], f'extrude2d({P([(-0.006, 0), (0.006, 0), (0, -0.012)])}, 0, 0.0015) | rot(90,0,0) | move({x:.4f},{y:.4f},{z:.4f})'))
+    return out
+EASTER_DETAIL = (sum((tulip(-0.085 + 0.012 * k, -0.14 + 0.006 * (k % 2), ('tulip_red', 'tulip_yellow', 'tulip_pink')[k % 3]) for k in range(6)), [])
+                 + wheelbarrow(0.085, -0.135) + bunting(fl(-0.04, 0.15, 0.1), fl(0.12, 0.13, 0.09), 9))
+def scarecrow(x, y):
+    return [cyl('bare', 0.0025, 0.06, x, y, 0, 5), box('bare', 0.05, 0.004, 0.004, x, y, 0.046), box('scarecrow', 0.022, 0.01, 0.024, x, y, 0.026), box('haunted_purple', 0.008, 0.011, 0.008, x + 0.005, y, 0.03),
+            sph('pumpkin', 0.011, x, y, 0.064, 1.1, 1.0, 0.9, 10), cyl('stem', 0.002, 0.004, x, y, 0.073, 5), box('coal', 0.004, 0.003, 0.003, x - 0.004, y - 0.0105, 0.066), box('coal', 0.004, 0.003, 0.003, x + 0.004, y - 0.0105, 0.066),
+            cyl('witch', 0.014, 0.002, x, y, 0.072, 12), ('witch', f'revolve({P([(0, 0), (0.007, 0), (0, 0.022)])}, segs=8) | rot(0,15,0) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.073:.4f})')]
+def ghost(x, y, z):
+    return [('ghost', f'revolve({P([(0, 0), (0.013, 0.0), (0.012, 0.012), (0.009, 0.022), (0, 0.027)])}, segs=10) | rot(0,-8,0) | move({x:.4f},{y:.4f},{floor_z(x, y) + z:.4f})'),
+            sph('coal', 0.0022, x - 0.004, y - 0.009, z + 0.018, 1, 0.6, 1.3, 5), sph('coal', 0.0022, x + 0.004, y - 0.009, z + 0.018, 1, 0.6, 1.3, 5)]
+def candles(x, y): return sum(([cyl('candle', 0.0024, h, x + dx, y + dy, 0, 6), sph('glow_gold', 0.0024, x + dx, y + dy, h + 0.003, 1, 1, 1.6, 5)] for dx, dy, h in ((0.0, 0.0, 0.016), (0.007, 0.003, 0.011), (-0.006, 0.004, 0.008))), [])
+HALLOWEEN_DETAIL = scarecrow(0.075, -0.135) + ghost(-0.035, -0.135, 0.03) + candles(-0.08, -0.125) + candles(0.105, -0.105) + candles(-0.135, -0.07)
+for gid, extra in (('workshop', WORKSHOP_DETAIL), ('ice', ICE_DETAIL), ('nye', NYE_DETAIL), ('lny', LNY_DETAIL), ('valentine', VALENTINE_DETAIL), ('easter', EASTER_DETAIL), ('halloween', HALLOWEEN_DETAIL)):
+    G[gid] = G[gid] + extra
+
 # two finishes (owner 2026-12-11): painted toys glossy, everything else (snow, felt, wood, grass, walls) matte
-GLOSS = {'frost_base', 'frost_deep', 'icicle', 'navy', 'star_gold', 'lacquer_red', 'choco_box', 'box_pink', 'ribbon_red', 'iron_base', 'pumpkin_base', 'drum_red', 'hoop_green', 'cord_gold', 'roof_red', 'train_red', 'train_black', 'gold', 'gift_red', 'gift_green', 'gift_blue', 'ribbon', 'bauble_red', 'bauble_gold', 'bauble_blue',
+GLOSS = {'disco', 'ice_pond', 'penguin_black', 'bottle', 'mandarin', 'drumskin', 'wheel', 'frost_base', 'frost_deep', 'icicle', 'navy', 'star_gold', 'lacquer_red', 'choco_box', 'box_pink', 'ribbon_red', 'iron_base', 'pumpkin_base', 'drum_red', 'hoop_green', 'cord_gold', 'roof_red', 'train_red', 'train_black', 'gold', 'gift_red', 'gift_green', 'gift_blue', 'ribbon', 'bauble_red', 'bauble_gold', 'bauble_blue',
          'lantern', 'lny_gold', 'pagoda', 'lny_roof', 'red_wall', 'lion_red', 'lion_gold', 'dragon_belly', 'candy', 'candy_white', 'lolly_a', 'lolly_b',
          'egg_yellow', 'egg_blue', 'egg_pink', 'egg_lilac', 'pumpkin', 'balloon_pink', 'balloon_blue', 'balloon_gold', 'tile_pink', 'tile_blue', 'tile_gold',
          'ice', 'ice_deep', 'ice_dark', 'ice_spire', 'ice_wall', 'toy_blue', 'toy_yellow', 'toy_red', 'rail', 'belt_rail', 'clock', 'tower', 'tower_trim',

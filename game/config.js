@@ -75,6 +75,8 @@ export const CONFIG = {
   singleViewH: 1.15,
   // move the aim up (+) or down (-) from the globe's centre (scene units): down lifts the globe clear of the bottom bar
   singleLift: -0.08,
+  // the same on an upright screen, where the details card sits above the globe: aim higher so the globe sits lower, under the card
+  singleLiftUpright: 0.07,
   // globe alone (owner 2026-12-11: "Globe alone, no shelf"): no shelf, garland or bulb halos; while choosing only the
   // focused globe shows on the warm backdrop (plus the one sliding away and the picked ones on the table)
   alone: true,
