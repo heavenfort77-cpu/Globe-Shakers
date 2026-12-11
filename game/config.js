@@ -39,13 +39,22 @@ export const CONFIG = {
   // spot where the chosen vehicle is set down
   vehicleSpot: [0.12, 0, 1.02],
 
-  // camera: shelf view [position, look-at], table view [position, look-at]
-  camShelf: [[0, 0.82, 2.55], [0, 0.55, 0]],
+  // camera on one shelf at a time, so four globes show in detail (owner, 2026-12-11): [position, look-at] per shelf
+  camRows: [[[0, 1.42, 1.86], [0, 1.15, -0.42]], [[0, 0.74, 1.86], [0, 0.47, -0.42]]],
+  // how fast the camera moves between shelves (share of the gap closed per second)
+  rowSpeed: 6,
+  // a vertical swipe longer than this (px) switches shelf; shorter is a tap
+  swipePx: 40,
+  // table view [position, look-at]
   camTable: [[0, 1.05, 2.45], [0, 0.12, 0.5]],
   // vertical field of view in degrees
   fov: 42,
-  // narrowest visible width (scene units) the camera always keeps, for upright phones
-  minViewWidth: 2.9,
+  // visible width (scene units) the shelf camera fits to on any screen, so one shelf of four fills it
+  shelfViewWidth: 3.0,
+  // closest the shelf camera may come on very wide screens (share of its set distance)
+  minShelfFit: 0.55,
+  // narrowest visible width the table camera keeps, for upright phones
+  tableViewWidth: 2.9,
 
   // mitten size per kind of grab, as a share of a globe wrap; one Kid hand size for everything [start]
   handScale: { globe: 1.0, driver: 1.0, vehicle: 1.0 },
@@ -145,6 +154,9 @@ export const VEHICLES = [
 // Every string the player sees. Placeholder captions, proposals until Haiku writes the real lines (claude/TONE.md).
 export const TEXT = {
   stageTrack: 'Kid picks a globe',
+  cupUp: '▲ ',
+  cupDown: '▼ ',
+  hintSwipe: 'Swipe up or down for the other cup',
   stageDriver: 'Pick your driver',
   stageVehicle: 'Pick your ride',
   stageDone: 'Into the globe!',

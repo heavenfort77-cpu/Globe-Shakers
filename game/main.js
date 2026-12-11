@@ -19,7 +19,7 @@ addEventListener('unhandledrejection', (e) => { errors.push(String(e.reason)); s
 const $ = (id) => document.getElementById(id);
 const ui = {
   load: $('load'), err: $('err'), cap: $('cap'), stage: $('stage'), name: $('name'), detail: $('detail'), hint: $('hint'),
-  bars: $('bars'), b: [$('b0'), $('b1'), $('b2')], bl: [$('bl0'), $('bl1'), $('bl2')], back: $('back'), grab: $('grab'),
+  bars: $('bars'), cup: $('cup'), b: [$('b0'), $('b1'), $('b2')], bl: [$('bl0'), $('bl1'), $('bl2')], back: $('back'), grab: $('grab'),
   done: $('done'), doneMsg: $('doneMsg'), again: $('again'),
 };
 const shown = new Map();
@@ -31,7 +31,7 @@ function showError() { ui.err.textContent = TEXT.error + '\n\n' + (errors[0] || 
 ui.bl[0].textContent = TEXT.barSpeed; ui.bl[1].textContent = TEXT.barTurn; ui.bl[2].textContent = TEXT.barAccel;
 ui.back.textContent = TEXT.back; ui.grab.textContent = TEXT.grabBtn; ui.again.textContent = TEXT.again; ui.doneMsg.textContent = TEXT.raceNext;
 const touch = matchMedia('(pointer: coarse)').matches;
-ui.hint.textContent = touch ? TEXT.hintTouch : TEXT.hintDesktop;
+ui.hint.textContent = touch ? TEXT.hintTouch + ' · ' + TEXT.hintSwipe : TEXT.hintDesktop;
 
 // ---------------- renderer, camera, light ----------------
 const renderer = new THREE.WebGLRenderer({ antialias: tier !== 'low', powerPreference: 'high-performance' });
@@ -157,12 +157,13 @@ function play(name) { if (!actx || !SND[name] || actx.state !== 'running') retur
 // ---------------- state ----------------
 const S = {
   stage: 'track', focus: 0, picks: { globe: -1, driver: -1, vehicle: -1 }, paused: false, lost: false,
-  t: 0, capT: 0, cam: 0, push: 0, fitK: 1, slowFrames: 0, lastNow: 0,
+  t: 0, capT: 0, cam: 0, push: 0, fitK: 1, fitT: 1, slowFrames: 0, lastNow: 0, rowB: 0, downX: 0, downY: 0, down: false,
 };
 // the one running action, reused for every move (no objects made per event)
 const act = { kind: '', t: 0, item: null, from: new THREE.Vector3(), to: new THREE.Vector3(), hand: new THREE.Vector3(), hs: 1, camFrom: 0, camTo: 0, popT: -1, popItem: null };
 const V = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), p: new THREE.Vector3(), l: new THREE.Vector3(), ray: new THREE.Raycaster(), ndc: new THREE.Vector2(), hit: new THREE.Vector3() };
-const CAM = { sp: new THREE.Vector3().fromArray(C.camShelf[0]), sl: new THREE.Vector3().fromArray(C.camShelf[1]), tp: new THREE.Vector3().fromArray(C.camTable[0]), tl: new THREE.Vector3().fromArray(C.camTable[1]), gp: new THREE.Vector3(), gl: new THREE.Vector3() };
+const CAM = { r0p: new THREE.Vector3().fromArray(C.camRows[0][0]), r0l: new THREE.Vector3().fromArray(C.camRows[0][1]),
+  r1p: new THREE.Vector3().fromArray(C.camRows[1][0]), r1l: new THREE.Vector3().fromArray(C.camRows[1][1]), sp: new THREE.Vector3(), sl: new THREE.Vector3(), tp: new THREE.Vector3().fromArray(C.camTable[0]), tl: new THREE.Vector3().fromArray(C.camTable[1]), gp: new THREE.Vector3(), gl: new THREE.Vector3() };
 const spot = { globe: new THREE.Vector3().fromArray(C.globeSpot), driver: new THREE.Vector3().fromArray(C.driverSpot), vehicle: new THREE.Vector3().fromArray(C.vehicleSpot), top: new THREE.Vector3() };
 spot.top.copy(spot.globe).y += yc + C.globeR + 0.16;
 CAM.gl.copy(spot.globe).y += yc - 0.04; CAM.gp.copy(CAM.gl).add(V.a.set(0, 0.1, 0.5));
@@ -229,9 +230,13 @@ function pickAt(x, y) {
   for (let i = 0; i < L.length; i++) { const it = L[i]; if (!it.g.visible) continue; if (V.ray.ray.intersectSphere(it.sphere, V.hit)) { const d = V.hit.distanceToSquared(V.ray.ray.origin); if (d < bd) { bd = d; best = i; } } }
   return best;
 }
-function onPointerDown(e) {
-  unlock();
+function onPointerDown(e) { unlock(); S.down = true; S.downX = e.clientX; S.downY = e.clientY; }
+function switchRow() { if (S.stage === 'track' && !act.kind) moveFocus(S.focus < 4 ? 4 : -4); }
+function onPointerUp(e) {
+  if (!S.down) return; S.down = false;
   if (act.kind || S.stage === 'done') return;
+  const dy = e.clientY - S.downY;
+  if (Math.abs(dy) > C.swipePx && Math.abs(dy) > Math.abs(e.clientX - S.downX)) { if (S.stage === 'track' && (dy < 0) === (S.focus < 4)) switchRow(); return; }
   const i = pickAt(e.clientX, e.clientY); if (i < 0) return;
   if (i === S.focus) grabFocused(); else { S.focus = i; updateHud(); }
 }
@@ -269,6 +274,8 @@ function updateHud() {
   setText(ui.stage, st === 'track' ? TEXT.stageTrack : st === 'driver' ? TEXT.stageDriver : st === 'vehicle' ? TEXT.stageVehicle : TEXT.stageDone);
   setShow(ui.back, st === 'driver' || st === 'vehicle'); setShow(ui.grab, !!L);
   setShow(ui.hint, !!L);
+  setShow(ui.cup, st === 'track');
+  if (st === 'track') { const other = S.focus < 4 ? 4 : 0; setText(ui.cup, (other ? TEXT.cupDown : TEXT.cupUp) + GLOBES[other].cup); }
   if (!it) { setText(ui.name, ''); setText(ui.detail, ''); setShow(ui.bars, false); return; }
   const d = it.def; setText(ui.name, d.name);
   if (st === 'track') { setText(ui.detail, d.cup); setShow(ui.bars, false); }
@@ -280,8 +287,10 @@ function updateHud() {
 // ---------------- camera fit (computed on resize only) ----------------
 function fit() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  const half = Math.tan(THREE.MathUtils.degToRad(C.fov / 2)) * camera.aspect, d0 = CAM.sp.distanceTo(CAM.sl);
-  S.fitK = Math.max(1, C.minViewWidth / 2 / (half * d0));
+  const half = Math.tan(THREE.MathUtils.degToRad(C.fov / 2)) * camera.aspect, d0 = CAM.r0p.distanceTo(CAM.r0l), dT = CAM.tp.distanceTo(CAM.tl);
+  S.fitK = Math.max(C.minShelfFit, C.shelfViewWidth / 2 / (half * d0)); S.fitT = Math.max(1, C.tableViewWidth / 2 / (half * dT));
+  // view distance and fog grow with the camera's pull-back so nothing is cut off on upright phones
+  const k = Math.max(S.fitK, S.fitT, 1); camera.far = 8 * k; scene.fog.near = 3.2 * k; scene.fog.far = 7.5 * k; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 }
 addEventListener('resize', fit);
@@ -326,9 +335,13 @@ function updateAct(dt) {
   handPivot.updateMatrix();
 }
 
-function updateCamera() {
+function updateCamera(dt) {
+  // the shelf in view follows the focused globe while choosing, then the chosen globe's shelf
+  const gi = S.stage === 'track' ? S.focus : S.picks.globe, target = gi >= 4 ? 1 : 0;
+  S.rowB += (target - S.rowB) * Math.min(1, dt * C.rowSpeed);
+  CAM.sp.lerpVectors(CAM.r0p, CAM.r1p, S.rowB); CAM.sl.lerpVectors(CAM.r0l, CAM.r1l, S.rowB);
   V.p.lerpVectors(CAM.sp, CAM.tp, ease(S.cam)); V.l.lerpVectors(CAM.sl, CAM.tl, ease(S.cam));
-  V.a.subVectors(V.p, V.l).multiplyScalar(S.fitK); V.p.copy(V.l).add(V.a);
+  V.a.subVectors(V.p, V.l).multiplyScalar(S.fitK + (S.fitT - S.fitK) * ease(S.cam)); V.p.copy(V.l).add(V.a);
   if (S.push > 0) { const u = ease(S.push); V.p.lerp(CAM.gp, u); V.l.lerp(CAM.gl, u); }
   camera.position.copy(V.p); camera.lookAt(V.l); camera.updateMatrixWorld();
 }
@@ -363,7 +376,7 @@ function frame(now) {
     const dt = Math.min(raw, C.maxDt) * SPEED;
     S.t += dt;
     if (S.capT > 0) { S.capT -= dt; if (S.capT <= 0) setShow(ui.cap, false); }
-    updateAct(dt); updateCamera(); updateFocus(dt);
+    updateAct(dt); updateCamera(dt); updateFocus(dt);
     renderer.render(scene, camera);
     // auto step-down if frames stay slow (never in tests: tier locked)
     if (!TIER_LOCKED && tier === 'medium') { S.slowFrames = raw * 1000 > C.stepDownMs ? S.slowFrames + 1 : 0; if (S.slowFrames > C.stepDownFrames) { tier = 'low'; renderer.setPixelRatio(1); } }
@@ -377,6 +390,9 @@ renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefau
 renderer.domElement.addEventListener('webglcontextrestored', () => { S.lost = false; S.lastNow = 0; });
 addEventListener('keydown', onKey);
 renderer.domElement.addEventListener('pointerdown', onPointerDown);
+renderer.domElement.addEventListener('pointerup', onPointerUp);
+renderer.domElement.addEventListener('pointercancel', () => { S.down = false; });
+ui.cup.addEventListener('click', () => { unlock(); switchRow(); });
 renderer.domElement.addEventListener('pointermove', onPointerMove);
 ui.back.addEventListener('click', () => { unlock(); goBack(); });
 ui.grab.addEventListener('click', () => { unlock(); grabFocused(); });
@@ -410,7 +426,7 @@ for (const o of [...gltf.scene.children]) if (o.isMesh && o.name.startsWith('han
 freeze(handInner); handPivot.matrixAutoUpdate = false;
 // draw every piece once so the first grab never compiles a shader mid-play
 for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = true; handPivot.visible = true;
-fit(); updateCamera(); renderer.compile(scene, camera); renderer.render(scene, camera);
+fit(); updateCamera(0); renderer.compile(scene, camera); renderer.render(scene, camera);
 for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = false; handPivot.visible = false;
 updateHud(); ui.load.style.display = 'none';
 requestAnimationFrame(frame);
@@ -418,10 +434,10 @@ requestAnimationFrame(frame);
 // small read-only test hooks (listed in README)
 window.__game = {
   get stage() { return S.stage; }, get busy() { return !!act.kind; }, get focus() { return S.focus; }, get picks() { return { ...S.picks }; },
-  get errors() { return errors.slice(); }, get tier() { return tier; },
+  get errors() { return errors.slice(); }, get tier() { return tier; }, get camRow() { return S.rowB; },
   dbg: Q.has('debug') ? { handPivot, setGrip, leftHand, globes, drivers, vehicles, place, camera, scene, renderer } : null,
   info() { const r = renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures, programs: r.programs ? r.programs.length : 0 }; },
   select(i) { if (!act.kind) { S.focus = i; updateHud(); } grabFocused(); }, back: goBack, again,
-  screenOf(kind, i) { const L = kind === 'globe' ? globes : kind === 'driver' ? drivers : vehicles, v = L[i].sphere.center.clone().project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; },
+  screenOf(kind, i) { const L = kind === 'globe' ? globes : kind === 'driver' ? drivers : vehicles, v = L[i].sphere.center.clone().project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, z: v.z }; },
   ready: true,
 };
