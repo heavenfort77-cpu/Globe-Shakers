@@ -34,6 +34,15 @@
   /* picks tray (owner phone screenshot 2026-12-11: the chips sat on the info card and the table globes): a column at the top left */
   #tray { top: max(8px, env(safe-area-inset-top)); bottom: auto; left: max(8px, env(safe-area-inset-left)); transform: none; flex-direction: column; align-items: flex-start; flex-wrap: nowrap; max-width: 40vw; }
   .chip { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* arrows either side of the globe and the globe's details card; --gx (the globe's half width on screen) is set by the game on resize */
+  .arrow { position: fixed; z-index: 3; top: 43%; transform: translateY(-50%); width: 52px; min-width: 52px; height: 52px; min-height: 52px; padding: 0; border-radius: 26px; font-size: 20px; background: #fff3e6; color: #472632; box-shadow: 0 3px 0 #c2b4ca; }
+  /* pressed: keep the centring (the shared button:active nudge alone moved the arrow half its height, so a release missed it) */
+  .arrow:active { transform: translateY(calc(-50% + 2px)); }
+  #prev { left: max(8px, calc(50% - var(--gx, 200px) - 64px)); }
+  #next { left: min(calc(100% - 60px), calc(50% + var(--gx, 200px) + 12px)); }
+  #gcard { position: fixed; z-index: 3; top: 43%; transform: translateY(-50%); left: calc(50% + var(--gx, 200px) + 76px); right: max(10px, env(safe-area-inset-right)); max-width: 280px; background: rgba(40, 22, 14, 0.72); border-radius: 14px; padding: 8px 12px; font-size: 14px; pointer-events: none; }
+  #gcard.top { top: max(8px, env(safe-area-inset-top)); transform: none; left: auto; width: 50vw; max-width: none; }
+  .gr { margin: 4px 0; } .gr span { display: block; font-size: 11px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.06em; } .gr b { font-weight: 700; }
   /* short screens (phone sideways, Claude app sideways about 800 x 305): one slim bottom bar */
   @media (max-height: 500px) {
     #stage, #hint { display: none; }
@@ -42,6 +51,8 @@
     #cup { font-size: 13px; max-width: 22vw; }
     .chip { font-size: 12px; min-height: 44px; }
     #tray { gap: 4px; }
+    #gcard { font-size: 12px; padding: 5px 10px; } .gr { margin: 1px 0; } .gr span { font-size: 10px; }
+    .arrow { width: 44px; min-width: 44px; height: 44px; min-height: 44px; font-size: 17px; }
   }
   /* narrow screens (phone upright): the info card on its own row above the buttons */
   @media (max-width: 560px) {
@@ -60,6 +71,8 @@
 <div id="err" class="card"></div>
 <div id="cap"></div>
 <div id="tray"><button class="chip" id="c0"></button><button class="chip" id="c1"></button><button class="chip" id="c2"></button></div>
+<button id="prev" class="arrow"></button><button id="next" class="arrow"></button>
+<div id="gcard"><div class="gr"><span id="gk0"></span><b id="gv0"></b></div><div class="gr"><span id="gk1"></span><b id="gv1"></b></div><div class="gr"><span id="gk2"></span><b id="gv2"></b></div><div class="gr"><span id="gk3"></span><b id="gv3"></b></div></div>
 <div id="hud">
   <button id="cup"></button>
   <button id="back"></button>

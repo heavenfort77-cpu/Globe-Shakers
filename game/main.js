@@ -19,7 +19,7 @@ addEventListener('unhandledrejection', (e) => { errors.push(String(e.reason)); s
 const $ = (id) => document.getElementById(id);
 const ui = {
   load: $('load'), err: $('err'), cap: $('cap'), stage: $('stage'), name: $('name'), detail: $('detail'), hint: $('hint'),
-  bars: $('bars'), cup: $('cup'), go: $('go'), tray: $('tray'), chips: [$('c0'), $('c1'), $('c2')], b: [$('b0'), $('b1'), $('b2')], bl: [$('bl0'), $('bl1'), $('bl2')], back: $('back'), grab: $('grab'),
+  bars: $('bars'), cup: $('cup'), go: $('go'), tray: $('tray'), chips: [$('c0'), $('c1'), $('c2')], b: [$('b0'), $('b1'), $('b2')], bl: [$('bl0'), $('bl1'), $('bl2')], back: $('back'), grab: $('grab'), prev: $('prev'), next: $('next'), gcard: $('gcard'), gk: [$('gk0'), $('gk1'), $('gk2'), $('gk3')], gv: [$('gv0'), $('gv1'), $('gv2'), $('gv3')],
   done: $('done'), doneMsg: $('doneMsg'), again: $('again'),
 };
 const shown = new Map();
@@ -522,6 +522,11 @@ function updateHud() {
   setShow(ui.back, st === 'driver' || st === 'vehicle' || (st === 'track' && S.cup.length > 0));
   setShow(ui.grab, !!L && (st !== 'track' || picked || !full)); setText(ui.grab, st !== 'track' ? TEXT.grabBtn : picked ? TEXT.putBack : TEXT.pickBtn);
   setShow(ui.go, st === 'track' && full);
+  // arrows while browsing the shelf; the details card for an unpicked globe in the middle
+  setShow(ui.prev, st === 'track' && !full); setShow(ui.next, st === 'track' && !full);
+  const card = st === 'track' && !full && it && !picked; setShow(ui.gcard, !!card);
+  if (card) { const d = it.def, dr = DRIVERS.find((x) => x.id === d.driver), v = dr && VEHICLES.find((x) => x.id === dr.home);
+    setText(ui.gv[0], dr ? dr.name + ' · ' + (v ? v.name : '') : ''); setText(ui.gv[1], d.hazard); setText(ui.gv[2], d.layouts.join(' / ')); setText(ui.gv[3], d.song || TEXT.songToCome); }
   setShow(ui.tray, st === 'track' && S.cup.length > 0);
   for (let k = 0; k < ui.chips.length; k++) { const g = S.slots[k]; setText(ui.chips[k], (k + 1) + ' · ' + (g >= 0 ? GLOBES[g].name : TEXT.emptySlot)); ui.chips[k].disabled = g < 0; }
   setShow(ui.hint, !!L);
@@ -542,6 +547,9 @@ function fit() {
   const halfV = Math.tan(THREE.MathUtils.degToRad(C.fov / 2));
   S.fitK = C.single ? Math.max(C.singleViewW / 2 / (half * d0), C.singleViewH / 2 / (halfV * d0)) : Math.max(C.minShelfFit, C.shelfViewWidth / 2 / (half * d0)); S.fitT = Math.max(1, C.tableViewWidth / 2 / (half * dT));
   // view distance and fog grow with the camera's pull-back so nothing is cut off on upright phones
+  // the focused globe's half width on screen, for the arrows and the details card (CSS --gx); card above the globe when the side is too narrow
+  if (C.single) { const gx = C.globeR / Math.max(C.singleViewW, C.singleViewH * camera.aspect) * innerWidth; document.documentElement.style.setProperty('--gx', gx.toFixed(0) + 'px');
+    ui.gcard.classList.toggle('top', innerWidth / 2 - gx - 86 < 150); }
   const k = Math.max(S.fitK, S.fitT, 1); camera.far = 8 * k; scene.fog.near = 3.2 * k; scene.fog.far = 7.5 * k; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   if (DOF.on) { const v = renderer.getDrawingBufferSize(V.ndc); const w = Math.max(2, Math.floor(v.x * C.dof.scale)), h = Math.max(2, Math.floor(v.y * C.dof.scale)); DOF.rtA.setSize(w, h); DOF.rtB.setSize(w, h); DOF.dirty = true; }
@@ -665,6 +673,9 @@ ui.grab.addEventListener('click', () => { unlock(); grabFocused(); });
 ui.go.addEventListener('click', () => { unlock(); goCup(); });
 ui.chips.forEach((c, k) => c.addEventListener('click', () => { unlock(); if (S.slots[k] >= 0) unpick(S.slots[k]); }));
 ui.go.textContent = TEXT.go;
+ui.prev.textContent = TEXT.prevBtn; ui.next.textContent = TEXT.nextBtn;
+ui.prev.addEventListener('click', () => { unlock(); moveFocus(-1); }); ui.next.addEventListener('click', () => { unlock(); moveFocus(1); });
+[TEXT.cardDriver, TEXT.cardHazard, TEXT.cardTrack, TEXT.cardSong].forEach((t, k) => { ui.gk[k].textContent = t; });
 ui.again.addEventListener('click', () => again());
 
 // ---------------- load, warm up under the card, start ----------------

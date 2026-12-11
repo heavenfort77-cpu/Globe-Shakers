@@ -88,7 +88,8 @@ def house2(x, y, w, d, h, rz, wall='wall_cream'):
     out += [box('timber', 0.014, 0.014, rh * 0.9, cx, cy, h + rh * 0.35, rz), box('snow', 0.018, 0.018, 0.006, cx, cy, h + rh * 1.25, rz)]
     fy = -d / 2 - 0.002
     for lx in (-w * 0.28, w * 0.28):  # two front windows with frames, glowing
-        out += [boxr('timber', 0.019, 0.003, 0.021, x, y, rz, lx, fy, h * 0.3), boxr('glow', 0.014, 0.004, 0.016, x, y, rz, lx, fy - 0.001, h * 0.32)]
+        out += [boxr('timber', 0.019, 0.003, 0.021, x, y, rz, lx, fy, h * 0.3), boxr('glow', 0.014, 0.004, 0.016, x, y, rz, lx, fy - 0.001, h * 0.32),
+                boxr('timber', 0.0016, 0.005, 0.016, x, y, rz, lx, fy - 0.0015, h * 0.32), boxr('timber', 0.014, 0.005, 0.0016, x, y, rz, lx, fy - 0.0015, h * 0.32 + 0.0072)]  # window cross
     out += [boxr('door', 0.016, 0.004, h * 0.48, x, y, rz, 0, fy, 0)]
     wx, wy = rot2(x, y, rz, 0, fy - 0.004)
     out += [('pine_dark', f'revolve({P([(0.005, -0.002), (0.008, -0.002), (0.008, 0.002), (0.005, 0.002)])}, segs=8) | rot(90,0,{rz:.1f}) | move({wx:.4f},{wy:.4f},{floor_z(x, y) + h * 0.33:.4f})'),
@@ -144,9 +145,49 @@ def drift(x, y, s): return [ball('snow', 0.02 * s, x, y, -0.012 * s, 0.45, 8)]
 G['village'] = (xmas_tree(0.0, 0.07)
     + house2(-0.105, 0.05, 0.07, 0.055, 0.055, 18) + house2(0.105, 0.06, 0.065, 0.05, 0.06, -18) + house2(-0.03, 0.155, 0.055, 0.045, 0.045, 0) + house2(0.06, 0.15, 0.05, 0.04, 0.042, -8, 'wall_cream')
     + stall(-0.095, -0.065, 12) + snowman(0.085, -0.075) + lamp(-0.04, -0.01) + lamp(0.045, 0.005)
-    + train(0.0, -0.15, 0)
+    + train(0.045, -0.15, 0)
     + pine2(-0.17, -0.06, 0.85) + pine2(-0.175, 0.05, 1.0) + pine2(0.175, -0.04, 0.9) + pine2(0.17, 0.07, 0.85)
     )  # snow drifts are soft particles in the game now (owner 2026-12-11: the ball drifts looked like grey rocks): config.js GLOBES[0].drifts
+# ---- batch 17: village detail sample (owner 2026-12-11: "details of globe", more model detail now the globe is alone and big) ----
+PAL.update({'reindeer': '#8A5A3C', 'antler': '#E8D2B0', 'sack': '#8E3B2E', 'sled_red': '#C8303A', 'bench': '#6B4A35', 'wire': '#2E3A2E'})
+def light_string(p0, p1, sag, n, cols=('glow_red', 'glow_gold', 'glow_green', 'glow_blue')):  # a drooping wire with coloured bulbs
+    pts = [(p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, p0[2] + (p1[2] - p0[2]) * t - sag * 4 * t * (1 - t)) for t in [k / 12 for k in range(13)]]
+    out = [('wire', f'tube({P(pts)}, r=0.0011)')]
+    for k in range(n):
+        t = (k + 0.5) / n; x, y, z = (p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, p0[2] + (p1[2] - p0[2]) * t - sag * 4 * t * (1 - t))
+        out.append((cols[k % len(cols)], f'sphere(0.0034, segs=6) | scale(1,1,1.3) | move({x:.4f},{y:.4f},{z - 0.003:.4f})'))
+    return out
+def sled(x, y):  # facing -x: red body, gold curled runners, a gift sack
+    fz = floor_z(x, y); out = [('sled_red', f'box(0.044,0.024,0.012) | bevel(all, 0.002) | move({x:.4f},{y:.4f},{fz + 0.012:.4f})'),
+                               ('sled_red', f'box(0.006,0.024,0.016) | bevel(all, 0.002) | move({x + 0.02:.4f},{y:.4f},{fz + 0.022:.4f})')]
+    for sy in (-1, 1):
+        run = [(x + 0.024, y + sy * 0.011, fz + 0.004), (x - 0.02, y + sy * 0.011, fz + 0.002), (x - 0.03, y + sy * 0.011, fz + 0.01), (x - 0.026, y + sy * 0.011, fz + 0.018)]
+        out += [('gold', f'tube({P(run)}, r=0.0018)')] + [('gold', f'cyl(0.0012, 0.006, segs=4) | move({x + dx:.4f},{y + sy * 0.011:.4f},{fz + 0.003:.4f})') for dx in (-0.012, 0.012)]
+    out += [('sack', f'sphere(0.014, segs=10) | scale(1,0.9,1.1) | move({x + 0.004:.4f},{y:.4f},{fz + 0.031:.4f})'), ('gold', f'cyl(0.004, 0.003, segs=8) | move({x + 0.004:.4f},{y:.4f},{fz + 0.045:.4f})'),
+            ('gift_blue', f'box(0.01,0.01,0.01) | rot(0,0,20) | move({x - 0.011:.4f},{y + 0.004:.4f},{fz + 0.023:.4f})'), ('gift_green', f'box(0.008,0.008,0.008) | rot(0,0,-15) | move({x + 0.016:.4f},{y - 0.006:.4f},{fz + 0.022:.4f})')]
+    return out
+def reindeer(x, y):  # felt reindeer facing -x, harnessed to the sled behind it (an original design: dark nose)
+    fz = floor_z(x, y); out = [('reindeer', f'sphere(0.012, segs=10) | scale(1.5,0.9,0.9) | move({x:.4f},{y:.4f},{fz + 0.031:.4f})')]
+    out += [('reindeer', f'cyl(0.0023, 0.024, segs=6) | move({x + sx * 0.011:.4f},{y + sy * 0.005:.4f},{fz:.4f})') for sx in (-1, 1) for sy in (-1, 1)]
+    out += [('reindeer', f'cyl(0.0045, 0.016, segs=6) | rot(0,-35,0) | move({x - 0.014:.4f},{y:.4f},{fz + 0.034:.4f})'),
+            ('reindeer', f'sphere(0.0075, segs=8) | scale(1.2,0.9,0.95) | move({x - 0.022:.4f},{y:.4f},{fz + 0.049:.4f})'),
+            ('antler', f'sphere(0.0045, segs=8) | move({x - 0.03:.4f},{y:.4f},{fz + 0.046:.4f})'), ('coal', f'sphere(0.0022, segs=6) | move({x - 0.034:.4f},{y:.4f},{fz + 0.047:.4f})'),
+            ('snow', f'sphere(0.0035, segs=6) | move({x + 0.018:.4f},{y:.4f},{fz + 0.036:.4f})'), ('sled_red', f'box(0.004,0.02,0.006) | move({x - 0.01:.4f},{y:.4f},{fz + 0.031:.4f})')]
+    for sy in (-1, 1):  # antlers: a stem and two tines each side
+        b0 = (x - 0.02, y + sy * 0.004, fz + 0.055)
+        out += [('antler', f'tube({P([b0, (b0[0] + 0.002, b0[1] + sy * 0.006, b0[2] + 0.01), (b0[0] - 0.002, b0[1] + sy * 0.01, b0[2] + 0.02)])}, r=0.0012)'),
+                ('antler', f'tube({P([(b0[0] + 0.0015, b0[1] + sy * 0.005, b0[2] + 0.008), (b0[0] - 0.006, b0[1] + sy * 0.006, b0[2] + 0.014)])}, r=0.001)')]
+    out.append(('wire', f'tube({P([(x + 0.012, y, fz + 0.03), (x + 0.03, y, fz + 0.022)])}, r=0.0008)'))  # reins to the sled
+    return out
+def bench(x, y, rz):
+    out = [boxr('bench', 0.034, 0.011, 0.0025, x, y, rz, 0, 0, 0.013), boxr('bench', 0.034, 0.0025, 0.011, x, y, rz, 0, 0.006, 0.017), boxr('snow', 0.034, 0.011, 0.002, x, y, rz, 0, 0, 0.0155)]
+    out += [boxr('lamp', 0.0025, 0.009, 0.013, x, y, rz, sx * 0.014, 0, 0) for sx in (-1, 1)]
+    return out
+VILLAGE_DETAIL = (light_string((-0.072, 0.026, BASE_H + 0.016 + 0.052), (0.078, 0.034, BASE_H + 0.016 + 0.058), 0.018, 14)
+                  + light_string((-0.006, 0.134, BASE_H + 0.016 + 0.043), (0.038, 0.131, BASE_H + 0.016 + 0.04), 0.008, 5)
+                  + sled(-0.075, -0.12) + reindeer(-0.125, -0.12) + bench(-0.045, -0.035, 0))  # sled and reindeer at front left so the train does not hide them
+G['village'] = G['village'] + VILLAGE_DETAIL
+
 # heart shape (used by the Valentine's globe)
 def heart(m, s, x, y, lift=0.0): return [ball(m, 0.016 * s, x - 0.011 * s, y, lift + 0.012 * s), ball(m, 0.016 * s, x + 0.011 * s, y, lift + 0.012 * s), (m, f'revolve({P([(0, 0), (0.024 * s, 0.03 * s), (0, 0.03 * s)])}, segs=4) | move({x:.4f},{y:.4f},{floor_z(x, y) + lift:.4f})')]
 
