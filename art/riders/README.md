@@ -32,3 +32,12 @@ Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **s
 - Skinned meshes change shape between clips: in the game enlarge their bounding spheres (never turn culling off).
 - Draw calls per rider: 10 on phones, 26 on desktop (2 fuzz shells on felt, wool and yarn).
 - Play size: desktop race camera about 146 px wide; phone 62 px; rivals 49 and 21 px (camera distances are guesses until the race camera exists).
+
+## Elf (batch 28, 2026-12-12, sample, waiting for the owner)
+- Reference: owner's pick, needle-felted elf girl in a green dress (etsy, licence not stated) plus red curly-toe felt shoes (his pick from the slipper photos). Colours and features only.
+- Build: `python3 -I build_elf.py` -> `out/elf.glb`, `out/elf_info.json`. Uses `rider_kit.py` (shared helpers, `Poser`, `finish`); Santa keeps his own script so his approved model never changes.
+- Measured (384 x 600 crop): hat and jacket burgundy #C87160 / #953C36 / #6A201F / #471411; dress sage #8E8B78 / #5E5F4F / #464739; skin #F3E5DC / #EBD1C0; hair ginger #E3BEA4 / #B79478 / #A46532 / #7E5130; head and hat 0.45 of seated height.
+- Features: tall burgundy cone hat flopping to her left with 6 sage dots and a rolled brim; pointed ears; ginger hair shell, two braids down the back with sage ties, side curls; bead eyes, cheeks, tiny nose bump, no mouth (as the reference); burgundy jacket open over a pleated sage bodice and flared skirt; pale felt hands with thumbs; brown stockings; red curly-toe shoes.
+- Posture "cheeky": weight on her left leg (body roll 4 deg, centre of mass 60% toward that foot), right knee loose and forward with toes out, head tilted 8 deg, left hand on hip, right thumb up (forearm level so the thumb stands up).
+- Checks: 7,720 triangles; 46 parts closed; 8 meshes; 14 bones; stand pass (balanced, soles on floor, knees ahead, hand on hip 1 mm gap, thumb up 0.90, right arm clear of body).
+- Baked shade (kit): body and head ignore arms and legs, which move between poses (seated thigh shadows showed on the standing skirt).

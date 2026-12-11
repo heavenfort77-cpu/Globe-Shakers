@@ -1,0 +1,55 @@
+{
+ "stand": {
+  "com": [
+   0.0033,
+   -0.0068,
+   0.5719
+  ],
+  "support_x": [
+   -0.225,
+   0.0858
+  ],
+  "support_y": [
+   -0.1451,
+   0.0512
+  ],
+  "balanced": true,
+  "soles_on_floor": {
+   "l": 0.0,
+   "r": 0.0022
+  },
+  "knee_ahead_of_ankle": {
+   "l": 0.006,
+   "r": 0.0076
+  },
+  "hip_hand_sink": 0.0,
+  "hip_hand_gap": 0.0012,
+  "thumb_up_z": 0.895,
+  "right_arm_into_body": 0.0,
+  "hand_short_of_target": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "pass": true
+ },
+ "meshes": 8,
+ "triangles": 7720,
+ "budget": 8000,
+ "parts": 46,
+ "bones": 14,
+ "materials": {
+  "felt_elf_sage": 1112,
+  "felt_elf_burgundy": 2708,
+  "felt_elf_skin": 1164,
+  "yarn_elf_hair": 1160,
+  "bead": 200,
+  "felt_elf_cheek": 160,
+  "felt_elf_leg": 448,
+  "felt_elf_shoe": 768
+ },
+ "not_closed": [],
+ "bbox_z": [
+  -0.19825084507465363,
+  1.1065593957901
+ ]
+}
