@@ -1,0 +1,54 @@
+{
+ "stand": {
+  "com": [
+   -0.0,
+   -0.023,
+   0.3896
+  ],
+  "support_x": [
+   -0.1127,
+   0.1127
+  ],
+  "support_y": [
+   -0.077,
+   0.0218
+  ],
+  "balanced": true,
+  "soles_on_floor": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "knee_ahead_of_ankle": {
+   "l": 0.0089,
+   "r": 0.0089
+  },
+  "hem_above_floor": 0.0343,
+  "hands_height": [
+   0.714,
+   0.714
+  ],
+  "shoulder_height": 0.602,
+  "arms_into_body": 0.0,
+  "hand_short_of_target": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "pass": true
+ },
+ "meshes": 4,
+ "triangles": 6834,
+ "budget": 8000,
+ "parts": 38,
+ "bones": 14,
+ "materials": {
+  "felt_frost_blue": 2532,
+  "felt_frost_skin": 544,
+  "yarn_frost_white": 3558,
+  "felt_frost_boot": 200
+ },
+ "not_closed": [],
+ "bbox_z": [
+  -0.21589559316635132,
+  0.9599999785423279
+ ]
+}

@@ -41,3 +41,14 @@ Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **s
 - Posture "cheeky": weight on her left leg (body roll 4 deg, centre of mass 60% toward that foot), right knee loose and forward with toes out, head tilted 8 deg, left hand on hip, right thumb up (forearm level so the thumb stands up).
 - Checks: 7,720 triangles; 46 parts closed; 8 meshes; 14 bones; stand pass (balanced, soles on floor, knees ahead, hand on hip 1 mm gap, thumb up 0.90, right arm clear of body).
 - Baked shade (kit): body and head ignore arms and legs, which move between poses (seated thigh shadows showed on the standing skirt).
+
+## Elf: APPROVED by the owner 2026-12-12 ("approve").
+
+## Jack Frost (batch 29, 2026-12-12, sample, waiting for the owner)
+- Reference: owner's pick, "King Winter" Waldorf-inspired needle-felted doll (pinterest, licence not stated). Colours and features only.
+- Owner's choices 2026-12-12: faceless like the doll (the one rider without bead eyes, by his choice); floor-length robe whose front moves with the legs; no staff; posture "hands raised casting frost".
+- Colours: the photo is dim and warm (raw beard #C5B6A4), so they are white-balanced on the white wool beard: robe #A3C8E9 / #7EA2C3 / #6E8FAB / #53718D, face #DAAE87.
+- Features: tall rounded sky-blue cap with a white scalloped lace band; one white forelock curl at the cap edge; faceless tan face strip; long drooping white moustache; grooved white beard mass with 9 wavy strands splitting off below; white hair band under the cap at the back; bell sleeves; felt ball hands; floor-length robe: upper robe on the body plus one panel per leg (thigh and shin, flat on the inside so standing they meet as one robe with a front seam); white scalloped lace hem; pale felt boot tips peeking out.
+- Posture: lean in 4 deg, head nod 6, legs straight and close inside the robe, both hands raised forward and apart at chest height, elbows down and out.
+- Checks: 6,834 triangles; parts closed; 4 meshes; 14 bones; stand pass (balanced, soles on floor, hem 3.4 cm above the floor, hands above shoulder height minus 12 cm, arms clear of the body).
+- Rounds in the batch: two leg cones read as trousers -> flat inner sides; strand-only beard read as tentacles -> beard mass with strands below; two side curls read as eyebrows -> one forelock; arms straight forward read as zombie arms, then forearms upright read as "hands up" -> hands forward, wide, chest height.
