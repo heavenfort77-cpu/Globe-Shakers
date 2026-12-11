@@ -121,12 +121,12 @@ with sync_playwright() as p:
     page.mouse.move(640, 420); page.mouse.down(); page.mouse.move(640, 300, steps=4); page.mouse.up()
     page.wait_for_function('window.__game.camRow > 0.99')
     check('swipe down shows the top shelf, swipe up the bottom one', page.evaluate('window.__game.focus') == 4)
-    pos = page.evaluate("window.__game.screenOf('globe', 5)")
-    page.mouse.click(pos['x'], pos['y']); settle(page, 5)
-    pos = page.evaluate("window.__game.screenOf('globe', 5)")
+    # globe alone (owner 2026-12-11): once the slide ends only the focused globe shows; tapping it picks it
+    page.wait_for_function('JSON.stringify(window.__game.shownGlobes()) === "[4]"', timeout=30000)
+    pos = page.evaluate("window.__game.screenOf('globe', 4)")
     page.mouse.click(pos['x'], pos['y'])
     page.wait_for_function('window.__game.picks.cup.length === 1 && !window.__game.busy')
-    check('tap the next globe: it slides to the middle; tap again picks it', page.evaluate('window.__game.picks.cup') == [5])
+    check('globe alone: only the focused globe shows; tapping it picks it', page.evaluate('window.__game.picks.cup') == [4])
     page.evaluate('window.__game.back()'); wait_idle(page, 'track')
 
     # 5 memory flat over 10 full runs in the same page
