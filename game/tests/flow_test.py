@@ -31,8 +31,16 @@ def full_run(page, g, shots=None):
     wait_idle(page, 'done')
     if shots is not None: shots.append(page.screenshot())
 
+# the artifact viewer's rules that bit on 2026-12-11: no fetch of data: URIs; own files and blob: allowed
+CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; connect-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'"
+def with_csp(route):
+    r = route.fetch(); h = dict(r.headers); h['content-security-policy'] = CSP; route.fulfill(response=r, headers=h)
+
 with sync_playwright() as p:
     b = p.chromium.launch(args=ARGS)
+    b.new_context = (lambda orig: (lambda **kw: (lambda c: (c.route('**/index.html*', with_csp), c)[1])(orig(**kw))))(b.new_context)
+    _np = b.new_page
+    b.new_page = lambda **kw: b.new_context(**kw).new_page()
     # desktop master, fastest game speed, tier locked
     page = b.new_page(viewport={'width': 1280, 'height': 720})
     logs = []
@@ -101,6 +109,13 @@ with sync_playwright() as p:
         check(f'{nm}: all globes on screen, tap grabs, no errors', inside and not errs, '; '.join(errs)[:200])
         shots.append(pg.screenshot())
         pg.close()
+    # 7 the mitten file blocked: retry, then the plain stand-in; the game still plays, no error card
+    pg = b.new_page(viewport={'width': 1280, 'height': 720})
+    pg.context.route('**/assets/mittens.json', lambda r: r.abort())
+    pg.goto(URL + '?speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
+    pg.evaluate('window.__game.select(0)'); pg.wait_for_function("window.__game.stage === 'driver' && !window.__game.busy", timeout=60000)
+    check('mitten file blocked: stand-in used, game plays', not pg.evaluate('window.__game.errors') and pg.evaluate("getComputedStyle(document.getElementById('err')).display") == 'none')
+    pg.close()
     b.close()
 
 # strip of key beats (look once)
