@@ -100,7 +100,7 @@ s.add(g.scene);st.scene.visible=POSE=='seat';st.scene.traverse(o=>{if(o.isMesh)o
 r.render(s,cam);
 const box=new T.Box3().setFromObject(g.scene,true),pts=[];for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z])pts.push(new T.Vector3(x,y,z).project(cam));
 const px=a=>Math.round((Math.max(...a)-Math.min(...a))/2*(a===X?innerWidth:innerHeight)),X=pts.map(p=>p.x),Y=pts.map(p=>p.y);
-window.__info={view:VIEW,calls:r.info.render.calls,triangles:r.info.render.triangles,riderW:px(X),riderH:px(Y),size:box.getSize(new T.Vector3()).toArray().map(v=>+v.toFixed(3))};
+window.__info={view:VIEW,calls:r.info.render.calls,triangles:r.info.render.triangles,riderW:px(X),riderH:px(Y),size:box.getSize(new T.Vector3()).toArray().map(v=>+v.toFixed(3)),min:box.min.toArray().map(v=>+v.toFixed(3)),max:box.max.toArray().map(v=>+v.toFixed(3))};
 if(COM){const info=await (await fetch(`out/${RIDER}_info.json`)).json(),[cx,cy,cz]=info.stand.com,P=new T.Vector3(cx,cz,-cy);
  const ln=new T.Mesh(new T.CylinderGeometry(.004,.004,P.y+.19,6),new T.MeshBasicMaterial({color:'#ff2020',depthTest:false}));ln.position.set(P.x,(P.y-.19)/2,P.z);ln.renderOrder=9;s.add(ln);
  const dot=new T.Mesh(new T.SphereGeometry(.02,12,8),new T.MeshBasicMaterial({color:'#ff2020',depthTest:false}));dot.position.copy(P);dot.renderOrder=9;s.add(dot);r.render(s,cam)}

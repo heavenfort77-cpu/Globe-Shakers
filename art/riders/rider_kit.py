@@ -5,6 +5,8 @@ from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 # round parts: segments around, rings top to bottom (defaults)
 SEG, RING = 18, 10
+# common standing floor (z, m): mean sole height of the four approved riders (Santa -0.189, Elf -0.198, Frost -0.192, Time -0.203); riders after b37 stand on it
+STAND_FLOOR = -0.1955
 def reset_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True); MATS.clear(); PARTS.clear()
 MATS, PARTS = {}, {}
@@ -190,7 +192,7 @@ class Poser:
 def finish(rider, bones, stand, budget, out_dir, ao=(20, 0.22, 0.95), hide=None, scale=1.0):
     """hide = {clip: [bone, ...]}: those bones scale to 0.001 in that clip (props shown in one pose only)"""
     hide = hide or {}
-    # scale = uniform size of the whole rider about the root bone's head (the floor), keyed in both clips
+    # scale = uniform size of the whole rider about the root bone's head (put it on STAND_FLOOR), stand clip only: the seated pose stays fitted to the kart
     tris, per_mat, bad = 0, {}, []
     for n, (o, b) in PARTS.items():
         bm = bmesh.new(); bm.from_mesh(o.data)
@@ -243,7 +245,7 @@ def finish(rider, bones, stand, budget, out_dir, ao=(20, 0.22, 0.95), hide=None,
         act = bpy.data.actions.new(clip); rig.animation_data.action = act
         for pb in rig.pose.bones:
             pb.location, pb.rotation_quaternion = POSE[pb.name] if clip == 'stand' else ((0, 0, 0), (1, 0, 0, 0))
-            pb.scale = (0.001,) * 3 if pb.name in hide.get(clip, []) else ((scale,) * 3 if pb.name == 'root' else (1, 1, 1))
+            pb.scale = (0.001,) * 3 if pb.name in hide.get(clip, []) else ((scale,) * 3 if pb.name == 'root' and clip == 'stand' else (1, 1, 1))
             for f in (0, 1):
                 pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
                 if hide or scale != 1.0: pb.keyframe_insert('scale', frame=f)

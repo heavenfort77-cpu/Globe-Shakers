@@ -148,6 +148,7 @@ for k, A, L in (('l', ARM, LEG), ('r', mirror_x(ARM), mirror_x(LEG))):
 # ---- standing posture: horse stance, fists chambered at the hips ----
 def stand(rig):
     P = Poser(rig, ['shoe_l', 'shoe_r'])
+    P.FLOOR = STAND_FLOOR
     P.setq('body', Quaternion())
     P.setq('head', Quaternion((1, 0, 0), math.radians(STAND_NOD))); P.setq('hat', P.DQ['head'])
     a, b = math.radians(HORSE_THIGH), math.radians(HORSE_TURN)

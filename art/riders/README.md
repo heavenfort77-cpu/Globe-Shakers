@@ -116,3 +116,10 @@ Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **s
   - Posture "boo" (team proposal, stated to the owner): knees bent 22 deg, both hands up beside the head, lean 7, head tilt 8.
   - Checks: PASS 4,754 of 8,000 tris, 0 open parts, STAND pass (balanced, soles 0, knees ahead 5.2 cm, hands 0.23 m above shoulders, no sink, IK 0), FACE_CLEAR both eyes, GLB re-import 6 skinned meshes, 0 unweighted, max 1 influence.
 - Lineup of all 8, front and back, same camera: sent to the owner (out of repo).
+
+## Batch 38 (2026-12-12): owner "cupid and Easter still off and neck too long for Easter"
+- Cause (measured, st_front Box3 min y): standing soles differed per rider because each Poser floor was the rider's own seated foot: approved -0.189 to -0.203; Lion -0.183, Cupid -0.151, Bunny -0.159, Jack -0.173 (Cupid and Bunny stood 4 cm above the row).
+- Removed by: `STAND_FLOOR = -0.1955` in the kit (mean of the four approved riders); Lion, Cupid, Bunny and Jack set `P.FLOOR = STAND_FLOOR`; Cupid's root head on it. Approved riders unchanged.
+- b37 regression found: the 1.2 scale was keyed in both clips, so seated Cupid was enlarged in the kart (unchecked). `finish(scale=)` now keys it in the stand clip only; the seat clip is back to the fitted b35 pose.
+- Bunny NECK 0.05 -> 0.025.
+- Proof: all four PASS (STAND, FACE_CLEAR, budget); soles min y -0.195 for Lion, Cupid, Bunny, Jack. Heights: Cupid 1.292, Bunny 1.188, Lion 1.23, Jack 1.213.

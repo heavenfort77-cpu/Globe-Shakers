@@ -96,6 +96,7 @@ for s_ in (1, -1):
 # ---- standing posture: "boo", knees bent, both arms up beside the head, leaning in ----
 def stand(rig):
     P = Poser(rig, ['boot_l', 'boot_r'])
+    P.FLOOR = STAND_FLOOR
     P.setq('body', Quaternion((1, 0, 0), math.radians(STAND_LEAN)))
     P.setq('head', Quaternion((0, 1, 0), math.radians(STAND_TILT)) @ Quaternion((1, 0, 0), math.radians(STAND_LEAN * 0.3))); P.setq('hat', P.DQ['head'])
     kb, sp = math.radians(STAND_KNEE), math.radians(STAND_SPLAY)

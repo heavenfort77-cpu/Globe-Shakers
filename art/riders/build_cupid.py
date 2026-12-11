@@ -98,9 +98,8 @@ for s in (1, -1):
     ellipsoid('foot_' + k, (s * FOOT_C[0], FOOT_C[1], FOOT_C[2]), FOOT_R, 'felt_cupid_skin', 'foot_' + k, 12, 7,
               fn=lambda p: Vector((p.x, p.y, p.z * (0.75 if p.z < 0 else 1.0))))
 # ---- bones (same 14 as every rider) ----
-FLOOR_Z = FOOT_C[2] - FOOT_R[2] * 0.75
-# root sits on his own floor so the whole-rider scale keeps his toe on the ground
-BONES = [('root', (0, 0, FLOOR_Z), (0, 0, FLOOR_Z + 0.1), None), ('body', (0, 0, 0.05), (0, 0, 0.42), 'root'),
+# root head on the common standing floor so the stand-only scale keeps his toe on it
+BONES = [('root', (0, 0, STAND_FLOOR), (0, 0, STAND_FLOOR + 0.1), None), ('body', (0, 0, 0.05), (0, 0, 0.42), 'root'),
          ('head', (0, -0.01, 0.42), (0, -0.01, 0.68), 'body'), ('hat', (0, 0, 0.62), (0, 0, 0.72), 'head')]
 for k, A, L in (('l', ARM, LEG), ('r', mirror_x(ARM), mirror_x(LEG))):
     BONES += [('upper_' + k, A[0], A[1], 'body'), ('fore_' + k, A[1], A[2], 'upper_' + k),
@@ -117,6 +116,7 @@ for s_ in (1, -1):
 # ---- standing posture: on tiptoe on his left foot, right heel kicked up behind, hands clasped at the chest ----
 def stand(rig):
     P = Poser(rig, ['foot_l'])
+    P.FLOOR = STAND_FLOOR
     P.setq('body', Quaternion((1, 0, 0), math.radians(STAND_LEAN)))
     P.setq('head', Quaternion((0, 1, 0), math.radians(-STAND_TILT)) @ Quaternion((1, 0, 0), math.radians(STAND_LEAN + STAND_NOD))); P.setq('hat', P.DQ['head'])
     Ll, Lr = [Vector(p) for p in LEG], [Vector(p) for p in mirror_x(LEG)]

@@ -18,7 +18,7 @@ COAT = [(0.07, 0.235), (0.14, 0.215), (0.22, 0.195), (0.30, 0.175), (0.36, 0.15)
 COLLAR_Z, BUTTONS = 0.395, (0.33, 0.26, 0.19)
 # round white head; wide-set bead eyes, pink nose; long ears with pink insides
 # neck between the collar and the head (owner 2026-12-12: "neck to head"), raises the head and ears
-NECK = 0.05
+NECK = 0.025
 HEAD_C, HEAD_R = (0.0, -0.02, 0.55 + NECK), (0.14, 0.135, 0.135)
 EYE_R, EYE_X, EYE_Z = 0.017, 0.062, 0.565 + NECK
 NOSE_Z = 0.528 + NECK
@@ -104,6 +104,7 @@ for s_ in (1, -1):
 # ---- standing posture: basket on the left forearm, right paw waving, head tilted to the wave ----
 def stand(rig):
     P = Poser(rig, ['foot_l', 'foot_r'])
+    P.FLOOR = STAND_FLOOR
     P.setq('body', Quaternion())
     P.setq('head', Quaternion((0, 1, 0), math.radians(STAND_TILT))); P.setq('hat', P.DQ['head'])
     sp = math.radians(STAND_SPLAY)
