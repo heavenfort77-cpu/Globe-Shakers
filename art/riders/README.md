@@ -75,3 +75,8 @@ Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **s
 - Posture: horse stance (thighs 52 deg out and down, turned 30 deg forward, shins nearly upright, toes out 28), fists chambered at the hips, chin up 3.
 - Checks: 7,854 triangles; parts closed; 10 meshes; 14 bones; stand pass (balanced, soles on floor, knees ahead, stance 3.1x hip width, knee bend 56 deg, fists on the hips with 0 sink).
 - Rounds: fists sank 3.2 cm into the hips (now placed on the suit's side surface); yellow cape vanished on the yellow suit and the hood read as a red ball from behind (cape now red with white fur, mane line added).
+
+### Lion Dancer batch 32 (owner: "compare to the rest. it is bad")
+- Causes found by putting all five side by side: (1) yellow and red near full saturation (0.97) against felt colours up to about 0.65 on the others: plastic look; (2) thin tan forearms read as dowels; (3) a bald, blank face; (4) a plain red ball hood with its teeth hidden; (5) the stance at 3.1x hip width read as squatting; (6) from behind a plain red ball against shaped backs on the others.
+- Fixes: yellow #D99A45 and red #B83A36 ramps (felt saturation); long chunky yellow sleeves with red cuffs at the wrist; rosy cheeks, black fringe, smaller eyes; bigger hood, white fur cheeks, teeth row in front of the jaw; stance 2.7x hip width, knee bend 42 (its checks changed on purpose: width at least 1.8x, bend at least 30 deg); two gold scale bands round the hood, longer red cape with a fuller white fur hem.
+- Checks: 7,910 triangles; stand pass. New sheet `riders_lineup.png`: all five standing, front and back, same camera.
