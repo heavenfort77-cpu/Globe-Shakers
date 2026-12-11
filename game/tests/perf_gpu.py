@@ -1,0 +1,72 @@
+# Real-GPU frame-rate gate (owner rules 24-25): run on a GitHub macOS runner, never trusted on a software GPU.
+# Measures, at 1920x1080, tier medium locked, real speed:
+#   ref   : a blank three.js page (the runner's ceiling, same run)
+#   shelf : the select scene idle on the shelf (bob, flakes), 6 s settle, 20 s timed
+#   play  : a bot playing the select flow over and over (grabs, hops, camera moves), 6 s settle, 20 s timed
+# Usage: python3 -I tests/perf_gpu.py <base url> <out.json> [--allow-software]
+# Exit 1 on any FAIL line. Gates (owner): renderer is a real GPU; play and shelf mean fps >= 55 and >= 0.9 x ref;
+# p95 frame <= 20 ms; worst frame <= 100 ms; draw calls < 500; triangles < 0.5M; memory counts flat.
+import json, sys
+from playwright.sync_api import sync_playwright
+
+BASE, OUT = sys.argv[1].rstrip('/'), sys.argv[2]
+ALLOW_SOFT = '--allow-software' in sys.argv
+ARGS = ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--disable-gpu-vsync', '--disable-frame-rate-limit'] if not ALLOW_SOFT else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+SETTLE, TIMED = 6000, 20000
+
+RECORDER = """() => { const d = new Float64Array(20000); let n = 0, last = 0, on = false; window.__rec = { start() { n = 0; last = 0; on = true; },
+  stop() { on = false; const a = Array.from(d.subarray(0, n)).sort((x, y) => x - y); const sum = a.reduce((s, v) => s + v, 0);
+    return { frames: n, fps: n / (sum / 1000), p95: a[Math.floor(n * 0.95)] || 0, worst: a[n - 1] || 0, over100: a.filter(v => v > 100).length }; } };
+  const f = (t) => { if (on && last) { if (n < d.length) d[n++] = t - last; } last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
+GPU = """() => { const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl'); if (!gl) return 'no webgl';
+  const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); }"""
+BOT = """() => { const g = window.__game; window.__botOn = true; const step = () => { if (!window.__botOn) return;
+  if (!g.busy) { if (g.stage === 'done') g.again(); else if (g.stage === 'track') g.select((g.focus + 3) % 8); else if (g.stage === 'driver' || g.stage === 'vehicle') g.select(g.focus); }
+  setTimeout(step, 120); }; step(); }"""
+
+res, fails = {}, []
+def gate(name, ok, detail):
+    res.setdefault('gates', []).append({'gate': name, 'pass': bool(ok), 'detail': detail})
+    if not ok: fails.append(f'FAIL {name}: {detail}')
+
+with sync_playwright() as p:
+    # headed on the Mac runner so Chromium draws on the real GPU; software runs stay headless
+    b = p.chromium.launch(args=ARGS, headless=ALLOW_SOFT)
+    pg = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1)
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    res['gpu'] = pg.evaluate(GPU) if pg.goto(BASE + '/tests/ref.html') else ''
+    soft = any(k in res['gpu'] for k in ('SwiftShader', 'llvmpipe', 'Software'))
+    gate('real GPU', ALLOW_SOFT or not soft, res['gpu'])
+
+    # reference scene: the runner's ceiling in this same run
+    pg.wait_for_function('window.__ready', timeout=60000); pg.evaluate(RECORDER); pg.wait_for_timeout(SETTLE)
+    pg.evaluate('window.__rec.start()'); pg.wait_for_timeout(TIMED); res['ref'] = pg.evaluate('window.__rec.stop()')
+
+    pg.goto(BASE + '/index.html?tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=120000)
+    pg.evaluate(RECORDER)
+    for scene in ('shelf', 'play'):
+        m0 = pg.evaluate('window.__game.info()')
+        if scene == 'play': pg.evaluate(BOT)
+        pg.wait_for_timeout(SETTLE); pg.evaluate('window.__rec.start()')
+        peak = pg.evaluate("""(ms) => new Promise(r => { const pk = {calls: 0, tris: 0}, end = performance.now() + ms;
+          const f = () => { const i = window.__game.info(); pk.calls = Math.max(pk.calls, i.calls); pk.tris = Math.max(pk.tris, i.tris);
+          if (performance.now() < end) requestAnimationFrame(f); else r(pk); }; f(); })""", TIMED)
+        r = pg.evaluate('window.__rec.stop()'); r.update(peak); m1 = pg.evaluate('window.__game.info()')
+        r['memory'] = [m0['geometries'], m1['geometries'], m0['textures'], m1['textures'], m0['programs'], m1['programs']]
+        res[scene] = r
+        ref = res['ref']['fps']
+        gate(f'{scene} fps >= 55 and >= 0.9 x ref', r['fps'] >= 55 and r['fps'] >= 0.9 * ref, f"{r['fps']:.1f} fps (ref {ref:.1f})")
+        gate(f'{scene} p95 <= 20 ms', r['p95'] <= 20, f"{r['p95']:.1f} ms")
+        gate(f'{scene} worst <= 100 ms', r['worst'] <= 100, f"{r['worst']:.1f} ms, {r['over100']} frames over 100 ms")
+        gate(f'{scene} calls < 500, tris < 0.5M', r['calls'] < 500 and r['tris'] < 500000, f"{r['calls']} calls, {r['tris']} tris")
+        if scene == 'play': gate('memory flat over play', m0['geometries'] == m1['geometries'] and m0['textures'] == m1['textures'], str(r['memory']))
+    pg.evaluate('window.__botOn = false')
+    res['tier'] = pg.evaluate('window.__game.tier'); res['errors'] = errs + pg.evaluate('window.__game.errors')
+    gate('no page errors, tier stayed medium', not res['errors'] and res['tier'] == 'medium', f"tier {res['tier']}; {'; '.join(res['errors'])[:200]}")
+    pg.screenshot(path=OUT.replace('.json', '.png'))
+    b.close()
+
+json.dump(res, open(OUT, 'w'), indent=1)
+for g in res['gates']: print(('PASS ' if g['pass'] else 'FAIL ') + g['gate'] + ': ' + g['detail'])
+print(f"perf gate: {sum(g['pass'] for g in res['gates'])} of {len(res['gates'])} pass")
+sys.exit(1 if fails else 0)

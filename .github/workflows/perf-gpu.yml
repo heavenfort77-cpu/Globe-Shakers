@@ -1,0 +1,38 @@
+# Real-GPU frame-rate gate (owner rules 24-25). Runs only on a push to branch perf-run, so ordinary pushes never spend Mac minutes.
+# Results come back as a commit on branch ci-out-perf (perf.json, perf.txt, perf.png), whatever the outcome.
+# The job is green even when gates fail: count the FAIL lines in perf.txt, never trust the tick.
+name: perf-gpu
+on:
+  push:
+    branches: [perf-run]
+permissions:
+  contents: write
+jobs:
+  perf:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install the browser
+        run: pip install playwright==1.63.0 && python -m playwright install chromium
+      - name: serve the game and measure
+        working-directory: game
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          sleep 2
+          set +e
+          python -I tests/perf_gpu.py http://127.0.0.1:8765 "$RUNNER_TEMP/perf.json" 2>&1 | tee "$RUNNER_TEMP/perf.txt"
+          echo "exit=${PIPESTATUS[0]}" >> "$RUNNER_TEMP/perf.txt"
+          exit 0
+      - name: return results to branch ci-out-perf
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/res" && cd "$RUNNER_TEMP/res"
+          cp "$RUNNER_TEMP"/perf.* . 2>/dev/null || echo "no results" > perf.txt
+          echo "commit ${{ github.sha }} run ${{ github.run_number }}" > run.txt
+          git init -q && git checkout -q -b ci-out-perf && git add -A
+          git -c user.name=heavenfort77-cpu -c user.email=344901505+heavenfort77-cpu@users.noreply.github.com commit -q -m "perf run ${{ github.run_number }} on ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci-out-perf

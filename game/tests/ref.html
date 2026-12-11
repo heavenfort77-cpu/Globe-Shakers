@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>perf reference</title>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script></head>
+<body style="margin:0">
+<script type="module">
+// Reference scene for perf_gpu.py: same renderer settings as the game (medium tier), one cube, nothing else.
+import * as THREE from 'three';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 1.25)); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.05, 8), box = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+s.add(box, new THREE.HemisphereLight('#fff', '#444', 2)); c.position.z = 3;
+function f(t) { requestAnimationFrame(f); box.rotation.y = t / 1000; r.render(s, c); }
+requestAnimationFrame(f); window.__ready = true;
+</script></body></html>

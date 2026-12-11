@@ -50,6 +50,7 @@ with sync_playwright() as p:
     page.wait_for_function('window.__game && window.__game.ready', timeout=60000)
     page.wait_for_function('window.__game.info().calls > 0')
     shelf = page.evaluate('window.__game.info()')
+    warm = page.evaluate('window.__game.warm')
     shots = [page.screenshot()]
     page.evaluate(SAMPLER)
 
@@ -102,6 +103,7 @@ with sync_playwright() as p:
     for k in range(10):
         page.evaluate('window.__game.again()'); wait_idle(page, 'track'); full_run(page, k % 8)
     m1 = page.evaluate('window.__game.info()')
+    check('warm-up uploaded everything: geometries and programs after load = after 10 runs', (warm['geometries'], warm['programs']) == (m1['geometries'], m1['programs']), f"warm {warm} end geo {m1['geometries']} prog {m1['programs']}")
     check('memory flat over 10 runs', (m0['geometries'], m0['textures'], m0['programs']) == (m1['geometries'], m1['textures'], m1['programs']),
           f"geo {m0['geometries']}->{m1['geometries']} tex {m0['textures']}->{m1['textures']} prog {m0['programs']}->{m1['programs']}")
     peak = page.evaluate('window.__peak')
