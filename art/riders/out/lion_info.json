@@ -2,16 +2,16 @@
  "stand": {
   "com": [
    0.0,
-   0.0459,
-   0.5506
+   0.0445,
+   0.5482
   ],
   "support_x": [
    -0.2846,
    0.2846
   ],
   "support_y": [
-   -0.0267,
-   0.1182
+   -0.0281,
+   0.1168
   ],
   "balanced": true,
   "soles_on_floor": {
@@ -32,19 +32,19 @@
   "pass": true
  },
  "meshes": 11,
- "triangles": 7910,
+ "triangles": 7814,
  "budget": 8000,
- "parts": 71,
+ "parts": 75,
  "bones": 14,
  "materials": {
-  "felt_lion_yellow": 2400,
+  "felt_lion_yellow": 2448,
   "felt_lion_red": 1870,
   "felt_lion_skin": 704,
   "bead": 328,
   "felt_lion_mouth": 80,
   "yarn_lion_hair": 200,
   "felt_lion_cheek": 160,
-  "yarn_lion_white": 1196,
+  "yarn_lion_white": 1052,
   "felt_lion_white": 348,
   "yarn_lion_red": 288,
   "felt_lion_shoe": 336

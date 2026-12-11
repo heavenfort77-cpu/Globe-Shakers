@@ -80,3 +80,8 @@ Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **s
 - Causes found by putting all five side by side: (1) yellow and red near full saturation (0.97) against felt colours up to about 0.65 on the others: plastic look; (2) thin tan forearms read as dowels; (3) a bald, blank face; (4) a plain red ball hood with its teeth hidden; (5) the stance at 3.1x hip width read as squatting; (6) from behind a plain red ball against shaped backs on the others.
 - Fixes: yellow #D99A45 and red #B83A36 ramps (felt saturation); long chunky yellow sleeves with red cuffs at the wrist; rosy cheeks, black fringe, smaller eyes; bigger hood, white fur cheeks, teeth row in front of the jaw; stance 2.7x hip width, knee bend 42 (its checks changed on purpose: width at least 1.8x, bend at least 30 deg); two gold scale bands round the hood, longer red cape with a fuller white fur hem.
 - Checks: 7,910 triangles; stand pass. New sheet `riders_lineup.png`: all five standing, front and back, same camera.
+
+### Lion Dancer batch 33 (owner: "look at it")
+- Cause: the batch 32 gold bands were full rings round the hood; the lower one crossed the kid's face over the eyes, and from behind the rings read as a cage. Removed.
+- Back now: seven gold felt scales in a staggered pattern on the hood back only (a first try with three scales beside the white mane line read as a face, so the mane line went too).
+- New check in build_lion.py: FACE_CLEAR, a ray straight at each eye must hit the eye first (pass l and r). 7,814 triangles; stand pass.

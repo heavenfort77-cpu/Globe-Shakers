@@ -103,13 +103,19 @@ for q in range(9):
     th = math.radians(25 + 130 * q / 8); r = body_r(0.16) + 0.036 + 0.035 * 0.34
     hem.append((r * math.cos(th), r * DEPTH * math.sin(th), 0.16))
 sweep('cape_fringe', hem, [0.024, 0.03] * 4 + [0.024], 'yarn_lion_white', 'hat', seg=6, n=2)
-# two gold scale bands round the lion head (the back read as a plain red ball next to the other riders)
-for i, (z, tilt) in enumerate(((0.70, -0.25), (0.595, -0.15))):
-    dz = (z - HOOD_C[2]) / HOOD_R[2]; rr = HOOD_R[0] * math.sqrt(max(0.0, 1 - dz * dz))
-    ring('hood_band_%d' % i, (0, HOOD_C[1] + 0.01, z), (0, tilt, 1), rr + 0.004, 0.014, 'felt_lion_yellow', 'hat', seg=18, rseg=4, wave=(9, 0.007))
-# white fur mane line down the back of the hood (breaks up the red ball from behind)
-mane = [bvh_of([hood]).ray_cast(Vector((0, 1.0, z)), Vector((0, -1, 0)))[0] for z in (0.80, 0.72, 0.63, 0.54, 0.47)]
-sweep('mane', [m + Vector((0, 0.012, 0)) for m in mane], [0.022, 0.03, 0.032, 0.03, 0.022], 'yarn_lion_white', 'hat', seg=8, n=2)
+# gold felt scales on the BACK of the lion head only (b32 full rings crossed the face and read as a cage from behind)
+for i, (x, z) in enumerate(((-0.05, 0.80), (0.05, 0.80), (-0.10, 0.715), (0.0, 0.715), (0.10, 0.715), (-0.05, 0.63), (0.05, 0.63))):
+    hp, hn = bvh_of([hood]).ray_cast(Vector((x, 1.0, z)), Vector((0, -1, 0)))[:2]
+    ellipsoid('scale_%d' % i, hp + hn * 0.006, (0.043, 0.011, 0.036), 'felt_lion_yellow', 'hat', 8, 4, R=look(hn))
+# (the white mane line was removed in b33: with scales beside it the back read as a face)
+# check: nothing in front of the kid's eyes (seen straight on, the first thing a ray hits must be the eye itself)
+for s_ in (1, -1):
+    e = [o for n, (o, bn) in PARTS.items() if n == 'eye_' + 'lr'[s_ < 0]][0]; c = sum((v.co for v in e.data.vertices), Vector()) / len(e.data.vertices)
+    first, best = None, 9.0
+    for n, (o, bn) in PARTS.items():
+        h = bvh_of([o]).ray_cast(c + Vector((0, -1.0, 0.0)), Vector((0, 1, 0)))
+        if h[0] is not None and h[3] < best: first, best = n, h[3]
+    print('FACE_CLEAR', 'lr'[s_ < 0], first); assert first.startswith('eye_'), 'eye covered by ' + first
 # ---- arms: short yellow sleeves, red cuffs at the elbow, tan forearms and hands (bones: upper, fore) ----
 for s in (1, -1):
     k = 'lr'[s < 0]; A = ARM if s > 0 else mirror_x(ARM)
