@@ -1,0 +1,56 @@
+{
+ "stand": {
+  "com": [
+   0.0,
+   0.0438,
+   0.4919
+  ],
+  "support_x": [
+   -0.3237,
+   0.3237
+  ],
+  "support_y": [
+   -0.0284,
+   0.1155
+  ],
+  "balanced": true,
+  "soles_on_floor": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "knee_ahead_of_ankle": {
+   "l": 0.0085,
+   "r": 0.0085
+  },
+  "stance_width_x_hips": 3.13,
+  "knee_bend_deg": 56.4,
+  "fist_sink": 0.0,
+  "hand_short_of_target": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "pass": true
+ },
+ "meshes": 10,
+ "triangles": 7854,
+ "budget": 8000,
+ "parts": 64,
+ "bones": 14,
+ "materials": {
+  "felt_lion_yellow": 1752,
+  "felt_lion_red": 1950,
+  "felt_lion_skin": 1064,
+  "bead": 328,
+  "felt_lion_mouth": 80,
+  "yarn_lion_hair": 224,
+  "yarn_lion_white": 1152,
+  "felt_lion_white": 392,
+  "yarn_lion_red": 576,
+  "felt_lion_shoe": 336
+ },
+ "not_closed": [],
+ "bbox_z": [
+  -0.18299999833106995,
+  0.8744357824325562
+ ]
+}

@@ -64,3 +64,14 @@ Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **s
 - Posture: stoop 5 deg, head nods 22 deg to the watch, soft knees 4, feet apart 4, toes out 10; left hand holds the watch at chest height with the dial turned to his eyes (12 o'clock up); right hand rests on his belly.
 - Checks: 7,776 triangles; parts closed; 14 meshes (more materials than the others: watch dial, rim, brass, amber, navy); 16 bones (14 shared + 2 prop); stand pass (balanced, soles on floor, dial faces eyes 1.0 at 22 cm, belly hand sink 0.4 mm, watch clear of the body).
 - Rounds: 9,016 triangles at first (trimmed boots, hat, watch rims, brass); the raised watch hid half his face (lowered to chest height, head nods more).
+
+## Father Time: APPROVED by the owner 2026-12-12 ("next", taken as approval; stated to him).
+
+## Lion Dancer (batch 31, 2026-12-12, sample, waiting for the owner)
+- Reference: owner's pick, "Lion Dance Dress Up Doll" (OAD embroidery design, licence not stated). Idea and colours only; the lion head is our own design.
+- Owner's choices 2026-12-12: horse stance; bead eyes and a small open mouth under the lion hood.
+- Measured (640 x 960 crop, bright product photo, no white balance needed): suit yellow #FFB409 / #FFA707 / #FC9D05 / #D68722; trim red #DC4703 / #CD191C / #A91012; lion fur white; skin #CCB39F / #CE9B6C; hands tan #E4B889; shoes and hair black. Lion hood about 0.39 of standing height.
+- Features: kid's face (big bead eyes, small open mouth, black fringe) showing through the lion hood; red hood with white fur round the face, two yellow swirl eyes with red rings and black pupils in white fur rims, yellow forehead with a red swirl, red horn with a yellow ring, white jaw with a row of teeth, white fur at the neck; red cape down the back with a white fur hem and a white mane line on the hood (added so the back reads as a lion, not a red ball); yellow kung-fu suit with red front trim, three red frog closures, red jacket hem and mandarin collar; short yellow sleeves with red cuffs, tan forearms and hands with thumbs; yellow trousers with two red fringe bands per leg; black kung-fu shoes.
+- Posture: horse stance (thighs 52 deg out and down, turned 30 deg forward, shins nearly upright, toes out 28), fists chambered at the hips, chin up 3.
+- Checks: 7,854 triangles; parts closed; 9 meshes; 14 bones; stand pass (balanced, soles on floor, knees ahead, stance 3.1x hip width, knee bend 56 deg, fists on the hips with 0 sink).
+- Rounds: fists sank 3.2 cm into the hips (now placed on the suit's side surface); yellow cape vanished on the yellow suit and the hood read as a red ball from behind (cape now red with white fur, mane line added).
