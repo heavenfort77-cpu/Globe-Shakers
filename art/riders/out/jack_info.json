@@ -1,0 +1,52 @@
+{
+ "scale": 1.0,
+ "stand": {
+  "com": [
+   0.0058,
+   -0.0521,
+   0.4946
+  ],
+  "support_x": [
+   -0.1791,
+   0.1907
+  ],
+  "support_y": [
+   -0.119,
+   0.0145
+  ],
+  "balanced": true,
+  "soles_on_floor": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "knee_ahead_of_ankle": {
+   "l": 0.0515,
+   "r": 0.0515
+  },
+  "hands_above_shoulders_m": 0.234,
+  "arms_into_head": 0.0,
+  "hand_short_of_target": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "pass": true
+ },
+ "meshes": 6,
+ "triangles": 4754,
+ "budget": 8000,
+ "parts": 40,
+ "bones": 14,
+ "materials": {
+  "felt_jack_coat": 1488,
+  "felt_jack_orange": 1064,
+  "felt_jack_yellow": 522,
+  "felt_jack_stem": 976,
+  "felt_jack_hand": 416,
+  "felt_jack_boot": 288
+ },
+ "not_closed": [],
+ "bbox_z": [
+  -0.17299999296665192,
+  0.8901743292808533
+ ]
+}

@@ -1,17 +1,18 @@
 {
+ "scale": 1.0,
  "stand": {
   "com": [
-   0.0062,
-   -0.0058,
-   0.3947
+   0.007,
+   -0.006,
+   0.4039
   ],
   "support_x": [
-   -0.1503,
-   0.1627
+   -0.1495,
+   0.1635
   ],
   "support_y": [
-   -0.1013,
-   0.0895
+   -0.1015,
+   0.0893
   ],
   "balanced": true,
   "soles_on_floor": {
@@ -32,12 +33,12 @@
   "pass": true
  },
  "meshes": 8,
- "triangles": 5028,
+ "triangles": 5076,
  "budget": 8000,
- "parts": 39,
+ "parts": 40,
  "bones": 15,
  "materials": {
-  "felt_bunny_white": 2384,
+  "felt_bunny_white": 2432,
   "felt_bunny_coat": 1292,
   "metal_gold": 192,
   "bead": 200,
@@ -49,6 +50,6 @@
  "not_closed": [],
  "bbox_z": [
   -0.15950000286102295,
-  0.8722684383392334
+  0.9222684502601624
  ]
 }

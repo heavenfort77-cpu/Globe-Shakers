@@ -17,10 +17,12 @@ DEPTH = 0.92
 COAT = [(0.07, 0.235), (0.14, 0.215), (0.22, 0.195), (0.30, 0.175), (0.36, 0.15), (0.40, 0.11), (0.42, 0.06)]
 COLLAR_Z, BUTTONS = 0.395, (0.33, 0.26, 0.19)
 # round white head; wide-set bead eyes, pink nose; long ears with pink insides
-HEAD_C, HEAD_R = (0.0, -0.02, 0.55), (0.14, 0.135, 0.135)
-EYE_R, EYE_X, EYE_Z = 0.017, 0.062, 0.565
-NOSE_Z = 0.528
-EAR_X, EAR_Z, EAR_R, EAR_OUT = 0.06, 0.75, (0.045, 0.022, 0.125), 12.0
+# neck between the collar and the head (owner 2026-12-12: "neck to head"), raises the head and ears
+NECK = 0.05
+HEAD_C, HEAD_R = (0.0, -0.02, 0.55 + NECK), (0.14, 0.135, 0.135)
+EYE_R, EYE_X, EYE_Z = 0.017, 0.062, 0.565 + NECK
+NOSE_Z = 0.528 + NECK
+EAR_X, EAR_Z, EAR_R, EAR_OUT = 0.06, 0.75 + NECK, (0.045, 0.022, 0.125), 12.0
 # arms in coat sleeves, round white paws; short legs, long bunny feet; pompom tail
 ARM, ARM_R = [(0.15, 0.0, 0.39), (0.21, -0.16, 0.32), (0.12, -0.34, 0.31)], [0.05, 0.046, 0.044]
 PAW_C, PAW_R = (0.115, -0.385, 0.31), (0.040, 0.046, 0.040)
@@ -48,6 +50,7 @@ for i, z in enumerate(BUTTONS):
 ellipsoid('tail', TAIL[0], (TAIL[1],) * 3, 'felt_bunny_white', 'body', 12, 7)
 # ---- head, face, ears (bones: head, hat = ears) ----
 head = ellipsoid('face', HEAD_C, HEAD_R, 'felt_bunny_white', 'head', 18, 10)
+sweep('neck', [(0, -0.012, 0.385), (0, -0.018, HEAD_C[2] - 0.08)], [0.068, 0.064], 'felt_bunny_white', 'head', seg=12, n=1)
 for s in (1, -1):
     p, nrm = stick([head], s * EYE_X, EYE_Z); ellipsoid('eye_' + 'lr'[s < 0], p + nrm * 0.004, (EYE_R,) * 3, 'bead', 'head', 10, 6)
 p, nrm = stick([head], 0.0, NOSE_Z); ellipsoid('nose', p + nrm * 0.006, (0.016, 0.01, 0.012), 'felt_bunny_pink', 'head', 8, 5, R=look(nrm))
@@ -84,7 +87,7 @@ for i, (dx, dy, mat_) in enumerate(((-0.03, 0.01, 'felt_bunny_pink'), (0.03, -0.
     ellipsoid('egg_%d' % i, (BASKET_C.x + dx, BASKET_C.y + dy, top + 0.015), (0.026, 0.026, 0.034), mat_, 'prop_hand', 10, 7)
 # ---- bones: the 14 shared ones plus prop_hand for the basket ----
 BONES = [('root', (0, 0, -0.2), (0, 0, -0.1), None), ('body', (0, 0, 0.05), (0, 0, 0.42), 'root'),
-         ('head', (0, -0.02, 0.42), (0, -0.02, 0.68), 'body'), ('hat', (0, -0.005, 0.66), (0, -0.005, 0.86), 'head')]
+         ('head', (0, -0.02, 0.42), (0, -0.02, 0.68 + NECK), 'body'), ('hat', (0, -0.005, 0.66 + NECK), (0, -0.005, 0.86 + NECK), 'head')]
 for k, A, L in (('l', ARM, LEG), ('r', mirror_x(ARM), mirror_x(LEG))):
     BONES += [('upper_' + k, A[0], A[1], 'body'), ('fore_' + k, A[1], A[2], 'upper_' + k),
               ('thigh_' + k, L[0], L[1], 'body'), ('shin_' + k, L[1], L[2], 'thigh_' + k),

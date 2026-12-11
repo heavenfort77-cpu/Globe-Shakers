@@ -105,3 +105,14 @@ Status 2026-12-12: **Santa APPROVED by the owner** ("can"), with one change: **s
 - Posture: feet together, toes out 12, head tilt 8 toward the wave; left forearm carries the basket, right paw waves 21 cm above the shoulder.
 - Checks: 5,028 triangles; FACE_CLEAR pass; stand pass (basket 44 cm off the floor, 0.5 mm from the coat). Round: legs read long and thin in the lineup; tucked 0.13 into the coat (from 0.08).
 - Lineup sheet `riders_lineup.png`: all seven, front and back.
+
+## Batch 37 (2026-12-12): Cupid size, Bunny neck, Jack-o'-Lantern
+- Kit: `finish(..., scale=)` keys a uniform root-bone scale in both clips (pivot = root head, put on the rider's floor).
+- Cupid: SCALE 1.2 (owner: "cupid size"); standing height 1.077 -> 1.292 (st_front Box3). STAND and FACE_CLEAR pass.
+- Easter Bunny: NECK 0.05, white felt neck sweep from the collar to the head; head, eyes, nose, ears and bones raised 5 cm. 5,076 tris, STAND and FACE_CLEAR pass.
+- Jack-o'-Lantern (`build_jack.py`), owner pick 2026-12-12: felt pumpkin-head scarecrow (Felt and Yarn shop product, licence not stated: idea and colours only).
+  - Measured from the pick (luma ramps p95/60/30/5): pumpkin #FB7506 #EE6902 #EA5F02 #CF550A; face yellow #F8CA05 #F2C605; hands #77916C #54623F; coat #635856 #3D3B3C #302E31; boots #22292F #161F26. Ramps in index.html brought to felt saturation (<= 0.70).
+  - Parts: ribbed pumpkin (8 ribs, 40 segments so ribs read), slanted yellow eyes, nose, zigzag grin, curly stem, 9-flap green scarecrow collar, 3 yellow buttons, orange patch, A-line charcoal coat, wide sleeves, green mitten hands, black boots.
+  - Posture "boo" (team proposal, stated to the owner): knees bent 22 deg, both hands up beside the head, lean 7, head tilt 8.
+  - Checks: PASS 4,754 of 8,000 tris, 0 open parts, STAND pass (balanced, soles 0, knees ahead 5.2 cm, hands 0.23 m above shoulders, no sink, IK 0), FACE_CLEAR both eyes, GLB re-import 6 skinned meshes, 0 unweighted, max 1 influence.
+- Lineup of all 8, front and back, same camera: sent to the owner (out of repo).

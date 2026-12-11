@@ -9,6 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # ---------------- CONFIG ----------------
 # triangle ceiling at full detail (same as every rider)
 BUDGET = 8000
+# whole-rider size (owner 2026-12-12: "cupid size"; he stood 1.08 against 1.32-1.45 for the approved riders)
+SCALE = 1.2
 # chubby baby body (z, radius) from the seat up, depth, round belly
 BODY = [(0.0, 0.17), (0.06, 0.19), (0.14, 0.19), (0.22, 0.18), (0.30, 0.165), (0.36, 0.14), (0.41, 0.10), (0.44, 0.04)]
 DEPTH, BELLY = 0.92, 0.10
@@ -96,7 +98,9 @@ for s in (1, -1):
     ellipsoid('foot_' + k, (s * FOOT_C[0], FOOT_C[1], FOOT_C[2]), FOOT_R, 'felt_cupid_skin', 'foot_' + k, 12, 7,
               fn=lambda p: Vector((p.x, p.y, p.z * (0.75 if p.z < 0 else 1.0))))
 # ---- bones (same 14 as every rider) ----
-BONES = [('root', (0, 0, -0.2), (0, 0, -0.1), None), ('body', (0, 0, 0.05), (0, 0, 0.42), 'root'),
+FLOOR_Z = FOOT_C[2] - FOOT_R[2] * 0.75
+# root sits on his own floor so the whole-rider scale keeps his toe on the ground
+BONES = [('root', (0, 0, FLOOR_Z), (0, 0, FLOOR_Z + 0.1), None), ('body', (0, 0, 0.05), (0, 0, 0.42), 'root'),
          ('head', (0, -0.01, 0.42), (0, -0.01, 0.68), 'body'), ('hat', (0, 0, 0.62), (0, 0, 0.72), 'head')]
 for k, A, L in (('l', ARM, LEG), ('r', mirror_x(ARM), mirror_x(LEG))):
     BONES += [('upper_' + k, A[0], A[1], 'body'), ('fore_' + k, A[1], A[2], 'upper_' + k),
@@ -143,4 +147,4 @@ def stand(rig):
                  and c['hands_apart_m'] < 0.08 and c['hands_into_body'] < 0.02 and max(short.values()) < 0.005)
     return c
 
-finish('cupid', BONES, stand, BUDGET, os.path.join(HERE, 'out'))
+finish('cupid', BONES, stand, BUDGET, os.path.join(HERE, 'out'), scale=SCALE)
