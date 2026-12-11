@@ -40,7 +40,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(C.room.wall);
+scene.background = new THREE.Color(C.room.fog);
 scene.fog = new THREE.Fog(C.room.fog, 3.2, 7.5);
 scene.matrixAutoUpdate = false;
 const camera = new THREE.PerspectiveCamera(C.fov, innerWidth / innerHeight, 0.05, 8);
@@ -64,15 +64,47 @@ GEO.floor = new THREE.CylinderGeometry(floorR, floorR, 0.01, 32);
 const glass = new THREE.MeshStandardMaterial({ color: '#dff0ff', roughness: 0.05, metalness: 0.1, transparent: true, opacity: C.glassOpacity, depthWrite: false });
 
 function freeze(o) { o.traverse((c) => { c.matrixAutoUpdate = false; c.updateMatrix(); }); }
-function place(o) { o.updateMatrix(); }
+// a globe's shared parts are instanced (one draw call per part for all eight): moving a globe writes its instance matrix
+const globeParts = [];
+function place(o) {
+  o.updateMatrix(); const gi = o.userData.gi;
+  if (gi !== undefined) for (let k = 0; k < globeParts.length; k++) { globeParts[k].setMatrixAt(gi, o.matrix); globeParts[k].instanceMatrix.needsUpdate = true; }
+}
+
+// ---------------- assets: glTF JSON files, loaded before anything is built ----------------
+// The viewer blocks fetch of data: URIs (proven 2026-12-11), so the embedded buffer is decoded here and handed to the loader as a blob: URL.
+// Each file is tried twice; null means the plain-shape stand-in is used, so a failed file never stops the game.
+async function loadGltfJson(path) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const gj = await (await fetch(path)).json(), b64 = gj.buffers[0].uri.split(',')[1], raw = atob(b64), bin = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bin])); gj.buffers[0].uri = url;
+      try { return await new GLTFLoader().parseAsync(JSON.stringify(gj), './'); } finally { URL.revokeObjectURL(url); }
+    } catch (e) { if (attempt) { console.error(path + ' failed, using plain stand-in: ' + e.message); return null; } }
+  }
+}
+const [MITTENS, PG, PS, PW] = await Promise.all(['assets/mittens.json', 'assets/globe.json', 'assets/shelf.json', 'assets/wall.json'].map(loadGltfJson));
+// prop materials by the material name Forma wrote (colours measured from the approved reference, CONFIG.props)
+const propMats = new Map();
+function propMat(name) {
+  if (!propMats.has(name)) { const m = C.props.mats[name] || C.props.mats.wood; propMats.set(name, new THREE.MeshStandardMaterial({ color: m.color, roughness: m.roughness ?? 0.6, metalness: m.metalness ?? 0,
+    emissive: m.emissive || '#000000', emissiveIntensity: m.emissiveIntensity ?? 1, transparent: m.opacity !== undefined, opacity: m.opacity ?? 1, depthWrite: m.opacity === undefined })); }
+  return propMats.get(name);
+}
+function propMeshes(gltfScene) { const out = []; gltfScene.traverse((o) => { if (o.isMesh) out.push(o); }); return out; }
 
 // ---------------- room ----------------
 const room = new THREE.Group();
 const plankW = C.shelfGap * 4 + 0.3;
-for (const y of C.shelfY) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(plankW, 0.05, 0.5); p.position.set(0, y - 0.025, C.shelfZ); room.add(p); }
-for (const s of [-1, 1]) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(0.06, C.shelfY[0] + 0.8, 0.5); p.position.set(s * plankW / 2, (C.shelfY[0] + 0.8) / 2, C.shelfZ); room.add(p); }
+if (PS) { for (const m of propMeshes(PS.scene)) { m.material = propMat(m.material.name); m.position.z += C.shelfZ; room.add(m); } }
+else {
+  for (const y of C.shelfY) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(plankW, 0.05, 0.5); p.position.set(0, y - 0.025, C.shelfZ); room.add(p); }
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(0.06, C.shelfY[0] + 0.8, 0.5); p.position.set(s * plankW / 2, (C.shelfY[0] + 0.8) / 2, C.shelfZ); room.add(p); }
+}
 const table = new THREE.Mesh(GEO.box, mat(C.room.table)); table.scale.set(4.2, 0.08, 2.6); table.position.set(0, -0.04, 0.55); room.add(table);
-const wall = new THREE.Mesh(GEO.box, mat(C.room.wall)); wall.scale.set(8, 4, 0.05); wall.position.set(0, 1.5, C.shelfZ - 0.3); room.add(wall);
+if (PW) { for (const m of propMeshes(PW.scene)) { m.material = propMat(m.material.name); m.position.z += C.props.wallZ; room.add(m); } }
+else { const wall = new THREE.Mesh(GEO.box, mat(C.room.wall)); wall.scale.set(8, 4, 0.05); wall.position.set(0, 1.5, C.shelfZ - 0.3); room.add(wall); }
 freeze(room); scene.add(room);
 
 // ---------------- items: globes, drivers, vehicles ----------------
@@ -84,17 +116,36 @@ function makeItem(kind, i, def, g, home, grabY, r) {
 function slotShelf(i) { return new THREE.Vector3(((i % 4) - 1.5) * C.shelfGap, C.shelfY[i < 4 ? 0 : 1], C.shelfZ); }
 function slotRow(j) { return new THREE.Vector3((j - 3.5) * C.rowGap, 0, C.rowZ); }
 
-const globes = GLOBES.map((d, i) => {
-  const g = new THREE.Group();
-  const base = new THREE.Mesh(GEO.base, mat(d.base)); base.position.y = C.baseH / 2; g.add(base);
-  const floor = new THREE.Mesh(GEO.floor, mat(d.floor)); floor.position.y = C.baseH + 0.005; g.add(floor);
-  for (const [shape, col, x, y, z, sx, sy, sz] of d.props) {
-    const m = new THREE.Mesh(GEO[shape], mat(col)); m.position.set(x, C.baseH + 0.01 + y, z);
-    m.scale.set(sx, Math.abs(sy), sz); if (sy < 0) m.rotation.x = Math.PI; g.add(m);
+// inside props of one globe merged into one mesh with vertex colours (one draw call per globe)
+const propsMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+function globeInside(d) {
+  const parts = [], col = new THREE.Color(), M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), Sc = new THREE.Vector3();
+  for (const [shape, c, x, y, z, sx, sy, sz] of d.props) {
+    const geo = GEO[shape].clone().toNonIndexed(); E.set(sy < 0 ? Math.PI : 0, 0, 0); Qn.setFromEuler(E);
+    geo.applyMatrix4(M.compose(P.set(x, C.baseH + 0.01 + y, z), Qn, Sc.set(sx, Math.abs(sy), sz))); geo.deleteAttribute('uv');
+    col.set(c); const n = geo.attributes.position.count, ca = new Float32Array(n * 3); for (let k = 0; k < n; k++) col.toArray(ca, k * 3);
+    geo.setAttribute('color', new THREE.BufferAttribute(ca, 3)); parts.push(geo);
   }
-  const dome = new THREE.Mesh(GEO.dome, glass); dome.position.y = yc; dome.renderOrder = 1; g.add(dome);
+  if (!PG) { const f = GEO.floor.clone().toNonIndexed(); f.translate(0, C.baseH + 0.005, 0); f.deleteAttribute('uv'); col.set(d.floor); const n = f.attributes.position.count, ca = new Float32Array(n * 3); for (let k = 0; k < n; k++) col.toArray(ca, k * 3); f.setAttribute('color', new THREE.BufferAttribute(ca, 3)); parts.push(f); }
+  const merged = mergeGeometries(parts); for (const p of parts) p.dispose(); return new THREE.Mesh(merged, propsMat);
+}
+const globes = GLOBES.map((d, i) => {
+  const g = new THREE.Group(); g.userData.gi = i; g.add(globeInside(d));
+  if (!PG) { const base = new THREE.Mesh(GEO.base, mat(d.base)); base.position.y = C.baseH / 2; g.add(base); const dome = new THREE.Mesh(GEO.dome, glass); dome.position.y = yc; g.add(dome); }
   return makeItem('globe', i, d, g, slotShelf(i), yc, C.globeR + 0.02);
 });
+if (PG) {
+  // the shell of all eight globes: one InstancedMesh per part; the festival band takes each globe's colour
+  const bound = new THREE.Sphere(new THREE.Vector3().fromArray(C.props.globeBound[0]), C.props.globeBound[1]);
+  for (const m of propMeshes(PG.scene)) {
+    const name = m.material.name, im = new THREE.InstancedMesh(m.geometry, propMat(name), GLOBES.length);
+    if (name === 'festival') { im.material = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: C.props.mats.festival.roughness }); for (let i = 0; i < GLOBES.length; i++) im.setColorAt(i, new THREE.Color(GLOBES[i].base)); }
+    if (name === 'glass') im.renderOrder = 1;
+    // instances move between the shelf and the table: one fixed bound over that whole area keeps culling on and correct
+    im.boundingSphere = bound; im.matrixAutoUpdate = false; im.updateMatrix(); globeParts.push(im); scene.add(im);
+  }
+  for (const it of globes) place(it.g);
+}
 
 const driverBody = new THREE.CapsuleGeometry(0.045, 0.06, 4, 10); driverBody.translate(0, 0.075, 0);
 const driverHead = new THREE.SphereGeometry(0.042, 14, 10); driverHead.translate(0, 0.165, 0);
@@ -400,23 +451,13 @@ ui.again.addEventListener('click', () => again());
 
 // ---------------- load, warm up under the card, start ----------------
 // The viewer blocks fetch of data: URIs (proven 2026-12-11), so the embedded buffer is decoded here and handed to the loader as a blob: URL.
-async function loadMittens() {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const gj = await (await fetch('assets/mittens.json')).json(), b64 = gj.buffers[0].uri.split(',')[1], raw = atob(b64), bin = new Uint8Array(raw.length);
-      for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bin])); gj.buffers[0].uri = url;
-      try { return await new GLTFLoader().parseAsync(JSON.stringify(gj), './'); } finally { URL.revokeObjectURL(url); }
-    } catch (e) { if (attempt) { console.error('mittens failed, using plain stand-in: ' + e.message); return null; } }
-  }
-}
 // plain stand-in mittens (blue balls where the approved mittens sit) so a failed load never stops the game
 function plainMittens() {
   const sc = new THREE.Group(), g = new THREE.SphereGeometry(0.75, 16, 12);
   for (const [n, x] of [['hand_r_stand_in', -1.9], ['hand_l_stand_in', 1.9]]) { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#5C9BEB' })); m.name = n; m.position.set(x, 1.2, 0.8); m.scale.set(1, 1.3, 0.8); sc.add(m); }
   return { scene: sc };
 }
-const gltf = (await loadMittens()) || plainMittens();
+const gltf = MITTENS || plainMittens();
 // approved colours from the Felt study (base tone of each ramp); the GLB's vertex colours are shading data for the felt shader
 const HAND_COL = { wool_blue: '#5C9BEB', wool_cream: '#ECE4EE', felt_lilac: '#B481AF' };
 for (const o of [...gltf.scene.children]) if (o.isMesh && o.name.startsWith('hand_')) {
@@ -426,7 +467,12 @@ for (const o of [...gltf.scene.children]) if (o.isMesh && o.name.startsWith('han
 freeze(handInner); handPivot.matrixAutoUpdate = false;
 // draw every piece once so the first grab never compiles a shader mid-play
 for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = true; handPivot.visible = true;
-fit(); updateCamera(0); renderer.compile(scene, camera); renderer.render(scene, camera);
+// warm-up must reach every piece: drawn from the table view (driver and vehicle rows, mitten held over the globe spot) and from the shelf view,
+// so nothing uploads on first use mid-play (perf dry run 2026-12-11: geometries 31 -> 36 during play before this)
+fit(); S.cam = 1; updateCamera(0); handPivot.position.copy(spot.globe).y += yc; handPivot.scale.setScalar(C.globeR / 2.8); handPivot.updateMatrix();
+renderer.compile(scene, camera); renderer.render(scene, camera);
+S.cam = 0; updateCamera(0); renderer.compile(scene, camera); renderer.render(scene, camera);
+const warmInfo = { geometries: renderer.info.memory.geometries, programs: renderer.info.programs ? renderer.info.programs.length : 0 };
 for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = false; handPivot.visible = false;
 updateHud(); ui.load.style.display = 'none';
 requestAnimationFrame(frame);
@@ -434,7 +480,7 @@ requestAnimationFrame(frame);
 // small read-only test hooks (listed in README)
 window.__game = {
   get stage() { return S.stage; }, get busy() { return !!act.kind; }, get focus() { return S.focus; }, get picks() { return { ...S.picks }; },
-  get errors() { return errors.slice(); }, get tier() { return tier; }, get camRow() { return S.rowB; },
+  get errors() { return errors.slice(); }, get tier() { return tier; }, get camRow() { return S.rowB; }, get warm() { return { ...warmInfo }; },
   dbg: Q.has('debug') ? { handPivot, setGrip, leftHand, globes, drivers, vehicles, place, camera, scene, renderer } : null,
   info() { const r = renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures, programs: r.programs ? r.programs.length : 0 }; },
   select(i) { if (!act.kind) { S.focus = i; updateHud(); } grabFocused(); }, back: goBack, again,

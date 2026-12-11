@@ -104,6 +104,40 @@ export const CONFIG = {
   room: { wall: '#6b4020', shelf: '#a9704e', table: '#7f4a34', fog: '#4a2c18' },
   // focus ring colour
   ring: '#fff3a0',
+
+  // modelled props (game/tools/props.py, Forma). Colours measured from the approved reference GIF (2026-12-11, 256-colour, so rounded)
+  props: {
+    // z of the wall's front face (just behind the shelf's back panel)
+    wallZ: -0.68,
+    // one culling bound [centre, radius] covering the shelf and the table, for the instanced globe parts
+    globeBound: [[0, 0.7, 0.2], 2.6],
+    mats: {
+      // globe base wood: the reference rim #633C2A
+      wood: { color: '#633C2A', roughness: 0.45 },
+      // festival band: white here, each globe's base colour is applied per instance
+      festival: { color: '#ffffff', roughness: 0.3 },
+      // gold line: the reference highlight is #FCE9B9; this is its lit base
+      gold: { color: '#D9B26A', metalness: 0.8, roughness: 0.3 },
+      // snow mound: felt snow ramp base
+      snow: { color: '#F0F4FC', roughness: 0.9 },
+      // glass: plain transparent standard material (no transmission: frame rate first)
+      glass: { color: '#dff0ff', roughness: 0.05, metalness: 0.1, opacity: 0.2 },
+      // shelf wood and its darker back panel
+      shelf_wood: { color: '#633C2A', roughness: 0.5 },
+      shelf_back: { color: '#3A1F2A', roughness: 0.8 },
+      // garland beads: reference cream and amber
+      bead_cream: { color: '#EBC7A5', roughness: 0.6 },
+      bead_amber: { color: '#D89B6A', roughness: 0.6 },
+      // bulbs glow with emissive colour instead of real lights (owner rule: 2-3 real lights)
+      bulb: { color: '#FFE6B8', emissive: '#FFC878', emissiveIntensity: 1.4, roughness: 0.4 },
+      // wall: reference wallpaper and panelling
+      wallpaper: { color: '#BF7D48', roughness: 0.9 },
+      wainscot: { color: '#975429', roughness: 0.7 },
+      wood_trim: { color: '#633C2A', roughness: 0.5 },
+      // window: the reference's cool glow, emissive
+      window: { color: '#73728F', emissive: '#5A6FB0', emissiveIntensity: 0.9 },
+    },
+  },
 };
 
 // The eight snow globes (GDD section 7, owner 2026-12-11). base = base colour, floor = snow floor colour,
