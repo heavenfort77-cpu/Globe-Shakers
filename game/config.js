@@ -67,6 +67,16 @@ export const CONFIG = {
   shelfViewWidth: 3.0,
   // closest the shelf camera may come on very wide screens (share of its set distance)
   minShelfFit: 0.55,
+  // one globe at a time (owner 2026-12-11: "do as individual globe, we lose too much detail when stack"): the shelf camera
+  // centres on the focused globe and fits this width and height around it; false goes back to the whole shelf of four
+  single: true,
+  // visible width and height (scene units) round the focused globe: globe plus its track above, room for the HUD below
+  singleViewW: 0.72,
+  singleViewH: 1.2,
+  // raise the aim above the globe's centre (scene units), so the track loop clears the top and the bar clears the base
+  singleLift: 0.05,
+  // how fast the camera slides to the next globe (share of the gap closed per second)
+  panSpeed: 7,
   // narrowest visible width the table camera keeps, for upright phones
   tableViewWidth: 2.9,
 
@@ -238,7 +248,7 @@ export const TEXT = {
   emptySlot: 'empty',
   cupUp: '▲ ',
   cupDown: '▼ ',
-  hintSwipe: 'Swipe up or down for the other cup',
+  hintSwipe: 'Swipe sideways for the next globe, up or down for the other cup',
   stageDriver: 'Pick your driver',
   stageVehicle: 'Pick your ride',
   stageDone: 'Into the globe!',

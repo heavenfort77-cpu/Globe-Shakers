@@ -131,6 +131,7 @@ function makeItem(kind, i, def, g, home, grabY, r) {
   // restY: the height the item rests at now (shelf, row or table); the focus bob is measured from it
   return { kind, i, def, g, home, restY: home.y, grabY, r, sphere: new THREE.Sphere(new THREE.Vector3(), r), scale: 1 };
 }
+const HOME_X = GLOBES.map((d, i) => ((i % 4) - 1.5) * C.shelfGap);
 function slotShelf(i) { return new THREE.Vector3(((i % 4) - 1.5) * C.shelfGap, C.shelfY[i < 4 ? 0 : 1], C.shelfZ); }
 function slotRow(j) { return new THREE.Vector3((j - 3.5) * C.rowGap, 0, C.rowZ); }
 
@@ -357,7 +358,7 @@ function play(name) { if (!actx || !SND[name] || actx.state !== 'running') retur
 // ---------------- state ----------------
 const S = {
   stage: 'track', focus: 0, picks: { globe: -1, driver: -1, vehicle: -1 }, cup: [], slots: [-1, -1, -1], order: [], paused: false, lost: false,
-  t: 0, capT: 0, cam: 0, push: 0, fitK: 1, fitT: 1, slowFrames: 0, lastNow: 0, rowB: 0, downX: 0, downY: 0, down: false,
+  t: 0, capT: 0, cam: 0, push: 0, fitK: 1, fitT: 1, slowFrames: 0, lastNow: 0, rowB: 0, panX: 0, downX: 0, downY: 0, down: false,
 };
 // the one running action, reused for every move (no objects made per event)
 const act = { kind: '', t: 0, rate: 1, slot: -1, item: null, from: new THREE.Vector3(), to: new THREE.Vector3(), hand: new THREE.Vector3(), hs: 1, camFrom: 0, camTo: 0, popT: -1, popItem: null };
@@ -462,6 +463,8 @@ function onPointerUp(e) {
   if (act.kind || S.stage === 'done') return;
   const dy = e.clientY - S.downY;
   if (Math.abs(dy) > C.swipePx && Math.abs(dy) > Math.abs(e.clientX - S.downX)) { if (S.stage === 'track' && (dy < 0) === (S.focus < 4)) switchRow(); return; }
+  const dx = e.clientX - S.downX;
+  if (Math.abs(dx) > C.swipePx) { moveFocus(dx < 0 ? 1 : -1); return; }
   const i = pickAt(e.clientX, e.clientY); if (i < 0) return;
   if (i === S.focus) grabFocused(); else { S.focus = i; updateHud(); }
 }
@@ -524,7 +527,8 @@ function updateHud() {
 function fit() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   const half = Math.tan(THREE.MathUtils.degToRad(C.fov / 2)) * camera.aspect, d0 = CAM.r0p.distanceTo(CAM.r0l), dT = CAM.tp.distanceTo(CAM.tl);
-  S.fitK = Math.max(C.minShelfFit, C.shelfViewWidth / 2 / (half * d0)); S.fitT = Math.max(1, C.tableViewWidth / 2 / (half * dT));
+  const halfV = Math.tan(THREE.MathUtils.degToRad(C.fov / 2));
+  S.fitK = C.single ? Math.max(C.singleViewW / 2 / (half * d0), C.singleViewH / 2 / (halfV * d0)) : Math.max(C.minShelfFit, C.shelfViewWidth / 2 / (half * d0)); S.fitT = Math.max(1, C.tableViewWidth / 2 / (half * dT));
   // view distance and fog grow with the camera's pull-back so nothing is cut off on upright phones
   const k = Math.max(S.fitK, S.fitT, 1); camera.far = 8 * k; scene.fog.near = 3.2 * k; scene.fog.far = 7.5 * k; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
@@ -586,6 +590,8 @@ function updateCamera(dt) {
   const gi = S.stage === 'track' ? S.focus : (S.cup.length ? S.cup[0] : 0), target = gi >= 4 ? 1 : 0;
   S.rowB += (target - S.rowB) * Math.min(1, dt * C.rowSpeed);
   CAM.sp.lerpVectors(CAM.r0p, CAM.r1p, S.rowB); CAM.sl.lerpVectors(CAM.r0l, CAM.r1l, S.rowB);
+  // one globe at a time: slide sideways to the focused globe's place on the shelf
+  if (C.single) { S.panX += (HOME_X[gi] - S.panX) * Math.min(1, dt * C.panSpeed); CAM.sp.x += S.panX; CAM.sl.x += S.panX; CAM.sp.y += C.singleLift; CAM.sl.y += C.singleLift; }
   V.p.lerpVectors(CAM.sp, CAM.tp, ease(S.cam)); V.l.lerpVectors(CAM.sl, CAM.tl, ease(S.cam));
   V.a.subVectors(V.p, V.l).multiplyScalar(S.fitK + (S.fitT - S.fitK) * ease(S.cam)); V.p.copy(V.l).add(V.a);
   if (S.push > 0) { const u = ease(S.push); V.p.lerp(CAM.gp, u); V.l.lerp(CAM.gl, u); }
@@ -671,7 +677,8 @@ for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = true; ha
 for (const b of badges) b.visible = true;
 fit(); S.cam = 1; updateCamera(0); handPivot.position.copy(spot.globe).y += yc; handPivot.scale.setScalar(C.globeR / 2.8); handPivot.updateMatrix();
 camera.layers.enableAll(); renderer.compile(scene, camera); renderer.render(scene, camera);
-S.cam = 0; updateCamera(0); renderer.compile(scene, camera); renderer.render(scene, camera);
+// one globe at a time: the shelf camera sees only one or two globes, so draw from in front of each globe in turn
+S.cam = 0; for (let i = GLOBES.length - 1; i >= 0; i--) { S.rowB = i < 4 ? 0 : 1; S.panX = HOME_X[i]; updateCamera(0); renderer.compile(scene, camera); renderer.render(scene, camera); }
 dofSetup(); DOF.dirty = true; renderer.info.reset(); renderScene();
 for (const b of badges) b.visible = false;
 const warmInfo = { geometries: renderer.info.memory.geometries, programs: renderer.info.programs ? renderer.info.programs.length : 0 };
@@ -687,6 +694,8 @@ window.__game = {
   dbg: Q.has('debug') ? { handPivot, setGrip, leftHand, globes, drivers, vehicles, place, camera, scene, renderer } : null,
   info() { const r = renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures, programs: r.programs ? r.programs.length : 0 }; },
   select(i) { if (!act.kind) { S.focus = i; updateHud(); } grabFocused(); }, back: goBack, again, go: goCup, chip(k) { if (S.slots[k] >= 0) unpick(S.slots[k]); },
+  // focused globe's height on screen as a share of the screen height (projected bounding sphere)
+  spanOf(i) { const s = globes[i].sphere, a = s.center.clone().project(camera).y, b = s.center.clone().addScaledVector(camera.up, s.radius).project(camera).y; return Math.abs(b - a); },
   screenOf(kind, i) { const L = kind === 'globe' ? globes : kind === 'driver' ? drivers : vehicles, v = L[i].sphere.center.clone().project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, z: v.z }; },
   ready: true,
 };
