@@ -189,7 +189,16 @@ VILLAGE_DETAIL = (light_string((-0.072, 0.026, BASE_H + 0.016 + 0.052), (0.078, 
 G['village'] = G['village'] + VILLAGE_DETAIL
 
 # heart shape (used by the Valentine's globe)
-def heart(m, s, x, y, lift=0.0): return [ball(m, 0.016 * s, x - 0.011 * s, y, lift + 0.012 * s), ball(m, 0.016 * s, x + 0.011 * s, y, lift + 0.012 * s), (m, f'revolve({P([(0, 0), (0.024 * s, 0.03 * s), (0, 0.03 * s)])}, segs=4) | move({x:.4f},{y:.4f},{floor_z(x, y) + lift:.4f})')]
+def heart(m, s, x, y, lift=0.0):  # classic heart outline standing up, facing the camera; lift is its bottom point (batch 24: was two balls on a cone)
+    k = 0.0016875 * s; pts = [(16 * k * math.sin(t) ** 3, k * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in [2 * math.pi * j / 28 for j in range(28)]]
+    return [(m, f'extrude2d({P(pts)}, 0, {0.01 * s:.4f}) | rot(90,0,0) | move({x:.4f},{y + 0.005 * s:.4f},{floor_z(x, y) + lift + 17 * k:.4f})')]
+def rose(x, y, z):  # rose head: red cup, dark-red curled centre (z above the floor)
+    f = floor_z(x, y) + z
+    return [('rose', f'revolve({P([(0, 0), (0.004, 0.001), (0.0058, 0.004), (0.0052, 0.0065), (0, 0.0055)])}, segs=6) | move({x:.4f},{y:.4f},{f:.4f})'),
+            ('rose_dark', f'revolve({P([(0, 0), (0.003, 0), (0.002, 0.0015), (0, 0.0018)])}, segs=6) | move({x:.4f},{y:.4f},{f + 0.0055:.4f})')]
+def gem(m, r, x, y, z): return (m, f'revolve({P([(0, -r), (r, 0), (0, r)])}, segs=4) | move({x:.4f},{y:.4f},{z:.4f})')  # z absolute
+def ELL(r, segs=6): return f'revolve({P([(0, -r), (0.71 * r, -0.71 * r), (r, 0), (0.71 * r, 0.71 * r), (0, r)])}, segs={segs})'  # cheap ellipsoid: a sphere(segs=4) is 88 triangles, this about 40
+PAL.update({'rose_dark': '#8E1A2A', 'basket_dark': '#8A6238', 'pumpkin_dark': '#C2560E'})
 
 # ---- the other seven globes at the village's level (owner 2026-12-11: "do up the other globe") ----
 GLOW |= {'glow_gold', 'glow_pink', 'glow_green', 'glow_blue', 'glow_red', 'glow_white', 'lantern_glow', 'moon'}
@@ -201,11 +210,17 @@ PAL.update({'glow_gold': '#FFD36B', 'glow_pink': '#FF8FB8', 'glow_green': '#8CFF
             'bench': '#8A5A3A', 'grass_dark': '#6FB65A', 'bunny': '#F4EEE8', 'chick': '#FFD84A', 'beak': '#FF9A2A', 'petal_white': '#FFFFFF',
             'petal_lilac': '#C9A6E6', 'carrot_top': '#4FA374', 'iron': '#2A2630', 'cauldron': '#1E1A24', 'bat': '#1A1620', 'jack_face': '#FFB020'})
 
-def balloon(x, y, h, col): return [cyl('stem', 0.0012, h, x, y, 0, 4), ball(col, 0.011, x, y, h, 1.2, 8)]
-def firework(x, y, z, col, r=0.025):
-    out = [ball(col, 0.005, x, y, z, 1.0, 6)]
-    for k in range(10):
-        a = k * 0.628; out.append(ball(col, 0.0035, x + math.cos(a) * r, y, z + math.sin(a) * r, 1.0, 5))
+def balloon(x, y, h, col):  # latex balloon: teardrop body, tied knot, wavy ribbon (batch 24: was a ball on a stick)
+    f = floor_z(x, y)
+    return [(col, f'revolve({P([(0, 0), (0.0035, 0.0015), (0.0085, 0.007), (0.0105, 0.014), (0.0095, 0.021), (0.006, 0.0255), (0, 0.027)])}, segs=10) | move({x:.4f},{y:.4f},{f + h:.4f})'),
+            (col, f'revolve({P([(0, -0.003), (0.0022, 0), (0, 0.0005)])}, segs=5) | move({x:.4f},{y:.4f},{f + h:.4f})'),
+            ('candy_white', f'tube({P([(x + 0.002 * math.sin(k * 1.6), y, f + (h - 0.003) * (1 - k / 8)) for k in (0, 2, 4, 6, 8)])}, r=0.0007)')]
+def firework(x, y, z, col, r=0.025):  # burst: streaks radiating from the centre, drooping at the ends, a spark on each tip (batch 24: was a ring of balls)
+    f = floor_z(x, y) + z; out = []
+    for k in range(12):
+        a = k * math.pi / 6 + 0.2
+        out += [(col, f'extrude2d({P([(r * 0.25, -0.001), (r, 0), (r * 0.25, 0.001)])}, 0, 0.001) | rot(90,0,0) | rot(0,{-math.degrees(a):.1f},0) | move({x:.4f},{y:.4f},{f:.4f})'),
+                gem(col, 0.0024, x + math.cos(a) * r, y, f + math.sin(a) * r)]
     return out
 def lantern(x, y, z, s=1.0): return [ball('lantern_glow', 0.012 * s, x, y, z, 1.25, 8), cyl('lny_gold', 0.006 * s, 0.004, x, y, z + 0.029 * s, 6), cyl('lny_gold', 0.006 * s, 0.004, x, y, z - 0.002, 6)]
 def blossom_tree(x, y, s=1.0, col='blossom'):
@@ -218,24 +233,45 @@ def pagoda_house(x, y, w, d, h, rz):
     for lx in (-w * 0.26, w * 0.26): out.append(boxr('glow_gold', 0.013, 0.004, 0.016, x, y, rz, lx, -d / 2 - 0.002, h * 0.35))
     out += lantern(*rot2(x, y, rz, 0, -d / 2 - 0.012), h * 0.62, 0.7)
     return out
-def lollipop(x, y, h, col): return [cyl('candy_white', 0.002, h, x, y, 0, 5), ('%s' % col, f'revolve({P([(0, -0.004), (0.014, -0.004), (0.014, 0.004), (0, 0.004)])}, segs=12) | rot(90,0,0) | move({x:.4f},{y:.4f},{floor_z(x, y) + h + 0.012:.4f})')]
+def lollipop(x, y, h, col):  # swirl lollipop: disc with a white spiral on the front (batch 24: plain disc)
+    z = floor_z(x, y) + h + 0.012
+    return [cyl('candy_white', 0.002, h, x, y, 0, 5), (col, f'revolve({P([(0, -0.004), (0.014, -0.004), (0.014, 0.004), (0, 0.004)])}, segs=12) | rot(90,0,0) | move({x:.4f},{y:.4f},{z:.4f})'),
+            ('candy_white', f'extrude2d({P([((0.003 + 0.0095 * t + 0.0009) * math.cos(t * 5 * math.pi), (0.003 + 0.0095 * t + 0.0009) * math.sin(t * 5 * math.pi)) for t in [j / 24 for j in range(25)]] + [((0.003 + 0.0095 * t - 0.0009) * math.cos(t * 5 * math.pi), (0.003 + 0.0095 * t - 0.0009) * math.sin(t * 5 * math.pi)) for t in [j / 24 for j in range(24, -1, -1)]])}, 0, 0.0008) | rot(90,0,0) | move({x:.4f},{y - 0.004:.4f},{z:.4f})')]  # flat spiral strip
 def cupcake(x, y): return [cyl('cake', 0.012, 0.012, x, y, 0, 10), ball('cream_pink', 0.012, x, y, 0.008, 0.8, 10), ball('rose', 0.003, x, y, 0.026, 1.0, 5)]
-def bunny(x, y, rz=0):
-    out = [ball('bunny', 0.012, x, y, 0, 1.0, 8), ball('bunny', 0.009, *rot2(x, y, rz, 0, -0.008), 0.016, 1.0, 8)]
-    for sx in (-1, 1): X, Y = rot2(x, y, rz, sx * 0.004, -0.006); out.append(cone('bunny', 0.003, 0.018, X, Y, 0.032, 5))
-    out.append(ball('petal_white', 0.004, *rot2(x, y, rz, 0, 0.012), 0.008, 1.0, 5))
+def bunny(x, y, rz=0):  # sitting bunny facing -y (turned rz): pear body, head, long flat ears with pink insides, eyes, nose, big feet, tail (batch 24)
+    T = f' | rot(0,0,{rz:.1f}) | move({x:.4f},{y:.4f},{floor_z(x, y):.4f})'
+    out = [('bunny', f'revolve({P([(0, 0), (0.009, 0.001), (0.0115, 0.006), (0.01, 0.013), (0.006, 0.018), (0, 0.019)])}, segs=8)' + T),
+           ('bunny', ELL(0.0075, 8) + ' | move(0,-0.002,0.024)' + T), ('petal_white', ELL(0.004, 5) + ' | move(0,0.011,0.005)' + T)]
+    for sx in (-1, 1):
+        out += [('bunny', ELL(0.0035, 6) + f' | scale(1,0.45,3.0) | rot(0,{sx * 12},0) | move({sx * 0.0035:.4f},0,0.04)' + T),
+                ('egg_pink', ELL(0.0022, 5) + f' | scale(1,0.4,2.6) | rot(0,{sx * 12},0) | move({sx * 0.0036:.4f},-0.0014,0.04)' + T),
+                ('coal', f'revolve([(0,-0.0013),(0.0013,0),(0,0.0013)], segs=4) | move({sx * 0.003:.4f},-0.0085,0.0255)' + T),
+                ('bunny', ELL(0.004, 5) + f' | scale(1,1.8,0.5) | move({sx * 0.005:.4f},-0.008,0.0015)' + T)]
+    out.append(('egg_pink', 'revolve([(0,-0.0013),(0.0013,0),(0,0.0013)], segs=4) | move(0,-0.0095,0.0225)' + T))
     return out
 def chick(x, y): return [ball('chick', 0.008, x, y, 0, 1.0, 8), ball('chick', 0.006, x, y - 0.004, 0.011, 1.0, 6), ('beak', f'revolve({P([(0, 0), (0.002, 0), (0, 0.005)])}, segs=4) | rot(90,0,0) | move({x:.4f},{y - 0.01:.4f},{floor_z(x, y) + 0.017:.4f})')]
-def deco_egg(x, y, s, base, band):
-    return [ball(base, 0.014 * s, x, y, 0, 1.35, 10), (band, f'revolve({P([(0.0138 * s, 0), (0.0146 * s, 0), (0.0146 * s, 0.004 * s), (0.0138 * s, 0.004 * s)])}, segs=12) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.016 * s:.4f})')]
+EGG = [(0, 0), (0.0085, 0.003), (0.0128, 0.01), (0.014, 0.017), (0.0128, 0.025), (0.0095, 0.032), (0.005, 0.0365), (0, 0.038)]  # broad bottom, narrower top
+def deco_egg(x, y, s, base, band, zigzag=True):  # painted egg: egg profile, a zigzag band round the widest part, a stripe above (batch 24: was an ellipsoid with a brim-like band)
+    f = floor_z(x, y)
+    zig = [(x + 0.0142 * s * math.cos(a), y + 0.0142 * s * math.sin(a), f + (0.017 + (0.003 if k % 2 else -0.003)) * s) for k, a in enumerate([j * 2 * math.pi / 8 for j in range(9)])]
+    return [(base, f'revolve({P([(r * s, z * s) for r, z in EGG])}, segs=12) | move({x:.4f},{y:.4f},{f:.4f})'),
+            *([(band, f'tube({P(zig)}, r={0.0012 * s:.4f})')] if zigzag else []), (band, f'revolve({P([(0.0126 * s, 0), (0.0134 * s, 0), (0.0122 * s, 0.002 * s), (0.0114 * s, 0.002 * s)])}, segs=12) | move({x:.4f},{y:.4f},{f + 0.0245 * s:.4f})')]
 def gravestone(x, y, k):
     rz = math.degrees(math.atan2(y, x)) + 90 + (k % 3 - 1) * 9
     if k % 3 == 2: return [box('grave', 0.006, 0.006, 0.04, x, y, 0, rz), boxr('grave', 0.024, 0.006, 0.006, x, y, rz, 0, 0, 0.026)]
     return [box('grave', 0.026, 0.009, 0.03, x, y, 0, rz), (('grave', f'revolve({P([(0, 0), (0.013, 0), (0.013, 0.0045), (0, 0.0045)])}, segs=10) | rot(90,0,{rz:.1f}) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.03:.4f})'))]
-def jack(x, y, s=1.0):
-    out = [ball('pumpkin', 0.016 * s, x, y, 0, 0.78, 10), cyl('stem', 0.003, 0.01, x, y, 0.024 * s, 4)]
-    for dx in (-0.006, 0.006): out.append(box('jack_face', 0.004 * s, 0.003, 0.004 * s, x + dx * s, y - 0.0155 * s, 0.014 * s))
-    out.append(box('jack_face', 0.01 * s, 0.003, 0.003 * s, x, y - 0.0155 * s, 0.007 * s))
+def jack(x, y, s=1.0):  # jack-o'-lantern: ribbed pumpkin, curved stem, glowing carved face (triangle eyes and nose, jagged mouth) (batch 24)
+    R, Rz = 0.016 * s, 0.0125 * s; f = floor_z(x, y); cz = f + Rz
+    out = [('pumpkin', ELL(R, 10) + f' | scale(1,1,0.78) | move({x:.4f},{y:.4f},{cz:.4f})')]
+    for th in (math.radians(-30), math.radians(-150)):  # grooves flanking the face (the four at the back cannot be seen)
+        out.append(('pumpkin_dark', f'tube({P([(x + 1.01 * R * math.cos(ph) * math.cos(th), y + 1.01 * R * math.cos(ph) * math.sin(th), cz + 1.01 * Rz * math.sin(ph)) for ph in [math.radians(-66 + 44 * j) for j in range(4)]])}, r={0.0011 * s:.4f})'))
+    out.append(('stem', f'tube({P([(x, y, cz + Rz * 0.9), (x + 0.002 * s, y, cz + Rz + 0.004 * s), (x + 0.005 * s, y, cz + Rz + 0.006 * s)])}, r={0.0022 * s:.4f})'))
+    tri = lambda w, h: [(-w / 2, 0), (w / 2, 0), (0, h)]
+    face = [(tri(0.0048 * s, 0.0045 * s), sx * 0.0055 * s, 0.0025 * s) for sx in (-1, 1)] + [(tri(0.003 * s, 0.0028 * s), 0, -0.001 * s)]
+    mouth = [(-0.0085 * s, 0), (-0.005 * s, -0.003 * s), (-0.0025 * s, -0.0012 * s), (0, -0.0035 * s), (0.0025 * s, -0.0012 * s), (0.005 * s, -0.003 * s), (0.0085 * s, 0), (0.0045 * s, -0.0005 * s), (0.0025 * s, 0.0012 * s), (0, -0.0005 * s), (-0.0025 * s, 0.0012 * s), (-0.0045 * s, -0.0005 * s)]
+    face.append((mouth, 0, -0.0035 * s))
+    for pts, dx, dz in face:
+        out.append(('win_orange', f'extrude2d({P(pts)}, 0, {0.0022 * s:.4f}) | rot(90,0,0) | move({x + dx:.4f},{y - 0.9 * R:.4f},{cz + dz:.4f})'))
     return out
 def twisted_tree(x, y, s=1.0):
     return [cyl('bare', 0.007 * s, 0.12 * s, x, y, 0, 6), box('bare', 0.055 * s, 0.006, 0.006, x + 0.016 * s, y, 0.09 * s, 32), box('bare', 0.045 * s, 0.006, 0.006, x - 0.014 * s, y, 0.07 * s, -38),
@@ -271,7 +307,6 @@ G['ice'] = ([cyl('ice_wall', 0.055, 0.1, 0, 0.06, 0, 14), cone('ice_spire', 0.06
 # 4 New Year's Eve (Father Time): clock tower at midnight, dance floor, a little stage with speakers, balloons, lamps, fireworks over the square
 G['nye'] = ([box(('tile_pink', 'tile_blue', 'tile_gold', 'stage')[(i + j) % 4], 0.034, 0.034, 0.004, -0.085 + i * 0.034, -0.11 + j * 0.034) for i in range(6) for j in range(3)]
     + [box('tower', 0.064, 0.064, 0.18, 0, 0.1), box('tower', 0.074, 0.074, 0.012, 0, 0.1, 0.18), cone('gold', 0.05, 0.07, 0, 0.1, 0.192, 4), ball('glow_gold', 0.006, 0, 0.1, 0.262, 1.0, 6)]
-    + [cyl('glow_white', 0.024, 0.004, 0, 0.067, 0.13, 14), box('clock_hand', 0.003, 0.002, 0.02, 0, 0.0645, 0.142), box('clock_hand', 0.003, 0.002, 0.014, 0.004, 0.0645, 0.139, 40)]
     + [box('stage', 0.09, 0.04, 0.014, -0.11, 0.08, 0), box('speaker', 0.016, 0.014, 0.03, -0.15, 0.08, 0.014), box('speaker', 0.016, 0.014, 0.03, -0.07, 0.08, 0.014), box('glow_pink', 0.04, 0.004, 0.006, -0.11, 0.059, 0.016)]
     + balloon(0.12, 0.06, 0.08, 'balloon_pink') + balloon(0.135, 0.075, 0.095, 'balloon_blue') + balloon(0.11, 0.085, 0.1, 'balloon_gold')
     + ring_of(lambda x, y, k: lamp(x, y), 5, 0.19, 10, skip=(3,))
@@ -299,16 +334,16 @@ G['lny'] = ([box('pagoda', 0.014, 0.014, 0.12, -0.06, 0.09), box('pagoda', 0.014
     + dragon(-0.13, 0.14, -0.06)
     + blossom_tree(-0.16, -0.04, 0.9) + blossom_tree(0.17, 0.0, 0.8) + blossom_tree(0.0, 0.18, 0.7))
 # 6 Valentine's (Cupid): candy shop with a glowing heart sign and striped awning, a rose maze, a rose heart arch, lollipops, cupcakes, benches, heart balloons
-def heart_arch(cx, cy, s):
-    out = []
-    for k in range(22):
-        t = k / 22 * 2 * math.pi; hx = 16 * math.sin(t) ** 3; hz = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
-        out.append(ball(('rose', 'candy')[k % 2], 0.006, cx + hx * s, cy, 0.075 + hz * s, 1.0, 6))
+def heart_arch(cx, cy, s):  # a heart-shaped arch of green hedge covered in roses (batch 24: was a ring of balls)
+    f = floor_z(cx, cy); H = [(16 * math.sin(t) ** 3, 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) for t in [k / 28 * 2 * math.pi for k in range(29)]]
+    hp = lambda t: (16 * math.sin(t) ** 3, 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))
+    out = [('hedge', f'tube({P([(cx + hp(t)[0] * s, cy, f + 0.075 + hp(t)[1] * s) for t in [t0 + (t1 - t0) * j / 8 for j in range(9)]])}, r=0.0035)') for t0, t1 in ((0.25, math.pi), (math.pi, 2 * math.pi - 0.25))]  # two halves: the top cusp is too sharp for one tube
+    for k in range(1, 28, 3): hx, hz = H[k]; out += rose(cx + hx * s, cy - 0.003, 0.075 + hz * s - 0.002)
     return out
-G['valentine'] = (house2(0.0, 0.1, 0.12, 0.07, 0.08, 0, 'shop_pink') + heart('glow_pink', 1.0, 0, 0.062, 0.085)
+G['valentine'] = (house2(0.0, 0.1, 0.12, 0.07, 0.08, 0, 'shop_pink') + heart('glow_pink', 0.7, 0, 0.062, 0.046)
     + [box(('candy', 'candy_white')[k % 2], 0.02, 0.03, 0.004, -0.05 + 0.02 * k, 0.05, 0.055) for k in range(6)] + [box('glow_gold', 0.06, 0.004, 0.025, 0, 0.064, 0.02)]
     + heart_arch(0, -0.02, 0.0035)
-    + ring_of(lambda x, y, k: [box('hedge', 0.07, 0.02, 0.04, x, y, 0, math.degrees(math.atan2(y, x)) + 90)] + [ball('rose', 0.006, x + dx, y + dy, 0.038, 1.0, 6) for dx, dy in ((-0.02, 0), (0.0, 0.004), (0.02, -0.002))], 8, 0.19, 22, skip=(6,))
+    + ring_of(lambda x, y, k: [box('hedge', 0.07, 0.02, 0.04, x, y, 0, math.degrees(math.atan2(y, x)) + 90)] + (sum((rose(x + dx, y + dy, 0.038) for dx, dy in ((-0.02, 0), (0.0, 0.004), (0.02, -0.002))), []) if y < 0.05 else []), 8, 0.19, 22, skip=(6,))
     + [box('hedge', 0.06, 0.02, 0.04, -0.12, -0.05, 0, 70), box('hedge', 0.06, 0.02, 0.04, 0.12, -0.05, 0, -70)]
     + lollipop(-0.07, -0.11, 0.035, 'lolly_a') + lollipop(0.08, -0.1, 0.04, 'lolly_b')
     + cupcake(0.04, -0.14) + cupcake(-0.03, -0.15)
@@ -316,16 +351,20 @@ G['valentine'] = (house2(0.0, 0.1, 0.12, 0.07, 0.08, 0, 'shop_pink') + heart('gl
     + balloon(0.12, -0.02, 0.09, 'candy') + balloon(0.135, -0.005, 0.1, 'balloon_pink') + lamp(-0.04, 0.03))
 # 7 Easter (Easter Bunny): rolling grassy hills, decorated eggs, an egg-hunt basket, bunnies and chicks, a blossom tree, a fenced flower garden, a carrot patch
 def flower(x, y, col): return [cyl('pine_dark', 0.0015, 0.024, x, y, 0, 4), ball(col, 0.006, x, y, 0.022, 0.8, 6), ball('flower', 0.0028, x, y - 0.003, 0.025, 1.0, 5)]
-def basket(x, y): return [cyl('basket', 0.024, 0.02, x, y, 0, 12), cyl('grass', 0.022, 0.004, x, y, 0.017, 12)] + [ball('basket', 0.0035, x + 0.022 * math.cos(a), y, 0.022 + 0.026 * math.sin(a), 1.0, 5) for a in [k * 0.3927 for k in range(9)]]
+def basket(x, y):  # woven Easter basket: weave bands, grass, an arched handle (batch 24: the handle was a chain of balls)
+    f = floor_z(x, y)
+    return ([cyl('basket', 0.024, 0.02, x, y, 0, 12), cyl('grass', 0.022, 0.004, x, y, 0.017, 12)]
+            + [('basket_dark', f'revolve({P([(0.0238, 0), (0.0248, 0), (0.0248, 0.003), (0.0238, 0.003)])}, segs=12) | move({x:.4f},{y:.4f},{f + z:.4f})') for z in (0.004, 0.012)]
+            + [('basket', f'tube({P([(x + 0.022 * math.cos(a), y, f + 0.02 + 0.026 * math.sin(a)) for a in [k * math.pi / 8 for k in range(9)]])}, r=0.0024)')])
 G['easter'] = ([ball('grass', 0.07, -0.06, 0.08, -0.04, 0.55, 12), ball('grass_dark', 0.055, 0.07, 0.09, -0.032, 0.55, 12), ball('grass', 0.045, 0.02, -0.01, -0.028, 0.5, 12), ball('grass_dark', 0.04, -0.13, -0.02, -0.024, 0.5, 10)]
-    + deco_egg(-0.09, -0.08, 1.3, 'egg_yellow', 'egg_pink') + deco_egg(0.085, -0.095, 1.1, 'egg_blue', 'egg_yellow') + deco_egg(0.03, 0.14, 1.2, 'egg_pink', 'egg_lilac') + deco_egg(-0.13, 0.06, 1.0, 'egg_lilac', 'egg_blue') + deco_egg(0.14, 0.03, 1.2, 'egg_yellow', 'egg_blue')
+    + deco_egg(-0.09, -0.08, 1.3, 'egg_yellow', 'egg_pink') + deco_egg(0.085, -0.095, 1.1, 'egg_blue', 'egg_yellow') + deco_egg(0.03, 0.14, 1.2, 'egg_pink', 'egg_lilac', False) + deco_egg(-0.13, 0.06, 1.0, 'egg_lilac', 'egg_blue', False) + deco_egg(0.14, 0.03, 1.2, 'egg_yellow', 'egg_blue', False)
     + basket(0.0, -0.11) + [ball(c, 0.008, dx, -0.11 + dy, 0.016, 1.3, 6) for c, dx, dy in (('egg_pink', -0.008, 0.0), ('egg_blue', 0.008, 0.002), ('egg_yellow', 0.0, -0.006))]
     + bunny(-0.04, -0.06, 10) + bunny(0.06, 0.03, -30) + chick(0.04, -0.06) + chick(0.055, -0.07) + chick(-0.11, -0.12)
-    + blossom_tree(-0.04, 0.15, 1.1, 'petal_white') + blossom_tree(0.12, 0.13, 0.9)
+    + blossom_tree(0.12, 0.13, 0.9)
     + sum((flower(x, y, ('egg_pink', 'petal_lilac', 'egg_yellow', 'petal_white')[k % 4]) for k, (x, y) in enumerate(((-0.17, 0.0), (-0.16, -0.05), (0.17, -0.06), (0.16, -0.1), (0.18, 0.0)))), [])
     + fence(-40, 40, 0.205, 6)
-    + [cyl('basket', 0.04, 0.014, 0.0, 0.03, 0, 14), cyl('grass', 0.036, 0.006, 0.0, 0.03, 0.01, 14)] + deco_egg(0.0, 0.03, 3.2, 'egg_lilac', 'egg_yellow')
-    + [(b, f'revolve({P([(0.0455, 0), (0.0475, 0), (0.0475, 0.005), (0.0455, 0.005)])}, segs=16) | move(0,0.03,{floor_z(0, 0.03) + 0.07:.4f})') for b in ('egg_pink',)]
+    + [cyl('grass', 0.036, 0.006, 0.0, 0.03, 0, 14)] + [('basket', f'tube({P([(0.04 * math.cos(a), 0.03 + 0.04 * math.sin(a), floor_z(0, 0.03) + 0.007) for a in [k * math.pi / 8 for k in range(17)]])}, r=0.0065)')]  # twig nest
+    + deco_egg(0.0, 0.03, 3.2, 'egg_lilac', 'egg_yellow')
     + [box('egg_pink', 0.02, 0.008, 0.012, -0.012, -0.018, 0.116, 30), box('egg_pink', 0.02, 0.008, 0.012, 0.012, -0.018, 0.116, -30), ball('egg_yellow', 0.005, 0.0, -0.018, 0.113, 1.0, 6)])
 # 8 Halloween (Jack-o'-Lantern): a crooked haunted house with a tower and glowing windows, gravestones and an iron fence, jack-o'-lanterns, a cauldron, twisted trees, bats, the moon
 G['halloween'] = ([box('haunted', 0.09, 0.075, 0.14, 0, 0.08, 0, 4), roof('haunted_roof', 0.11, 0.085, 0.06, 0, 0.08, 0.14, 4), box('haunted', 0.032, 0.032, 0.09, 0.038, 0.075, 0.14, -3), cone('haunted_roof', 0.026, 0.06, 0.038, 0.075, 0.23, 4)]
@@ -335,7 +374,6 @@ G['halloween'] = ([box('haunted', 0.09, 0.075, 0.14, 0, 0.08, 0, 4), roof('haunt
     + jack(0.03, -0.07, 1.2) + jack(-0.1, -0.12, 0.9) + jack(0.12, 0.04, 1.0) + jack(-0.06, 0.03, 0.8)
     + [cyl('cauldron', 0.02, 0.02, 0.07, -0.03, 0.004, 10), cyl('glow_green', 0.017, 0.003, 0.07, -0.03, 0.022, 10)] + [cyl('cauldron', 0.002, 0.008, 0.07 + dx, -0.03 + dy, 0, 4) for dx, dy in ((0.012, 0.0), (-0.006, 0.01), (-0.006, -0.01))]
     + twisted_tree(-0.16, 0.08, 1.0) + twisted_tree(0.16, 0.1, 0.9) + twisted_tree(-0.09, 0.16, 0.7)
-    + [box('bat', 0.018, 0.004, 0.004, x, y, z, rz) for x, y, z, rz in ((-0.05, 0.04, 0.3, 10), (0.07, 0.05, 0.33, -15), (0.0, 0.1, 0.36, 5))] + [ball('bat', 0.003, x, y, z - 0.002, 1.0, 5) for x, y, z in ((-0.05, 0.04, 0.3), (0.07, 0.05, 0.33), (0.0, 0.1, 0.36))]
     + [ball('moon', 0.02, -0.1, 0.12, 0.3, 1.0, 10)])
 
 # ---- batch 12 (owner 2026-12-11: "do all 6"): hero pieces, per-globe floors, finishes ----
@@ -345,8 +383,7 @@ G['ice'] += ([cyl('ice_wall', 0.036, 0.05, 0, 0.06, 0.1, 12), cone('ice_spire', 
     + sum(([cyl('tower_trim', 0.0012, 0.03, x, y, 0.215, 4), box('flag', 0.016, 0.002, 0.01, x + 0.008, y, 0.235)] for x, y in ((-0.075, 0.02), (0.075, 0.02), (-0.06, 0.12), (0.06, 0.12))), []))
 # New Year's Eve: a stepped base, a balcony and a second clock face on the tower
 G['nye'] += ([box('tower_trim', 0.09, 0.09, 0.02, 0, 0.1), box('tower_trim', 0.078, 0.078, 0.014, 0, 0.1, 0.02), box('tower_trim', 0.082, 0.082, 0.008, 0, 0.1, 0.105)]
-    + [cyl('glow_white', 0.02, 0.004, 0.0355, 0.1, 0.13, 14)] + [box('clock_hand', 0.002, 0.003, 0.016, 0.0375, 0.1, 0.14)]
-    + [box('clock', 0.004, 0.004, 0.004, math.cos(a) * 0.026, 0.065, 0.13 + math.sin(a) * 0.026) for a in [k * math.pi / 6 for k in range(12)]])
+)
 
 # each globe's own floor colour: tools/bake_ao.py builds a fine floor grid per globe so contact shadows can be baked into it
 FLOORS = dict(re.findall(r"id: '(\w+)'[^\n]*?floor: '(#[0-9a-fA-F]{6})'", open('config.js').read()))
@@ -527,13 +564,18 @@ def picnic(x, y):
     return out
 VALENTINE_DETAIL = (picnic(0.0, -0.085) + teddy(0.09, -0.055, 'teddy_pink', 'candy')
                     + light_string(fl(-0.04, 0.03, 0.074), fl(0.06, 0.066, 0.08), 0.015, 8, ('glow_pink', 'glow_white')))
-def tulip(x, y, col): return [cyl('stem', 0.0013, 0.026, x, y, 0, 4), (col, f'revolve({P([(0, 0), (0.0055, 0.003), (0.006, 0.011), (0, 0.009)])}, segs=6) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.024:.4f})')]
+def tulip(x, y, col):  # tulip: stem, a long leaf, a cup taller than wide with three pointed petal tips (batch 24: read as cubes)
+    f = floor_z(x, y)
+    out = [cyl('stem', 0.0013, 0.026, x, y, 0, 4), (col, f'revolve({P([(0, 0), (0.0032, 0.002), (0.0045, 0.007), (0.004, 0.011), (0, 0.0105)])}, segs=6) | move({x:.4f},{y:.4f},{f + 0.024:.4f})'),
+           ('stem', f'extrude2d({P([(0, 0), (0.003, 0.008), (0.0015, 0.018), (-0.0005, 0.008)])}, 0, 0.001) | rot(90,0,0) | rot(0,0,25) | move({x:.4f},{y:.4f},{f:.4f})')]
+    out += [(col, f'revolve({P([(0, 0), (0.0017, 0), (0, 0.0045)])}, segs=4) | move({x + 0.0033 * math.cos(a):.4f},{y + 0.0033 * math.sin(a):.4f},{f + 0.034:.4f})') for a in (1.6, 3.7, 5.8)]
+    return out
 def wheelbarrow(x, y):  # facing -x: red tray of eggs, one wheel at the front, two handles and legs at the back
     out = [('sled_red', f'box(0.036,0.026,0.012) | bevel(all, 0.002) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.022:.4f})'),
            ('wheel', f'cyl(0.009, 0.005, segs=12) | rot(90,0,0) | move({x - 0.022:.4f},{y + 0.0025:.4f},{floor_z(x, y) + 0.009:.4f})')]
     out += [tb('wood', [(x - 0.022, y + sy * 0.004, 0.01), (x + 0.02, y + sy * 0.01, 0.02), (x + 0.036, y + sy * 0.012, 0.026)], x, y, 0.0016) for sy in (-1, 1)]
     out += [cyl('wood', 0.0016, 0.018, x + 0.014, y + sy * 0.01, 0, 4) for sy in (-1, 1)]
-    out += [sph(c, 0.006, x + dx, y + dy, 0.032, 1, 1, 1.3, 8) for c, dx, dy in (('egg_pink', -0.008, -0.005), ('egg_blue', 0.004, 0.005), ('egg_yellow', 0.009, -0.004), ('egg_lilac', -0.004, 0.006))]
+    out += [(c, ELL(0.006, 8) + f' | scale(1,1,1.3) | move({x + dx:.4f},{y + dy:.4f},{floor_z(x, y) + 0.032:.4f})') for c, dx, dy in (('egg_pink', -0.008, -0.005), ('egg_blue', 0.004, 0.005), ('egg_yellow', 0.009, -0.004), ('egg_lilac', -0.004, 0.006))]
     return out
 def bunting(p0, p1, n, cols=('egg_pink', 'egg_blue', 'egg_yellow', 'egg_lilac')):
     out = [('wire', f'tube({P([(p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, p0[2] + (p1[2] - p0[2]) * t - 0.012 * 4 * t * (1 - t)) for t in [k / 10 for k in range(11)]])}, r=0.0009)')]
@@ -637,15 +679,16 @@ def egg_tree(x, y):  # an Easter egg tree: bare branches hung with painted eggs
         a = k * 1.05 + 0.2; z0 = 0.05 + 0.006 * (k % 3); tip = (x + 0.04 * math.cos(a), y + 0.028 * math.sin(a), z0 + 0.035)
         out.append(tb('bare', [(x, y, z0), (x + 0.02 * math.cos(a), y + 0.014 * math.sin(a), z0 + 0.025), tip], x, y, 0.0022)); tips.append(tip)
     for k, (tx, ty, tz) in enumerate(tips):
-        out += [tb('wire', [(tx, ty, tz), (tx, ty, tz - 0.014)], x, y, 0.0005), sph(('egg_pink', 'egg_blue', 'egg_yellow', 'egg_lilac')[k % 4], 0.0055, tx, ty, tz - 0.02, 1, 1, 1.3, 8)]
+        out += [tb('wire', [(tx, ty, tz), (tx, ty, tz - 0.014)], x, y, 0.0005), (('egg_pink', 'egg_blue', 'egg_yellow', 'egg_lilac')[k % 4], ELL(0.0055, 8) + f' | scale(1,1,1.3) | move({tx:.4f},{ty:.4f},{floor_z(x, y) + tz - 0.02:.4f})')]
     return out
 def picket(a0, a1, r, n):
     out = []
     for k in range(n):
         a = math.radians(a0 + (a1 - a0) * k / (n - 1)); x, y = math.cos(a) * r, math.sin(a) * r
         out += [('fence', f'revolve({P([(0, 0), (0.003, 0), (0.003, 0.026), (0, 0.032)])}, segs=4) | move({x:.4f},{y:.4f},{floor_z(x, y):.4f})')]
-    pts = [(math.cos(math.radians(a0 + (a1 - a0) * t / 8)) * r, math.sin(math.radians(a0 + (a1 - a0) * t / 8)) * r) for t in range(9)]
-    out += [('fence', f'tube({P([(px, py, floor_z(px, py) + z) for px, py in pts])}, r=0.0015)') for z in (0.009, 0.02)]
+    for k in range(n - 1):  # rails as thin boxes between pickets (batch 24: tubes)
+        am = math.radians(a0 + (a1 - a0) * (k + 0.5) / (n - 1)); L = 2 * r * math.sin(math.radians(abs(a1 - a0) / (n - 1) / 2)) + 0.003
+        out += [box('fence', L, 0.0026, 0.0026, math.cos(am) * r, math.sin(am) * r, z - 0.0013, math.degrees(am) + 90) for z in (0.009, 0.02)]
     return out
 EASTER_MORE = cottage(-0.12, 0.125, 20) + egg_tree(0.16, 0.08) + picket(150, 205, 0.2, 9)
 def crooked_lamp(x, y, lean):
@@ -659,9 +702,12 @@ HALLOWEEN_MORE = (mausoleum(0.1, 0.15, -25) + crooked_lamp(-0.145, -0.135, 0.012
                   + light_string(fl(-0.16, 0.08, 0.09), fl(0.16, 0.1, 0.085), 0.02, 11, ('win_orange', 'glow_green', 'win_orange'))
                   + [boxr('win_orange', 0.012, 0.004, 0.014, 0, 0.08, 4, lx, -0.04, 0.125) for lx in (-0.025, 0.025)] + [boxr('win_orange', 0.012, 0.004, 0.014, 0.038, 0.075, -3, 0, -0.018, 0.165)])
 PAL.update({'bone': '#E8E0D0', 'web': '#F2F2F6'})
-def web(x, y, z, r):  # a spider web facing the camera: spokes and two rings
-    out = [tb('web', [(x, y, z), (x + r * math.cos(a), y, z + r * math.sin(a))], x, y, 0.0006) for a in [k * math.pi / 4 for k in range(8)]]
-    for rr in (r * 0.45, r * 0.85): out.append(tb('web', [(x + rr * math.cos(a), y, z + rr * math.sin(a)) for a in [k * math.pi / 4 for k in range(9)]], x, y, 0.0005))
+def web(x, y, z, r):  # a spider web facing the camera: spokes and two rings, flat (batch 24: tubes cost 1,360 triangles for the same look)
+    f = floor_z(x, y) + z; w = 0.0006
+    out = [('web', f'extrude2d({P([(0, -w), (r, -w), (r, w), (0, w)])}, 0, 0.0006) | rot(90,0,0) | rot(0,{-45 * k},0) | move({x:.4f},{y:.4f},{f:.4f})') for k in range(8)]
+    for rr in (r * 0.45, r * 0.85):
+        oct_ = lambda q: [(q * math.cos(a), q * math.sin(a)) for a in [k * math.pi / 4 for k in range(8)]]
+        out.append(('web', f'extrude2d({P(oct_(rr + 0.0005))}, 0, 0.0006, holes=[{P(oct_(rr - 0.0005))}]) | rot(90,0,0) | move({x:.4f},{y:.4f},{f:.4f})'))
     return out
 HALLOWEEN_MORE = HALLOWEEN_MORE + (
     [boxr('bone', 0.021, 0.003, 0.025, 0, 0.08, 4, lx, -0.0385, z - 0.0025) for lx, z in ((-0.025, 0.09), (0.025, 0.09), (-0.025, 0.04), (-0.025, 0.125), (0.025, 0.125))]
@@ -876,6 +922,45 @@ G['lny'] = (paifang(0.0, 0.115) + pagoda2(-0.135, 0.12) + pagoda2(0.135, 0.12)
             + mandarin2(0.155, -0.09) + plum_blossom(-0.17, -0.06) + plum_blossom(0.18, 0.07, 0.8)
             + [box('stone', 0.03, 0.022, 0.002, 0.0, yy, 0) for yy in (0.085, 0.055, 0.025, -0.005, -0.035, -0.065)]
             + base_lny())
+
+# ---- batch 24 (owner 2026-12-11 "move to next"): New Year's Eve, Valentine's, Easter and Halloween rebuilt accurately (method of batches 20-22;
+# feature lists from general knowledge, no reference photos given). Builders edited in place above: heart, rose, balloon, firework, lollipop, bunny,
+# deco_egg, jack, tulip, basket, heart_arch. New here: upright clock dials, the 2027 sign, Cupid's arrow, bats, iron graveyard fences.
+def clock_face(x, y, z, rz):  # upright dial facing -y (turned rz): glowing face, gold bezel, 12 ticks, both hands at one minute to midnight, centre cap
+    T = f' | rot(0,0,{rz:.1f}) | move({x:.4f},{y:.4f},{floor_z(x, y) + z:.4f})'
+    out = [('glow_white', 'revolve([(0,0),(0.026,0),(0.026,0.003),(0,0.003)], segs=20) | rot(90,0,0)' + T),
+           ('gold', f'extrude2d({P([(0.0295 * math.cos(q), 0.0295 * math.sin(q)) for q in [j * math.pi / 10 for j in range(20)]])}, 0, 0.0045, holes=[{P([(0.0258 * math.cos(q), 0.0258 * math.sin(q)) for q in [j * math.pi / 10 for j in range(20)]])}]) | rot(90,0,0)' + T)]  # a ring: revolve() always fills to the axis
+    for k in range(12):
+        th = k * 30; w, h = (0.0035, 0.006) if k == 0 else (0.002, 0.0038)
+        out.append(('clock_hand', f'box({w},0.002,{h}) | move(0,0,{0.021 - h / 2:.4f}) | rot(0,{th},0) | move(0,-0.0035,0)' + T))
+    out += [('clock_hand', 'box(0.0034,0.002,0.015) | move(0,-0.0045,0.0065) | rot(0,-3,0)' + T), ('clock_hand', 'box(0.0022,0.002,0.021) | move(0,-0.006,0.0095) | rot(0,-6,0)' + T),
+            ('gold', 'sphere(0.0025, segs=6) | move(0,-0.0065,0)' + T)]
+    return out
+def year_sign(x, y, lift):  # a marquee sign with glowing 2027 on the stage
+    f = floor_z(x, y)
+    return [box('city_dark', 0.056, 0.005, 0.024, x, y, lift), ('glow_gold', f'text3d("2027", height=0.016, depth=0.002) | rot(90,0,0) | move({x:.4f},{y - 0.0035:.4f},{f + lift + 0.012:.4f})')]
+def cupid_arrow(x, y, z, L=0.045):  # Cupid's arrow through a heart: gold shaft at a slant, arrowhead, white fletching
+    f = floor_z(x, y) + z; a = math.radians(-18); ux, uz = math.cos(a), math.sin(a)
+    return ([('gold', f'tube({P([(x - ux * L, y - 0.006, f - uz * L), (x + ux * L, y - 0.006, f + uz * L)])}, r=0.0013)'),
+             ('gold', f'revolve({P([(0, 0), (0.0035, 0), (0, 0.009)])}, segs=4) | rot(0,{90 - math.degrees(a):.1f},0) | move({x + ux * L:.4f},{y - 0.006:.4f},{f + uz * L:.4f})')]
+            + [('candy_white', f'extrude2d({P([(0, 0), (-0.012, sz * 0.006), (-0.014, sz * 0.002), (-0.004, 0)])}, 0, 0.0012) | rot(90,0,0) | rot(0,{-math.degrees(a):.1f},0) | move({x - ux * (L - 0.012):.4f},{y - 0.006:.4f},{f - uz * (L - 0.012):.4f})') for sz in (-1, 1)])
+def bat(x, y, z, rz):  # bat silhouette facing the camera: body, ears, scalloped wings
+    half = [(0, 0.004), (0.002, 0.007), (0.003, 0.004), (0.008, 0.006), (0.016, 0.005), (0.014, 0.0), (0.011, -0.0015), (0.008, 0.0005), (0.005, -0.003), (0.002, -0.002), (0, -0.005)]
+    pts = half + [(-px, pz) for px, pz in reversed(half[1:-1])]
+    return [('bat', f'extrude2d({P(pts)}, 0, 0.0015) | rot(90,0,{rz}) | move({x:.4f},{y:.4f},{floor_z(x, y) + z:.4f})')]
+def iron_fence(a0, a1, r, n):  # graveyard fence: posts with spear tips, two rails
+    out = []
+    for k in range(n):
+        a = math.radians(a0 + (a1 - a0) * k / (n - 1)); x, y = math.cos(a) * r, math.sin(a) * r
+        out += [box('iron', 0.0024, 0.0024, 0.03, x, y, 0, math.degrees(a)), ('iron', f'revolve({P([(0, 0), (0.0026, 0), (0, 0.006)])}, segs=4) | move({x:.4f},{y:.4f},{floor_z(x, y) + 0.03:.4f})')]
+    for k in range(n - 1):  # rails between neighbouring posts
+        am = math.radians(a0 + (a1 - a0) * (k + 0.5) / (n - 1)); L = 2 * r * math.sin(math.radians(abs(a1 - a0) / (n - 1) / 2)) + 0.002
+        out += [box('iron', L, 0.0018, 0.0018, math.cos(am) * r, math.sin(am) * r, z, math.degrees(am) + 90) for z in (0.008, 0.025)]
+    return out
+G['nye'] += clock_face(0.0, 0.0675, 0.142, 0) + clock_face(0.0325, 0.1, 0.142, 90) + year_sign(-0.11, 0.06, 0.014)
+G['valentine'] += cupid_arrow(0.0, 0.062, 0.066, 0.032)  # through the sign heart's centre
+G['halloween'] += (bat(-0.05, 0.04, 0.3, 10) + bat(0.07, 0.05, 0.33, -15) + bat(0.0, 0.1, 0.36, 5)
+                   + iron_fence(150, 195, 0.2, 7) + iron_fence(-15, 30, 0.2, 7))
 
 # two finishes (owner 2026-12-11): painted toys glossy, everything else (snow, felt, wood, grass, walls) matte
 GLOSS = {'tile_green', 'mirror', 'teeth', 'city', 'moon_wall', 'disco', 'ice_pond', 'penguin_black', 'bottle', 'mandarin', 'drumskin', 'wheel', 'frost_base', 'frost_deep', 'icicle', 'navy', 'star_gold', 'lacquer_red', 'choco_box', 'box_pink', 'ribbon_red', 'iron_base', 'pumpkin_base', 'drum_red', 'hoop_green', 'cord_gold', 'roof_red', 'train_red', 'train_black', 'gold', 'gift_red', 'gift_green', 'gift_blue', 'ribbon', 'bauble_red', 'bauble_gold', 'bauble_blue',
