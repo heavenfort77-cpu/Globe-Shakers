@@ -188,6 +188,34 @@ export const KART_ART = {
 };
 
 // b48: the room outside the glass and the snow inside the globe (race.js)
+// b54: the Kid's grab takes up the screen with the drivers on track (owner 2026-12-12, his approved kid_grab.gif).
+// During his tells (eyes, then mittens) and a Globe Shake warning the approved shot of him is drawn over the race
+// (his own camera and lights); the race keeps running and shows below and around him.
+export const KID_SHOT = {
+  // on/off; off brings back the small b48 panel
+  on: true,
+  // 0 = the approved vertical view at every screen shape; 1 = the width of the approved 16:9 shot (wide phones zoom in)
+  cover: 0.5,
+  // moves him up the screen (share of its height) so the kart and the track show below him (the kart sits about 56%
+  // down on a phone held sideways)
+  lift: 0.3,
+  // the race view slides down by this share of the screen while he is in (the kart then sits below the rim)
+  drop: 0.2,
+  // seconds to rise in and sink out; how far below he starts (share of the screen)
+  ease: 0.15,
+  enter: 0.5,
+  // eye glance: degrees per unit of screen side (approved: 20 at full right), look up at rest and at full side
+  glanceX: 20,
+  glanceY: [2, 6],
+  // seconds for the eyes to turn at the start of the tell
+  glanceTime: 0.18,
+  // Globe Shake: shakes a second and sizes (approved gif: 2.6, roll 0.15, sx 0.5, sy 0.22)
+  shakeRate: 2.6,
+  shakeRoll: 0.15,
+  shakeX: 0.5,
+  shakeY: 0.22,
+};
+
 export const ROOM_ART = {
   // the approved blurred room (art/kid/out/room.png) as the backdrop: brightness, turn so the tree shows at the start
   roomLight: 0.9,

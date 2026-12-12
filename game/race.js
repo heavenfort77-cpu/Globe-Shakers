@@ -4,7 +4,8 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS } from './race_config.js';
+import { makeKid, KID_CAM } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
@@ -95,6 +96,39 @@ const snow = RA.snowOn ? (() => {
   const pts = new THREE.Points(g, m); pts.matrixAutoUpdate = false; pts.renderOrder = 3; globe.add(pts); return m;
 })() : null;
 for (const o of [globe, room]) o.traverse((c) => { c.updateMatrix(); c.matrixAutoUpdate = c === room; });
+// b54: the approved Kid model for his full-screen tells (KID_SHOT); without it the small b48 panel is used
+let KID = null;
+if (KS.on) {
+  const KG = await loadGltfJson('assets/kid.json');
+  if (KG) {
+    try {
+      const TLd = new THREE.TextureLoader(), [ft, kt, et] = await Promise.all(['assets/tex/felt.png', 'assets/tex/knit.png', 'assets/tex/eye_kid.png'].map((u) => TLd.loadAsync(u)));
+      KID = makeKid(KG, ft, kt, et, renderer); KID.root.matrixAutoUpdate = false;
+    } catch (e) { console.error('Kid model failed: ' + e.message); }
+  }
+}
+// the approved shot as a layer over the race: his own scene, camera (art/kid/index.html, not close) and lights
+// (key #fff1dc 1.7 from the key direction, hemisphere #ffe9d2 / #8fa0c8 0.7); the race renders first, then the depth
+// is cleared and he is drawn on top, so the props never hide him and the karts show below and around him
+const kidScene = new THREE.Scene(), kidCam = new THREE.PerspectiveCamera(KID_CAM.fov, innerWidth / innerHeight, 0.1, 60);
+if (KID) {
+  const kl = new THREE.DirectionalLight('#fff1dc', 1.7); kl.position.set(-0.5, 0.72, 0.55).multiplyScalar(10);
+  kidScene.add(kl, new THREE.HemisphereLight('#ffe9d2', '#8fa0c8', 0.7));
+  kidCam.position.set(...KID_CAM.pos); kidCam.lookAt(...KID_CAM.look); kidCam.updateMatrixWorld();
+  kidScene.add(KID.root); KID.root.matrixAutoUpdate = true;
+  // the approved globe's rim (art/kid/index.html: wood #5a3420 and its gold ring, same shapes and the same room light)
+  // is drawn as he peeks over it; its snow floor is drawn into depth only, so everything of him below the rim stays
+  // hidden as in the approved shot and the race shows there instead
+  kidScene.environment = KID.env; kidScene.environmentIntensity = 0.55;
+  const RR = 5.6, cut = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }), lathe = (pts, m) => { const o = new THREE.Mesh(new THREE.LatheGeometry(pts.map((q) => new THREE.Vector2(q[0], q[1])), 160), m); o.position.z = RR; kidScene.add(o); return o; };
+  lathe([[RR - 0.02, -1.2], [RR, -0.35], [RR - 0.05, -0.22], [RR - 0.02, -0.08], [RR + 0.12, 0], [RR + 0.5, 0], [RR + 0.75, -0.15]], new THREE.MeshStandardMaterial({ color: '#5a3420', roughness: 0.28, side: THREE.DoubleSide }));
+  lathe([[RR - 0.10, -0.42], [RR - 0.16, -0.37], [RR - 0.10, -0.32]], new THREE.MeshStandardMaterial({ color: '#e2b850', roughness: 0.25, metalness: 0.6, side: THREE.DoubleSide }));
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(RR - 0.01, 96), cut); floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.72, RR); floor.renderOrder = -1;
+  kidScene.add(floor);
+}
+const kidCam0 = { x: KID_CAM.pos[0], y: KID_CAM.pos[1], rz: kidCam.rotation.z };
+let kidTell = false, kidE = 0;
+const kidQPose = { gx: 0, gy: 0, lid: 0, low: 0, reach: 0, grip: 0, roll: 0, sx: 0, sy: 0 };
 
 // ---------- race, physics (Jolt), gates ----------
 const JOLT = await initJolt().catch((e) => { hud0('Physics could not load: ' + e.message); throw e; });
@@ -354,6 +388,7 @@ function showResults() {
 }
 function restart() {
   race.phys.destroy(); race = newRace(); buildGates();
+  if (kidE > 0) { kidE = 0; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; input.auto = AUTO; lastCall = -99; callUntil = 0;
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
@@ -429,12 +464,33 @@ function narrate(now) {
 // (tell 2), then the tilt; a Globe Shake plays his approved shake. Frames from the approved model (kid_atlas).
 function drawKid() {
   const tl = race.tilt, sh = race.shake.phase === 1, warn = sh || tl.phase === 'eyes' || tl.phase === 'hand' || tl.phase === 'tilt';
-  const kidState = warn && KF ? 'on' : '';
+  // b54: with the approved model loaded the Kid is drawn as a layer over the race (drawKidLayer) and the small panel stays hidden
+  const kidState = warn && KF && !KID ? 'on' : '';
   if (shown.kid !== kidState) { shown.kid = kidState; kidEl.className = 'hud' + (kidState ? ' on' : ''); }
-  if (!kidState) { shown.mitOn = 0; return; }
+  if (!warn) { shown.mitOn = 0; return; }
   // where the lean points on screen: the horizontal lean direction in the camera's right axis
   B.set(1, 0, 0).applyQuaternion(camera.quaternion); Up.set(0, 1, 0).applyQuaternion(camera.quaternion);
   const sx = tl.lookX * B.x + tl.lookZ * B.z, sy = tl.lookX * Up.x + tl.lookZ * Up.z, m = Math.hypot(sx, sy) || 1, u = sx / m;
+  const hand = tl.phase === 'hand' || tl.phase === 'tilt' || sh ? 1 : 0;
+  if (hand && shown.mitOn !== 1) play('hand');
+  shown.mitOn = hand;
+  if (KID) {
+    // the approved poses (art/kid/race_frames.py, gif.py), driven by the tell's own clock instead of fixed frames
+    const q = kidQPose, au = Math.min(1, Math.abs(u));
+    if (sh) {
+      const w = race.t * KS.shakeRate * 2 * Math.PI;
+      q.gx = 3; q.gy = 1; q.reach = 1; q.grip = 1; q.low = 14; q.lid = 10;
+      q.roll = KS.shakeRoll * Math.sin(w); q.sx = KS.shakeX * Math.sin(w + 0.5); q.sy = KS.shakeY * Math.sin(2 * w);
+    } else {
+      const e0 = tl.phase === 'eyes' ? Math.min(1, (G.eyesLead - tl.t) / KS.glanceTime) : 1, e = e0 * e0 * (3 - 2 * e0);
+      const v = tl.phase === 'eyes' ? 0 : tl.phase === 'hand' ? Math.min(1, 1 - tl.t / G.handLead) : 1;
+      const reach = 1 - (1 - Math.min(1, v * 1.4)) ** 3, g0 = Math.max(0, (v - 0.55) / 0.45), grip = g0 * g0 * (3 - 2 * g0);
+      q.gx = KS.glanceX * u * e; q.gy = KS.glanceY[0] + (KS.glanceY[1] - KS.glanceY[0]) * au * e;
+      q.reach = reach; q.grip = grip; q.low = 14 * grip; q.lid = -9 * reach; q.roll = 0; q.sx = 0; q.sy = 0;
+    }
+    KID.pose(q);
+    return;
+  }
   let f;
   if (sh) f = KF.frames['shake' + (Math.floor(race.t * 2.6 * KF.shakeN) % KF.shakeN)];
   else if (tl.phase === 'eyes') f = KF.frames['glance_' + (u < -0.6 ? 'L' : u < -0.2 ? 'l' : u > 0.6 ? 'R' : u > 0.2 ? 'r' : 'c')];
@@ -442,10 +498,22 @@ function drawKid() {
     const side = u < -0.3 ? 'L' : u > 0.3 ? 'R' : 'c', step = tl.phase === 'hand' ? Math.min(KF.grabSteps - 1, Math.floor((1 - tl.t / G.handLead) * KF.grabSteps)) : KF.grabSteps - 1;
     f = KF.frames['grab_' + side + step];
   }
-  const hand = tl.phase === 'hand' || tl.phase === 'tilt' || sh ? 1 : 0;
-  if (hand && shown.mitOn !== 1) play('hand');
-  shown.mitOn = hand;
   if (f !== shown.kf) setKidFrame(f);
+}
+// b54: the Kid's layer. His camera keeps the approved framing; on wide screens it zooms in toward a 16:9 width
+// (`cover`), and `lift` moves him up the screen so the player's kart and the track stay in view below him. Narrow
+// screens shrink him like the approved viewer (K = 2 x clamp(aspect x 1.12, 0.5, 1)).
+function drawKidLayer(e) {
+  const a = camera.aspect, ee = e * e * (3 - 2 * e), lift = KS.lift - (1 - ee) * KS.enter;
+  kidCam.aspect = a;
+  const wide = a > 16 / 9 ? 2 * Math.atan(Math.tan(KID_CAM.fov * Math.PI / 360) * (16 / 9) / a) * 180 / Math.PI : KID_CAM.fov;
+  kidCam.fov = KID_CAM.fov + (wide - KID_CAM.fov) * KS.cover;
+  // setViewOffset sets the aspect to fullWidth / fullHeight: keep the screen's shape
+  kidCam.setViewOffset(a * 1000, 1000, 0, lift * 1000, a * 1000, 1000);
+  KID.root.scale.setScalar(Math.min(1, Math.max(0.5, a * 1.12)));
+  // the approved shake also moves his camera a little (cam.rotation.z and position follow roll, sx, sy)
+  const q = kidQPose; kidCam.rotation.z = kidCam0.rz + q.roll * 0.35; kidCam.position.x = kidCam0.x - q.sx * 0.25; kidCam.position.y = kidCam0.y - q.sy * 0.3;
+  renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidScene, kidCam); renderer.autoClear = true;
 }
 function drawHud(now) {
   const p = race.karts[race.player];
@@ -510,8 +578,16 @@ function loop(now) {
     scene.backgroundRotation.set(room.rotation.x, RA.roomYaw, room.rotation.z);
     if (snow) snow.uniforms.t.value += dtDraw * (race.shake.phase ? RA.snowShake : 1);
     camera.position.copy(camPos); camera.up.copy(camUp); camera.lookAt(camLook);
+    // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
+    // he rises in from below over `ease` seconds and the race view slides down by `drop` so the kart stays below the rim
+    const tl = race.tilt; kidTell = !!KID && !p.finished && (race.shake.phase === 1 || tl.phase === 'eyes' || tl.phase === 'hand');
+    const kE0 = kidE; kidE = kidTell ? Math.min(1, kidE + dtDraw / KS.ease) : Math.max(0, kidE - dtDraw / KS.ease);
+    if (kidE > 0) { const ee = kidE * kidE * (3 - 2 * kidE); camera.setViewOffset(camera.aspect * 1000, 1000, 0, -KS.drop * ee * 1000, camera.aspect * 1000, 1000); }
+    else if (kE0 > 0) { camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+    drawKid();
     renderer.render(scene, camera); frames++;
-    drawKid(); drawHud(now);
+    if (kidE > 0) drawKidLayer(kidE);
+    drawHud(now);
     if (p.finished && resultsShownAt < 0) resultsShownAt = now;
     if (resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > 15000)) showResults();
     if (BEN.on && BEN.phase < 3) { BEN.steps = steps; benchFrame(dt, performance.now() - now); BEN.kidChanged = false; }
@@ -525,7 +601,11 @@ ART.warm(renderer); renderer.compile(scene, camera);
 for (const o of [lines.A, lines.B, nextGate, hopDot, ...curSets.A, ...curSets.B]) o.visible = true;
 flakeInst.count = flakeMats.A.length; for (let j = 0; j < flakeMats.A.length; j++) flakeInst.setMatrixAt(j, flakeMats.A[j]);
 if (border) border.showAll();
-camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); renderer.render(scene, camera); buildGates(); hopDot.visible = false; nextGate.visible = false; curKey = -1; drawCurrents();
+camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+renderer.render(scene, camera);
+// b54: the Kid's layer drawn once with his mittens in, so his shaders and textures are ready before the race
+if (KID) { KID.pose({ reach: 1, grip: 0.5 }); drawKidLayer(1); renderer.compile(kidScene, kidCam); drawKidLayer(1); KID.pose({}); }
+buildGates(); hopDot.visible = false; nextGate.visible = false; curKey = -1; drawCurrents();
 hud0('');
 requestAnimationFrame(loop);
 
@@ -541,6 +621,8 @@ window.__race = {
   // b50: hit counts per kart (prop hits and kart bumps, as episodes)
   bench: () => BEN.result,
   // b53: the player's moves (loop, snow ride, grip) and how many each kart made
+  // b54: the Kid's shot: on, in the scene, field of view, his reach and grip
+  kid: () => ({ model: !!KID, shot: kidTell, fov: +kidCam.fov.toFixed(2), reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
   moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),
 };
