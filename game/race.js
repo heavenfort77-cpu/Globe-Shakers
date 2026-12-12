@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND } from './race_config.js';
+import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createDomeRace, stepDome, startShake } from './dome_sim.js';
@@ -124,6 +125,8 @@ const nextGate = new THREE.Mesh(new THREE.BoxGeometry(G.gateR * 2, 0.0005, G.gat
 // the hop's landing spot: a flat dot on the line
 const hopDot = new THREE.Mesh(new THREE.CircleGeometry(G.hopRingR, 20), new THREE.MeshBasicMaterial({ color: G.hopRingColour, polygonOffset: true, polygonOffsetFactor: -4 }));
 for (const o of [gateInst, nextGate, hopDot]) { o.matrixAutoUpdate = false; scene.add(o); }
+// b52: props border the route where the globe has a set; then the painted line and gate bars stay hidden
+const border = createBorder(scene, race, TRACK);
 const M4 = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), Lf = new THREE.Vector3(), Up = new THREE.Vector3();
 let gatesFor = null;
 // a flat mark lying on the surface at route point i: x across the route, y the surface normal, z along the route
@@ -135,7 +138,7 @@ function buildGates() {
   const rt = race.route; gatesFor = rt;
   for (let g = 0; g < rt.gates.length; g++) { flatMatrix(rt, rt.gates[g], M4); gateInst.setMatrixAt(g, M4); }
   gateInst.count = rt.gates.length; gateInst.instanceMatrix.needsUpdate = true;
-  lines.A.visible = race.layout === 'A'; lines.B.visible = race.layout === 'B';
+  lines.A.visible = !border && race.layout === 'A'; lines.B.visible = !border && race.layout === 'B'; gateInst.visible = !border;
 }
 buildGates();
 
@@ -350,7 +353,8 @@ function drawKarts(a) {
 function drawGates() {
   if (race.route !== gatesFor) buildGates();
   const p = race.karts[race.player], rt = race.route;
-  flatMatrix(rt, rt.gates[p.gate], nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished;
+  if (border) { border.update(rt, race.layout, p.gate, p.finished); nextGate.visible = false; }
+  else { flatMatrix(rt, rt.gates[p.gate], nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished; }
   // the dot lies flat (circle faces +z: turn it so it faces the surface normal)
   hopDot.visible = (p.hopReady || p.hop) && !p.finished;
   if (hopDot.visible && !p.hop) { flatMatrix(rt, p.hopI, M4); hopDot.matrix.makeRotationX(-Math.PI / 2).premultiply(M4); hopDot.matrixWorldNeedsUpdate = true; }
@@ -463,6 +467,7 @@ function loop(now) {
 ART.warm(renderer); renderer.compile(scene, camera);
 // draw every hidden piece once (both route lines, the next-gate mark, the hop dot) so none uploads mid-race; then restore
 for (const o of [lines.A, lines.B, nextGate, hopDot]) o.visible = true;
+if (border) border.showAll();
 camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); renderer.render(scene, camera); buildGates(); hopDot.visible = false; nextGate.visible = false;
 hud0('');
 requestAnimationFrame(loop);

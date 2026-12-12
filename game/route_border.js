@@ -1,0 +1,102 @@
+// b52 route border (owner 2026-12-12: "the white and green line can use prop to border it to show track"; chosen: low
+// props that karts drive over, props replace the painted line and the gate bar, a festival set per globe).
+// Each layout gets its border built once as a few InstancedMeshes (one per prop type, one shared standard material);
+// a lantern pair stands at every gate, and the next gate's pair glows (2 instances, moved only when the gate changes).
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { BORDER as BD } from './race_config.js';
+
+// colour every vertex of a geometry (linear colour from an sRGB hex), or by a function of its position
+function paint(g, hex, fn) {
+  const c = new THREE.Color(hex), c2 = new THREE.Color(), p = g.attributes.position, a = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) { const k = fn ? c2.set(fn(p.getX(i), p.getY(i), p.getZ(i))) : c; a[i * 3] = k.r; a[i * 3 + 1] = k.g; a[i * 3 + 2] = k.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
+}
+const box = (w, h, d, x, y, z, hex) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), hex);
+// prop shapes, world units: x across the route, y up from the surface, z along the route
+const SHAPES = {
+  // a short run of picket fence, as long as the border step
+  fence(L) {
+    const s = BD.fence, parts = [box(s.rail, s.rail, L, 0, s.h * 0.35, 0, s.colour), box(s.rail, s.rail, L, 0, s.h * 0.75, 0, s.colour)];
+    for (let k = 0; k < s.pickets; k++) parts.push(box(s.picket, s.h, s.picket * 0.6, 0, s.h / 2, -L / 2 + (k + 0.5) * L / s.pickets, s.colour));
+    return mergeGeometries(parts.map((g) => g.toNonIndexed()));
+  },
+  // a candy cane, red and white bands, hook toward the road
+  cane() {
+    const s = BD.cane, band = (x, y) => (Math.floor(y / s.band) % 2 ? s.red : s.white);
+    const stem = paint(new THREE.CylinderGeometry(s.r, s.r, s.h, 6, 6).translate(0, s.h / 2, 0), null, band);
+    const hook = paint(new THREE.TorusGeometry(s.hookR, s.r, 4, 6, Math.PI).translate(s.hookR, s.h, 0), s.red);
+    return mergeGeometries([stem.toNonIndexed(), hook.toNonIndexed()]);
+  },
+  // a lantern on a post: the gate marker
+  lantern() {
+    const s = BD.lantern;
+    return mergeGeometries([box(s.post, s.h, s.post, 0, s.h / 2, 0, s.postColour), box(s.lamp, s.lamp, s.lamp, 0, s.h + s.lamp / 2, 0, s.lampColour),
+      box(s.lamp * 1.3, s.lamp * 0.25, s.lamp * 1.3, 0, s.h + s.lamp * 1.1, 0, s.postColour)].map((g) => g.toNonIndexed()));
+  },
+};
+
+export function createBorder(scene, race, track) {
+  const set = BD.sets[track];
+  if (!BD.on || !set) return null;
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0 });
+  const glowMat = new THREE.MeshBasicMaterial({ color: BD.nextGlow });
+  const geos = {}; for (const t of new Set([...set.edge, set.gate])) geos[t] = SHAPES[t](BD.step * 0.92);
+  const M = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3();
+  // the frame at route point i, moved across the route by off (world units)
+  function frame(rt, i, off, out) {
+    const i3 = i * 3; N.set(rt.nrm[i3], rt.nrm[i3 + 1], rt.nrm[i3 + 2]); T.set(rt.tan[i3], rt.tan[i3 + 1], rt.tan[i3 + 2]); B.crossVectors(N, T);
+    P.set(rt.pos[i3], rt.pos[i3 + 1], rt.pos[i3 + 2]).addScaledVector(B, off).addScaledVector(N, BD.lift);
+    out.makeBasis(B, N, T); out.setPosition(P); return out;
+  }
+  function build(rt) {
+    const every = Math.max(1, Math.round(BD.step / rt.step)), gateGap = Math.ceil(BD.gateClear / rt.step), list = {};
+    for (const t in geos) list[t] = [];
+    const nearGate = (i) => rt.gates.some((g) => { const d = Math.abs(i - g); return Math.min(d, rt.n - d) < gateGap; });
+    for (const side of [-1, 1]) {
+      let k = 0;
+      for (let i = 0; i < rt.n; i += every) {
+        if (nearGate(i)) continue;
+        const t = set.edge[k++ % set.edge.length];
+        list[t].push(frame(rt, i, side * BD.side, new THREE.Matrix4()));
+      }
+    }
+    for (const g of rt.gates) for (const side of [-1, 1]) list[set.gate].push(frame(rt, g, side * (BD.side + BD.lantern.out), new THREE.Matrix4()));
+    const group = new THREE.Group(), meshes = []; let gateMesh = null;
+    for (const t in list) {
+      if (!list[t].length) continue;
+      const m = new THREE.InstancedMesh(geos[t], mat, list[t].length);
+      list[t].forEach((x, j) => m.setMatrixAt(j, x)); m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere();
+      m.matrixAutoUpdate = false; m.castShadow = false; m.receiveShadow = false; group.add(m); meshes.push(m);
+      if (t === set.gate) gateMesh = m;
+    }
+    group.matrixAutoUpdate = false; scene.add(group); return { group, meshes, gateMesh, gateMats: list[set.gate] };
+  }
+  const lay = { A: build(race.routes.A), B: build(race.routes.B) };
+  // the next gate: its lantern pair glows
+  const next = new THREE.InstancedMesh(geos[set.gate], glowMat, 2);
+  next.matrixAutoUpdate = false; next.frustumCulled = true; scene.add(next);
+  let lastRt = null, lastGate = -1, lastLay = null; const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+  // the gate's own lantern pair hides while its glowing pair stands there (matrix writes only when the gate changes)
+  // EVENT-START
+  function gatePair(L, g, hide) { for (let s = 0; s < 2; s++) L.gateMesh.setMatrixAt(g * 2 + s, hide ? ZERO : L.gateMats[g * 2 + s]); L.gateMesh.instanceMatrix.needsUpdate = true; }
+  // EVENT-END
+  return {
+    meshes: [...lay.A.meshes, ...lay.B.meshes, next],
+    groups: [lay.A.group, lay.B.group, next],
+    // call per drawn frame: work only when the layout or the next gate changes
+    // FRAME-START
+    update(rt, layout, gate, finished) {
+      next.visible = !finished;
+      if (rt === lastRt && gate === lastGate) return;
+      if (lastLay && lastGate >= 0) gatePair(lastLay, lastGate, false);
+      lastRt = rt; lastGate = gate; lastLay = lay[layout]; lay.A.group.visible = layout === 'A'; lay.B.group.visible = layout === 'B';
+      gatePair(lastLay, gate, true);
+      const gi = rt.gates[gate];
+      next.setMatrixAt(0, frame(rt, gi, -(BD.side + BD.lantern.out), M)); next.setMatrixAt(1, frame(rt, gi, BD.side + BD.lantern.out, M));
+      next.instanceMatrix.needsUpdate = true; next.computeBoundingSphere();
+    },
+    // FRAME-END
+    showAll() { lay.A.group.visible = lay.B.group.visible = next.visible = true; },
+  };
+}

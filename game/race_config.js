@@ -291,6 +291,31 @@ export const DOME = {
 
 // Driver styles and vehicle classes and quirks (GDD 6). Numbers are [start].
 // weight: shove share in bumps; accel: acceleration multiple; extra fields switch a style on.
+// b52 route border (owner 2026-12-12: props border the route instead of the white line and green gate bar; low, karts
+// drive over them; a festival set per globe). Globes without a set keep the painted line. All sizes world units.
+export const BORDER = {
+  // on/off (off: the painted line and gate bar come back)
+  on: true,
+  // distance of each border from the route's centre line: the gate's lane edge (laneW 0.065 u x 0.222 / 2 = 0.0072)
+  side: 0.0075,
+  // spacing of border props along the route
+  step: 0.006,
+  // lift off the surface
+  lift: 0.0002,
+  // no edge props this close to a gate along the route (the gate's lanterns stand there)
+  gateClear: 0.006,
+  // the next gate's lantern pair glows in this colour
+  nextGlow: '#9dffb0',
+  // picket fence run: height, rail and picket thickness, pickets per run, colour (green paint reads on white snow)
+  fence: { h: 0.0014, rail: 0.00025, picket: 0.0004, pickets: 3, colour: '#2e7d4f' },
+  // candy cane: height, stem radius, hook radius, stripe band height, colours
+  cane: { h: 0.0024, r: 0.00022, hookR: 0.0005, band: 0.0004, red: '#d32f2f', white: '#fbf7f0' },
+  // gate lantern on a post: post height and thickness, lamp size, extra distance out from the border, colours
+  lantern: { h: 0.0036, post: 0.0004, lamp: 0.0011, out: 0.0008, postColour: '#2b2b2b', lampColour: '#ffd27a' },
+  // per globe: edge props repeated along each side, and the gate prop (one pair per gate)
+  sets: { village: { edge: ['fence', 'fence', 'cane'], gate: 'lantern' } },
+};
+
 export const RACE_DRIVERS = {
   santa: { weight: 1.4, accel: 0.92, shove: 1.5 },
   elf: { weight: 1.0, accel: 1.0, twoItems: true },
