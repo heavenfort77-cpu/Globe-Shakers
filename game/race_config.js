@@ -213,6 +213,14 @@ export const KID_SHOT = {
   drop: 0.18,
   // camera counts as upright in the room above this (cosine); otherwise the small eyes panel gives the tell
   upright: 0.8,
+  // b58 (owner: "if upside down just flip kid upside down"): the small strip is gone; with turnWithView on, below
+  // `upright` he would be placed in the camera's own up frame, fully turned by this cosine
+  flipFull: 0.6,
+  // b58 switch: true = turn him with the view (above; measured: in a loop he then fills the whole screen); false = he
+  // stays upright in the room, so an upside-down view shows him upside down (owner's "flip"), race still in view
+  turnWithView: false,
+  // b58: his eyes are kept inside this share of the screen from its centre (NDC); a loop can put the floor edge out of view
+  inView: 0.8,
   // eye glance: degrees per unit of screen side (approved: 20 at full right), look up at rest and at full side
   glanceX: 20,
   glanceY: [2, 6],
@@ -225,6 +233,29 @@ export const KID_SHOT = {
   shakeY: 0.22,
 };
 
+// b58 (owner 2026-12-12: the boosts are not felt): while the player is faster than top speed (SURF, slingshot, a loop's
+// landing) the view widens, snow streaks rush past and a whoosh plays. All [team].
+export const BOOST_FX = {
+  // speed (share of top) where the effect starts, and where it is full
+  start: 1.06,
+  full: 1.3,
+  // extra field of view at full effect (degrees)
+  fovAdd: 9,
+  // seconds to rise to the target and to fall back
+  rise: 0.12,
+  fall: 0.35,
+  // snow streaks: count, length and width (world units), ring around the view (inner, outer radius), depth they fill
+  streaks: 40,
+  streakLen: 0.014,
+  streakW: 0.0004,
+  ringMin: 0.007,
+  ringMax: 0.022,
+  depth: 0.08,
+  // their speed toward the camera (world units per second), colour and opacity at full effect
+  speed: 0.5,
+  colour: '#e8f6ff',
+  opacity: 0.6,
+};
 export const ROOM_ART = {
   // the approved blurred room (art/kid/out/room.png) as the backdrop: brightness, turn so the tree shows at the start
   roomLight: 0.9,
@@ -273,6 +304,11 @@ export const DOME = {
   surfGain: 40,
   surfMax: 2.0,
   surfPush: 0.9,
+  // b58 (owner 2026-12-12: SURF "fills too rarely"; races are mostly on the floor now): surf meter added per gate passed (s) [team]
+  gateSurf: 0.1,
+  // b58 (owner: the loop's landing boost was not felt): seconds after a loop lands in which the kart keeps its landing
+  // speed (up to boostCap) instead of having it cut to `carry` at once [team]
+  loopBoostT: 1.2,
   // lowest kart speed to leap off the glass (share of top); gravity share in a fall off the glass
   leapMin: 0.45,
   airGravity: 0.35,
@@ -363,6 +399,9 @@ export const DOME = {
   aiGripMargin: 1.3,
   // rivals also grip when sliding sideways faster than this share of top speed (a tilt)
   aiGripSlide: 0.15,
+  // b58: rivals wind a slingshot on purpose now and then: chance per step on a tilted floor and a straight (they let go
+  // when wound, as before) [team]
+  aiSlingChance: 0.006,
   // route drawn as a faint painted line (owner 2026-12-12: "faint line of track, ring is distracting"): width, colour, opacity
   lineWidth: 0.0022,
   lineColour: '#fff6e0',

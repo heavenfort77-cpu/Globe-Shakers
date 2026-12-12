@@ -95,7 +95,7 @@ export function createDomeRace(opts) {
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: i + 1,
       steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, leapBuf: 0, loopLate: 0, loopLateI: 0, worst: 8, worstT: 0, leaps: 0, falls: 0,
-      gripIn: false, prevGrip: false, wind: 0, flingT: 0, flings: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
+      gripIn: false, prevGrip: false, wind: 0, flingT: 0, flings: 0, boostT: 0, slingT: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
       flakeMask: 0, loops: 0, rides: 0, lp: new Float32Array(8), lcum: new Float32Array(33),
       hop: false, hopReady: false, hopI: 0, hopFrom: 0, hopT: 0, hopCool: 0, hopSp: 0, hs: [0, 0, 0], ht: [0, 0, 0], hn0: [0, 0, 0], hn1: [0, 0, 0], hb: [0, 0, 0], hf0: [0, 0, 0], hf1: [0, 0, 0],
     });
@@ -188,7 +188,11 @@ function drive(race, k) {
   if (k.skill.items && (k.loopReady || k.curReady >= 0) && race.rand() < G.aiMoveChance) k.leapIn = true;
   const vlat = k.vel[0] * lx + k.vel[1] * ly + k.vel[2] * lz, gAway = dot(race.g, k.n);
   const risk = k.s > WALL.sFloor && sp * sp / TC.globeR + G.stick * G.gravity < gAway * G.aiGripMargin;
-  k.gripIn = G.gripOn && k.skill.items && !k.air && (risk || Math.abs(vlat) > G.aiGripSlide * top(k)) && !(k.wind >= 0.9 * G.windMax && Math.abs(ang) < 0.25 && !risk);
+  // b58: now and then a rival on a tilted floor and a straight winds a slingshot on purpose (held until wound)
+  if (k.slingT > 0) k.slingT -= R.step;
+  else if (k.skill.items && !k.air && k.s <= WALL.sFloor && Math.abs(ang) < 0.2 && (race.tilt.x || race.tilt.z) && race.rand() < G.aiSlingChance) k.slingT = 2;
+  k.gripIn = G.gripOn && k.skill.items && !k.air && (risk || k.slingT > 0 || Math.abs(vlat) > G.aiGripSlide * top(k)) && !(k.wind >= 0.9 * G.windMax && Math.abs(ang) < 0.25 && !risk);
+  if (k.slingT > 0 && !k.gripIn) k.slingT = 0;
 }
 
 function stepKart(race, k, dt) {
@@ -240,6 +244,7 @@ function stepKart(race, k, dt) {
   else k.wind = 0;
   k.prevGrip = gripping;
   if (k.flingT > 0) k.flingT -= dt;
+  if (k.boostT > 0) k.boostT -= dt;
   // engine and drag above top speed; the overflow beyond what a kart can carry fills the surf meter
   const acc = TC.vMax / R.accelTime * k.dr.accel;
   if (go && vf < tpG) vf = Math.min(tpG, vf + acc * dt); else if (!go) vf = Math.max(0, vf - acc * R.coastMul * dt);
@@ -248,7 +253,7 @@ function stepKart(race, k, dt) {
   if (k.surfIn && !k.prevSurf && k.surf > 0.1) k.surfT = k.surf;
   k.prevSurf = k.surfIn;
   if (k.surfT > 0) { const use = Math.min(k.surfT, dt); k.surfT -= use; k.surf = Math.max(0, k.surf - use); vf += G.surfPush * tp * dt; }
-  const carry = tp * (k.surfT > 0 || k.flingT > 0 ? R.boostCap : G.carry);
+  const carry = tp * (k.surfT > 0 || k.flingT > 0 || k.boostT > 0 ? R.boostCap : G.carry);
   if (vf > carry) { if (k.surfT <= 0) k.surf = Math.min(G.surfMax, k.surf + (vf - carry) * G.surfGain * dt); vf = carry; }
   if (vf < -0.3 * tp) vf = -0.3 * tp;
   vl *= Math.exp(-(gripping ? G.gripHold : G.grip) * dt);
@@ -342,7 +347,7 @@ function loopStep(race, k, dt) {
   loopPoint(k, u, LP, LN); loopPoint(k, Math.min(1, u + 0.01), LQ, k.n);
   if (u < 0.99) { k.f[0] = LQ[0] - LP[0]; k.f[1] = LQ[1] - LP[1]; k.f[2] = LQ[2] - LP[2]; norm(k.f); }
   for (let a = 0; a < 3; a++) { k.vel[a] = (LP[a] - k.p[a]) / dt; k.p[a] = LP[a]; k.n[a] = LN[a]; }
-  if (k.airT >= k.hopT - 1e-9) { land(race, k, k.hopI, k.hopSp, G.loopCool); k.surf = Math.min(G.surfMax, k.surf + G.loopSurf); }
+  if (k.airT >= k.hopT - 1e-9) { land(race, k, k.hopI, k.hopSp, G.loopCool); k.surf = Math.min(G.surfMax, k.surf + G.loopSurf); k.boostT = G.loopBoostT; }
 }
 // snow-current ride (b53): along the ribbon at the pace of driving the route it cuts (a little quicker); steering moves
 // across it (the edge is slower); snowflakes on it fill the surf meter
@@ -433,6 +438,7 @@ function gateCheck(race, k) {
 function passGate(race, k) {
   const rt = race.route;
   k.lastGateT = race.t;
+  if (race.phase === 'race') k.surf = Math.min(G.surfMax, k.surf + G.gateSurf);
   if (k.gate === 0) {
     k.lap++;
     if (k.lap >= R.laps) { k.finished = true; k.finishT = race.t; race.finishedN++; if (k.i === race.player) emit(race, k.place === 1 ? 'win' : 'lose', k.i, -1); }

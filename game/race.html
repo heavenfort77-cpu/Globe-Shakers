@@ -48,6 +48,8 @@
   /* b54: lit when the move can happen now, dim when it cannot */
   .btn.ready { background: #2b9fd8cc; border-color: #fff; box-shadow: 0 0 14px #7fe0ff; }
   .btn.dim { opacity: .45; }
+  /* b58: the slingshot's wind fills the GRIP button round in yellow while held */
+  #btnGrip.ready { background: conic-gradient(#ffd23f var(--c, 0%), #2b9fd8cc 0); }
   #btnDrift { right: 22px; bottom: 26px; }
   #btnItem { right: 112px; bottom: 60px; }
   #btnGrip { right: 202px; bottom: 26px; }
@@ -74,8 +76,8 @@
 <button id="btnPause" aria-label="Pause">II</button>
 <div id="rotate"><div>Turn your phone sideways to race<br><span style="font-size:52px">&#x21bb;</span></div></div>
 <div id="hints"><div class="card"><h2>How to race</h2>
-<ul class="kb"><li><b>Left / Right</b> or <b>A / D</b> steer, <b>Up</b> or <b>W</b> go</li><li><b>Space</b> = LEAP: when "Loop ready" or "Ride ready" shows, loop over the ceiling or ride the snow current</li><li>Hold <b>S</b> or <b>Down</b> = GRIP: stick to the glass; let go to slingshot</li><li><b>Shift</b> = SURF: spend the blue bar for speed</li><li>Cross the green gate next. Watch the Kid: eyes, then mittens, then the globe tips</li><li><b>P</b> or <b>Esc</b> pause and help</li></ul>
-<ul class="tch"><li><b>Left thumb</b> steers; your kart drives itself</li><li><b>LEAP</b> when it lights blue: loop over the ceiling or ride the snow current</li><li>Hold <b>GRIP</b>: stick to the glass; let go to slingshot</li><li><b>SURF</b>: spend the blue bar for speed</li><li>Cross the green gate next. Watch the Kid: eyes, then mittens, then the globe tips</li><li><b>II</b> pause and help</li></ul>
+<ul class="kb"><li><b>Left / Right</b> or <b>A / D</b> steer, <b>Up</b> or <b>W</b> go</li><li><b>Space</b> = LEAP: when "Loop ready" or "Ride ready" shows, loop over the ceiling or ride the snow current</li><li>Hold <b>S</b> or <b>Down</b> = GRIP: stick to the glass. Hold it while the globe tips, let go: slingshot</li><li><b>Shift</b> = SURF: a burst of speed from the blue bar (gates, loops and downhill fill it)</li><li>Cross the green gate next. Watch the Kid: eyes, then mittens, then the globe tips</li><li><b>P</b> or <b>Esc</b> pause and help</li></ul>
+<ul class="tch"><li><b>Left thumb</b> steers; your kart drives itself</li><li><b>LEAP</b> when it lights blue: loop over the ceiling or ride the snow current</li><li>Hold <b>GRIP</b>: stick to the glass. Hold it while the globe tips, let go: slingshot</li><li><b>SURF</b>: a burst of speed from the blue bar (gates, loops and downhill fill it)</li><li>Cross the green gate next. Watch the Kid: eyes, then mittens, then the globe tips</li><li><b>II</b> pause and help</li></ul>
 <button id="btnGo">Start race</button><span class="alt">or press Space or Enter</span></div></div>
 <div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Shift = SURF, Space = LEAP (loop or ride), hold S or Down = GRIP, P pause, M music on/off.<br>Phone: left thumb steers, it drives itself; LEAP, GRIP and SURF buttons on the right.<br>Follow the faint line; cross each gate mark in order (the green one is next). On the glass at speed, Space loops you up over the ceiling to the blue dot ahead. At a blue ring, Space rides the snow current through the air: steer to catch the snowflakes. Hold grip to stop sliding and stay on the glass; grip while the globe tips to wind up, let go to slingshot forward. Watch the Kid: his eyes turn to the side first, then his mittens grab the globe, then it tilts.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button><button id="btnMusic">Music: on</button><button id="btnKidOver">Kid: over the houses</button></div></div>
 <div id="results"><div class="card"><h2 id="resTitle">Results</h2><ol id="resList"></ol><button id="btnAgain">Race again</button><a id="toSelect" href="index.html" style="display:none"><button>Pick globes</button></a></div></div>

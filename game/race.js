@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
@@ -17,6 +17,10 @@ import initJolt from './vendor/jolt/jolt-physics.wasm.js';
 const Q = new URLSearchParams(location.search);
 // test only: kideye=<units> tries another eye height for the Kid (tests/kid_visibility.py)
 if (Q.has('kideye')) KS.eyeH = +Q.get('kideye');
+// b58 test-only: kidturn=0|1 picks how he is placed when the view is not upright
+if (Q.has('kidturn')) KS.turnWithView = Q.get('kidturn') === '1';
+// b58 test-only: kidhold=1 keeps his tell up all race (mittens in), to sample every camera angle
+const KID_HOLD = Q.get('kidhold') === '1';
 if (Q.has('kidover')) KS.overProps = Q.get('kidover') === '1';
 const BENCH = Q.get('bench') === '1';
 const TRACK = Q.get('track') || 'village', AUTO = Q.get('auto') === '1' || BENCH, FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
@@ -125,7 +129,35 @@ if (KID) {
   // him, or at race size the shell stands off his mittens like spikes
   const sc0 = KS.eyeH / kidEye.y; for (const m of KID.materials) m.uniforms.off.value *= sc0;
 }
-const kidM = new THREE.Matrix4(), kidS = new THREE.Matrix4(), kidQ = new THREE.Quaternion(), kUp = new THREE.Vector3(), kH = new THREE.Vector3(0, 0, -1), kV = new THREE.Vector3(), kX = new THREE.Vector3(), kP = new THREE.Vector3();
+// b58 boost feel (BOOST_FX): snow streaks in a ring round the view, one instanced draw, moved toward the camera while
+// the player is over top speed; the view widens with it. Positions kept in preallocated arrays.
+const BASE_FOV = 68, bfx = { amt: 0, z: new Float32Array(BF.streaks), a: new Float32Array(BF.streaks), r: new Float32Array(BF.streaks), v: new Float32Array(BF.streaks) };
+const streakMat = new THREE.MeshBasicMaterial({ color: BF.colour, transparent: true, opacity: BF.opacity, depthWrite: false });
+const streaks = new THREE.InstancedMesh(new THREE.BoxGeometry(BF.streakW, BF.streakW, BF.streakLen), streakMat, BF.streaks);
+streaks.matrixAutoUpdate = false; streaks.renderOrder = 4; streaks.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.2, 0), 2);
+{ let sd = 7; const r1 = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let i = 0; i < BF.streaks; i++) { bfx.a[i] = r1() * Math.PI * 2; bfx.r[i] = BF.ringMin + r1() * (BF.ringMax - BF.ringMin); bfx.z[i] = r1() * BF.depth; bfx.v[i] = 0.7 + r1() * 0.6; } }
+const bfM = new THREE.Matrix4();
+scene.add(streaks);
+function drawBoost(p, dt) {
+  const sp = Math.hypot(p.vel[0], p.vel[1], p.vel[2]) / (R.vMaxRef * p.cl.top);
+  const want = !p.hop && !p.air && !p.finished && race.phase === 'race' ? Math.min(1, Math.max(0, (sp - BF.start) / (BF.full - BF.start))) : 0;
+  bfx.amt += (want - bfx.amt) * Math.min(1, dt / (want > bfx.amt ? BF.rise : BF.fall));
+  if (bfx.amt < 0.01 && want === 0) bfx.amt = 0;
+  const fov = BASE_FOV + BF.fovAdd * bfx.amt;
+  if (Math.abs(fov - camera.fov) > 0.02) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  const on = bfx.amt > 0;
+  if (streaks.visible !== on) streaks.visible = on;
+  if (!on) return;
+  streakMat.opacity = BF.opacity * bfx.amt; camera.updateMatrixWorld();
+  for (let i = 0; i < BF.streaks; i++) {
+    bfx.z[i] -= BF.speed * bfx.v[i] * dt; if (bfx.z[i] < 0) bfx.z[i] += BF.depth;
+    bfM.makeTranslation(Math.cos(bfx.a[i]) * bfx.r[i], Math.sin(bfx.a[i]) * bfx.r[i], -bfx.z[i] - BF.streakLen).premultiply(camera.matrixWorld);
+    streaks.setMatrixAt(i, bfM);
+  }
+  streaks.instanceMatrix.needsUpdate = true;
+}
+const kE = new THREE.Vector3(), kE2 = new THREE.Vector3(), kidM = new THREE.Matrix4(), kidS = new THREE.Matrix4(), kidQ = new THREE.Quaternion(), kUp = new THREE.Vector3(), kH = new THREE.Vector3(0, 0, -1), kV = new THREE.Vector3(), kX = new THREE.Vector3(), kP = new THREE.Vector3();
 let kidTell = false, kidE = 0, kidIn = false, kidUp = true, kidOff = false;
 let kidVisRT = null;
 // `overProps`: he is drawn after the race with only the globe's floor and base in depth, so the floor edge still hides
@@ -253,7 +285,7 @@ makeKarts();
 
 // ---------- sound (b49): the owner's song for this globe, effects rendered once into buffers, one-shot sources ----------
 // Every warning and gameplay sound has a 1-4 kHz layer (heard on laptop speakers). One mix: master, music, effects.
-let sndAir = false, sndSurf = false, sndHits = 0, sndFin = false, engineVol = -1;
+let sndBoost = false, sndAir = false, sndSurf = false, sndHits = 0, sndFin = false, engineVol = -1;
 let voiceBus = null, voiceSrc = null, voiceCount = 0;
 let actx = null, master = null, sfxBus = null, musicBus = null, music = null, engineSrc = null, engineGain = null, soundReady = false, engineRate = 1;
 let musicOn = true; try { musicOn = localStorage.getItem('gsgp_music') !== 'off'; } catch (e) { /* storage blocked: music on */ }
@@ -380,7 +412,7 @@ const VOICE = {}, VOICE_RAW = {};
 await Promise.all(Object.entries(RACE_CALLS).flatMap(([k, lines]) => lines.map((_, i) => fetch('assets/voice/' + k + '_' + (i + 1) + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { (VOICE_RAW[k] || (VOICE_RAW[k] = []))[i] = b; }).catch((e) => console.error('voice ' + k + '_' + (i + 1) + ' failed: ' + e.message)))));
 let KF = null; try { KF = await (await fetch('assets/tex/kid_atlas.json')).json(); } catch (e) { console.error('Kid frames failed: ' + e.message); }
 const btnEls = [$('btnDrift'), $('btnItem'), $('btnGrip')];
-const shown = { btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
+const shown = { wind: -1, btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 const PRIO = { win: 10, lose: 10, photoFinish: 9, shake: 8, fall: 7, leap: 6, tilt: 5, comeback: 6, lastLap: 5, overtake: 4, overtaken: 3, start: 2 };
 const callIdx = {}; let lastCall = -99, callUntil = 0, nextLine = '', resultsShownAt = -1, resultsOpen = false;
@@ -460,7 +492,7 @@ function restart() {
   makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; input.auto = AUTO; lastCall = -99; callUntil = 0;
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
-  sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
+  sndBoost = false; sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
 }
 
 // style writers, called only when the value changed (the caller compares against shown)
@@ -532,9 +564,9 @@ function narrate(now) {
 // the Kid's panel: his eyes turn toward the side the globe will lean (tell 1), then both mittens reach in and grip
 // (tell 2), then the tilt; a Globe Shake plays his approved shake. Frames from the approved model (kid_atlas).
 function drawKid() {
-  const tl = race.tilt, sh = race.shake.phase === 1, warn = sh || tl.phase === 'eyes' || tl.phase === 'hand' || tl.phase === 'tilt';
+  const tl = race.tilt, sh = race.shake.phase === 1, warn = KID_HOLD || sh || tl.phase === 'eyes' || tl.phase === 'hand' || tl.phase === 'tilt';
   // b55: with the approved model loaded the Kid stands outside the real glass (placeKid) and the small panel stays hidden
-  const kidState = warn && KF && (!KID || !kidUp) ? 'on' : '';
+  const kidState = warn && KF && !KID ? 'on' : '';
   if (shown.kid !== kidState) { shown.kid = kidState; kidEl.className = 'hud' + (kidState ? ' on' : ''); }
   if (!warn) { shown.mitOn = 0; return; }
   // where the lean points on screen: the horizontal lean direction in the camera's right axis
@@ -543,7 +575,7 @@ function drawKid() {
   const hand = tl.phase === 'hand' || tl.phase === 'tilt' || sh ? 1 : 0;
   if (hand && shown.mitOn !== 1) play('hand');
   shown.mitOn = hand;
-  if (KID && kidUp) {
+  if (KID) {
     // the approved poses (art/kid/race_frames.py, gif.py), driven by the tell's own clock instead of fixed frames
     const q = kidQPose, au = Math.min(1, Math.abs(u));
     if (sh) {
@@ -580,15 +612,34 @@ function placeKid(e) {
   // cuts across his lower lids (`lidAbove` above the floor) as the approved rim does
   const ee = e * e * (3 - 2 * e), sc = KS.eyeH / kidEye.y, down = (kidEyeBox.min.y - KS.lidAbove / sc) * sc;
   kUp.set(0, 1, 0).applyQuaternion(room.quaternion);
+  // b58: off upright, his up blends to the camera's up (full by flipFull), and the whole shot turns round the globe's
+  // centre with it: upside down on the ceiling he is upside down too, peeking over the far side the same way
+  const c = camUp.dot(kUp), w0 = !KS.turnWithView ? 0 : Math.min(1, Math.max(0, (KS.upright + 0.15 - c) / (KS.upright + 0.15 - KS.flipFull))), w = w0 * w0 * (3 - 2 * w0);
+  if (w > 0) { kUp.multiplyScalar(1 - w).addScaledVector(camUp, w); if (kUp.lengthSq() < 1e-6) kUp.copy(camUp); kUp.normalize(); }
   camera.getWorldDirection(kV); kV.addScaledVector(kUp, -kV.dot(kUp));
   if (kV.lengthSq() > 1e-6) kH.copy(kV.normalize());
   // his front reaches kidBox.max.z (his units) toward us: put it KS.gap beyond the glass at his eye height
   const eyeY = KS.eyeH - down, r = Math.sqrt(Math.max(0, TC.globeR * TC.globeR - (eyeY - TC.domeLift) ** 2)) + KS.gap + kidBox.max.z * sc;
-  kP.set(0, 0, 0).addScaledVector(kH, r).addScaledVector(kUp, -down - (1 - ee) * KS.enter);
+  // origin: the floor's centre upright; turned, the point below the globe's centre along his up by the same distance
+  kP.set(0, TC.domeLift * w, 0).addScaledVector(kUp, -TC.domeLift * w).addScaledVector(kH, r).addScaledVector(kUp, -down - (1 - ee) * KS.enter);
   // basis: his +z faces back toward the globe's centre, +y the room's up
   kV.copy(kH).negate(); kX.crossVectors(kUp, kV).normalize(); kV.crossVectors(kX, kUp);
   kidM.makeBasis(kX, kUp, kV); kidQ.setFromRotationMatrix(kidM); KID.setKey(kidQ);
   kidM.multiply(kidS.makeScale(sc, sc, sc)); kidM.setPosition(kP);
+  // b58: keep his eyes on screen: if they would fall outside `inView` of the screen (a loop can put the room's floor edge
+  // out of view, or behind the camera) his eyes go to the nearest point inside it, on that point's ray from the camera,
+  // no nearer than his own distance and always beyond the real glass. He stays upright in the room, so an upside-down
+  // view shows him upside down (owner's flip)
+  camera.updateMatrixWorld();
+  kE.set(0, kidEye.y, kidEye.z).applyMatrix4(kidM); kE2.copy(kE).project(camera);
+  if (kE2.z > 1 || Math.abs(kE2.x) > KS.inView || Math.abs(kE2.y) > KS.inView) {
+    const tx = kE2.z > 1 ? 0 : Math.max(-KS.inView, Math.min(KS.inView, kE2.x)), ty = kE2.z > 1 ? KS.inView * 0.5 : Math.max(-KS.inView, Math.min(KS.inView, kE2.y));
+    kV.set(tx, ty, 0.5).unproject(camera).sub(camera.position).normalize();
+    // the ray leaves the glass sphere at t: |o + t v - c| = R, o inside
+    kX.copy(camera.position); kX.y -= TC.domeLift; const bq = kX.dot(kV), cq = kX.lengthSq() - TC.globeR * TC.globeR, tEx = -bq + Math.sqrt(Math.max(0, bq * bq - cq));
+    const dist = Math.max(kE.distanceTo(camera.position), tEx + KS.gap + kidBox.max.z * sc);
+    kE2.copy(camera.position).addScaledVector(kV, dist).sub(kE); kP.add(kE2); kidM.setPosition(kP);
+  }
   KID.root.matrix.copy(kidM); KID.root.matrixWorldNeedsUpdate = true;
   if (!kidIn) { (KS.overProps ? kidOver : scene).add(KID.root); kidIn = true; }
 }
@@ -598,12 +649,15 @@ function drawHud(now) {
   if (touchMode) {
     const st = (p.loopReady || p.loopLate > 0 || p.curReady >= 0 || p.leapBuf > 0 ? 'r' : 'd') + (p.surf > 0.1 && !p.hop ? 'r' : 'd') + (p.gripIn ? 'r' : 'g');
     if (st !== shown.btns) { shown.btns = st; for (let i = 0; i < 3; i++) btnEls[i].className = 'btn' + (st[i] === 'r' ? ' ready' : st[i] === 'd' ? ' dim' : ''); }
+    // b58: the GRIP button fills round as the slingshot winds (tenths, written only on change)
+    const wc = p.gripIn ? Math.round(p.wind / G.windMax * 10) : 0;
+    if (wc !== shown.wind) { shown.wind = wc; btnEls[2].style.setProperty('--c', wc * 10 + '%'); }
   }
   setText('place', ORD[p.place]);
   setText('lap', 'Lap ' + Math.min(R.laps, Math.max(1, p.lap + 1)) + '/' + R.laps);
   setText('gate', 'Gate ' + (p.gate === 0 ? race.route.gates.length : p.gate) + '/' + race.route.gates.length);
   setText('clock', clockText(Math.max(0, p.finished ? p.finishT : race.t)));
-  setText('item', p.hop ? HOP_TXT[p.hopKind] : p.air ? 'Falling!' : p.gripIn ? GRIP_TXT[Math.round(p.wind / G.windMax * 10)] : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'SURFING' : p.curReady >= 0 ? 'Ride ready' : p.loopReady || p.loopLate > 0 ? 'Loop ready' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Surf ready' : '-');
+  setText('item', p.hop ? HOP_TXT[p.hopKind] : p.air ? 'Falling!' : p.gripIn ? GRIP_TXT[Math.round(p.wind / G.windMax * 10)] : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'SURFING' : p.boostT > 0 ? 'BOOST!' : p.curReady >= 0 ? 'Ride ready' : p.loopReady || p.loopLate > 0 ? 'Loop ready' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Surf ready' : '-');
   const sw = Math.round(p.surf / G.surfMax * 100);
   if (sw !== shown.surf) setSurf(sw);
   setText('call', nextLine); setOpacity('call', now < callUntil);
@@ -642,6 +696,7 @@ function loop(now) {
       const hits = p.propHits + p.kartHits, inAir = p.air || p.hop;
       if (sndAir && !inAir) play('land'); sndAir = inAir;
       if (p.surfT > 0 && !sndSurf) play('surf'); sndSurf = p.surfT > 0;
+      if (p.boostT > 0 && !sndBoost) play('surf'); sndBoost = p.boostT > 0;
       if (hits > sndHits) play('bump'); sndHits = hits;
       if (p.finished && !sndFin) play('finish'); sndFin = p.finished;
       const sp = Math.min(1.5, Math.hypot(p.vel[0], p.vel[1], p.vel[2]) / (R.vMaxRef * p.cl.top)), rate = SOUND.engineRate[0] + (SOUND.engineRate[1] - SOUND.engineRate[0]) * sp;
@@ -656,13 +711,15 @@ function loop(now) {
     scene.backgroundRotation.set(room.rotation.x, RA.roomYaw, room.rotation.z);
     if (snow) snow.uniforms.t.value += dtDraw * (race.shake.phase ? RA.snowShake : 1);
     camera.position.copy(camPos); camera.up.copy(camUp); camera.lookAt(camLook);
+    drawBoost(p, dtDraw);
     // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
     // he rises from behind the globe's edge over `ease` seconds and sinks back out
-    const tl = race.tilt; kidTell = !!KID && !p.finished && (race.shake.phase === 1 || tl.phase === 'eyes' || tl.phase === 'hand');
-    // he stands in the room only while the camera is upright in it (on the floor); on the glass, the ceiling or in a
-    // loop the b48 eyes panel gives the tell instead, so its side still reads
+    const tl = race.tilt; kidTell = !!KID && !p.finished && (KID_HOLD || race.shake.phase === 1 || tl.phase === 'eyes' || tl.phase === 'hand');
+    // upright in the room while the camera is (on the floor); on the glass, the ceiling or in a loop he is turned with
+    // the view round the globe's centre (b58), so the full shot always gives the tell
     kidUp = camUp.dot(kUp.set(0, 1, 0).applyQuaternion(room.quaternion)) > KS.upright;
-    const kWant = kidTell && kidUp;
+    // b58 (owner): no small strip any more: when the view is not upright he turns with it (placeKid)
+    const kWant = kidTell;
     kidE = kWant ? Math.min(1, kidE + dtDraw / KS.ease) : Math.max(0, kidE - dtDraw / KS.ease);
     // while he is in, the view tilts up by `drop` of the screen (off-axis, no change of perspective) so his eyes sit in
     // the upper half and the kart lower down
@@ -744,7 +801,7 @@ window.__race = {
     return { seen, all, share: all ? +(seen / all).toFixed(3) : 0, screen: +(all / (w * h)).toFixed(3), eyes: eAll ? +(eSeen / eAll).toFixed(3) : 0, eyesOnScreen: eAll };
   },
   // b54: the Kid's shot: on, in the scene, field of view, his reach and grip
-  kid: () => ({ model: !!KID, shot: kidTell, inScene: kidIn, upright: kidUp, reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
+  kid: () => ({ eyesNdc: kidIn ? (camera.updateMatrixWorld(), kE.set(0, kidEye.y, kidEye.z).applyMatrix4(KID.root.matrix).project(camera), [+kE.x.toFixed(3), +kE.y.toFixed(3), +kE.z.toFixed(6)]) : null, model: !!KID, shot: kidTell, inScene: kidIn, upright: kidUp, reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
   moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, loopLate: +p.loopLate.toFixed(3), curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),
 };
