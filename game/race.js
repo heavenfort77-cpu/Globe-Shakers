@@ -266,7 +266,7 @@ function setEngine(rate, vol) { engineRate = rate; engineSrc.playbackRate.setTar
 
 // ---------- controls: keyboard and touch (left thumb steers, it drives itself) ----------
 const keys = {}, input = { steer: 0, go: 0, surf: false, leap: false, auto: AUTO };
-let touchMode = matchMedia('(pointer: coarse)').matches, paused = false, steerTouch = null, steerX0 = 0, steerVal = 0, btnLeap = false, btnSurf = false, btnGrip = false;
+let touchMode = matchMedia('(pointer: coarse)').matches, paused = false, steerTouch = null, steerX0 = 0, steerVal = 0, btnLeap = false, btnSurf = false, btnGrip = false, tapLeap = false, tapSurf = false;
 if (touchMode) document.body.classList.add('touch');
 if (Q.get('from') === 'select') $('toSelect').style.display = '';
 addEventListener('keydown', (e) => {
@@ -285,7 +285,8 @@ const pad = $('steerPad'), knob = $('steerKnob');
 pad.addEventListener('pointerdown', (e) => { steerTouch = e.pointerId; steerX0 = e.clientX; knob.style.display = 'block'; knob.style.left = (e.clientX - 32) + 'px'; knob.style.top = (e.clientY - pad.getBoundingClientRect().top - 32) + 'px'; pad.setPointerCapture(e.pointerId); });
 pad.addEventListener('pointermove', (e) => { if (e.pointerId === steerTouch) steerVal = Math.max(-1, Math.min(1, -(e.clientX - steerX0) / 60)); });
 for (const ev of ['pointerup', 'pointercancel']) pad.addEventListener(ev, (e) => { if (e.pointerId === steerTouch) { steerTouch = null; steerVal = 0; knob.style.display = 'none'; } });
-for (const [id, set] of [['btnDrift', (v) => { btnLeap = v; }], ['btnItem', (v) => { btnSurf = v; }], ['btnGrip', (v) => { btnGrip = v; }]]) {
+// b54: a tap is latched until the sim has stepped once, so a tap shorter than a frame still counts
+for (const [id, set] of [['btnDrift', (v) => { btnLeap = v; if (v) tapLeap = true; }], ['btnItem', (v) => { btnSurf = v; if (v) tapSurf = true; }], ['btnGrip', (v) => { btnGrip = v; }]]) {
   const b = $(id); b.addEventListener('pointerdown', (e) => { set(true); b.setPointerCapture(e.pointerId); e.preventDefault(); });
   for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => set(false));
 }
@@ -301,7 +302,8 @@ const hud = { place: $('place'), lap: $('lap'), clock: $('clock'), item: $('item
 const surfBar = $('surf').firstElementChild, kidEl = $('kid');
 // the Kid's frame table (art/kid/race_frames.py); the panel stays hidden if it fails to load
 let KF = null; try { KF = await (await fetch('assets/tex/kid_atlas.json')).json(); } catch (e) { console.error('Kid frames failed: ' + e.message); }
-const shown = { place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
+const btnEls = [$('btnDrift'), $('btnItem'), $('btnGrip')];
+const shown = { btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 const PRIO = { win: 10, lose: 10, photoFinish: 9, shake: 8, fall: 7, leap: 6, tilt: 5, comeback: 6, lastLap: 5, overtake: 4, overtaken: 3, start: 2 };
 const callIdx = {}; let lastCall = -99, callUntil = 0, nextLine = '', resultsShownAt = -1, resultsOpen = false;
@@ -447,6 +449,11 @@ function drawKid() {
 }
 function drawHud(now) {
   const p = race.karts[race.player];
+  // b54: phone buttons light when their move can happen now (Leap: loop or ride ready; Surf: meter; Grip: held), dim otherwise
+  if (touchMode) {
+    const st = (p.loopReady || p.curReady >= 0 || p.leapBuf > 0 ? 'r' : 'd') + (p.surf > 0.1 && !p.hop ? 'r' : 'd') + (p.gripIn ? 'r' : 'g');
+    if (st !== shown.btns) { shown.btns = st; for (let i = 0; i < 3; i++) btnEls[i].className = 'btn' + (st[i] === 'r' ? ' ready' : st[i] === 'd' ? ' dim' : ''); }
+  }
   setText('place', ORD[p.place]);
   setText('lap', 'Lap ' + Math.min(R.laps, Math.max(1, p.lap + 1)) + '/' + R.laps);
   setText('gate', 'Gate ' + (p.gate === 0 ? race.route.gates.length : p.gate) + '/' + race.route.gates.length);
@@ -472,7 +479,7 @@ function loop(now) {
     const p = race.karts[race.player];
     input.steer = keys.ArrowLeft || keys.KeyA ? 1 : keys.ArrowRight || keys.KeyD ? -1 : steerVal;
     input.go = touchMode || keys.ArrowUp || keys.KeyW ? 1 : 0;
-    input.leap = !!(keys.Space || btnLeap); input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf); input.grip = !!(keys.KeyS || keys.ArrowDown || btnGrip);
+    input.leap = !!(keys.Space || btnLeap || tapLeap); input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf || tapSurf); input.grip = !!(keys.KeyS || keys.ArrowDown || btnGrip);
     if (p.finished) input.auto = true;
     let steps = 0;
     while (acc >= R.step && steps < 8) {
@@ -482,6 +489,7 @@ function loop(now) {
       stepDome(race, input); handleEvents(); acc -= R.step; steps++;
       if (p.gate !== g0) play('gate');
     }
+    if (steps) { tapLeap = false; tapSurf = false; }
     narrate(now);
     if (soundReady) {
       // the player's own sounds: landing, surf, bumps, finish, engine pitch by speed

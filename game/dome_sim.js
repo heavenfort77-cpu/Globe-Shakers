@@ -94,7 +94,7 @@ export function createDomeRace(opts) {
       p: [S.x, S.y, S.z], n: [S.nx, S.ny, S.nz], f, vel: [0, 0, 0], s: S.s, air: false, airT: 0,
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: i + 1,
-      steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, worst: 8, worstT: 0, leaps: 0, falls: 0,
+      steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, leapBuf: 0, worst: 8, worstT: 0, leaps: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, flings: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
       flakeMask: 0, loops: 0, rides: 0, lp: new Float32Array(8), lcum: new Float32Array(33),
       hop: false, hopReady: false, hopI: 0, hopFrom: 0, hopT: 0, hopCool: 0, hopSp: 0, hs: [0, 0, 0], ht: [0, 0, 0], hn0: [0, 0, 0], hn1: [0, 0, 0], hb: [0, 0, 0], hf0: [0, 0, 0], hf1: [0, 0, 0],
@@ -208,6 +208,7 @@ function stepKart(race, k, dt) {
   let steer = k.steer, go = k.go;
   if (race.phase === 'countdown') { steer = 0; go = 0; }
   if (k.hopCool > 0) k.hopCool -= dt;
+  if (k.leapBuf > 0) k.leapBuf -= dt;
   if (k.hop) { hopStep(race, k, dt); return; }
   k.hopReady = false;
   if (k.air) {
@@ -262,7 +263,10 @@ function stepKart(race, k, dt) {
   stickToSurface(k);
   // on the glass: speed keeps you on (v^2/R + stick >= pull away from the glass); a glass leap springs off it
   // no loop or ride during a Globe Shake (its own moment; a move would end early when the layout swaps)
-  const onGlass = k.s > WALL.sFloor, sp2 = dot(k.vel, k.vel), sp = Math.sqrt(sp2), press = k.leapIn && !k.prevLeap && !race.shake.phase;
+  const onGlass = k.s > WALL.sFloor, sp2 = dot(k.vel, k.vel), sp = Math.sqrt(sp2);
+  // b54: a Leap press is kept for leapBuffer seconds and fires the moment a loop or ride becomes ready (phone fix)
+  if (k.leapIn && !k.prevLeap) k.leapBuf = G.leapBuffer;
+  const press = k.leapBuf > 0 && !race.shake.phase;
   k.loopReady = false; k.curReady = -1;
   // snow current: Leap at a ribbon's start rides it
   if (G.currentOn && race.phase === 'race' && sp >= G.curMin * tp) {
@@ -309,6 +313,7 @@ function loopPoint(k, u, out, on) {
   out[0] = LM[0] * c; out[1] = LM[1]; out[2] = LM[0] * sn; on[0] = LM[2] * c; on[1] = LM[3]; on[2] = LM[2] * sn;
 }
 function startLoop(race, k, tp, sp) {
+  k.leapBuf = 0;
   const rt = race.route, b = k.loopI, thA = Math.atan2(k.p[2], k.p[0]), rA = S_TOP - k.s, rB = S_TOP - rt.s[b], thB = rt.th[b];
   const L = k.lp; L[0] = rA * Math.cos(thA); L[1] = rA * Math.sin(thA); L[6] = rB * Math.cos(thB); L[7] = rB * Math.sin(thB);
   L[2] = L[0] * G.loopPole; L[3] = L[1] * G.loopPole; L[4] = L[6] * G.loopPole; L[5] = L[7] * G.loopPole;
@@ -333,6 +338,7 @@ function loopStep(race, k, dt) {
 // snow-current ride (b53): along the ribbon at the pace of driving the route it cuts (a little quicker); steering moves
 // across it (the edge is slower); snowflakes on it fill the surf meter
 function startRide(race, k, tp, sp) {
+  k.leapBuf = 0;
   const c = race.route.currents[k.curReady];
   k.hopCur = k.curReady; k.hopKind = 2; k.hopD = c.P; k.rideD = 0; k.rideO = 0; k.flakeMask = 0;
   k.hopT = Math.max(G.curTMin, Math.min(G.curTMax, c.D / Math.max(sp, 0.5 * tp) * G.curPace));
@@ -370,6 +376,7 @@ function land(race, k, idx, sp, cool) {
 }
 // glass leap: a short hop along a fixed arc to the landing ring on the route ahead, then back on the road facing along it
 function startHop(race, k, tp, sp) {
+  k.leapBuf = 0;
   const rt = race.route, i3 = k.hopI * 3;
   for (let a = 0; a < 3; a++) { k.hs[a] = k.p[a]; k.ht[a] = rt.pos[i3 + a]; k.hn0[a] = k.n[a]; k.hn1[a] = rt.nrm[i3 + a]; k.hb[a] = k.n[a] + rt.nrm[i3 + a]; k.hf0[a] = k.f[a]; k.hf1[a] = rt.tan[i3 + a]; }
   norm(k.hb);

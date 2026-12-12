@@ -35,6 +35,9 @@
   #steerPad { left: 0; width: 45%; height: 60%; }
   #steerKnob { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: #fff3; border: 2px solid #fff8; display: none; }
   .btn { position: fixed; z-index: 4; width: 76px; height: 76px; border-radius: 50%; border: 3px solid #fff9; background: #0005; color: #fff; font-weight: 800; font-size: 14px; display: none; align-items: center; justify-content: center; text-align: center; }
+  /* b54: lit when the move can happen now, dim when it cannot */
+  .btn.ready { background: #2b9fd8cc; border-color: #fff; box-shadow: 0 0 14px #7fe0ff; }
+  .btn.dim { opacity: .45; }
   #btnDrift { right: 22px; bottom: 26px; }
   #btnItem { right: 112px; bottom: 60px; }
   #btnGrip { right: 202px; bottom: 26px; }

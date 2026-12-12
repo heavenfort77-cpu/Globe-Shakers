@@ -255,6 +255,8 @@ export const DOME = {
   // Grip + slingshot). Switches: the old short hop off, the three new moves on
   hopOn: false,
   loopOn: true,
+  // b54: seconds a Leap press waits for a loop or ride to become ready (ready windows measured 0.13-0.25 s on village)
+  leapBuffer: 0.5,
   currentOn: true,
   gripOn: true,
   // Dome loop: from the glass, Leap sends the kart up the glass, over the ceiling upside down and back down onto the
