@@ -25,7 +25,26 @@ for (let i = 0; i < 60; i++) {
 const sFloor = lo, [fx, fy] = centreAt(lo);
 const a0 = Math.atan2(-ny0, -nx), a1 = Math.atan2(fy - T.domeLift, fx);  // fillet arc from the floor contact to the glass contact
 const phiC = a1, sFillet = sFloor + T.filletR * (a1 - a0);
-export const WALL = { sFloor, sFillet, phiC };
+export const WALL = { sFloor, sFillet, phiC, fx, fy, a0 };
+
+// closest point of the globe's drivable surface (floor, fillet, glass up to the top) to a world point:
+// out = { x, y, z, nx, ny, nz, s, dist } where n points to the drivable side and dist is the signed height above it
+export function surfaceAt(x, y, z, out) {
+  const rho = Math.hypot(x, z), cx = rho > 1e-9 ? x / rho : 1, cz = rho > 1e-9 ? z / rho : 0;
+  // floor candidate: straight down onto the mound
+  let br = Math.min(rho, sFloor), by = mound(br), bn = [0, 1], bs = br, bd = Math.hypot(rho - br, y - by);
+  // fillet candidate
+  let a = Math.atan2(y - fy, rho - fx); if (a < a0) a = a0; if (a > phiC) a = phiC;
+  let pr = fx + T.filletR * Math.cos(a), py = fy + T.filletR * Math.sin(a), d = Math.hypot(rho - pr, y - py);
+  if (d < bd) { br = pr; by = py; bn = [-Math.cos(a), -Math.sin(a)]; bs = sFloor + T.filletR * (a - a0); bd = d; }
+  // glass candidate
+  let ph = Math.atan2(y - T.domeLift, rho); if (ph < phiC) ph = phiC; if (ph > Math.PI / 2) ph = Math.PI / 2;
+  pr = T.globeR * Math.cos(ph); py = T.domeLift + T.globeR * Math.sin(ph); d = Math.hypot(rho - pr, y - py);
+  if (d < bd) { br = pr; by = py; bn = [-Math.cos(ph), -Math.sin(ph)]; bs = sFillet + T.globeR * (ph - phiC); bd = d; }
+  out.x = br * cx; out.y = by; out.z = br * cz; out.nx = bn[0] * cx; out.ny = bn[1]; out.nz = bn[0] * cz; out.s = bs;
+  out.dist = (x - out.x) * out.nx + (y - out.y) * out.ny + (z - out.z) * out.nz;
+  return out;
+}
 
 // meridian point at arc length s from the centre: [rho, y, normal rho, normal y] (normal points to the drivable side)
 export function meridian(s) {

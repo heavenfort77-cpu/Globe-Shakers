@@ -32,6 +32,8 @@ export const RACE = {
   // ---- collisions: Jolt Physics (owner 2026-12-12: "use jolt for collisions") ----
   // Jolt works in metres: the world is scaled up by this, so a kart is a 4.6 m box Jolt is tuned for
   physScale: 1000,
+  // base top speed used by the collision code for the speed cap (same as TRACK_CONFIG.vMax)
+  vMaxRef: 0.048,
   // bounciness and rub of a bump between karts or against a rail [start]
   bumpRestitution: 0.25,
   bumpFriction: 0.2,
@@ -153,6 +155,57 @@ export const RACE = {
   colours: { room: '#2a1d18', road: '#5b5f66', kerb1: '#c8323c', kerb2: '#f4f4f4', rail: '#d9dde6', ceiling: '#7f6aa8', box: '#ffd54a', snowball: '#ffffff', robin: '#d8452e', lights: '#5ee07a', glass: '#cfe6ff', bang: '#ffb347', warn: '#ff3b30' },
 };
 
+// Race model 2 (b46, owner 2026-12-12, claude/RACE-MODEL.md): the whole dome is road, gates on the route, the Kid
+// tilts the globe (eyes, then hand, then tilt), gravity surfing, glass leap. All [start].
+export const DOME = {
+  // gravity inside the globe (world units / s^2): sets how hard tilts and the walls pull
+  gravity: 0.0115,
+  // toy magic that helps a kart stick to the glass, as a share of gravity (wall-of-death rule: v^2/R + stick >= pull off)
+  stick: 0.6,
+  // sideways grip: how fast sideways sliding dies away (per second); lower = slides more on a tilt
+  grip: 7,
+  // engine drag above top speed (per second): extra speed from going downhill fades at this rate
+  overDrag: 0.35,
+  // speed above top speed a kart can carry; anything beyond fills the surf meter instead
+  carry: 1.15,
+  // surf meter: how much of the overflow goes in, its size (s of push), push strength (multiple of top speed per s)
+  surfGain: 40,
+  surfMax: 2.0,
+  surfPush: 0.9,
+  // glass leap: speed off the glass (world units / s), lowest kart speed to leap (share of top), gravity share in flight
+  leapSpeed: 0.05,
+  leapMin: 0.45,
+  airGravity: 0.35,
+  // the Kid's tilt: seconds between tilts, largest tilt (degrees), time to tip, share of tilts that go back to level
+  tiltEvery: [6, 10],
+  tiltMax: 25,
+  tiltTime: 1.2,
+  tiltLevel: 0.3,
+  // warnings before a tilt: the Kid's eyes turn first, then his mitten shows (s each; at least 0.4 by the fairness rule)
+  eyesLead: 0.6,
+  handLead: 0.6,
+  // gates: spacing along the route (world units), radius, a little extra reach so a gate is passed when brushed
+  gateGap: 0.13,
+  gateR: 0.026,
+  // put-back: the Kid sets a kart at its last gate if it passes no gate for this long, or barely moves for stuckTime
+  gateTimeout: 25,
+  stuckTime: 3,
+  // Globe Shake: chance per gate passed (any racer), most per race, warning, time on the ceiling, gravity toward the top
+  shakeChance: 0.004,
+  shakeMax: 2,
+  shakeWarn: 1.5,
+  shakeCeiling: 5,
+  shakeLift: 2.5,
+  // rivals: how far ahead along the route they aim (world units, plus a share of speed), and when they spend surf
+  aiLook: 0.03,
+  aiLookSpeed: 0.5,
+  aiSurf: 0.6,
+  // rivals' own lines: spread across the route (world units, either side), and passing: look ahead, side step
+  aiLineSpread: 0.008,
+  aiPassLook: 0.025,
+  aiPassSide: 0.009,
+};
+
 // Driver styles and vehicle classes and quirks (GDD 6). Numbers are [start].
 // weight: shove share in bumps; accel: acceleration multiple; extra fields switch a style on.
 export const RACE_DRIVERS = {
@@ -198,5 +251,7 @@ export const RACE_CALLS = {
   photoFinish: ['Photo finish! Too close!', 'By a whisker!'],
   comeback: ['What a comeback!', 'From the back to the front!'],
   win: ['WINNER! Top of the tree!', 'You did it, champ!'],
+  leap: ['Wheee! Look at it fly!', 'Big leap! Did you see that?'],
+  tilt: ['Tilty time!', 'Hold on, I am tipping!'],
   lose: ['Next time, little racer!', 'Still my favourite toy.'],
 };

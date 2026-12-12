@@ -19,17 +19,20 @@ with sync_playwright() as p:
     st = lambda: pg.evaluate('window.__race.state()'); cn = lambda: pg.evaluate('window.__race.counts()')
     maxc, maxt, layouts, phases, shots = 0, 0, set(), set(), {}
     want = [('start', 2), ('floor', 8), ('glass', 16), ('shake', 26.8), ('ceiling', 29), ('lap2', 50)]
+    kidshot = False
     t0 = time.time()
     while time.time() - t0 < 900:
         s = st(); c = cn(); maxc = max(maxc, c['calls']); maxt = max(maxt, c['triangles']); layouts.add(s['layout']); phases.add(s['phase'])
         if s['shake']: phases.add('shake%d' % s['shake'])
+        phases.add('kid-' + s['tilt'])
         for name, at in want:
             if name not in shots and s['t'] >= at: pg.screenshot(path=f'{OUT}/race_{name}.png'); shots[name] = s['t']
+        if not kidshot and s['tilt'] == 'hand' and s['t'] > 30: pg.screenshot(path=f'{OUT}/race_kid_hand.png'); kidshot = True
         if s['phase'] == 'done': break
         time.sleep(0.25)
     s = st(); mem1 = cn()
     check('race finished', s['phase'] == 'done', json.dumps(s))
-    check('every phase reached', {'countdown', 'race', 'shake1', 'shake2', 'done'} <= phases, str(sorted(phases)))
+    check('every phase reached', {'countdown', 'race', 'shake1', 'shake2', 'done', 'kid-eyes', 'kid-hand', 'kid-tilt'} <= phases, str(sorted(phases)))
     check('layout swapped by the shake', layouts == {'A', 'B'}, str(layouts))
     check('draw calls within 500', maxc < 500, str(maxc)); check('triangles within 0.5M', maxt < 500000, str(maxt))
     pg.screenshot(path=f'{OUT}/race_results.png')

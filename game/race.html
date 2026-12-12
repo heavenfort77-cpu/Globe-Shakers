@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Globe Shakers GP: race prototype</title>
-<meta name="claude:search" content="A playable kart race prototype inside a festive snow globe. Eight plain box karts race three laps around a Christmas village, along the floor and up the curved glass, with item boxes, drift boosts and a Globe Shake that sends everyone racing on the ceiling. Arcade kart racer in the style of Mario Kart, with keyboard and touch controls.">
+<meta name="claude:search" content="A playable racing prototype inside a festive snow globe. Eight plain box karts race through glowing gates anywhere on the floor and the curved glass of a Christmas village globe while a giant child tilts the globe, sliding everyone downhill. Surf the slopes for speed, leap off the glass across the globe, and survive the Globe Shake. Keyboard and touch controls.">
 <link rel="icon" href="data:,">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1d18; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -18,6 +18,14 @@
   #big { left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 72px; font-weight: 900; }
   #warn { left: 50%; bottom: 22%; transform: translateX(-50%); font-size: 22px; font-weight: 900; color: #ff3b30; background: #fff; border-radius: 10px; padding: 2px 12px; opacity: 0; }
   #debug { left: 16px; bottom: 10px; font-size: 12px; opacity: .8; }
+  #gate { left: 16px; top: 84px; font-size: 15px; font-weight: 600; }
+  #surf { left: 16px; top: 108px; width: 120px; height: 10px; border-radius: 5px; background: #0006; overflow: hidden; }
+  #surf i { display: block; height: 100%; width: 0; background: #7fe0ff; }
+  #kid { left: 50%; top: 92px; transform: translateX(-50%); display: flex; gap: 10px; opacity: .25; transition: opacity .15s; }
+  #kid.on { opacity: 1; }
+  .eye { width: 34px; height: 34px; border-radius: 50%; background: #fff; position: relative; box-shadow: 0 2px 4px #0006; }
+  .eye b { position: absolute; left: 10px; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: #4a2c1a; }
+  #mitten { width: 64px; height: 64px; border-radius: 40% 40% 45% 45%; background: #2f6fd0; border: 3px solid #fff; opacity: 0; box-shadow: 0 3px 6px #0008; }
   #results, #pausecard { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000a; z-index: 5; }
   .card { background: #fff; color: #3a2416; border-radius: 18px; padding: 18px 22px; min-width: 260px; max-height: 86vh; overflow: auto; }
   .card h2 { margin: 0 0 10px; }
@@ -42,11 +50,15 @@
 <div class="hud" id="big"></div>
 <div class="hud" id="warn">! INCOMING</div>
 <div class="hud" id="debug"></div>
+<div class="hud" id="gate"></div>
+<div class="hud" id="surf"><i></i></div>
+<div class="hud" id="kid"><div class="eye"><b></b></div><div class="eye"><b></b></div></div>
+<div class="hud" id="mitten"></div>
 <div class="pad" id="steerPad"><div id="steerKnob"></div></div>
-<div class="btn" id="btnItem">ITEM</div>
-<div class="btn" id="btnDrift">DRIFT<br>TRICK</div>
+<div class="btn" id="btnItem">SURF</div>
+<div class="btn" id="btnDrift">LEAP</div>
 <button id="btnPause" aria-label="Pause">II</button>
-<div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Space drift and trick, Shift item, P pause.<br>Phone: left thumb steers, it drives itself.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button></div></div>
+<div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Shift surf, Space leap off the glass, P pause.<br>Phone: left thumb steers, it drives itself.<br>Fly through the gates in order. Watch the Kid's eyes: they turn before he tilts the globe.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button></div></div>
 <div id="results"><div class="card"><h2 id="resTitle">Results</h2><ol id="resList"></ol><button id="btnAgain">Race again</button><a id="toSelect" href="index.html" style="display:none"><button>Pick globes</button></a></div></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module" src="race.js"></script>

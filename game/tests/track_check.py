@@ -8,7 +8,7 @@ D = json.load(open(sys.argv[1])); C = D['config']; WALL = D['wall']; U = C['unit
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ---- prop height maps from the baked interiors (1 mm cells): top = highest prop surface, low = lowest, above the mound ----
-def prop_maps():
+def prop_maps(erode=True):
     g = json.load(open(os.path.join(HERE, '..', 'assets', 'interiors.json')))
     raw = gzip.decompress(base64.b64decode(g['buffers'][0]['uri'].split(',', 1)[1]))
     def acc(i):
@@ -39,7 +39,7 @@ def prop_maps():
         for i in np.argsort(-H.min(1)): cv2.fillConvexPoly(low, px[i], float(max(H[i].min(), 0)))
         # a kart is not a point: the lowest overhang anywhere under its footprint counts (min filter, kart half-width)
         k = 2 * int(C['kartHalfW'] / 0.001) + 1
-        maps[gid] = (top, cv2.erode(low, np.ones((k, k), np.uint8)))
+        maps[gid] = (top, cv2.erode(low, np.ones((k, k), np.uint8)) if erode else low)
     return maps
 
 MAPS = prop_maps()
