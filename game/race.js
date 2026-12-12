@@ -447,7 +447,7 @@ function clockText(t) { const m = Math.floor(t / 60), s = t - m * 60; return m +
 function showError(e) { console.error(e); hud.big.textContent = 'Error: ' + e.message; paused = true; }
 // b50 bench (race.html?bench=1): plays itself on the default tier (locked), settles 6 s after the start, then times
 // 20 s of real frames on this device and shows the numbers on screen. Frame times go in a preallocated array.
-const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, kidChanged: false, prevCpu: 0 };
+const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, kidChanged: false, prevCpu: 0, rt: new Float32Array(16), rm: new Float32Array(16), rc: new Float32Array(16), rs: new Int16Array(16), re: new Array(16).fill(''), ri: 0 };
 // b51: GPU time of each frame's passes (EXT_disjoint_timer_query_webgl2, bench only): a ring of 8 queries read back
 // a few frames later, never waited on
 const GQ = { gl: renderer.getContext(), ext: null, q: [], st: new Int8Array(8), w: 0, n: 0, d: new Float32Array(6000) };
@@ -495,8 +495,13 @@ function benchFrame(dt, cpu) {
   if (BEN.phase === 2) {
     if (BEN.n < BEN.d.length) { BEN.d[BEN.n] = dt * 1000; BEN.cpu[BEN.n] = cpu; BEN.n++; }
     // a frame over 20 ms: when it came, its CPU time in the loop, and what this frame did (strings only on long frames)
-    if (dt > 0.02 && BEN.long.length < 40) { const p = race.karts[race.player]; let ev = ''; for (let e = 0; e < race.evN; e++) ev += race.events[e].type + ' ';
-      BEN.long.push({ t: +BEN.t.toFixed(2), ms: +(dt * 1000).toFixed(1), cpu: +cpu.toFixed(1), prevCpu: +BEN.prevCpu.toFixed(1), steps: BEN.steps, kid: BEN.kidChanged, tilt: race.tilt.phase, shake: race.shake.phase, hop: p.hop, air: p.air, ev: ev.trim() }); }
+    // b62 measurement: the first 40 frames over 20 ms as before, and every frame over 50 ms after that (up to 200), each
+    // over 100 ms with the frames of the 200 ms before it (ring of the last 16: time, ms, cpu, sim steps, first event)
+    if (dt > 0.02 && (BEN.long.length < 40 || (dt > 0.05 && BEN.long.length < 200))) { const p = race.karts[race.player]; let ev = ''; for (let e = 0; e < race.evN; e++) ev += race.events[e].type + ' ';
+      const rec = { t: +BEN.t.toFixed(2), ms: +(dt * 1000).toFixed(1), cpu: +cpu.toFixed(1), prevCpu: +BEN.prevCpu.toFixed(1), steps: BEN.steps, kid: BEN.kidChanged, tilt: race.tilt.phase, shake: race.shake.phase, hop: p.hop, air: p.air, ev: ev.trim() };
+      if (dt > 0.1) { rec.before = []; for (let j = 1; j <= 16; j++) { const q = (BEN.ri - j + 16) % 16; if (BEN.rt[q] > 0 && BEN.t - BEN.rt[q] <= 0.2) rec.before.push([+BEN.rt[q].toFixed(3), +BEN.rm[q].toFixed(1), +BEN.rc[q].toFixed(1), BEN.rs[q], BEN.re[q]]); } }
+      BEN.long.push(rec); }
+    BEN.rt[BEN.ri] = BEN.t; BEN.rm[BEN.ri] = dt * 1000; BEN.rc[BEN.ri] = cpu; BEN.rs[BEN.ri] = BEN.steps; BEN.re[BEN.ri] = race.evN ? race.events[0].type : ''; BEN.ri = (BEN.ri + 1) % 16;
     BEN.prevCpu = cpu;
     if (renderer.info.render.calls > BEN.calls) BEN.calls = renderer.info.render.calls;
     if (renderer.info.render.triangles > BEN.tris) BEN.tris = renderer.info.render.triangles;
