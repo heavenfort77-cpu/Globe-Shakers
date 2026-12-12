@@ -104,7 +104,7 @@ def overlaps(a, w):
 
 res = {}; diffs = []
 for t in D['tracks']:
-    w = t['layouts']['A']['width']; res[t['id']] = {}
+    w = C['laneW'] * U; res[t['id']] = {}
     for lay in ['A', 'B']:
         a = analyse(t, lay); res[t['id']][lay] = a; tag = f"{t['id']}/{lay}"
         ctrl = t['ctrlA'] if lay == 'A' else t['ctrlA'][:t['ctrlB']['from'] + 1] + t['ctrlB']['pts'] + t['ctrlA'][t['ctrlB']['to']:]
@@ -118,6 +118,7 @@ for t in D['tracks']:
         o = overlaps(a, w); a['over'] = o
         check(f'{tag} no overlap', not o, f"{len(o)} samples, at uv " + ' '.join(str(a['UV'][i, :2].round(2).tolist()) for k, i in enumerate(o) if k == 0 or i - o[k - 1] > 6))
         gf = a['glass'].mean(); check(f'{tag} glass run', gf >= C['glassMin'], f'{gf:.0%}')
+        check(f'{tag} floor share', 1 - gf >= C['floorMin'], f'{1 - gf:.0%}')
         check(f'{tag} glass top', np.degrees(a['phi'].max()) <= C['phiMax'], f"{np.degrees(a['phi'].max()):.0f} deg")
         m = int(C['gridLen'] / a['ds']); sR = np.concatenate([a['R'][-m:], a['R'][:m]])
         check(f'{tag} start straight', sR.min() >= C['startR'], f"R {sR.min() / U:.2f} u")

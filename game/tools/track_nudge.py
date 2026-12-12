@@ -39,7 +39,7 @@ def put(tid, key, txt):  # replace the A list or the B pts list of one track in 
 for t in D['tracks']:
     if t['id'] not in ids: continue
     top, low = MAPS[t['id']]
-    need = t['layouts']['A']['width'] / 2 + C['propMargin'] + 0.002
+    need = C['laneW'] * U / 2 + C['propMargin'] + 0.002
     for lay in ('A', 'B'):
         blocked = ((top > C['propMinH']) & (low < C['kartClear'])).astype(np.uint8)
         cell = lambda v: int(v * U / 0.001 + 230)

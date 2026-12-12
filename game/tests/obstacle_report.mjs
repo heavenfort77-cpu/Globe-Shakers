@@ -15,7 +15,7 @@ import initJolt from 'jolt-physics/wasm';
 const J = await initJolt();
 const BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
-const SEEDS = [3, 17], LIMIT = 300, ids = Object.keys(BOXES).filter((t) => TRACKS[t] || true);
+const SEEDS = [3, 17], LIMIT = 300, ids = Object.keys(BOXES).filter((t) => !process.env.TRACKS || process.env.TRACKS.split(',').includes(t));
 
 // prop boxes as 3D boxes (same placement as dome_phys.js)
 function boxes3(track) { return (BOXES[track] || []).map(([cx, cz, hx, hz, h]) => { const b = mound(Math.hypot(cx, cz)); return [cx - hx, b - 0.002, cz - hz, cx + hx, b + h, cz + hz]; }); }

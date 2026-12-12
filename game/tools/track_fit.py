@@ -71,7 +71,7 @@ def blocked_dist(t, lay):
 
 def penalty(t, P, P0, lay, dist, top, lapA=None, verbose=False):
     Q, Pw, N, Tg, kg, lap, ds = measure(t, P, lay)
-    w = t['width'] * U; need = w / 2 + C['propMargin'] + 0.003
+    w = C['laneW'] * U; need = w / 2 + C['propMargin'] + 0.003
     floor = np.hypot(Q[:, 0], Q[:, 1]) * U < sF
     cx = np.clip((Pw[:, 0] / 0.001 + 230).astype(int), 0, 459); cz = np.clip((Pw[:, 2] / 0.001 + 230).astype(int), 0, 459)
     over = Q[:, 2] * U > top[cz, cx] + 0.002
