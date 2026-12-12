@@ -325,8 +325,14 @@ function setEngine(rate, vol) { engineRate = rate; engineSrc.playbackRate.setTar
 
 // ---------- controls: keyboard and touch (left thumb steers, it drives itself) ----------
 // b56: the controls card holds the first race of a visit before the countdown (not in auto, bench or fast runs; hints=0 skips)
-let hintOpen = R.firstRaceHints && !AUTO && !FAST && Q.get('hints') !== '0';
-function closeHints() { if (!hintOpen) return; hintOpen = false; $('hints').style.display = 'none'; last = performance.now(); }
+// b57 (owner): only on the player's very first race; remembered on this device (hints=1 shows it again)
+let hintsSeen = false; try { hintsSeen = localStorage.getItem('gsgp.hintsSeen') === '1'; } catch (e) { hintsSeen = false; }
+let hintOpen = R.firstRaceHints && !AUTO && !FAST && Q.get('hints') !== '0' && (!hintsSeen || Q.get('hints') === '1');
+function closeHints() { if (!hintOpen) return; hintOpen = false; $('hints').style.display = 'none'; last = performance.now(); try { localStorage.setItem('gsgp.hintsSeen', '1'); } catch (e) { /* storage blocked: shown again next visit */ } }
+// b57 (owner 2026-12-12: phones landscape only): a touch screen taller than wide shows the turn card and the race
+// waits; checked on resize and orientation change, not per frame
+let portraitBlock = false;
+function checkPortrait() { const b = touchMode && innerHeight > innerWidth; if (b !== portraitBlock) { portraitBlock = b; $('rotate').style.display = b ? 'flex' : 'none'; if (!b) last = performance.now(); } }
 const keys = {}, input = { steer: 0, go: 0, surf: false, leap: false, auto: AUTO };
 let touchMode = matchMedia('(pointer: coarse)').matches, paused = false, steerTouch = null, steerX0 = 0, steerVal = 0, btnLeap = false, btnSurf = false, btnGrip = false, tapLeap = false, tapSurf = false;
 if (touchMode) document.body.classList.add('touch');
@@ -343,7 +349,7 @@ addEventListener('keyup', (e) => { keys[e.code] = false; });
 function releaseAll() { for (const k in keys) keys[k] = false; steerTouch = null; steerVal = 0; btnLeap = false; btnSurf = false; btnGrip = false; $('steerKnob').style.display = 'none'; }
 addEventListener('blur', () => { releaseAll(); setPaused(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); setPaused(true); } });
-addEventListener('pointerdown', (e) => { initSound(); if (e.pointerType === 'touch' && !touchMode) { touchMode = true; document.body.classList.add('touch'); } }, true);
+addEventListener('pointerdown', (e) => { initSound(); if (e.pointerType === 'touch' && !touchMode) { touchMode = true; document.body.classList.add('touch'); checkPortrait(); } }, true);
 const pad = $('steerPad'), knob = $('steerKnob');
 pad.addEventListener('pointerdown', (e) => { steerTouch = e.pointerId; steerX0 = e.clientX; knob.style.display = 'block'; knob.style.left = (e.clientX - 32) + 'px'; knob.style.top = (e.clientY - pad.getBoundingClientRect().top - 32) + 'px'; pad.setPointerCapture(e.pointerId); });
 pad.addEventListener('pointermove', (e) => { if (e.pointerId === steerTouch) steerVal = Math.max(-1, Math.min(1, -(e.clientX - steerX0) / 60)); });
@@ -501,8 +507,8 @@ function drawGates() {
   if (border) { border.update(rt, race.layout, p.gate, p.finished); nextGate.visible = false; }
   else { flatMatrix(rt, rt.gates[p.gate], nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished; }
   // the dot lies flat (circle faces +z: turn it so it faces the surface normal)
-  hopDot.visible = (p.hopReady || p.loopReady || (p.hop && p.hopKind !== 2)) && !p.finished;
-  if (hopDot.visible && !p.hop) { flatMatrix(rt, p.loopReady ? p.loopI : p.hopI, M4); hopDot.matrix.makeRotationX(-Math.PI / 2).premultiply(M4); hopDot.matrixWorldNeedsUpdate = true; }
+  hopDot.visible = (p.hopReady || p.loopReady || p.loopLate > 0 || (p.hop && p.hopKind !== 2)) && !p.finished;
+  if (hopDot.visible && !p.hop) { flatMatrix(rt, p.loopReady ? p.loopI : p.loopLate > 0 ? p.loopLateI : p.hopI, M4); hopDot.matrix.makeRotationX(-Math.PI / 2).premultiply(M4); hopDot.matrixWorldNeedsUpdate = true; }
 }
 function handleEvents() {
   for (let e = 0; e < race.evN; e++) {
@@ -590,14 +596,14 @@ function drawHud(now) {
   const p = race.karts[race.player];
   // b54: phone buttons light when their move can happen now (Leap: loop or ride ready; Surf: meter; Grip: held), dim otherwise
   if (touchMode) {
-    const st = (p.loopReady || p.curReady >= 0 || p.leapBuf > 0 ? 'r' : 'd') + (p.surf > 0.1 && !p.hop ? 'r' : 'd') + (p.gripIn ? 'r' : 'g');
+    const st = (p.loopReady || p.loopLate > 0 || p.curReady >= 0 || p.leapBuf > 0 ? 'r' : 'd') + (p.surf > 0.1 && !p.hop ? 'r' : 'd') + (p.gripIn ? 'r' : 'g');
     if (st !== shown.btns) { shown.btns = st; for (let i = 0; i < 3; i++) btnEls[i].className = 'btn' + (st[i] === 'r' ? ' ready' : st[i] === 'd' ? ' dim' : ''); }
   }
   setText('place', ORD[p.place]);
   setText('lap', 'Lap ' + Math.min(R.laps, Math.max(1, p.lap + 1)) + '/' + R.laps);
   setText('gate', 'Gate ' + (p.gate === 0 ? race.route.gates.length : p.gate) + '/' + race.route.gates.length);
   setText('clock', clockText(Math.max(0, p.finished ? p.finishT : race.t)));
-  setText('item', p.hop ? HOP_TXT[p.hopKind] : p.air ? 'Falling!' : p.gripIn ? GRIP_TXT[Math.round(p.wind / G.windMax * 10)] : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'SURFING' : p.curReady >= 0 ? 'Ride ready' : p.loopReady ? 'Loop ready' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Surf ready' : '-');
+  setText('item', p.hop ? HOP_TXT[p.hopKind] : p.air ? 'Falling!' : p.gripIn ? GRIP_TXT[Math.round(p.wind / G.windMax * 10)] : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'SURFING' : p.curReady >= 0 ? 'Ride ready' : p.loopReady || p.loopLate > 0 ? 'Loop ready' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Surf ready' : '-');
   const sw = Math.round(p.surf / G.surfMax * 100);
   if (sw !== shown.surf) setSurf(sw);
   setText('call', nextLine); setOpacity('call', now < callUntil);
@@ -610,7 +616,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   try {
     const dt = (now - last) / 1000; last = now; dtDraw = Math.min(dt, R.maxFrame);
-    if (paused || contextLost) return;
+    if (paused || contextLost || portraitBlock) return;
     // tier: step the pixel ratio down if frames stay slow (owner rule 31)
     if (!LOCK_TIER) { slowT = dt > 0.02 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2 && pixelRatio > 0.8) { pixelRatio = Math.max(0.8, pixelRatio - 0.2); renderer.setPixelRatio(pixelRatio); if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; slowT = 0; } }
     // b56: while the controls card is up the grid is drawn but the race clock does not run
@@ -701,11 +707,12 @@ if (KID) {
 buildGates(); hopDot.visible = false; nextGate.visible = false; curKey = -1; drawCurrents();
 hud0('');
 if (hintOpen) $('hints').style.display = 'flex';
+checkPortrait(); addEventListener('resize', checkPortrait); addEventListener('orientationchange', checkPortrait);
 requestAnimationFrame(loop);
 
 // small read-only test hooks
 window.__race = {
-  state: () => ({ hints: hintOpen, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
+  state: () => ({ hints: hintOpen, portrait: portraitBlock, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
   counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length }),
   contacts: () => ({ jolt: race.phys.contacts, props: race.phys.props, putBacks: race.putBacks }),
   restart,
@@ -738,6 +745,6 @@ window.__race = {
   },
   // b54: the Kid's shot: on, in the scene, field of view, his reach and grip
   kid: () => ({ model: !!KID, shot: kidTell, inScene: kidIn, upright: kidUp, reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
-  moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
+  moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, loopLate: +p.loopLate.toFixed(3), curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),
 };

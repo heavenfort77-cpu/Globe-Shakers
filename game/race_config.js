@@ -297,6 +297,9 @@ export const DOME = {
   loopOn: true,
   // b54: seconds a Leap press waits for a loop or ride to become ready (ready windows measured 0.13-0.25 s on village)
   leapBuffer: 0.5,
+  // b57 (owner 2026-12-12: "accept a press shortly after it goes off, else most human can't do it"): a Leap press up to
+  // this many seconds after a loop stops being ready still loops to the same landing spot; the light stays on that long
+  leapLate: 0.4,
   currentOn: true,
   gripOn: true,
   // Dome loop: from the glass, Leap sends the kart up the glass, over the ceiling upside down and back down onto the
