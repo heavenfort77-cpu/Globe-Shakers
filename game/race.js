@@ -153,7 +153,7 @@ function drawBoost(p, dt) {
   streakMat.opacity = BF.opacity * bfx.amt; camera.updateMatrixWorld();
   for (let i = 0; i < BF.streaks; i++) {
     bfx.z[i] -= BF.speed * bfx.v[i] * dt; if (bfx.z[i] < 0) bfx.z[i] += BF.depth;
-    bfM.makeTranslation(Math.cos(bfx.a[i]) * bfx.r[i], Math.sin(bfx.a[i]) * bfx.r[i], -bfx.z[i] - BF.streakLen).premultiply(camera.matrixWorld);
+    bfM.makeTranslation(Math.cos(bfx.a[i]) * bfx.r[i], Math.sin(bfx.a[i]) * bfx.r[i], -bfx.z[i] - BF.zMin - BF.streakLen / 2).premultiply(camera.matrixWorld);
     streaks.setMatrixAt(i, bfM);
   }
   streaks.instanceMatrix.needsUpdate = true;

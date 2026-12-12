@@ -251,6 +251,8 @@ export const BOOST_FX = {
   ringMin: 0.007,
   ringMax: 0.022,
   depth: 0.08,
+  // b58: nearest a streak comes to the camera (world units); nearer ones drew as wide boxes over much of the screen
+  zMin: 0.02,
   // their speed toward the camera (world units per second), colour and opacity at full effect
   speed: 0.5,
   colour: '#e8f6ff',
