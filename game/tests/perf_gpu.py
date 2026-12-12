@@ -6,7 +6,9 @@
 # Usage: python3 -I tests/perf_gpu.py <base url> <out.json> [--allow-software]
 # Exit 1 on any FAIL line. Gates (owner): renderer is a real GPU; play and shelf mean fps >= 55 and >= 0.9 x ref;
 # p95 frame <= 20 ms; worst frame <= 100 ms; draw calls < 500; triangles < 0.5M; memory counts flat.
-import json, sys
+import json, sys, time, urllib.request
+T0 = time.time()
+def log(msg): print(f'[{time.time() - T0:6.1f}s] {msg}', flush=True)
 from playwright.sync_api import sync_playwright
 
 BASE, OUT = sys.argv[1].rstrip('/'), sys.argv[2]
@@ -33,18 +35,27 @@ def gate(name, ok, detail):
 
 with sync_playwright() as p:
     # headed on the Mac runner so Chromium draws on the real GPU; software runs stay headless
-    b = p.chromium.launch(args=ARGS, headless=ALLOW_SOFT)
+    b = p.chromium.launch(args=ARGS, headless=ALLOW_SOFT, **({'executable_path': '/usr/bin/google-chrome'} if ALLOW_SOFT else {}))
+    # b50 run 2 (5b3cf0e): goto of ref.html timed out after 30 s with no other output; cause not known. This run logs each
+    # step with its time, checks the server first, waits for DOM ready (not every resource) and gives pages 120 s.
+    for i in range(30):
+        try: urllib.request.urlopen(BASE + '/tests/ref.html', timeout=5).read(); log('server answers'); break
+        except Exception as e: log(f'server not ready: {e}'); time.sleep(1)
+    log('browser launched: ' + b.version)
     pg = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1)
-    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    res['gpu'] = pg.evaluate(GPU) if pg.goto(BASE + '/tests/ref.html') else ''
+    pg.set_default_timeout(120000); pg.set_default_navigation_timeout(120000)
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: log('console ' + m.type + ': ' + m.text[:200]) if m.type in ('error', 'warning') else None)
+    pg.on('requestfailed', lambda r: log('request failed: ' + r.url + ' ' + str(r.failure)))
+    pg.goto(BASE + '/tests/ref.html', wait_until='domcontentloaded'); log('ref.html DOM ready')
+    res['gpu'] = pg.evaluate(GPU); log('GPU: ' + res['gpu'])
     soft = any(k in res['gpu'] for k in ('SwiftShader', 'llvmpipe', 'Software'))
     gate('real GPU', ALLOW_SOFT or not soft, res['gpu'])
 
     # reference scene: the runner's ceiling in this same run
-    pg.wait_for_function('window.__ready', timeout=60000); pg.evaluate(RECORDER); pg.wait_for_timeout(SETTLE)
-    pg.evaluate('window.__rec.start()'); pg.wait_for_timeout(TIMED); res['ref'] = pg.evaluate('window.__rec.stop()')
+    pg.wait_for_function('window.__ready', timeout=120000); log('ref ready'); pg.evaluate(RECORDER); pg.wait_for_timeout(SETTLE)
+    pg.evaluate('window.__rec.start()'); pg.wait_for_timeout(TIMED); res['ref'] = pg.evaluate('window.__rec.stop()'); log('ref measured: ' + json.dumps(res['ref']))
 
-    pg.goto(BASE + '/index.html?tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=120000)
+    pg.goto(BASE + '/index.html?tier=medium', wait_until='domcontentloaded'); pg.wait_for_function('window.__game && window.__game.ready', timeout=180000); log('select scene ready')
     pg.evaluate(RECORDER)
     for scene in ('shelf', 'play'):
         m0 = pg.evaluate('window.__game.info()')
@@ -55,7 +66,7 @@ with sync_playwright() as p:
           if (performance.now() < end) requestAnimationFrame(f); else r(pk); }; f(); })""", TIMED)
         r = pg.evaluate('window.__rec.stop()'); r.update(peak); m1 = pg.evaluate('window.__game.info()')
         r['memory'] = [m0['geometries'], m1['geometries'], m0['textures'], m1['textures'], m0['programs'], m1['programs']]
-        res[scene] = r
+        res[scene] = r; log(scene + ' measured: ' + json.dumps(r))
         ref = res['ref']['fps']
         gate(f'{scene} fps >= 55 and >= 0.9 x ref', r['fps'] >= 55 and r['fps'] >= 0.9 * ref, f"{r['fps']:.1f} fps (ref {ref:.1f})")
         gate(f'{scene} p95 <= 20 ms', r['p95'] <= 20, f"{r['p95']:.1f} ms")
@@ -70,8 +81,14 @@ with sync_playwright() as p:
     # (race.html?bench=1: plays itself, 6 s settle, 20 s timed); the heaviest track by triangles and the village
     for t in RACE_TRACKS:
         rp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); rerr = []; rp.on('pageerror', lambda e: rerr.append(str(e)))
-        rp.goto(BASE + f'/race.html?track={t}&bench=1'); rp.wait_for_function('window.__race && window.__race.bench()', timeout=240000)
-        r = rp.evaluate('window.__race.bench()'); res['race_' + t] = r; ref = res['ref']['fps']
+        rp.on('console', lambda m: log('race console ' + m.type + ': ' + m.text[:200]) if m.type in ('error', 'warning') else None)
+        try:
+            rp.goto(BASE + f'/race.html?track={t}&bench=1', wait_until='domcontentloaded', timeout=120000); log(f'race {t} DOM ready')
+            rp.wait_for_function('window.__race', timeout=180000); log(f'race {t} loaded')
+            rp.wait_for_function('window.__race.bench()', timeout=240000)
+        except Exception as e:
+            gate(f'race {t} bench finished', False, str(e).split(chr(10))[0][:200]); rp.screenshot(path=OUT.replace('.json', f'_race_{t}_fail.png')); rp.close(); continue
+        r = rp.evaluate('window.__race.bench()'); res['race_' + t] = r; ref = res['ref']['fps']; log(f'race {t} measured: ' + json.dumps(r))
         gate(f'race {t} fps >= 55 and >= 0.9 x ref', r['fps'] >= 55 and r['fps'] >= 0.9 * ref, f"{r['fps']:.1f} fps (ref {ref:.1f})")
         gate(f'race {t} p95 <= 20 ms', r['p95'] <= 20, f"{r['p95']:.1f} ms")
         gate(f'race {t} worst <= 100 ms', r['worst'] <= 100, f"{r['worst']:.1f} ms, {r['over100']} frames over 100 ms")
