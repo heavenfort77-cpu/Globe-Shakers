@@ -41,10 +41,19 @@ with sync_playwright() as p:
           return { all: h.querySelector('.card').innerText, shown: getComputedStyle(h).display !== 'none', startBottom: r.bottom, startH: r.height, vh: innerHeight, cardH: c.clientHeight, scrollH: c.scrollHeight, lines: lis }; })()""")
         res[name + ' hints'] = hc
         check(f'{name}: controls card shown before set off, clock waiting', hc['shown'] and st['hints'] and st['phase'] == 'countdown' and st['t'] <= -R_COUNT + 0.05, f"shown {hc['shown']}, state {st}")
-        want = ('left thumb', 'leap', 'grip', 'surf') if touch else ('space', 'leap', 'grip', 'shift', 'esc')
+        # b62 (owner 12-13 ~03:00): LEAP off when its button is hidden: two buttons, the card names the blue ring, and no
+        # card, help or button may mention LEAP or loops
+        leap_off = pg.evaluate("document.getElementById('btnDrift').hidden")
+        btns = [k for k in BTN if not (leap_off and k == 'btnDrift')]
+        if leap_off: want = ('left thumb', 'grip', 'surf', 'blue ring') if touch else ('grip', 'shift', 'esc', 'blue ring')
+        else: want = ('left thumb', 'leap', 'grip', 'surf') if touch else ('space', 'leap', 'grip', 'shift', 'esc')
         txt = ' '.join(hc['lines']).lower(); miss = [w for w in want if w not in txt]
         wrong = [w for w in (('space', 'enter', 'shift', 'esc') if touch else ('left thumb', 'it lights blue')) if w in hc['all'].lower()]
         check(f'{name}: card names this device\'s controls and no other device\'s', not miss and not wrong and len(hc['lines']) >= 5, f"missing {miss}; wrong device {wrong}; lines {len(hc['lines'])}")
+        if leap_off:
+            pause_txt = pg.evaluate("document.getElementById('pausecard').textContent.toLowerCase()")
+            said = [w for w in ('leap', 'loop') if w in hc['all'].lower() or w in pause_txt]
+            check(f'{name}: b62 no LEAP: no LEAP button, card and pause help never say leap or loop', not said and pg.evaluate("getComputedStyle(document.getElementById('btnDrift')).display") == 'none', f'said {said}')
         check(f'{name}: card fits, Start visible without scrolling, >= 44 px', hc['startBottom'] <= hc['vh'] and hc['scrollH'] <= hc['cardH'] + 2 and hc['startH'] >= 44, json.dumps({k: hc[k] for k in ('startBottom', 'startH', 'vh', 'cardH', 'scrollH')}))
         if touch: pg.tap('#btnGo')
         else: pg.keyboard.press('Space')
@@ -59,15 +68,15 @@ with sync_playwright() as p:
         r = pg.evaluate(RECT, HUD + BTN); res[name] = r
         vis = [k for k in HUD + BTN if r[k] and r[k]['shown'] and k not in ('kid',)]
         if touch:
-            check(f'{name}: touch buttons shown', all(r[k]['shown'] for k in BTN), ', '.join(k for k in BTN if not r[k]['shown']))
-            small = [f"{k} {r[k]['w']:.0f}x{r[k]['h']:.0f}" for k in BTN + ['btnPause'] if r[k]['shown'] and min(r[k]['w'], r[k]['h']) < 44]
+            check(f'{name}: touch buttons shown', all(r[k]['shown'] for k in btns), ', '.join(k for k in btns if not r[k]['shown']))
+            small = [f"{k} {r[k]['w']:.0f}x{r[k]['h']:.0f}" for k in btns + ['btnPause'] if r[k]['shown'] and min(r[k]['w'], r[k]['h']) < 44]
             check(f'{name}: touch targets >= 44 px', not small, '; '.join(small))
         out = [k for k in vis if r[k]['x'] < 0 or r[k]['y'] < 0 or r[k]['x'] + r[k]['w'] > w + 1 or r[k]['y'] + r[k]['h'] > h + 1]
         check(f'{name}: HUD and buttons inside the screen', not out, ', '.join(f"{k} x {r[k]['x']:.0f}..{r[k]['x'] + r[k]['w']:.0f}" for k in out))
         ov = [f'{a}/{c}' for i, a in enumerate(vis) for c in vis[i + 1:] if over(r[a], r[c])]
         check(f'{name}: nothing overlaps', not ov, ', '.join(ov))
         if touch:
-            pad = pg.evaluate(RECT, ['steerPad'])['steerPad']; hit = [k for k in BTN if over(pad, r[k])]
+            pad = pg.evaluate(RECT, ['steerPad'])['steerPad']; hit = [k for k in btns if over(pad, r[k])]
             check(f'{name}: steer pad clear of the buttons', not hit, ', '.join(hit))
         calls = pg.evaluate(CALLS); wide = [f'{k} "{l}" {a}..{c}' for k, l, a, c in calls if a < 0 or c > w]
         check(f'{name}: every Kid caption fits ({len(calls)} lines)', not wide, f'{len(wide)} too wide: ' + '; '.join(wide[:3]))

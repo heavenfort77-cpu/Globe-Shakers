@@ -34,8 +34,11 @@ for (const track of TR) {
   console.log(`${track.padEnd(10)} SURF usable ${(100 * share).toFixed(0)}% of race, used ${(uses / races).toFixed(1)} a race; rival slingshots ${fl.toFixed(1)} a race each; loop landings ${keeps.length}, over 1.2x top for ${keep.toFixed(2)} s (median)`);
   if (share < 0.3) fails.push(`${track}: SURF usable ${(100 * share).toFixed(0)}% (need 30%)`);
   if (fl < 1) fails.push(`${track}: rival slingshots ${fl.toFixed(1)} a race (need 1)`);
+  // b62: loops off: the landing gate does not apply (said in the report, not silently passed); loops on and none flown fails
+  if (G.loopOn && !keeps.length) fails.push(`${track}: no loop landing to measure`);
   if (keeps.length && keep < 0.6) fails.push(`${track}: loop landing over 1.2x for ${keep.toFixed(2)} s (need 0.6)`);
 }
 for (const f of fails) console.log('FAIL ' + f);
+if (!G.loopOn) console.log('loop landing gate: not applicable (b62: loops off); slingshot vs SURF is checked in moves_test');
 console.log(`boost gate: ${fails.length ? 'FAIL' : 'PASS'} (${fails.length} failing)`);
 process.exit(fails.length ? 1 : 0);

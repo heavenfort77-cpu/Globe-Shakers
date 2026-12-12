@@ -7,6 +7,9 @@
 // Usage (from game/): node tests/leap_buffer_test.mjs [--mutate]
 import { createDomeRace, stepDome } from '../dome_sim.js';
 import { RACE as R, DOME as G } from '../race_config.js';
+// b62: LEAP is switched off in the game (loopOn false, rides automatic); this test switches it back on to keep the
+// code behind the switch working until the owner approves removing it
+G.loopOn = true; G.curAuto = false;
 
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
 const roster = () => ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 }));

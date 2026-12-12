@@ -1,6 +1,8 @@
 // b59 "can a player learn every control?" (owner 2026-12-13). A learner bot drives the player kart by hand (no autopilot
 // moves) and uses a control only when the screen cues it, after a reaction time, the way the first-race card says:
 //   LEAP  : when "Loop ready" / "Ride ready" shows (phone: LEAP lights blue)            -> a loop or ride must start
+//   b62 (LEAP off, rides automatic): RIDE: a blue ring comes into view ahead; after the reaction time the player steers
+//   through it -> the ride must start by itself. A ride started on the line without aiming counts as a try that worked.
 //   SURF  : when "Surf ready" shows (phone: SURF lights)                                 -> SURFING must start
 //   GRIP  : when the Kid's mittens show (the globe is about to tip): hold until the GRIP fill shows 3 tenths, let go -> SLINGSHOT!
 // Reaction profiles: fast 0.25 s, comfortable 0.4 s, slow 0.6 s (assumptions, not humans). Per control: cues seen,
@@ -15,18 +17,28 @@ import initJolt from 'jolt-physics/wasm';
 const J = await initJolt(); const BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
 const TR = (process.argv[2] || 'village,workshop,easter,lny,valentine,nye,ice,halloween').split(','), SEEDS = +(process.argv[3] || 2), OUT = process.argv[4];
-const PROFILES = { fast: 0.25, comfortable: 0.4, slow: 0.6 }, CONTROLS = ['loop', 'ride', 'surf', 'slingshot'];
+const AUTO_RIDE = !G.loopOn && G.curAuto;
+const PROFILES = { fast: 0.25, comfortable: 0.4, slow: 0.6 }, CONTROLS = AUTO_RIDE ? ['ride', 'surf', 'slingshot'] : ['loop', 'ride', 'surf', 'slingshot'];
 
 // hand steering: the same look-ahead as the rivals' autopilot, on the route's centre line
 // a player lines up on a blue ring (a snow current's start; rings sit on the route) once it is just ahead along the
 // route (within AIM_STEPS route points) and within AIM_R; aiming at a ring further off drove the bot into the houses
 const AIM_R = 0.05, AIM_COS = 0.5, AIM_STEPS = 40;
+// b62: ring seen (index, race time); the bot aims only a reaction time after it came into view
+let ringSeen = -1, ringSeenT = 0, ringAimed = -1, REACT = 0;
 function steer(race, k) {
+  if (AUTO_RIDE) ringAimed = -1;
   const rt = race.route, sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]), t3 = ((k.ri + Math.floor((G.aiLook + sp * G.aiLookSpeed) / rt.step)) % rt.n) * 3;
   let dx = rt.pos[t3] - k.p[0], dy = rt.pos[t3 + 1] - k.p[1], dz = rt.pos[t3 + 2] - k.p[2];
   for (const c of rt.currents || []) {
     const q = c.pts, ax = q[0] - k.p[0], ay = q[1] - k.p[1], az = q[2] - k.p[2], d = Math.hypot(ax, ay, az);
-    if (d < AIM_R && d > 1e-4 && (c.i - k.ri + rt.n) % rt.n < AIM_STEPS && (ax * k.f[0] + ay * k.f[1] + az * k.f[2]) / d > AIM_COS) { dx = ax; dy = ay; dz = az; break; }
+    if (d < AIM_R && d > 1e-4 && (c.i - k.ri + rt.n) % rt.n < AIM_STEPS && (ax * k.f[0] + ay * k.f[1] + az * k.f[2]) / d > AIM_COS) {
+      const ci = rt.currents.indexOf(c);
+      if (AUTO_RIDE && ringSeen !== ci) { ringSeen = ci; ringSeenT = race.t; }
+      if (AUTO_RIDE && race.t - ringSeenT < REACT) break;
+      if (AUTO_RIDE) ringAimed = ci;
+      dx = ax; dy = ay; dz = az; break;
+    }
   }
   const dn = dx * k.n[0] + dy * k.n[1] + dz * k.n[2]; dx -= dn * k.n[0]; dy -= dn * k.n[1]; dz -= dn * k.n[2];
   const lx = k.n[1] * k.f[2] - k.n[2] * k.f[1], ly = k.n[2] * k.f[0] - k.n[0] * k.f[2], lz = k.n[0] * k.f[1] - k.n[1] * k.f[0];
@@ -65,8 +77,16 @@ function run(track, seed, rt) {
     if (inp.grip) relW = p.wind;
     inp.grip = holdUntil > 0 && t < holdUntil; if (holdUntil > 0 && t >= holdUntil) holdUntil = -1;
     inp.steer = p.hop ? 0 : steer(race, p);
+    // b62: a ring first aimed at is one ride try; it works if the ride starts before the ring is 3 s behind
+    if (AUTO_RIDE && ringAimed < 0 && !watchRide) lastAim = -1;
+    if (AUTO_RIDE && ringAimed >= 0 && ringAimed !== lastAim) { st.ride.cues++; st.ride.tries++; watchRide = { c: ringAimed, until: t + 3 }; lastAim = ringAimed; }
     const wasHop = p.hop, wasSurf = p.surfT > 0;
     stepDome(race, inp);
+    if (AUTO_RIDE && !wasHop && p.hop && p.hopKind === 2) {
+      if (!(watchRide && watchRide.c === p.hopCur)) { st.ride.cues++; st.ride.tries++; }
+      st.ride.ok++; if (st.ride.first < 0) st.ride.first = race.t; watchRide = null; lastAim = p.hopCur;
+    }
+    if (watchRide && race.t > watchRide.until) { watchRide = null; ringAimed = -1; lastAim = -1; }
     if (watchLeap && !wasHop && p.hop) { const c = p.hopKind === 2 ? 'ride' : 'loop'; st[c].ok++; if (st[c].first < 0) st[c].first = race.t; watchLeap = null; }
     if (watchLeap && race.t > watchLeap.until) watchLeap = null;
     if (watchSurf > 0 && !wasSurf && p.surfT > 0) { st.surf.ok++; if (st.surf.first < 0) st.surf.first = race.t; watchSurf = -1; }
@@ -77,11 +97,11 @@ function run(track, seed, rt) {
   race.phys.destroy();
   return { track, seed, finished: p.finished, place: p.place, time: +race.t.toFixed(1), st };
 }
-let watchLeap = null, watchSurf = -1, watchSling = -1, relW = 0; const DIAG = process.env.DIAG ? [] : null;
+let watchLeap = null, watchSurf = -1, watchSling = -1, relW = 0, watchRide = null, lastAim = -1; const DIAG = process.env.DIAG ? [] : null;
 
 const res = {}, fails = [];
 for (const [prof, rt] of Object.entries(PROFILES)) {
-  const runs = []; for (const t of TR) for (let s = 1; s <= SEEDS; s++) { watchLeap = null; watchSurf = -1; watchSling = -1; runs.push(run(t, s * 7919, rt)); }
+  const runs = []; for (const t of TR) for (let s = 1; s <= SEEDS; s++) { watchLeap = null; watchSurf = -1; watchSling = -1; watchRide = null; lastAim = -1; ringSeen = -1; ringAimed = -1; REACT = rt; runs.push(run(t, s * 7919, rt)); }
   res[prof] = runs;
   console.log(`\n${prof} (reaction ${rt} s): ${runs.filter((r) => r.finished).length} of ${runs.length} finished, mean place ${(runs.reduce((a, r) => a + r.place, 0) / runs.length).toFixed(1)}`);
   console.log('control     cues/race  tries  works   rate  first works (median s)  never in a race');

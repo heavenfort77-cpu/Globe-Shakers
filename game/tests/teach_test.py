@@ -24,9 +24,12 @@ with sync_playwright() as p:
     for name, w, h, touch in SIZES:
         ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(URL + '&teach=1'); pg.wait_for_function('window.__race', timeout=300000); pg.evaluate(JS)
-        pg.wait_for_function(f"window.__race.state().phase === 'done' || window.__race.state().t > {LIM} || window.__race.state().taught.split(',').length >= 3", timeout=1500000, polling=2000)
+        # b62: LEAP off (its button hidden): two skills to teach, and LEAP is never prompted
+        skills = ('surf', 'grip') if pg.evaluate("document.getElementById('btnDrift').hidden") else ('leap', 'surf', 'grip')
+        pg.wait_for_function(f"window.__race.state().phase === 'done' || window.__race.state().t > {LIM} || window.__race.state().taught.split(',').length >= {len(skills)}", timeout=1500000, polling=2000)
         S = pg.evaluate('window.__tt'); st = pg.evaluate('window.__race.state()')
-        for k in ('leap', 'surf', 'grip'): check(f'{name}: {k} prompt shown', S['seen'].get(k, 0) > 0, f"frames {S['seen']}, counts {st['teachCount']}")
+        for k in skills: check(f'{name}: {k} prompt shown', S['seen'].get(k, 0) > 0, f"frames {S['seen']}, counts {st['teachCount']}")
+        if 'leap' not in skills: check(f'{name}: b62 no LEAP prompt', not S['seen'].get('leap'), str(S['seen']))
         rin = S['inT'] / S['inR'] if S['inR'] else 0; rout = S['outT'] / S['outR'] if S['outR'] else 0
         check(f'{name}: race slows to about 0.3 while a prompt is up', S['inR'] > 0.5 and rout > 0 and 0.2 <= rin / rout <= 0.4, f'inside {rin:.2f}, outside {rout:.2f} race s per real s')
         allt = ' '.join(t for v in S['texts'].values() for t in v)

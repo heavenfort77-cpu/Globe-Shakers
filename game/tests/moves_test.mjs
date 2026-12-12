@@ -30,8 +30,10 @@ function gate() {
   {
     const race = createDomeRace({ track: 'village', layout: 'A', seed: 3, roster: roster() }), p = race.karts[race.player];
     let loop = null, ride = null, loops = [], rides = [];
-    while (race.phase !== 'done' && race.t < 200 && (loops.length < 2 || rides.length < 2)) {
-      if (!p.hop && (p.loopReady || p.curReady >= 0)) p.leapForce = true;
+    // b62: loops off and rides automatic: no press at all, the rides must start by themselves
+    const noPress = !G.loopOn && G.curAuto;
+    while (race.phase !== 'done' && race.t < 200 && ((G.loopOn && loops.length < 2) || rides.length < 2)) {
+      if (!noPress && !p.hop && (p.loopReady || p.curReady >= 0)) p.leapForce = true;
       const was = p.hop;
       stepDome(race, { auto: true });
       if (!was && p.hop) {
@@ -46,7 +48,8 @@ function gate() {
         else if (ride) { rides.push({ ...ride, air, off, at: p.ri === ride.to }); ride = null; }
       }
     }
-    ok(loops.length >= 2, `village: the pro bot looped (${loops.length})`);
+    if (G.loopOn) ok(loops.length >= 2, `village: the pro bot looped (${loops.length})`);
+    else ok(loops.length === 0 && race.karts.every((k) => !k.loops), `b62: loops are off: no kart loops (player ${loops.length}, all ${race.karts.reduce((a, k) => a + (k.loops || 0), 0)})`);
     for (const l of loops) {
       ok(l.minNy < -0.7, `loop t=${l.t.toFixed(1)}: upside down on the ceiling (lowest normal y ${l.minNy.toFixed(2)}, want under -0.7)`);
       ok(l.maxY > TC.domeLift + TC.globeR * 0.85, `loop t=${l.t.toFixed(1)}: reaches the ceiling (top y ${l.maxY.toFixed(3)})`);
@@ -56,7 +59,7 @@ function gate() {
       ok(l.placeMax - l.place0 <= 2, `loop t=${l.t.toFixed(1)}: place holds during the loop (${l.place0} to worst ${l.placeMax})`);
       ok(Math.abs(l.sp - R.boostCap) < 0.02, `loop t=${l.t.toFixed(1)}: leaves at the boost cap (${l.sp.toFixed(2)}x top)`);
     }
-    ok(rides.length >= 2, `village: the pro bot rode a snow current (${rides.length})`);
+    ok(rides.length >= 2, `village: the pro bot rode a snow current${noPress ? ' with no press' : ''} (${rides.length})`);
     for (const r of rides) {
       ok(r.below === 0, `ride t=${r.t.toFixed(1)}: stays above the surface (${r.below} steps below)`);
       ok(r.at && r.off < 1e-4, `ride t=${r.t.toFixed(1)}: lands at the ribbon's end (off ${r.off.toFixed(5)})`);
@@ -94,10 +97,37 @@ function gate() {
   ok(sideG.side < 0.05 * sideG.side0 && sideF.side > 0.08 * sideF.side0, `grip: sideways slide dies within 0.3 s while gripping (${(sideG.side / sideG.side0).toFixed(3)} left) and not without (${(sideF.side / sideF.side0).toFixed(3)})`);
   const flat = place(0.1, 1.0, 0.5, true, 1.0);
   ok(flat.wind === 0 && flat.flings === 0, `slingshot: no pull on a level floor, no wind (${flat.wind.toFixed(3)}), no fling`);
+  // 7. b62 (owner 2026-12-13: "slingshot should be fastest and longer"): a full slingshot against a full SURF on a level
+  // floor, no gravity help: the slingshot must be faster at its peak and last longer above top speed
+  function boost(kind) {
+    const race = createDomeRace({ track: 'village', layout: 'A', seed: 1, roster: roster() }), p = race.karts[race.player];
+    race.t = 0.05; race.phase = 'race'; race.tilt.t = 99;
+    for (const k of race.karts) if (k !== p) { k.finished = true; k.putT = 1e9; }
+    // from s 0.12 on one side straight across the floor through its centre (no ring there: currents off for this run)
+    meridianTo(0.12, M4); p.p[0] = M4[0] * Math.cos(1.0); p.p[1] = M4[1]; p.p[2] = M4[0] * Math.sin(1.0);
+    p.f[0] = -Math.cos(1.0); p.f[1] = 0; p.f[2] = -Math.sin(1.0); stickToSurface(p);
+    for (let a = 0; a < 3; a++) p.vel[a] = p.f[a] * top(p);
+    if (kind === 'sling') { p.wind = G.windMax; p.prevGrip = true; p.gripIn = true; } else p.surf = G.surfMax;
+    let peak = 0, over = 0, boosted = 0, air = 0; const cur = G.currentOn; G.currentOn = false;
+    for (let i = 0; i < Math.round(3 / R.step); i++) {
+      stepDome(race, { steer: 0, go: 1, grip: false, leap: false, surf: kind === 'surf' && i < 3 });
+      const v = Math.hypot(...p.vel) / top(p); peak = Math.max(peak, v); if (v > 1.05) over += R.step; if (v > G.carry + 0.01) boosted += R.step; if (p.air) air++;
+    }
+    G.currentOn = cur;
+    return { peak, over, boosted, air };
+  }
+  const bs = boost('sling'), bu = boost('surf');
+  ok(bs.air === 0 && bu.air === 0, `b62 boost runs stay on the floor (air steps ${bs.air}, ${bu.air})`);
+  ok(Math.abs(bs.peak - G.slingTop) < 0.02 && bs.over >= G.slingHold, `b62 slingshot: a full wind reaches ${bs.peak.toFixed(2)}x top (want ${G.slingTop}) and stays over 1.05x for ${bs.over.toFixed(2)} s (want ${G.slingHold}+)`);
+  ok(bu.peak <= G.surfCap + 0.01 && bu.over > 0.5, `b62 SURF: peaks at ${bu.peak.toFixed(2)}x top (cap ${G.surfCap}), over 1.05x for ${bu.over.toFixed(2)} s`);
+  // longer = time above what a kart carries without a boost (G.carry); after either boost the speed drops back to it
+  console.log(`boost: sling ${bs.peak.toFixed(2)}x ${bs.boosted.toFixed(2)} s, surf ${bu.peak.toFixed(2)}x ${bu.boosted.toFixed(2)} s`);
+  ok(bs.peak > bu.peak + 0.1 && bs.boosted > bu.boosted + 0.3, `b62: the slingshot is faster (${bs.peak.toFixed(2)} vs ${bu.peak.toFixed(2)}x) and longer (${bs.boosted.toFixed(2)} vs ${bu.boosted.toFixed(2)} s over ${G.carry}x) than SURF`);
   return { res, counts };
 }
 
-const MUT = { pole: { loopPole: 0.6 }, stick: { gripStick: G.stick }, wind: { windMax: 0.0001 } };
+// b62: loops are off, so the loop-pole mutation is replaced by a short slingshot hold (must fail "faster and longer")
+const MUT = G.loopOn ? { pole: { loopPole: 0.6 }, stick: { gripStick: G.stick }, wind: { windMax: 0.0001 } } : { hold: { slingHold: 0.3 }, stick: { gripStick: G.stick }, wind: { windMax: 0.0001 } };
 if (process.argv.includes('--mutate')) {
   let caught = 0;
   for (const [name, set] of Object.entries(MUT)) {
