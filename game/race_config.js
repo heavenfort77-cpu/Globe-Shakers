@@ -1,0 +1,171 @@
+// Race CONFIG (batch 43, plain-shape race loop, GDD 13 step 1). Every speed, timing and colour of the race lives here.
+// Distances are world units (the globe glass radius is 0.28), times in seconds. [start] = first guess to tune.
+export const RACE = {
+  // fixed logic step (s); drawing interpolates between steps
+  step: 1 / 60,
+  // longest frame the loop will simulate (s), so a hitch never teleports karts
+  maxFrame: 0.05,
+  // laps per race (GDD 3)
+  laps: 3,
+  // countdown length before GO (s)
+  countdown: 3,
+  // karts in a race: 1 player plus 7 rivals (GDD 3)
+  karts: 8,
+
+  // ---- driving [start] ----
+  // seconds from stop to top speed at base weight
+  accelTime: 2.5,
+  // braking (no throttle) as a multiple of acceleration
+  coastMul: 0.6,
+  // heading change at full lock (rad/s) for a balanced vehicle
+  steerRate: 1.7,
+  // grip: radius a kart can take flat out at top speed (matches TRACK_CONFIG.fullSpeedR)
+  fullSpeedR: 0.078,
+  // speed lost per second per rad/s of steering beyond grip
+  scrub: 0.035,
+  // half the width and the length of a kart, for bumps and hits
+  kartR: 0.0028,
+  // off the tarmac (snow): top speed share
+  offroadCap: 0.55,
+  // how far past the road edge a kart can go before a rail bounces it or it falls
+  edgeMargin: 0.006,
+  // speed kept after a rail bounce
+  railBounce: 0.7,
+  // put-back by the Kid: seconds lost, and how far back along the road the kart is set down
+  putBackTime: 2.0,
+  putBackBack: 0.02,
+  // all boosts together never exceed this multiple of base top speed (GDD 3)
+  boostCap: 1.4,
+
+  // ---- drift boost ----
+  // steering multiplier while drifting
+  driftTurn: 1.3,
+  // drift time for the small and the big boost
+  driftT1: 0.8,
+  driftT2: 1.6,
+  // boost size (multiple of top speed) and length for the small and big drift boost
+  driftBoost1: [1.2, 0.6],
+  driftBoost2: [1.28, 1.0],
+  // ---- rocket start: go pressed within this window around GO ----
+  rocketWindow: 0.3,
+  rocketBoost: [1.3, 1.0],
+  // ---- slipstream: close behind another kart for slipTime fills it ----
+  slipDist: 0.04,
+  slipSide: 0.008,
+  slipTime: 1.0,
+  slipBoost: [1.12, 1.0],
+  // ---- jumps: ramp kick (normal speed per unit forward speed), pull back to the road, trick boost ----
+  rampKick: 0.35,
+  gravity: 0.25,
+  trickBoost: [1.22, 0.8],
+  // spin of a jump trick (s)
+  trickTime: 0.45,
+
+  // ---- items (GDD 5) ----
+  // item box rows as share of a lap; boxes per row; seconds before a box comes back
+  boxRows: [0.28, 0.66],
+  boxPerRow: 4,
+  boxRespawn: 2.0,
+  // a hit: spin time and the speed share kept
+  hitSpin: 1.0,
+  hitKeep: 0.3,
+  // seconds an attack is shown to its target before it can land (fairness rule: at least 0.4 s)
+  tell: 0.4,
+  snowball: { speed: 2.0, life: 3.0, hitR: 0.0045 },
+  robin: { speed: 1.6, life: 5.0, hitR: 0.0045, turn: 0.6 },
+  lights: { life: 15, hitR: 0.004, back: 0.012 },
+  cocoa: [1.3, 1.5],
+  hook: { range: 0.25, boost: [1.35, 1.2] },
+  bauble: { life: 10 },
+  firecracker: { fuse: 0.5, gap: 0.5, bangs: 3, radius: 0.012 },
+  // item odds by place band [front, middle, back]: snowball, robin, lights, cocoa, hook, bauble, firecracker
+  odds: [[30, 5, 25, 10, 5, 25, 0], [20, 15, 15, 15, 15, 10, 10], [5, 25, 5, 20, 20, 5, 20]],
+  // Globe Shake: chance per box for anyone (GDD 4), most per race, warning, ceiling run, landing boost
+  shakeChance: 0.025,
+  shakeMax: 2,
+  shakeWarn: 1.5,
+  shakeCeiling: 5.0,
+  shakeBoost: [1.25, 1.5],
+  // ceiling road: unrolled radius (units of the floor radius) and width (units)
+  ceilingR: 3.2,
+  ceilingW: 0.16,
+
+  // ---- rivals (path-following stand-in, ADR 0001 fallback) ----
+  // how far ahead a rival looks for bends (world units)
+  aiLook: 0.05,
+  // how strongly a rival takes the inside line (share of half the road width)
+  aiLine: 0.45,
+  // steering gains: lateral error and heading error
+  aiKd: 60,
+  aiKpsi: 3.0,
+  // bot skill profiles: grip share used, steering wobble, drifts, items. Rivals drive as 'rival' (all drive to win, GDD 9,
+  // but a fresh player must be able to finish top 4 in the village, GDD 14); the others are for test sweeps
+  rivalSkill: 'rival',
+  skills: { rival: { grip: 0.76, wobble: 0.16, drift: true, items: true }, pro: { grip: 0.93, wobble: 0, drift: true, items: true }, novice: { grip: 0.8, wobble: 0.35, drift: false, items: false }, fair: { grip: 0.87, wobble: 0.15, drift: true, items: true } },
+
+  // ---- narrator placeholder captions (GDD 8): shortest gap between lines (s), caption time on screen ----
+  callGap: 3.0,
+  callShow: 2.2,
+
+  // ---- view ----
+  // pixel ratio cap (owner rule 31) and the chase camera: distance behind, height, look-ahead (world units)
+  pixelRatio: 1.25,
+  camBack: 0.032,
+  camUp: 0.011,
+  camAhead: 0.02,
+  // camera follow softness (higher = tighter)
+  camFollow: 8,
+  // near and far planes (world units)
+  near: 0.001,
+  far: 1.2,
+  // colours: room, road, kerb, rail, ceiling road, item box, snowball, robin, lights trap, glass
+  colours: { room: '#2a1d18', road: '#5b5f66', kerb1: '#c8323c', kerb2: '#f4f4f4', rail: '#d9dde6', ceiling: '#7f6aa8', box: '#ffd54a', snowball: '#ffffff', robin: '#d8452e', lights: '#5ee07a', glass: '#cfe6ff', bang: '#ffb347', warn: '#ff3b30' },
+};
+
+// Driver styles and vehicle classes and quirks (GDD 6). Numbers are [start].
+// weight: shove share in bumps; accel: acceleration multiple; extra fields switch a style on.
+export const RACE_DRIVERS = {
+  santa: { weight: 1.4, accel: 0.92, shove: 1.5 },
+  elf: { weight: 1.0, accel: 1.0, twoItems: true },
+  frost: { weight: 1.0, accel: 1.0, driftTurn: 1.12 },
+  time: { weight: 1.4, accel: 0.92, shieldHits: 2 },
+  lion: { weight: 1.0, accel: 1.0, bangs: 5 },
+  cupid: { weight: 0.75, accel: 1.1, moreHooks: true },
+  bunny: { weight: 0.75, accel: 1.1, turn: 1.08, noOffroad: true },
+  jack: { weight: 1.4, accel: 0.92, bigTraps: true },
+};
+// class: top speed and turning multiples; quirk fields as named in GDD 6
+export const RACE_VEHICLES = {
+  sleigh: { cls: 'fast', iceGrip: true },
+  tincar: { cls: 'nimble', wallKeep: true },
+  skate: { cls: 'balanced', rocket: 1.15 },
+  rocket: { cls: 'fast', boostLen: 1.25 },
+  dragon: { cls: 'fast', slip: 1.3 },
+  choco: { cls: 'balanced', startItem: true },
+  egg: { cls: 'nimble', recover: 0.6 },
+  cauldron: { cls: 'balanced', trick: 1.3 },
+};
+export const RACE_CLASSES = { fast: { top: 1.04, turn: 0.88 }, balanced: { top: 1.0, turn: 1.0 }, nimble: { top: 0.97, turn: 1.12 } };
+// item ids in the odds order, and their HUD labels
+export const ITEMS = ['snowball', 'robin', 'lights', 'cocoa', 'hook', 'bauble', 'firecracker', 'shake'];
+export const ITEM_LABELS = { snowball: 'Snowball', robin: 'Robin', lights: 'Tangled lights', cocoa: 'Hot cocoa', hook: 'Candy-cane hook', bauble: 'Bauble', firecracker: 'Firecrackers', shake: 'GLOBE SHAKE' };
+
+// Ramps per track, as a share of the lap where the kicker ends (jump tricks need something to jump off).
+export const RAMPS = { village: [0.47, 0.86], workshop: [0.5], easter: [0.6], lny: [0.35], valentine: [0.55], nye: [0.6], halloween: [0.3], ice: [0.45] };
+
+// Placeholder narrator lines, one list per moment (GDD 8). Real lines are written later by Claude Haiku from TONE.md.
+export const RACE_CALLS = {
+  start: ['Engines on, my toys!', 'Three, two, one... GO GO GO!'],
+  overtake: ['Ooh, sneaky pass!', 'Zoom! Up you go!', 'Bye-bye, slowpoke!'],
+  overtaken: ['Nooo, they got you!', 'Hey! Get back up there!'],
+  nearMiss: ['That was SO close!', 'Whoa, missed by a hair!'],
+  bigHit: ['BONK! Right on target!', 'Ouch! That one hurt!'],
+  hitYou: ['Splat! You got bonked!', 'Ow ow ow, keep going!'],
+  fall: ['Oopsie! I got you!', 'Off you pop... back on!'],
+  shake: ['SHAKE SHAKE SHAAAKE!', 'Hold on to your hats!'],
+  lastLap: ['Last lap! Go go go!', 'Final lap, my toys!'],
+  photoFinish: ['Photo finish! Too close!', 'By a whisker!'],
+  comeback: ['What a comeback!', 'From the back to the front!'],
+  win: ['WINNER! Top of the tree!', 'You did it, champ!'],
+  lose: ['Next time, little racer!', 'Still my favourite toy.'],
+};

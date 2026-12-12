@@ -1,7 +1,7 @@
 // Static perf gate (owner rule 24): no object creation, closures, array chains, name lookups,
-// audio-graph nodes or unchecked DOM writes inside FRAME and EVENT regions of main.js.
+// audio-graph nodes or unchecked DOM writes inside FRAME and EVENT regions of main.js, race.js and race_sim.js.
 import { readFileSync } from 'node:fs';
-const src = readFileSync(new URL('../main.js', import.meta.url), 'utf8').split('\n');
+const FILES = ['main.js', 'race.js', 'race_sim.js'];
 const RULES = [
   [/\bnew\s+[A-Z]/, 'object creation'], [/=>/, 'closure'], [/\bfunction\s*\(/, 'closure'],
   [/\.(map|filter|reduce|forEach|slice|concat|sort|findIndex|find)\(/, 'array chain'],
@@ -11,12 +11,12 @@ const RULES = [
   [/=\s*\[|=\s*\{(?!\s*$)/, 'array or object literal'], [/for\s*\(\s*const\s+\w+\s+of\s+\[/, 'array literal in loop'],
 ];
 let region = null, fails = 0, scanned = 0;
-src.forEach((line, n) => {
+for (const file of FILES) { region = null; readFileSync(new URL('../' + file, import.meta.url), 'utf8').split('\n').forEach((line, n) => {
   if (/\/\/ (FRAME|EVENT)-START/.test(line)) { region = line.match(/(FRAME|EVENT)/)[1]; return; }
   if (/\/\/ (FRAME|EVENT)-END/.test(line)) { region = null; return; }
   if (!region) return; scanned++;
   const code = line.replace(/\/\/.*$/, '').replace(/'[^']*'/g, "''");
-  for (const [re, what] of RULES) if (re.test(code)) { fails++; console.log(`FAIL main.js:${n + 1} [${region}] ${what}: ${line.trim().slice(0, 110)}`); }
-});
+  for (const [re, what] of RULES) if (re.test(code)) { fails++; console.log(`FAIL ${file}:${n + 1} [${region}] ${what}: ${line.trim().slice(0, 110)}`); }
+}); }
 console.log(fails ? `static check: FAIL (${fails}) over ${scanned} lines` : `static check: PASS over ${scanned} lines`);
 process.exit(fails ? 1 : 0);

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Globe Shakers GP: race prototype</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1d18; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
+  canvas { display: block; }
+  .hud { position: fixed; pointer-events: none; text-shadow: 0 2px 3px #000a; }
+  #place { left: 14px; top: 8px; font-size: 44px; font-weight: 800; }
+  #lap { left: 16px; top: 60px; font-size: 18px; font-weight: 600; }
+  #clock { right: 16px; top: 12px; font-size: 18px; font-variant-numeric: tabular-nums; }
+  #item { left: 50%; top: 10px; transform: translateX(-50%); min-width: 150px; text-align: center; padding: 6px 12px; border-radius: 12px; background: #0006; font-size: 16px; font-weight: 700; }
+  #call { left: 50%; top: 56px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fff; color: #3a2416; font-size: 18px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+  #big { left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 72px; font-weight: 900; }
+  #warn { left: 50%; bottom: 22%; transform: translateX(-50%); font-size: 22px; font-weight: 900; color: #ff3b30; background: #fff; border-radius: 10px; padding: 2px 12px; opacity: 0; }
+  #debug { left: 16px; bottom: 10px; font-size: 12px; opacity: .8; }
+  #results, #pausecard { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000a; z-index: 5; }
+  .card { background: #fff; color: #3a2416; border-radius: 18px; padding: 18px 22px; min-width: 260px; max-height: 86vh; overflow: auto; }
+  .card h2 { margin: 0 0 10px; }
+  .card ol { margin: 0 0 14px; padding-left: 22px; line-height: 1.5; }
+  .card button { font-size: 17px; font-weight: 700; padding: 10px 16px; min-height: 44px; border-radius: 12px; border: 0; background: #c8323c; color: #fff; margin-right: 8px; }
+  .pad { position: fixed; bottom: 0; z-index: 3; display: none; }
+  #steerPad { left: 0; width: 45%; height: 60%; }
+  #steerKnob { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: #fff3; border: 2px solid #fff8; display: none; }
+  .btn { position: fixed; z-index: 4; width: 76px; height: 76px; border-radius: 50%; border: 3px solid #fff9; background: #0005; color: #fff; font-weight: 800; font-size: 14px; display: none; align-items: center; justify-content: center; text-align: center; }
+  #btnDrift { right: 22px; bottom: 26px; }
+  #btnItem { right: 112px; bottom: 60px; }
+  #btnPause { position: fixed; right: 14px; top: 44px; z-index: 4; min-width: 44px; min-height: 44px; border-radius: 10px; border: 0; background: #0005; color: #fff; font-size: 18px; }
+  body.touch .pad, body.touch .btn { display: flex; }
+</style>
+</head>
+<body>
+<div class="hud" id="place">-</div>
+<div class="hud" id="lap"></div>
+<div class="hud" id="clock"></div>
+<div class="hud" id="item">-</div>
+<div class="hud" id="call"></div>
+<div class="hud" id="big"></div>
+<div class="hud" id="warn">! INCOMING</div>
+<div class="hud" id="debug"></div>
+<div class="pad" id="steerPad"><div id="steerKnob"></div></div>
+<div class="btn" id="btnItem">ITEM</div>
+<div class="btn" id="btnDrift">DRIFT<br>TRICK</div>
+<button id="btnPause" aria-label="Pause">II</button>
+<div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Space drift and trick, Shift item, P pause.<br>Phone: left thumb steers, it drives itself.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button></div></div>
+<div id="results"><div class="card"><h2 id="resTitle">Results</h2><ol id="resList"></ol><button id="btnAgain">Race again</button><a id="toSelect" href="index.html" style="display:none"><button>Pick globes</button></a></div></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="race.js"></script>
+</body>
+</html>
