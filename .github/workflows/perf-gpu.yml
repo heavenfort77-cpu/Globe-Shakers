@@ -10,7 +10,7 @@ permissions:
 jobs:
   perf:
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,7 +31,7 @@ jobs:
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/res" && cd "$RUNNER_TEMP/res"
-          cp "$RUNNER_TEMP"/perf.* . 2>/dev/null || echo "no results" > perf.txt
+          cp "$RUNNER_TEMP"/perf* . 2>/dev/null || echo "no results" > perf.txt
           echo "commit ${{ github.sha }} run ${{ github.run_number }}" > run.txt
           git init -q && git checkout -q -b ci-out-perf && git add -A
           git -c user.name=heavenfort77-cpu -c user.email=344901505+heavenfort77-cpu@users.noreply.github.com commit -q -m "perf run ${{ github.run_number }} on ${{ github.sha }}"

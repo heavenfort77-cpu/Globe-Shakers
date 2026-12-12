@@ -13,6 +13,8 @@ BASE, OUT = sys.argv[1].rstrip('/'), sys.argv[2]
 ALLOW_SOFT = '--allow-software' in sys.argv
 ARGS = ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--disable-gpu-vsync', '--disable-frame-rate-limit'] if not ALLOW_SOFT else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 SETTLE, TIMED = 6000, 20000
+# race tracks measured on the real GPU: the heaviest by triangles (b50 headless counts) and the village
+RACE_TRACKS = ['village']
 
 RECORDER = """() => { const d = new Float64Array(20000); let n = 0, last = 0, on = false; window.__rec = { start() { n = 0; last = 0; on = true; },
   stop() { on = false; const a = Array.from(d.subarray(0, n)).sort((x, y) => x - y); const sum = a.reduce((s, v) => s + v, 0);
@@ -64,6 +66,18 @@ with sync_playwright() as p:
     res['tier'] = pg.evaluate('window.__game.tier'); res['errors'] = errs + pg.evaluate('window.__game.errors')
     gate('no page errors, tier stayed medium', not res['errors'] and res['tier'] == 'medium', f"tier {res['tier']}; {'; '.join(res['errors'])[:200]}")
     pg.screenshot(path=OUT.replace('.json', '.png'))
+    # b50: the race with the full art (riders, vehicles, room, snow) on the default tier, by its own bench mode
+    # (race.html?bench=1: plays itself, 6 s settle, 20 s timed); the heaviest track by triangles and the village
+    for t in RACE_TRACKS:
+        rp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); rerr = []; rp.on('pageerror', lambda e: rerr.append(str(e)))
+        rp.goto(BASE + f'/race.html?track={t}&bench=1'); rp.wait_for_function('window.__race && window.__race.bench()', timeout=240000)
+        r = rp.evaluate('window.__race.bench()'); res['race_' + t] = r; ref = res['ref']['fps']
+        gate(f'race {t} fps >= 55 and >= 0.9 x ref', r['fps'] >= 55 and r['fps'] >= 0.9 * ref, f"{r['fps']:.1f} fps (ref {ref:.1f})")
+        gate(f'race {t} p95 <= 20 ms', r['p95'] <= 20, f"{r['p95']:.1f} ms")
+        gate(f'race {t} worst <= 100 ms', r['worst'] <= 100, f"{r['worst']:.1f} ms, {r['over100']} frames over 100 ms")
+        gate(f'race {t} calls < 500, tris < 0.5M', r['calls'] < 500 and r['triangles'] < 500000, f"{r['calls']} calls, {r['triangles']} tris")
+        gate(f'race {t} memory flat, no page errors', r['geometriesStart'] == r['geometriesEnd'] and not rerr, f"geometries {r['geometriesStart']} -> {r['geometriesEnd']}; {'; '.join(rerr)[:160]}")
+        rp.screenshot(path=OUT.replace('.json', f'_race_{t}.png')); rp.close()
     b.close()
 
 json.dump(res, open(OUT, 'w'), indent=1)

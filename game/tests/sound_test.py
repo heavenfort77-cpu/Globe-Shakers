@@ -1,0 +1,35 @@
+# b49 sound gate (headless Chrome): a key press unlocks audio; every effect rendered and not silent; this globe's song
+# loads and plays (time advances); pause stops the song and resume restarts it; M toggles music. From game/, server on 8765.
+import sys, json, time
+from playwright.sync_api import sync_playwright
+ok, fail = 0, 0
+def check(name, cond, detail=''):
+    global ok, fail
+    if cond: ok += 1
+    else: fail += 1; print(f'FAIL {name} {detail}')
+SONGS = {'village': 'sleigh_sleigh_overdrive.mp3', 'easter': 'glass_top_pole_position.mp3', 'lny': 'gemini_music.mp3'}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
+    for track, song in SONGS.items():
+        pg = b.new_page(viewport={'width': 960, 'height': 540}); errors = []
+        pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+        pg.goto(f'http://127.0.0.1:8765/race.html?track={track}&tier=lock'); pg.wait_for_function('window.__race', timeout=120000)
+        pg.keyboard.press('ArrowUp'); pg.wait_for_function('window.__race.sound().ready', timeout=60000)
+        pg.wait_for_function('window.__race.sound().time > 1.0', timeout=60000)
+        s = pg.evaluate('window.__race.sound()')
+        check(f'{track}: song is {song}', s['song'] == song, s['song'])
+        check(f'{track}: song playing', s['playing'] and s['time'] > 1.0, json.dumps(s)[:200])
+        if track == 'village':
+            silent = [n for n, v in s['peaks'].items() if v < 0.02]
+            check('14 effects rendered, none silent', len(s['peaks']) == 14 and not silent, str(s['peaks']))
+            pg.keyboard.press('KeyP'); time.sleep(0.5); s2 = pg.evaluate('window.__race.sound()')
+            check('pause stops the song', not s2['playing'] and s2['ctx'] == 'suspended', json.dumps(s2)[:160])
+            pg.keyboard.press('KeyP'); time.sleep(0.8); s3 = pg.evaluate('window.__race.sound()')
+            check('resume plays again', s3['playing'] and s3['ctx'] == 'running', json.dumps(s3)[:160])
+            pg.keyboard.press('KeyM'); s4 = pg.evaluate('window.__race.sound()'); pg.keyboard.press('KeyM'); s5 = pg.evaluate('window.__race.sound()')
+            check('M toggles music', s4['musicOn'] is False and s5['musicOn'] is True, f"{s4['musicOn']} {s5['musicOn']}")
+        check(f'{track}: no page errors', not errors, ' | '.join(errors[:2]))
+        pg.close()
+    b.close()
+print(f'sound: {"PASS" if not fail else "FAIL"} ({ok} of {ok + fail})')
+sys.exit(1 if fail else 0)
