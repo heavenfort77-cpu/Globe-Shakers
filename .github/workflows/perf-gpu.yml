@@ -25,7 +25,7 @@ jobs:
           PERF_REPEAT: '2'
           PERF_PROFILE: '1'
           PERF_LADDER: '1'
-          PERF_HIDE_LADDER: glass,snow,bg,room,interior,base,shadows,border,karts,msaa
+          PERF_HIDE_LADDER: boost,karts
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2

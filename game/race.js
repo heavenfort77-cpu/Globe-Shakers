@@ -140,6 +140,7 @@ streaks.matrixAutoUpdate = false; streaks.renderOrder = 4; streaks.boundingSpher
 const bfM = new THREE.Matrix4();
 scene.add(streaks);
 function drawBoost(p, dt) {
+  if (noBoost) return;
   const sp = Math.hypot(p.vel[0], p.vel[1], p.vel[2]) / (R.vMaxRef * p.cl.top);
   const want = !p.hop && !p.air && !p.finished && race.phase === 'race' ? Math.min(1, Math.max(0, (sp - BF.start) / (BF.full - BF.start))) : 0;
   bfx.amt += (want - bfx.amt) * Math.min(1, dt / (want > bfx.amt ? BF.rise : BF.fall));
@@ -452,7 +453,7 @@ function benchDone() {
   $('results').style.display = 'flex'; resultsOpen = true;
 }
 // b51 ladder: hide the named parts once, when the timed window starts
-let hideKarts = false;
+let hideKarts = false, noBoost = false;
 function applyHide() {
   for (const h of HIDE) {
     if (h === 'glass') glass.visible = false; else if (h === 'base') base.visible = false; else if (h === 'room') room.visible = false; else if (h === 'shadows') shadows.visible = false;
@@ -461,6 +462,7 @@ function applyHide() {
     else if (h === 'interior') { for (const o of globe.children) if (Object.values(IN_MAT).includes(o.material)) o.visible = false; }
     else if (h === 'border' && border) { for (const g of border.groups) g.visible = false; }
     else if (h === 'karts') hideKarts = true;
+    else if (h === 'boost') { noBoost = true; streaks.visible = false; camera.fov = BASE_FOV; camera.updateProjectionMatrix(); }
   }
 }
 function benchFrame(dt, cpu) {
