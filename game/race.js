@@ -306,11 +306,19 @@ function noise(oc, t0, len, vol, type, f0, f1, q) {
   src.connect(fl).connect(g).connect(oc.destination); src.start(t0);
 }
 const bell = (oc, f, t0, len, vol) => { tone(oc, f, t0, len, vol, 'sine'); tone(oc, f * 2.76, t0, len * 0.5, vol * 0.35, 'sine'); tone(oc, f * 5.4, t0, len * 0.25, vol * 0.15, 'sine'); };
+// b61 (owner 2026-12-13: "audio gone"): phones allow sound only inside the tap itself (and count a touch on its release),
+// so the context, the song element and its play() start before any await, and every later tap or key retries them until
+// they run. iPhones: the audio session is set to playback so the silent switch does not mute the game.
 async function initSound() {
-  if (actx) { if (actx.state === 'suspended' && !paused) actx.resume(); return; }
+  if (actx) { audioRetry(); return; }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not offered: ignore */ }
   actx = new AudioContext(); master = actx.createGain(); master.gain.value = SOUND.master; master.connect(actx.destination);
   sfxBus = actx.createGain(); sfxBus.gain.value = SOUND.effects; sfxBus.connect(master);
   musicBus = actx.createGain(); musicBus.gain.value = musicOn ? SOUND.music : 0; musicBus.connect(master);
+  // the owner's song for this globe (claude/SOUNDTRACK.md); globes without their own song yet play the title song
+  music = new Audio('assets/music/' + (SOUND.songs[TRACK] || SOUND.songs.title) + '.mp3'); music.loop = true; music.preload = 'auto';
+  actx.createMediaElementSource(music).connect(musicBus);
+  audioRetry();
   const B = await Promise.all([
     renderSound(0.18, (oc) => { tone(oc, 880, 0, 0.16, 0.25); tone(oc, 1760, 0, 0.1, 0.1, 'sine'); }),
     renderSound(0.6, (oc) => { for (const f of [1047, 1319, 1568]) tone(oc, f, 0, 0.55, 0.14, 'square'); tone(oc, 2093, 0, 0.3, 0.1, 'sine'); }),
@@ -334,9 +342,6 @@ async function initSound() {
   ['beep', 'go', 'eyes', 'hand', 'tilt', 'gate', 'surf', 'hop', 'land', 'bump', 'fall', 'shake', 'finish', 'engine'].forEach((n, i) => { SND[n] = B[i]; });
   engineGain = actx.createGain(); engineGain.gain.value = 0; engineGain.connect(sfxBus);
   engineSrc = actx.createBufferSource(); engineSrc.buffer = SND.engine; engineSrc.loop = true; engineSrc.connect(engineGain); engineSrc.start();
-  // the owner's song for this globe (claude/SOUNDTRACK.md); globes without their own song yet play the title song
-  music = new Audio('assets/music/' + (SOUND.songs[TRACK] || SOUND.songs.title) + '.mp3'); music.loop = true; music.preload = 'auto';
-  actx.createMediaElementSource(music).connect(musicBus);
   voiceBus = actx.createGain(); voiceBus.gain.value = SOUND.voice; voiceBus.connect(master);
   await Promise.all(Object.entries(VOICE_RAW).flatMap(([k, list]) => list.map((b, i) => b && actx.decodeAudioData(b).then((buf) => { (VOICE[k] || (VOICE[k] = []))[i] = buf; }).catch((e) => console.error('voice ' + k + ' decode failed: ' + e.message)))));
   soundReady = true; syncMusic();
@@ -351,6 +356,12 @@ function sayVoice(k, i) {
   return buf.duration;
 }
 function play(name) { if (!soundReady || !SND[name]) return; const s = actx.createBufferSource(); s.buffer = SND[name]; s.connect(sfxBus); s.start(); }
+// resume the context and start the song if they are not running yet (called in taps, key presses and when sound is ready)
+function audioRetry() {
+  if (!actx || paused || document.hidden) return;
+  if (actx.state !== 'running') actx.resume().catch(() => {});
+  if (music && music.paused) music.play().catch(() => {});
+}
 function syncMusic() { if (!soundReady) return; if (paused || document.hidden) { music.pause(); actx.suspend(); } else { actx.resume(); if (music.paused) music.play().catch(() => {}); } }
 function setMusicOn(v) { musicOn = v; try { localStorage.setItem('gsgp_music', v ? 'on' : 'off'); } catch (e) { /* storage blocked */ } if (musicBus) musicBus.gain.value = v ? SOUND.music : 0; $('btnMusic').textContent = 'Music: ' + (v ? 'on' : 'off'); }
 // engine pitch follows the player's speed; written only when it changes enough
@@ -389,6 +400,8 @@ addEventListener('keyup', (e) => { keys[e.code] = false; });
 function releaseAll() { for (const k in keys) keys[k] = false; steerTouch = null; steerVal = 0; btnLeap = false; btnSurf = false; btnGrip = false; $('steerKnob').style.display = 'none'; }
 addEventListener('blur', () => { releaseAll(); setPaused(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); setPaused(true); } });
+// a touch counts as the player's go-ahead for sound on its release: retry there too (and on clicks)
+for (const ev of ['pointerup', 'touchend', 'click']) addEventListener(ev, initSound, true);
 addEventListener('pointerdown', (e) => { initSound(); if (e.pointerType === 'touch' && !touchMode) { touchMode = true; document.body.classList.add('touch'); checkPortrait(); } }, true);
 const pad = $('steerPad'), knob = $('steerKnob');
 pad.addEventListener('pointerdown', (e) => { steerTouch = e.pointerId; steerX0 = e.clientX; knob.style.display = 'block'; knob.style.left = (e.clientX - 32) + 'px'; knob.style.top = (e.clientY - pad.getBoundingClientRect().top - 32) + 'px'; pad.setPointerCapture(e.pointerId); });
