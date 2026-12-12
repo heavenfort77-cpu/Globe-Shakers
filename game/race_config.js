@@ -235,6 +235,28 @@ export const KID_SHOT = {
 
 // b58 (owner 2026-12-12: the boosts are not felt): while the player is faster than top speed (SURF, slingshot, a loop's
 // landing) the view widens, snow streaks rush past and a whoosh plays. All [team].
+// b60 (owner 2026-12-13: "there nothing that teach the three skill"; chose prompts in the first race, slow motion):
+// the first time LEAP, SURF or GRIP can be used, time slows and a big prompt shows the key or button; normal speed comes
+// back once the player does it (or the chance passes, and it comes again next time). Each is taught once per device.
+export const TEACH = {
+  on: true,
+  // race speed while a prompt is up (share of normal)
+  slow: 0.3,
+  // longest a prompt keeps the slow motion (real seconds); then the race goes on and the prompt waits for the next chance
+  maxReal: 6,
+  // GRIP: the prompt says "let go" once the fill reaches this share
+  letGo: 0.5,
+  // texts: [keyboard, touch]
+  leap: ['Press SPACE: LEAP!', 'Tap LEAP!'],
+  leapLoop: 'Loop up over the ceiling to the blue dot',
+  leapRide: 'Ride the snow current: steer to catch the snowflakes',
+  surf: ['Press SHIFT: SURF!', 'Tap SURF!'],
+  surfWhy: 'A burst of speed from the blue bar',
+  grip: ['Hold S: GRIP!', 'Hold GRIP!'],
+  gripWhy: 'The Kid is about to tip the globe: hold to wind up',
+  gripGo: ['Let go of S: SLINGSHOT!', 'Let go: SLINGSHOT!'],
+  done: 'Nice!',
+};
 export const BOOST_FX = {
   // speed (share of top) where the effect starts, and where it is full
   start: 1.06,

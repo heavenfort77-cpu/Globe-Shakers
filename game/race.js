@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
@@ -362,6 +362,13 @@ function setEngine(rate, vol) { engineRate = rate; engineSrc.playbackRate.setTar
 let hintsSeen = false; try { hintsSeen = localStorage.getItem('gsgp.hintsSeen') === '1'; } catch (e) { hintsSeen = false; }
 let hintOpen = R.firstRaceHints && !AUTO && !FAST && Q.get('hints') !== '0' && (!hintsSeen || Q.get('hints') === '1');
 function closeHints() { if (!hintOpen) return; hintOpen = false; $('hints').style.display = 'none'; last = performance.now(); try { localStorage.setItem('gsgp.hintsSeen', '1'); } catch (e) { /* storage blocked: shown again next visit */ } }
+// b60: first-race skill prompts (TEACH). taught: skills already done on this device (localStorage, try/catch);
+// teach=1 teaches again, teach=0 skips; never in auto, bench or fast runs (tests can force it with teach=1)
+const TEACH_ON = TCH.on && Q.get('teach') !== '0' && (Q.get('teach') === '1' || (!AUTO && !FAST));
+let taught = {}; try { taught = JSON.parse(localStorage.getItem('gsgp.taught') || '{}') || {}; } catch (e) { taught = {}; }
+if (Q.get('teach') === '1') taught = {};
+const TEACH_SKILLS = ['leap', 'surf', 'grip'], TEACH_BTN = { leap: 0, surf: 1, grip: 2 };
+const teach = { skill: '', t: 0, fl: 0, shownSkill: '', count: { leap: 0, surf: 0, grip: 0 }, doneN: 0 };
 // b57 (owner 2026-12-12: phones landscape only): a touch screen taller than wide shows the turn card and the race
 // waits; checked on resize and orientation change, not per frame
 let portraitBlock = false;
@@ -404,7 +411,7 @@ $('btnAgain').addEventListener('click', () => restart());
 function setPaused(v) { if (race.phase === 'done' && v) return; paused = v; $('pausecard').style.display = v ? 'flex' : 'none'; if (!v) last = performance.now(); syncMusic(); }
 
 // ---------- HUD, the Kid's tells and the narrator placeholder (DOM written only on change) ----------
-const hud = { place: $('place'), lap: $('lap'), clock: $('clock'), item: $('item'), call: $('call'), big: $('big'), warn: $('warn'), debug: $('debug'), gate: $('gate') };
+const hud = { teach: $('teach'), teachKey: $('teachKey'), teachWhy: $('teachWhy'), place: $('place'), lap: $('lap'), clock: $('clock'), item: $('item'), call: $('call'), big: $('big'), warn: $('warn'), debug: $('debug'), gate: $('gate') };
 const surfBar = $('surf').firstElementChild, kidEl = $('kid');
 // the Kid's frame table (art/kid/race_frames.py); the panel stays hidden if it fails to load
 // b55: the Kid's voice (owner 2026-12-12, his clips made in Google AI Studio, assets/voice/<call>_<n>.mp3, one per line
@@ -413,7 +420,7 @@ const VOICE = {}, VOICE_RAW = {};
 await Promise.all(Object.entries(RACE_CALLS).flatMap(([k, lines]) => lines.map((_, i) => fetch('assets/voice/' + k + '_' + (i + 1) + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { (VOICE_RAW[k] || (VOICE_RAW[k] = []))[i] = b; }).catch((e) => console.error('voice ' + k + '_' + (i + 1) + ' failed: ' + e.message)))));
 let KF = null; try { KF = await (await fetch('assets/tex/kid_atlas.json')).json(); } catch (e) { console.error('Kid frames failed: ' + e.message); }
 const btnEls = [$('btnDrift'), $('btnItem'), $('btnGrip')];
-const shown = { wind: -1, btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
+const shown = { teach: -1, teachKey: '', teachWhy: '', wind: -1, btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 const PRIO = { win: 10, lose: 10, photoFinish: 9, shake: 8, fall: 7, leap: 6, tilt: 5, comeback: 6, lastLap: 5, overtake: 4, overtaken: 3, start: 2 };
 const callIdx = {}; let lastCall = -99, callUntil = 0, nextLine = '', resultsShownAt = -1, resultsOpen = false;
@@ -645,6 +652,35 @@ function placeKid(e) {
   KID.root.matrix.copy(kidM); KID.root.matrixWorldNeedsUpdate = true;
   if (!kidIn) { (KS.overProps ? kidOver : scene).add(KID.root); kidIn = true; }
 }
+// b60: which skills the screen cues right now (the same cues the HUD shows)
+function teachCue(k, p) {
+  if (k === 'leap') return !p.hop && (p.loopReady || p.loopLate > 0 || p.curReady >= 0 || p.curLate > 0);
+  if (k === 'surf') return !p.hop && p.surf > 0.1 && p.surfT <= 0;
+  return !p.hop && !p.air && race.tilt.phase === 'hand';
+}
+function teachStep(p, dtReal) {
+  if (!TEACH_ON) return;
+  if (teach.skill) {
+    teach.t += dtReal;
+    const k = teach.skill, done = k === 'leap' ? p.hop : k === 'surf' ? p.surfT > 0 : p.flings > teach.fl;
+    const gone = k === 'grip' ? (!p.gripIn && race.tilt.phase !== 'hand' && race.tilt.phase !== 'tilt') || p.hop : !teachCue(k, p);
+    if (done) { taught[k] = 1; teach.doneN++; try { localStorage.setItem('gsgp.taught', JSON.stringify(taught)); } catch (e) { /* storage blocked: taught again next visit */ } }
+    if (done || gone || teach.t > TCH.maxReal || race.phase !== 'race' || p.finished) teach.skill = '';
+    return;
+  }
+  if (race.phase !== 'race' || p.finished || race.shake.phase) return;
+  for (let i = 0; i < 3; i++) { const k = TEACH_SKILLS[i]; if (!taught[k] && teachCue(k, p)) { teach.skill = k; teach.t = 0; teach.fl = p.flings; teach.count[k]++; break; } }
+}
+// the prompt: written only when its text changes; on phones the button it names pulses
+function drawTeach(p) {
+  const k = teach.skill, d = touchMode ? 1 : 0;
+  let key = '', why = '';
+  if (k === 'leap') { key = TCH.leap[d]; why = p.curReady >= 0 || p.curLate > 0 ? TCH.leapRide : TCH.leapLoop; }
+  else if (k === 'surf') { key = TCH.surf[d]; why = TCH.surfWhy; }
+  else if (k === 'grip') { const go = p.gripIn && p.wind >= TCH.letGo * G.windMax; key = go ? TCH.gripGo[d] : TCH.grip[d]; why = go ? '' : TCH.gripWhy; }
+  setText('teachKey', key); setText('teachWhy', why); setOpacity('teach', !!k);
+  if (k !== teach.shownSkill) { if (teach.shownSkill) btnEls[TEACH_BTN[teach.shownSkill]].classList.remove('teach'); if (k && touchMode) btnEls[TEACH_BTN[k]].classList.add('teach'); teach.shownSkill = k; }
+}
 function drawHud(now) {
   const p = race.karts[race.player];
   // b54: phone buttons light when their move can happen now (Leap: loop or ride ready; Surf: meter; Grip: held), dim otherwise
@@ -676,7 +712,9 @@ function loop(now) {
     // tier: step the pixel ratio down if frames stay slow (owner rule 31)
     if (!LOCK_TIER) { slowT = dt > 0.02 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2 && pixelRatio > 0.8) { pixelRatio = Math.max(0.8, pixelRatio - 0.2); renderer.setPixelRatio(pixelRatio); if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; slowT = 0; } }
     // b56: while the controls card is up the grid is drawn but the race clock does not run
-    if (!hintOpen) acc += Math.min(dt, R.maxFrame);
+    // b60: a skill prompt slows the race (and the Kid, the snow and the camera ease with it)
+    const ts = teach.skill ? TCH.slow : 1; dtDraw *= ts;
+    if (!hintOpen) acc += Math.min(dt, R.maxFrame) * ts;
     if (FAST) acc = R.step * FAST;
     const p = race.karts[race.player];
     input.steer = keys.ArrowLeft || keys.KeyA ? 1 : keys.ArrowRight || keys.KeyD ? -1 : steerVal;
@@ -692,6 +730,7 @@ function loop(now) {
       if (p.gate !== g0) play('gate');
     }
     if (steps) { tapLeap = false; tapSurf = false; }
+    teachStep(p, Math.min(dt, R.maxFrame));
     narrate(now);
     if (soundReady) {
       // the player's own sounds: landing, surf, bumps, finish, engine pitch by speed
@@ -734,7 +773,7 @@ function loop(now) {
     renderer.render(scene, camera); frames++;
     if (kidIn && KS.overProps) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidOver, camera); renderer.autoClear = true; }
     if (BEN.on) { gqEnd(gqi); gqPoll(); }
-    drawHud(now);
+    drawHud(now); drawTeach(p);
     if (p.finished && resultsShownAt < 0) resultsShownAt = now;
     if (resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > 15000)) showResults();
     if (BEN.on && BEN.phase < 3) { BEN.steps = steps; benchFrame(dt, performance.now() - now); BEN.kidChanged = false; }
@@ -771,7 +810,7 @@ requestAnimationFrame(loop);
 
 // small read-only test hooks
 window.__race = {
-  state: () => ({ hints: hintOpen, portrait: portraitBlock, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
+  state: () => ({ teach: teach.skill, taught: Object.keys(taught).join(','), teachCount: teach.count, teachDone: teach.doneN, hints: hintOpen, portrait: portraitBlock, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
   counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length }),
   contacts: () => ({ jolt: race.phys.contacts, props: race.phys.props, putBacks: race.putBacks }),
   restart,

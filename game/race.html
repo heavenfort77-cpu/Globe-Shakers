@@ -16,6 +16,12 @@
   #item { left: 50%; top: 10px; transform: translateX(-50%); min-width: 150px; text-align: center; padding: 6px 12px; border-radius: 12px; background: #0006; font-size: 16px; font-weight: 700; }
   #call { left: 50%; top: 56px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fff; color: #3a2416; font-size: 18px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .2s; }
   #big { left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 72px; font-weight: 900; }
+  /* b60: the first-race skill prompt (TEACH), and the button it points at pulsing on phones */
+  #teach { left: 50%; bottom: 24%; transform: translateX(-50%); text-align: center; padding: 8px 18px; border-radius: 14px; background: #000b; border: 2px solid #ffd23f; opacity: 0; transition: opacity .15s; white-space: nowrap; }
+  #teach b { display: block; font-size: 26px; font-weight: 900; color: #ffd23f; }
+  #teach span { display: block; font-size: 15px; font-weight: 700; }
+  .btn.teach { animation: teachPulse .6s ease-in-out infinite alternate; border-color: #ffd23f; }
+  @keyframes teachPulse { from { transform: scale(1); box-shadow: 0 0 0 #ffd23f; } to { transform: scale(1.15); box-shadow: 0 0 22px #ffd23f; } }
   #warn { left: 50%; bottom: 22%; transform: translateX(-50%); font-size: 22px; font-weight: 900; color: #ff3b30; background: #fff; border-radius: 10px; padding: 2px 12px; opacity: 0; }
   #debug { left: 16px; bottom: 10px; font-size: 12px; opacity: .8; }
   #gate { left: 16px; top: 84px; font-size: 15px; font-weight: 600; }
@@ -64,6 +70,7 @@
 <div class="hud" id="item">-</div>
 <div class="hud" id="call"></div>
 <div class="hud" id="big"></div>
+<div class="hud" id="teach"><b id="teachKey"></b><span id="teachWhy"></span></div>
 <div class="hud" id="warn">! INCOMING</div>
 <div class="hud" id="debug"></div>
 <div class="hud" id="gate"></div>
