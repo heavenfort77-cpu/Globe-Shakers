@@ -37,6 +37,11 @@ export const TRACK_CONFIG = {
   // straight length each side of the start line for the 8-kart grid (world units), and its smallest radius
   gridLen: 0.05,
   startR: 0.12,
+  // race model 2 (2026-12-12): the route is a painted line, karts drive anywhere; the gate keeps a lane this wide (units)
+  // clear of props and of other stretches of route: room for three karts side by side [team]
+  laneW: 0.065,
+  // least share of a lap on the floor (owner 2026-12-12: "mostly floor", about 70%, road weaves between props)
+  floorMin: 0.65,
   // layout B lap time may differ from A by at most this share
   layoutLapGap: 0.1,
   // props: lowest height that counts as a prop, kart height that must fit under an overhang, sideways margin (world units)
@@ -60,8 +65,8 @@ export const TRACKS = [
     id: 'village', rank: 1, name: 'Christmas Village', width: 0.13, grip: 1.0, rails: 1.0, hazardLevel: 1,
     refs: 'Brands Hatch Indy (Paddock Hill drop, Druids hairpin), Mario Kart Mario Circuit (wide, forgiving)',
     zones: [{ x: 0.62, z: 0.68, r: 0.14, why: 'train crossing: the toy train runs along its rails across the road (hazard)' }],
-    A: [[0.580, 0.360, 0], [0.590, 0.205, 0], [0.634, 0.022, 0], [0.738, -0.033, 0], [1.352, -0.191, 0], [1.461, -0.599, 0], [1.068, -1.140, 0], [0.449, -1.394, 0], [-0.301, -1.455, 0], [-0.989, -1.162, 0], [-1.388, -0.482, 0], [-1.386, 0.252, 0], [-1.132, 0.864, 0], [-0.701, 0.931, 0], [-0.300, 0.872, 0], [0.139, 0.879, 0], [0.505, 0.905, 0], [0.594, 0.710, 0], [0.583, 0.519, 0]],
-    B: { from: 10, to: 14, pts: [[-1.654, -0.101, 0], [-1.603, 0.601, 0], [-1.052, 1.207, 0]] },
+    A: [[0.634, 0.336, 0], [0.665, 0.179, 0], [0.696, 0.022, 0], [0.808, -0.086, 0], [0.906, -0.198, 0], [0.982, -0.334, 0], [1.048, -0.476, 0], [1.035, -0.634, 0], [0.939, -0.761, 0], [0.826, -0.874, 0], [0.698, -0.968, 0], [0.539, -0.980, 0], [0.385, -1.015, 0], [0.243, -1.086, 0], [0.084, -1.088, 0], [-0.042, -1.008, 0], [-0.152, -0.908, 0], [-0.308, -0.875, 0], [-0.397, -0.748, 0], [-0.457, -0.600, 0], [-0.535, -0.465, 0], [-0.687, -0.414, 0], [-0.840, -0.368, 0], [-0.957, -0.261, 0], [-1.018, -0.117, 0], [-0.942, 0.012, 0], [-0.807, 0.092, 0], [-0.649, 0.066, 0], [-0.491, 0.046, 0], [-0.336, 0.009, 0], [-0.186, -0.042, 0], [-0.045, 0.027, 0], [0.067, 0.140, 0], [0.119, 0.288, 0], [0.090, 0.440, 0], [-0.049, 0.518, 0], [-0.148, 0.627, 0], [-0.114, 0.779, 0], [0.023, 0.854, 0], [0.182, 0.846, 0], [0.342, 0.831, 0], [0.490, 0.775, 0], [0.573, 0.645, 0], [0.604, 0.488, 0]],
+    B: { from: 2, to: 13, pts: [[0.804, -0.092, 0], [0.867, -0.234, 0], [0.839, -0.387, 0], [0.708, -0.477, 0], [0.598, -0.592, 0], [0.524, -0.734, 0], [0.459, -0.880, 0], [0.343, -0.986, 0]] },
   },
   {
     id: 'workshop', rank: 2, name: 'Toy Workshop', width: 0.095, grip: 1.0, rails: 0.85, hazardLevel: 1,

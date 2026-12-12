@@ -278,13 +278,15 @@ export const DOME = {
   shakeCeiling: 5,
   shakeLift: 2.5,
   // rivals: how far ahead along the route they aim (world units, plus a share of speed), and when they spend surf
-  aiLook: 0.03,
-  aiLookSpeed: 0.5,
+  // b52: 0.03 + 0.5 cut floor corners into props (village 4.8 prop hits per rival per lap; 0.02 + 0.3: 0.11)
+  aiLook: 0.02,
+  aiLookSpeed: 0.3,
   aiSurf: 0.6,
   // rivals' own lines: spread across the route (world units, either side), and passing: look ahead, side step
-  aiLineSpread: 0.008,
+  // b52: kept inside the gate's lane (laneW 0.065 u = 7.2 mm each side; was 8 and 9 mm, from the old wide road)
+  aiLineSpread: 0.004,
   aiPassLook: 0.025,
-  aiPassSide: 0.009,
+  aiPassSide: 0.0045,
 };
 
 // Driver styles and vehicle classes and quirks (GDD 6). Numbers are [start].

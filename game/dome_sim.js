@@ -285,7 +285,9 @@ function rank(race) {
 }
 // the Kid puts back a kart that is stuck (no gate for a long time, or hardly moving while trying)
 function stuckCheck(race, k, dt) {
-  if (k.putT > 0 || k.finished || race.phase !== 'race' || race.shake.phase) return;
+  // b52: never during a hop (cause: a put-back started mid-hop froze it, then the hop resumed from its old spot at 88x
+  // the speed cap / removed by: the check waits for the landing, at most hopTimeMax / proof: dome_sim_test village/A)
+  if (k.putT > 0 || k.hop || k.finished || race.phase !== 'race' || race.shake.phase) return;
   const sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]);
   k.slowT = !k.air && k.go && sp < 0.08 * top(k) ? k.slowT + dt : 0;
   if (k.slowT > G.stuckTime || race.t - k.lastGateT > G.gateTimeout) { k.putT = R.putBackTime; k.slowT = 0; race.putBacks++; if (k.i === race.player) emit(race, 'fall', k.i, -1); }
