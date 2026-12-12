@@ -266,24 +266,32 @@ function clockText(t) { const m = Math.floor(t / 60), s = t - m * 60; return m +
 function showError(e) { console.error(e); hud.big.textContent = 'Error: ' + e.message; paused = true; }
 // b50 bench (race.html?bench=1): plays itself on the default tier (locked), settles 6 s after the start, then times
 // 20 s of real frames on this device and shows the numbers on screen. Frame times go in a preallocated array.
-const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null };
+const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, kidChanged: false, prevCpu: 0 };
+// what happened this frame, for the long-frame log (b51 diagnosis): logic steps run, Kid panel frame change, events
 function benchDone() {
   const a = Array.from(BEN.d.subarray(0, BEN.n)).sort((x, y) => x - y), sum = a.reduce((q, v) => q + v, 0);
   const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info');
   BEN.result = { track: TRACK, frames: BEN.n, fps: +(BEN.n / (sum / 1000)).toFixed(1), p95: +(a[Math.floor(BEN.n * 0.95)] || 0).toFixed(1), worst: +(a[BEN.n - 1] || 0).toFixed(1), over100: a.filter((v) => v > 100).length,
     calls: BEN.calls, triangles: BEN.tris, geometriesStart: BEN.mem0, geometriesEnd: renderer.info.memory.geometries, pixelRatio, screen: innerWidth + 'x' + innerHeight, gpu: x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) };
+  const c = Array.from(BEN.cpu.subarray(0, BEN.n)).sort((x, y) => x - y);
+  BEN.result.cpuP95 = +(c[Math.floor(BEN.n * 0.95)] || 0).toFixed(2); BEN.result.cpuWorst = +(c[BEN.n - 1] || 0).toFixed(2); BEN.result.long = BEN.long;
+  BEN.result.heapMB = performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : -1;
   const r = BEN.result, ok = r.fps >= 55 && r.p95 <= 20 && r.worst <= 100;
   $('resTitle').textContent = 'Bench: ' + (ok ? 'PASS' : 'FAIL');
   $('resList').innerHTML = ['fps ' + r.fps + ' (need 55)', 'p95 frame ' + r.p95 + ' ms (need 20)', 'worst frame ' + r.worst + ' ms (need 100), over 100 ms: ' + r.over100, 'draw calls ' + r.calls + ', triangles ' + r.triangles,
     'track ' + r.track + ', screen ' + r.screen + ', pixel ratio ' + r.pixelRatio, 'GPU: ' + r.gpu].map((t) => '<li>' + t.replace(/</g, '') + '</li>').join('');
   $('results').style.display = 'flex'; resultsOpen = true;
 }
-function benchFrame(dt) {
+function benchFrame(dt, cpu) {
   if (BEN.phase === 0) { if (race.phase === 'race') { BEN.phase = 1; BEN.t = 0; } return; }
   BEN.t += dt;
   if (BEN.phase === 1) { if (BEN.t >= 6) { BEN.phase = 2; BEN.t = 0; BEN.n = 0; BEN.mem0 = renderer.info.memory.geometries; } return; }
   if (BEN.phase === 2) {
-    if (BEN.n < BEN.d.length) BEN.d[BEN.n++] = dt * 1000;
+    if (BEN.n < BEN.d.length) { BEN.d[BEN.n] = dt * 1000; BEN.cpu[BEN.n] = cpu; BEN.n++; }
+    // a frame over 20 ms: when it came, its CPU time in the loop, and what this frame did (strings only on long frames)
+    if (dt > 0.02 && BEN.long.length < 40) { const p = race.karts[race.player]; let ev = ''; for (let e = 0; e < race.evN; e++) ev += race.events[e].type + ' ';
+      BEN.long.push({ t: +BEN.t.toFixed(2), ms: +(dt * 1000).toFixed(1), cpu: +cpu.toFixed(1), prevCpu: +BEN.prevCpu.toFixed(1), steps: BEN.steps, kid: BEN.kidChanged, tilt: race.tilt.phase, shake: race.shake.phase, hop: p.hop, air: p.air, ev: ev.trim() }); }
+    BEN.prevCpu = cpu;
     if (renderer.info.render.calls > BEN.calls) BEN.calls = renderer.info.render.calls;
     if (renderer.info.render.triangles > BEN.tris) BEN.tris = renderer.info.render.triangles;
     if (BEN.t >= 20) { BEN.phase = 3; benchDone(); }
@@ -306,7 +314,7 @@ function restart() {
 
 // style writers, called only when the value changed (the caller compares against shown)
 function setKidFrame(f) {
-  shown.kf = f; const rows = Math.ceil(Object.keys(KF.frames).length / KF.cols);
+  shown.kf = f; BEN.kidChanged = true; const rows = Math.ceil(Object.keys(KF.frames).length / KF.cols);
   kidEl.style.backgroundPosition = (f % KF.cols) / (KF.cols - 1) * 100 + '% ' + Math.floor(f / KF.cols) / (rows - 1) * 100 + '%';
 }
 function setSurf(sw) { shown.surf = sw; surfBar.style.width = sw + '%'; }
@@ -446,7 +454,7 @@ function loop(now) {
     drawKid(); drawHud(now);
     if (p.finished && resultsShownAt < 0) resultsShownAt = now;
     if (resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > 15000)) showResults();
-    if (BEN.on && BEN.phase < 3) benchFrame(dt);
+    if (BEN.on && BEN.phase < 3) { BEN.steps = steps; benchFrame(dt, performance.now() - now); BEN.kidChanged = false; }
     if (DEBUG && frames % 30 === 0) setText('debug', 'calls ' + renderer.info.render.calls + '  tris ' + renderer.info.render.triangles + '  ratio ' + pixelRatio.toFixed(2));
   } catch (e) { showError(e); }
 }
