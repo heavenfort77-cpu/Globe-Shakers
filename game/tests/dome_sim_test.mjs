@@ -20,19 +20,24 @@ function run(track, layout, seed, opt = {}) {
   while (race.phase !== 'done' && race.t < LIMIT) {
     if (!opt.skill && !opt.mutate && (Math.abs(race.t - 25) < R.step / 2 || Math.abs(race.t - 70) < R.step / 2) && !race.shake.phase && race.shake.used < G.shakeMax) startShake(race, 2);
     // the leap bot (the player kart) leaps off the glass three times a race
-    const pl = race.karts[race.player]; if (!opt.skill && !opt.mutate && pl.leaps < 3 && race.t > 10 && race.stepN % 120 === 0 && pl.s > 0.25) pl.leapForce = true;
+    // b53: the leap is a dome loop or a snow-current ride; moves() counts all three kinds
+    const pl = race.karts[race.player], moves = (k) => k.leaps + k.loops + k.rides;
+    if (!opt.skill && !opt.mutate && moves(pl) < 3 && race.t > 10 && (pl.loopReady || pl.curReady >= 0)) pl.leapForce = true;
     const wasAir = race.karts[race.player].air;
     stepDome(race, { auto: true });
     // every glass leap is a short hop: at most hopTimeMax in the air, landing on the route ahead within hopAhead x 1.5
-    if (!wasAir && pl.air && pl.leaps > hops.length + (hop ? 1 : 0)) hop = { t: race.t - R.step, from: pl.hopFrom, rt: race.route };
+    if (!wasAir && pl.air && moves(pl) > hops.length + (hop ? 1 : 0)) hop = { t: race.t - R.step, from: pl.hopFrom, rt: race.route, kind: pl.hopKind };
     if (hop && wasAir && !pl.air) {
       // measured on the route the hop started on (a Globe Shake can swap the layout mid-hop)
       const rt = hop.rt, air = race.t - hop.t; let li = 0, off = 1e9;
       for (let i = 0; i < rt.n; i++) { const d = Math.hypot(pl.p[0] - rt.pos[i * 3], pl.p[1] - rt.pos[i * 3 + 1], pl.p[2] - rt.pos[i * 3 + 2]); if (d < off) { off = d; li = i; } }
       const gain = ((li - hop.from + rt.n) % rt.n) * rt.step;
       hops.push(air);
-      if (air > G.hopTimeMax + 2 * R.step) bad.push(`${tag} t=${race.t.toFixed(2)} leap ${air.toFixed(2)} s in the air (max ${G.hopTimeMax})`);
-      if (!(gain > 0 && gain <= G.hopAhead * 1.5)) bad.push(`${tag} t=${race.t.toFixed(2)} leap landed ${gain.toFixed(3)} along the route (want 0 to ${(G.hopAhead * 1.5).toFixed(3)} ahead)`);
+      // limits per kind: hop, loop, ride (a ride at the ribbon's edge is slower by curEdgeSlow; a ride starts up to
+      // curEntryR before the ribbon's start)
+      const tMax = [G.hopTimeMax, G.loopTMax, G.curTMax / (1 - G.curEdgeSlow)][hop.kind], aMax = [G.hopAhead * 1.5, (Math.round(G.loopDMax / rt.step) + 1) * rt.step, (Math.round(G.curDMax / rt.step) + 1) * rt.step + G.curEntryR][hop.kind];
+      if (air > tMax + 2 * R.step) bad.push(`${tag} t=${race.t.toFixed(2)} move ${hop.kind} ${air.toFixed(2)} s in the air (max ${tMax.toFixed(2)})`);
+      if (!(gain > 0 && gain <= aMax)) bad.push(`${tag} t=${race.t.toFixed(2)} move ${hop.kind} landed ${gain.toFixed(3)} along the route (want 0 to ${aMax.toFixed(3)} ahead)`);
       if (off > 0.001) bad.push(`${tag} t=${race.t.toFixed(2)} leap landed ${off.toFixed(4)} off its ring`);
       hop = null;
     }
@@ -50,7 +55,7 @@ function run(track, layout, seed, opt = {}) {
   if (un.length) bad.push(`${tag} karts ${un.join(',')} did not finish in ${LIMIT} s`);
   shakes = race.shake.used;
   if (!opt.skill && !opt.mutate && shakes < 1) bad.push(`${tag} only ${shakes} Globe Shakes ran`);
-  const pl = race.karts[race.player]; leaps = pl.leaps;
+  const pl = race.karts[race.player]; leaps = pl.leaps + pl.loops + pl.rides;
   if (!opt.skill && !opt.mutate && leaps < 1) bad.push(`${tag} the leap bot never leapt`);
   const times = race.karts.filter((k) => k.finished).map((k) => k.finishT), falls = race.karts.reduce((a, k) => a + k.falls, 0);
   const out = { bad, shakes, leaps, hops, falls, putBacks: race.putBacks, contacts: race.phys.contacts, place: pl.place, best: Math.min(...times), worst: Math.max(...times) };

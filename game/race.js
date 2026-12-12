@@ -142,6 +142,49 @@ function buildGates() {
 }
 buildGates();
 
+// b53 snow currents (plain shapes): a faint ribbon through the air, a flat ring at its start, snowflakes along it.
+// Built once for both layouts; the shown layout's set is visible; the player's taken flakes hide during the ride
+const curMat = new THREE.MeshBasicMaterial({ color: G.curColour, transparent: true, opacity: G.curOpacity, depthWrite: false, side: THREE.DoubleSide });
+const curRingMat = new THREE.MeshBasicMaterial({ color: G.curRingColour, polygonOffset: true, polygonOffsetFactor: -4 });
+const curSets = { A: [], B: [] }, flakeMats = { A: [], B: [] };
+const flakeGeo = new THREE.OctahedronGeometry(0.0018);
+flakeGeo.computeBoundingSphere(); flakeGeo.boundingSphere.center.set(0, TC.domeLift, 0); flakeGeo.boundingSphere.radius = TC.globeR * 1.2;
+const flakeInst = new THREE.InstancedMesh(flakeGeo, new THREE.MeshBasicMaterial({ color: '#ffffff' }), 2 * G.curFlakes);
+flakeInst.matrixAutoUpdate = false; flakeInst.count = 0; scene.add(flakeInst);
+for (const lay of ['A', 'B']) {
+  const rt = race.routes[lay];
+  for (const c of rt.currents) {
+    const pts = []; for (let q = 0; q <= G.curSamples; q++) pts.push(new THREE.Vector3(c.pts[q * 3], c.pts[q * 3 + 1], c.pts[q * 3 + 2]));
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), G.curSamples, G.curHalfW * 0.6, 8, false), curMat);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(G.curEntryR * 0.8, 0.0008, 6, 24), curRingMat);
+    flatMatrix(rt, c.i, M4); ring.matrix.makeRotationX(-Math.PI / 2).premultiply(M4);
+    for (const o of [tube, ring]) { o.matrixAutoUpdate = false; o.visible = false; scene.add(o); }
+    curSets[lay].push(tube, ring);
+    // flake matrices: on the ribbon at its share of the length, offset across it (same frame as the ride)
+    for (let f = 0; f < c.fu.length; f++) {
+      const want = c.fu[f] * c.P; let q = 0; while (q < G.curSamples - 1 && c.cum[q + 1] < want) q++;
+      const a = q * 3; T.set(c.pts[a + 3] - c.pts[a], c.pts[a + 4] - c.pts[a + 1], c.pts[a + 5] - c.pts[a + 2]).normalize();
+      N.set(c.n0[0], c.n0[1], c.n0[2]).lerp(B.set(c.n1[0], c.n1[1], c.n1[2]), c.fu[f]); N.addScaledVector(T, -N.dot(T)).normalize();
+      Lf.crossVectors(N, T); P.set(c.pts[a], c.pts[a + 1], c.pts[a + 2]).addScaledVector(Lf, c.fo[f]);
+      flakeMats[lay].push(new THREE.Matrix4().makeTranslation(P.x, P.y, P.z));
+    }
+  }
+}
+const ZERO4 = new THREE.Matrix4().makeScale(0, 0, 0);
+// b53 move texts, made once: the move under way, and grip with how wound up the tyres are (tenths)
+const HOP_TXT = ['LEAP!', 'LOOP!', 'SNOW RIDE!'], GRIP_TXT = [];
+for (let i = 0; i <= 10; i++) GRIP_TXT.push(i ? 'GRIP ' + '|'.repeat(i) : 'GRIP');
+let curKey = -1;
+// shown layout and the player's taken flakes: written only when they change
+function drawCurrents() {
+  const p = race.karts[race.player], riding = p.hop && p.hopKind === 2, key = (race.layout === 'A' ? 0 : 100000) + (riding ? (p.hopCur + 1) * 1000 + p.flakeMask : 0);
+  if (key === curKey) return; curKey = key;
+  for (const lay of ['A', 'B']) for (let j = 0; j < curSets[lay].length; j++) curSets[lay][j].visible = lay === race.layout;
+  const ms = flakeMats[race.layout];
+  for (let j = 0; j < ms.length; j++) { const c = Math.floor(j / G.curFlakes), f = j % G.curFlakes; flakeInst.setMatrixAt(j, riding && c === p.hopCur && (p.flakeMask & (1 << f)) ? ZERO4 : ms[j]); }
+  flakeInst.count = ms.length; flakeInst.instanceMatrix.needsUpdate = true;
+}
+
 // ---------- karts: the approved riders in their vehicles (kart_art.js), built once; a restart only resets them ----------
 const ART = await loadKartArt(renderer);
 const kartObjs = [];
@@ -223,7 +266,7 @@ function setEngine(rate, vol) { engineRate = rate; engineSrc.playbackRate.setTar
 
 // ---------- controls: keyboard and touch (left thumb steers, it drives itself) ----------
 const keys = {}, input = { steer: 0, go: 0, surf: false, leap: false, auto: AUTO };
-let touchMode = matchMedia('(pointer: coarse)').matches, paused = false, steerTouch = null, steerX0 = 0, steerVal = 0, btnLeap = false, btnSurf = false;
+let touchMode = matchMedia('(pointer: coarse)').matches, paused = false, steerTouch = null, steerX0 = 0, steerVal = 0, btnLeap = false, btnSurf = false, btnGrip = false;
 if (touchMode) document.body.classList.add('touch');
 if (Q.get('from') === 'select') $('toSelect').style.display = '';
 addEventListener('keydown', (e) => {
@@ -234,7 +277,7 @@ addEventListener('keydown', (e) => {
   keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
-function releaseAll() { for (const k in keys) keys[k] = false; steerTouch = null; steerVal = 0; btnLeap = false; btnSurf = false; $('steerKnob').style.display = 'none'; }
+function releaseAll() { for (const k in keys) keys[k] = false; steerTouch = null; steerVal = 0; btnLeap = false; btnSurf = false; btnGrip = false; $('steerKnob').style.display = 'none'; }
 addEventListener('blur', () => { releaseAll(); setPaused(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); setPaused(true); } });
 addEventListener('pointerdown', (e) => { initSound(); if (e.pointerType === 'touch' && !touchMode) { touchMode = true; document.body.classList.add('touch'); } }, true);
@@ -242,7 +285,7 @@ const pad = $('steerPad'), knob = $('steerKnob');
 pad.addEventListener('pointerdown', (e) => { steerTouch = e.pointerId; steerX0 = e.clientX; knob.style.display = 'block'; knob.style.left = (e.clientX - 32) + 'px'; knob.style.top = (e.clientY - pad.getBoundingClientRect().top - 32) + 'px'; pad.setPointerCapture(e.pointerId); });
 pad.addEventListener('pointermove', (e) => { if (e.pointerId === steerTouch) steerVal = Math.max(-1, Math.min(1, -(e.clientX - steerX0) / 60)); });
 for (const ev of ['pointerup', 'pointercancel']) pad.addEventListener(ev, (e) => { if (e.pointerId === steerTouch) { steerTouch = null; steerVal = 0; knob.style.display = 'none'; } });
-for (const [id, set] of [['btnDrift', (v) => { btnLeap = v; }], ['btnItem', (v) => { btnSurf = v; }]]) {
+for (const [id, set] of [['btnDrift', (v) => { btnLeap = v; }], ['btnItem', (v) => { btnSurf = v; }], ['btnGrip', (v) => { btnGrip = v; }]]) {
   const b = $(id); b.addEventListener('pointerdown', (e) => { set(true); b.setPointerCapture(e.pointerId); e.preventDefault(); });
   for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => set(false));
 }
@@ -343,8 +386,11 @@ function drawKarts(a) {
     shadows.setMatrixAt(i, M4);
     if (i === race.player) {
       // chase camera behind the kart, its up is the surface normal (left stays left on the glass and the ceiling)
+      // riding a snow current: the camera keeps behind along the ribbon's chord and above its mean normal, so a steep
+      // climb does not swing it down into the props
+      if (k.hop && k.hopKind === 2) { const c = race.route.currents[k.hopCur], q = c.pts, e = q.length - 3; F.set(q[e] - q[0], q[e + 1] - q[1], q[e + 2] - q[2]).normalize(); N.set(c.n0[0] + c.n1[0], c.n0[1] + c.n1[1], c.n0[2] + c.n1[2]); N.addScaledVector(F, -N.dot(F)).normalize(); }
       Up.copy(Pi).addScaledVector(F, -R.camBack).addScaledVector(N, R.camUp);
-      const f = camReady ? 1 - Math.exp(-R.camFollow * dtDraw) : 1;
+      const f = camReady ? 1 - Math.exp(-(k.hop && k.hopKind ? R.camFollowMove : R.camFollow) * dtDraw) : 1;
       camPos.lerp(Up, f); camUp.lerp(N, f).normalize();
       Up.copy(Pi).addScaledVector(F, R.camAhead); camLook.lerp(Up, f); camReady = true;
     }
@@ -356,8 +402,8 @@ function drawGates() {
   if (border) { border.update(rt, race.layout, p.gate, p.finished); nextGate.visible = false; }
   else { flatMatrix(rt, rt.gates[p.gate], nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished; }
   // the dot lies flat (circle faces +z: turn it so it faces the surface normal)
-  hopDot.visible = (p.hopReady || p.hop) && !p.finished;
-  if (hopDot.visible && !p.hop) { flatMatrix(rt, p.hopI, M4); hopDot.matrix.makeRotationX(-Math.PI / 2).premultiply(M4); hopDot.matrixWorldNeedsUpdate = true; }
+  hopDot.visible = (p.hopReady || p.loopReady || (p.hop && p.hopKind !== 2)) && !p.finished;
+  if (hopDot.visible && !p.hop) { flatMatrix(rt, p.loopReady ? p.loopI : p.hopI, M4); hopDot.matrix.makeRotationX(-Math.PI / 2).premultiply(M4); hopDot.matrixWorldNeedsUpdate = true; }
 }
 function handleEvents() {
   for (let e = 0; e < race.evN; e++) {
@@ -365,6 +411,8 @@ function handleEvents() {
     if (pr > evPr && RACE_CALLS[ev.type]) { evPr = pr; evBest = ev.type; }
     if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
     else if (ev.kart === race.player && (ev.type === 'fall' || ev.type === 'leap')) play(ev.type === 'fall' ? 'fall' : 'hop');
+    else if (ev.kart === race.player && ev.type === 'fling') play('surf');
+    else if (ev.kart === race.player && ev.type === 'flake') play('gate');
   }
 }
 function narrate(now) {
@@ -403,7 +451,7 @@ function drawHud(now) {
   setText('lap', 'Lap ' + Math.min(R.laps, Math.max(1, p.lap + 1)) + '/' + R.laps);
   setText('gate', 'Gate ' + (p.gate === 0 ? race.route.gates.length : p.gate) + '/' + race.route.gates.length);
   setText('clock', clockText(Math.max(0, p.finished ? p.finishT : race.t)));
-  setText('item', p.hop ? 'LEAP!' : p.air ? 'Falling!' : p.surfT > 0 ? 'SURFING' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Surf ready' : '-');
+  setText('item', p.hop ? HOP_TXT[p.hopKind] : p.air ? 'Falling!' : p.gripIn ? GRIP_TXT[Math.round(p.wind / G.windMax * 10)] : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'SURFING' : p.curReady >= 0 ? 'Ride ready' : p.loopReady ? 'Loop ready' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Surf ready' : '-');
   const sw = Math.round(p.surf / G.surfMax * 100);
   if (sw !== shown.surf) setSurf(sw);
   setText('call', nextLine); setOpacity('call', now < callUntil);
@@ -424,7 +472,7 @@ function loop(now) {
     const p = race.karts[race.player];
     input.steer = keys.ArrowLeft || keys.KeyA ? 1 : keys.ArrowRight || keys.KeyD ? -1 : steerVal;
     input.go = touchMode || keys.ArrowUp || keys.KeyW ? 1 : 0;
-    input.leap = !!(keys.Space || btnLeap); input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf);
+    input.leap = !!(keys.Space || btnLeap); input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf); input.grip = !!(keys.KeyS || keys.ArrowDown || btnGrip);
     if (p.finished) input.auto = true;
     let steps = 0;
     while (acc >= R.step && steps < 8) {
@@ -446,7 +494,7 @@ function loop(now) {
       const vol = race.phase === 'race' && !p.finished && !inAir ? SOUND.engine : race.phase === 'race' && !p.finished ? SOUND.engine * 0.5 : 0;
       if (Math.abs(rate - engineRate) > 0.03 || vol !== engineVol) { engineVol = vol; setEngine(rate, vol); }
     }
-    drawKarts(FAST ? 1 : acc / R.step); drawGates();
+    drawKarts(FAST ? 1 : acc / R.step); drawGates(); drawCurrents();
     // the Kid's tilt: the room outside leans the other way; a Globe Shake swings it wildly (GDD 4 and 8)
     shakeT = race.shake.phase ? shakeT + dtDraw : 0;
     room.rotation.z = race.tilt.x * Math.PI / 180 + (race.shake.phase ? Math.sin(shakeT * 14) * 0.15 : 0);
@@ -466,9 +514,10 @@ function loop(now) {
 // warm-up under the loading text: every shader and texture is compiled and uploaded before the first frame
 ART.warm(renderer); renderer.compile(scene, camera);
 // draw every hidden piece once (both route lines, the next-gate mark, the hop dot) so none uploads mid-race; then restore
-for (const o of [lines.A, lines.B, nextGate, hopDot]) o.visible = true;
+for (const o of [lines.A, lines.B, nextGate, hopDot, ...curSets.A, ...curSets.B]) o.visible = true;
+flakeInst.count = flakeMats.A.length; for (let j = 0; j < flakeMats.A.length; j++) flakeInst.setMatrixAt(j, flakeMats.A[j]);
 if (border) border.showAll();
-camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); renderer.render(scene, camera); buildGates(); hopDot.visible = false; nextGate.visible = false;
+camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); renderer.render(scene, camera); buildGates(); hopDot.visible = false; nextGate.visible = false; curKey = -1; drawCurrents();
 hud0('');
 requestAnimationFrame(loop);
 
@@ -483,5 +532,7 @@ window.__race = {
     peaks: Object.fromEntries(Object.entries(SND).map(([n, b]) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return [n, +m.toFixed(3)]; })) }),
   // b50: hit counts per kart (prop hits and kart bumps, as episodes)
   bench: () => BEN.result,
+  // b53: the player's moves (loop, snow ride, grip) and how many each kart made
+  moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),
 };

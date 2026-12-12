@@ -3,7 +3,7 @@
 // surfing and glass leaps. Fixed steps, no three.js: runs in the page and in node. Collisions: dome_phys.js (Jolt).
 import { RACE as R, DOME as G, RACE_DRIVERS, RACE_VEHICLES, RACE_CLASSES } from './race_config.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
-import { buildLayout, surfaceAt, WALL } from './track_geom.js';
+import { buildLayout, surfaceAt, WALL, meridianTo, S_TOP } from './track_geom.js';
 
 // small seeded random, so a race can be replayed exactly in tests
 function rng(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -20,7 +20,52 @@ function prepRoute(def, layout) {
   }
   const every = Math.max(1, Math.round(G.gateGap / b.step)), gates = [];
   for (let i = 0; i < n; i += every) if (n - i > every / 2) gates.push(i);
-  return { n, step: b.step, L: b.length, pos: b.pos, nrm: b.nrm, tan, gates };
+  // arc length from the centre (s) and angle round the globe (th) of every point: the dome loop plans with them
+  const sArr = new Float32Array(n), th = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const i3 = i * 3; surfaceAt(b.pos[i3], b.pos[i3 + 1], b.pos[i3 + 2], S); sArr[i] = S.s; th[i] = Math.atan2(b.pos[i3 + 2], b.pos[i3]); }
+  const rt = { n, step: b.step, L: b.length, pos: b.pos, nrm: b.nrm, tan, gates, s: sArr, th, currents: [] };
+  rt.currents = buildCurrents(rt);
+  return rt;
+}
+// snow currents (b53): ribbons through the air where the route bends, so the ribbon cuts the corner; at most two,
+// apart from each other; each is a curve arcing toward the globe's centre, inside the glass and above the surface
+function buildCurrents(rt) {
+  const out = []; if (!G.currentOn) return out;
+  const n = rt.n, jMin = Math.round(G.curDMin / rt.step), jMax = Math.round(G.curDMax / rt.step), cands = [];
+  for (let i = 0; i < n; i += 2) for (let j = jMin; j <= jMax; j += 2) {
+    const k = (i + j) % n, c = Math.hypot(rt.pos[k * 3] - rt.pos[i * 3], rt.pos[k * 3 + 1] - rt.pos[i * 3 + 1], rt.pos[k * 3 + 2] - rt.pos[i * 3 + 2]);
+    const r = c / (j * rt.step); if (r <= G.curRatioMax) cands.push({ i, j, k, r });
+  }
+  cands.sort((a, b) => a.r - b.r);
+  const gap = Math.round(0.3 / rt.step);
+  for (const c of cands) {
+    if (out.length >= 2) break;
+    if (out.some((o) => { const d = Math.abs(((c.i + c.j / 2) - (o.i + o.j / 2) + 1.5 * n) % n - n / 2); return d < (c.j + o.j) / 2 + gap; })) continue;
+    const cur = makeCurrent(rt, c); if (cur) out.push(cur);
+  }
+  return out;
+}
+function makeCurrent(rt, c) {
+  const S = {}, M = G.curSamples, a = c.i * 3, b = c.k * 3, P0 = [rt.pos[a], rt.pos[a + 1], rt.pos[a + 2]], P2 = [rt.pos[b], rt.pos[b + 1], rt.pos[b + 2]];
+  const mid = [(P0[0] + P2[0]) / 2, (P0[1] + P2[1]) / 2, (P0[2] + P2[2]) / 2], d = [-mid[0], TC.domeLift - mid[1], -mid[2]], dl = Math.hypot(d[0], d[1], d[2]);
+  for (let h = G.curHeight, tries = 0; tries < 4; tries++, h *= 0.6) {
+    const P1 = [mid[0] + d[0] / dl * 2 * h, mid[1] + d[1] / dl * 2 * h, mid[2] + d[2] / dl * 2 * h], pts = new Float32Array((M + 1) * 3), cum = new Float32Array(M + 1);
+    let ok = true;
+    for (let q = 0; q <= M; q++) {
+      const u = q / M, w0 = (1 - u) * (1 - u), w1 = 2 * u * (1 - u), w2 = u * u;
+      for (let e = 0; e < 3; e++) pts[q * 3 + e] = w0 * P0[e] + w1 * P1[e] + w2 * P2[e];
+      if (q > 0) cum[q] = cum[q - 1] + Math.hypot(pts[q * 3] - pts[q * 3 - 3], pts[q * 3 + 1] - pts[q * 3 - 2], pts[q * 3 + 2] - pts[q * 3 - 1]);
+      if (q > 2 && q < M - 2) {
+        surfaceAt(pts[q * 3], pts[q * 3 + 1], pts[q * 3 + 2], S);
+        if (S.dist < 0.004 || Math.hypot(pts[q * 3], pts[q * 3 + 1] - TC.domeLift, pts[q * 3 + 2]) > TC.globeR - 0.01) ok = false;
+      }
+    }
+    if (!ok) continue;
+    const fu = new Float32Array(G.curFlakes), fo = new Float32Array(G.curFlakes);
+    for (let f = 0; f < G.curFlakes; f++) { fu[f] = 0.2 + 0.6 * f / Math.max(1, G.curFlakes - 1); fo[f] = (f % 2 ? -0.6 : 0.6) * G.curHalfW; }
+    return { i: c.i, k: c.k, D: c.j * rt.step, P: cum[M], h, pts, cum, n0: [rt.nrm[a], rt.nrm[a + 1], rt.nrm[a + 2]], n1: [rt.nrm[b], rt.nrm[b + 1], rt.nrm[b + 2]], fu, fo };
+  }
+  return null;
 }
 
 const EVENTS = 64;
@@ -50,6 +95,8 @@ export function createDomeRace(opts) {
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: i + 1,
       steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, worst: 8, worstT: 0, leaps: 0, falls: 0,
+      gripIn: false, prevGrip: false, wind: 0, flingT: 0, flings: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
+      flakeMask: 0, loops: 0, rides: 0, lp: new Float32Array(8), lcum: new Float32Array(33),
       hop: false, hopReady: false, hopI: 0, hopFrom: 0, hopT: 0, hopCool: 0, hopSp: 0, hs: [0, 0, 0], ht: [0, 0, 0], hn0: [0, 0, 0], hn1: [0, 0, 0], hb: [0, 0, 0], hf0: [0, 0, 0], hf1: [0, 0, 0],
     });
     race.order.push(i);
@@ -60,6 +107,8 @@ export function createDomeRace(opts) {
 
 // scratch for surfaceAt, made once
 const SF = { x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, s: 0, dist: 0 };
+// scratch for the dome loop's path (b53), made once
+const LM = [0, 0, 0, 0], LP = [0, 0, 0], LN = [0, 0, 0], LQ = [0, 0, 0];
 // FRAME-START (per-step code: no allocation, no closures, no lookups by name)
 function emit(race, type, kart, other) { if (race.evN >= EVENTS) return; const e = race.events[race.evN++]; e.type = type; e.kart = kart; e.other = other; }
 function top(k) { return TC.vMax * k.cl.top; }
@@ -108,6 +157,12 @@ function findRi(race, k) {
 }
 function drive(race, k) {
   const rt = race.route, L = rt.n, best = k.ri;
+  // riding a snow current: steer across the ribbon toward the next snowflake not yet taken
+  if (k.hop && k.hopKind === 2) {
+    const c = rt.currents[k.hopCur]; let tgt = 0;
+    if (k.skill.items) for (let f = 0; f < c.fu.length; f++) if (!(k.flakeMask & (1 << f)) && c.fu[f] * c.P > k.rideD) { tgt = c.fo[f]; break; }
+    k.steer = Math.max(-1, Math.min(1, (tgt - k.rideO) / (0.3 * G.curHalfW))); k.leapIn = false; k.gripIn = false; return;
+  }
   const sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]), ahead = Math.floor((G.aiLook + sp * G.aiLookSpeed) / rt.step), t3 = ((best + ahead) % L) * 3;
   // each rival keeps its own line across the route; closing on a kart ahead in that line, it pulls out beside it
   let off = k.lineOff;
@@ -128,6 +183,12 @@ function drive(race, k) {
   k.surfIn = k.skill.items && k.surf > G.aiSurf && Math.abs(ang) < 0.2;
   // rivals do not leap yet (b46); tests can ask a bot to leap through leapForce
   k.leapIn = k.leapForce; k.leapForce = false;
+  // b53: rivals take a ready loop or current now and then; grip when close to falling off the glass or sliding sideways
+  // on a tilt, and let go for the slingshot once wound up and pointing along the route
+  if (k.skill.items && (k.loopReady || k.curReady >= 0) && race.rand() < G.aiMoveChance) k.leapIn = true;
+  const vlat = k.vel[0] * lx + k.vel[1] * ly + k.vel[2] * lz, gAway = dot(race.g, k.n);
+  const risk = k.s > WALL.sFloor && sp * sp / TC.globeR + G.stick * G.gravity < gAway * G.aiGripMargin;
+  k.gripIn = G.gripOn && k.skill.items && !k.air && (risk || Math.abs(vlat) > G.aiGripSlide * top(k)) && !(k.wind >= 0.9 * G.windMax && Math.abs(ang) < 0.25 && !risk);
 }
 
 function stepKart(race, k, dt) {
@@ -169,17 +230,26 @@ function stepKart(race, k, dt) {
   // gravity along the surface: downhill speeds up, uphill slows (gravity surfing)
   const gf = dot(g, f), gl = g[0] * lx + g[1] * ly + g[2] * lz;
   vf += gf * dt; vl += gl * dt;
+  // grip (b53): held, the felt tyres plant: sideways slide stops and top speed drops; a downhill pull winds them up,
+  // and letting go flings the kart forward by the wind (slingshot)
+  const gripping = G.gripOn && k.gripIn, tpG = gripping ? tp * G.gripTop : tp;
+  if (gripping) k.wind = Math.min(G.windMax, k.wind + Math.hypot(gf, gl) / G.gravity * G.windMax / G.windFill * dt);
+  else if (k.prevGrip && k.wind >= G.windMin) { vf += k.wind * tp; k.flingT = G.windFill; k.wind = 0; k.flings++; if (k.i === race.player) emit(race, 'fling', k.i, -1); }
+  else k.wind = 0;
+  k.prevGrip = gripping;
+  if (k.flingT > 0) k.flingT -= dt;
   // engine and drag above top speed; the overflow beyond what a kart can carry fills the surf meter
   const acc = TC.vMax / R.accelTime * k.dr.accel;
-  if (go && vf < tp) vf = Math.min(tp, vf + acc * dt); else if (!go) vf = Math.max(0, vf - acc * R.coastMul * dt);
+  if (go && vf < tpG) vf = Math.min(tpG, vf + acc * dt); else if (!go) vf = Math.max(0, vf - acc * R.coastMul * dt);
   if (vf > tp) vf -= (vf - tp) * G.overDrag * dt;
+  if (gripping && vf > tpG) vf -= (vf - tpG) * G.gripBrake * dt;
   if (k.surfIn && !k.prevSurf && k.surf > 0.1) k.surfT = k.surf;
   k.prevSurf = k.surfIn;
   if (k.surfT > 0) { const use = Math.min(k.surfT, dt); k.surfT -= use; k.surf = Math.max(0, k.surf - use); vf += G.surfPush * tp * dt; }
-  const carry = tp * (k.surfT > 0 ? R.boostCap : G.carry);
+  const carry = tp * (k.surfT > 0 || k.flingT > 0 ? R.boostCap : G.carry);
   if (vf > carry) { if (k.surfT <= 0) k.surf = Math.min(G.surfMax, k.surf + (vf - carry) * G.surfGain * dt); vf = carry; }
   if (vf < -0.3 * tp) vf = -0.3 * tp;
-  vl *= Math.exp(-G.grip * dt);
+  vl *= Math.exp(-(gripping ? G.gripHold : G.grip) * dt);
   // steering turns the heading about the surface normal
   const w = steer * R.steerRate * k.cl.turn * (k.dr.turn || 1) * Math.min(1, Math.abs(vf) / (0.25 * tp) + 0.2) * dt;
   const c = Math.cos(w), s = Math.sin(w);
@@ -191,15 +261,112 @@ function stepKart(race, k, dt) {
   k.p[0] += k.vel[0] * dt; k.p[1] += k.vel[1] * dt; k.p[2] += k.vel[2] * dt;
   stickToSurface(k);
   // on the glass: speed keeps you on (v^2/R + stick >= pull away from the glass); a glass leap springs off it
-  const onGlass = k.s > WALL.sFloor, sp2 = dot(k.vel, k.vel);
+  // no loop or ride during a Globe Shake (its own moment; a move would end early when the layout swaps)
+  const onGlass = k.s > WALL.sFloor, sp2 = dot(k.vel, k.vel), sp = Math.sqrt(sp2), press = k.leapIn && !k.prevLeap && !race.shake.phase;
+  k.loopReady = false; k.curReady = -1;
+  // snow current: Leap at a ribbon's start rides it
+  if (G.currentOn && race.phase === 'race' && sp >= G.curMin * tp) {
+    const cs = race.route.currents;
+    for (let c = 0; c < cs.length; c++) { const q = cs[c].pts; if (Math.hypot(k.p[0] - q[0], k.p[1] - q[1], k.p[2] - q[2]) < G.curEntryR) k.curReady = c; }
+    if (k.curReady >= 0 && press) { startRide(race, k, tp, sp); k.prevLeap = k.leapIn; return; }
+  }
   if (onGlass && race.phase === 'race') {
     const gAway = dot(g, k.n);
-    if (sp2 / TC.globeR + G.stick * G.gravity < gAway) { k.air = true; k.airT = 0; k.falls++; if (k.i === race.player) emit(race, 'fall', k.i, -1); return; }
-    k.hopReady = Math.sqrt(sp2) > G.leapMin * tp && k.hopCool <= 0;
-    if (k.hopReady) k.hopI = (k.ri + Math.round(G.hopAhead / race.route.step)) % race.route.n;
-    if (k.hopReady && k.leapIn && !k.prevLeap) startHop(race, k, tp, Math.sqrt(sp2));
+    if (sp2 / TC.globeR + (gripping ? G.gripStick : G.stick) * G.gravity < gAway) { k.air = true; k.airT = 0; k.falls++; k.wind = 0; k.prevGrip = false; if (k.i === race.player) emit(race, 'fall', k.i, -1); return; }
+    if (G.hopOn) {
+      k.hopReady = sp > G.leapMin * tp && k.hopCool <= 0;
+      if (k.hopReady) k.hopI = (k.ri + Math.round(G.hopAhead / race.route.step)) % race.route.n;
+      if (k.hopReady && press) startHop(race, k, tp, sp);
+    }
+    if (G.loopOn && !k.hop) {
+      k.loopReady = sp > G.loopMin * tp && k.hopCool <= 0 && loopTarget(race, k);
+      if (k.loopReady && press) startLoop(race, k, tp, sp);
+    }
   }
   k.prevLeap = k.leapIn;
+}
+// dome loop (b53): landing spot = the route point 1-2 gates ahead, on the glass (or within loopEdge of it), that lies
+// furthest round the globe from the kart, so the arc over the ceiling is as much of a loop as the route allows
+function loopTarget(race, k) {
+  const rt = race.route, th0 = Math.atan2(k.p[2], k.p[0]), j0 = Math.round(G.loopDMin / rt.step), j1 = Math.round(G.loopDMax / rt.step);
+  let best = -1, bs = -1;
+  for (let j = j0; j <= j1; j++) {
+    const b = (k.ri + j) % rt.n; if (rt.s[b] < WALL.sFloor - G.loopEdge) continue;
+    let d = Math.abs(rt.th[b] - th0); if (d > Math.PI) d = 2 * Math.PI - d;
+    if (d > bs) { bs = d; best = b; }
+  }
+  if (best < 0) return false;
+  k.loopI = best; return true;
+}
+// the loop's path, planned on a map of the dome seen from above its top (distance from the top, angle round):
+// a cubic curve from the kart to the landing spot whose middle points are pulled past the top, so it climbs the
+// glass, crosses the ceiling upside down near its centre and comes back down. Point u into out (pos) and on (normal)
+function loopPoint(k, u, out, on) {
+  const L = k.lp, w0 = (1 - u) ** 3, w1 = 3 * u * (1 - u) ** 2, w2 = 3 * u * u * (1 - u), w3 = u ** 3;
+  const x = w0 * L[0] + w1 * L[2] + w2 * L[4] + w3 * L[6], z = w0 * L[1] + w1 * L[3] + w2 * L[5] + w3 * L[7];
+  const r = Math.hypot(x, z), c = r > 1e-9 ? x / r : 1, sn = r > 1e-9 ? z / r : 0;
+  meridianTo(S_TOP - r, LM);
+  out[0] = LM[0] * c; out[1] = LM[1]; out[2] = LM[0] * sn; on[0] = LM[2] * c; on[1] = LM[3]; on[2] = LM[2] * sn;
+}
+function startLoop(race, k, tp, sp) {
+  const rt = race.route, b = k.loopI, thA = Math.atan2(k.p[2], k.p[0]), rA = S_TOP - k.s, rB = S_TOP - rt.s[b], thB = rt.th[b];
+  const L = k.lp; L[0] = rA * Math.cos(thA); L[1] = rA * Math.sin(thA); L[6] = rB * Math.cos(thB); L[7] = rB * Math.sin(thB);
+  L[2] = L[0] * G.loopPole; L[3] = L[1] * G.loopPole; L[4] = L[6] * G.loopPole; L[5] = L[7] * G.loopPole;
+  loopPoint(k, 0, LQ, LN); k.lcum[0] = 0;
+  for (let q = 1; q <= 32; q++) { loopPoint(k, q / 32, LP, LN); k.lcum[q] = k.lcum[q - 1] + Math.hypot(LP[0] - LQ[0], LP[1] - LQ[1], LP[2] - LQ[2]); LQ[0] = LP[0]; LQ[1] = LP[1]; LQ[2] = LP[2]; }
+  const D = ((b - k.ri + rt.n) % rt.n) * rt.step;
+  k.hopD = k.lcum[32]; k.hopT = Math.max(G.loopTMin, Math.min(G.loopTMax, D / Math.max(sp, 0.5 * tp) * G.loopPace));
+  k.hopSp = tp * R.boostCap; k.hopFrom = k.ri; k.hopI = b; k.hopKind = 1;
+  k.hop = true; k.air = true; k.airT = 0; k.loopReady = false; k.loops++; k.wind = 0; k.prevGrip = false;
+  if (k.i === race.player) emit(race, 'leap', k.i, -1);
+}
+function loopStep(race, k, dt) {
+  k.airT += dt;
+  const want = Math.min(1, k.airT / k.hopT) * k.hopD, C = k.lcum;
+  let q = 0; while (q < 31 && C[q + 1] < want) q++;
+  const u = Math.min(1, (q + (want - C[q]) / Math.max(1e-9, C[q + 1] - C[q])) / 32);
+  loopPoint(k, u, LP, LN); loopPoint(k, Math.min(1, u + 0.01), LQ, k.n);
+  if (u < 0.99) { k.f[0] = LQ[0] - LP[0]; k.f[1] = LQ[1] - LP[1]; k.f[2] = LQ[2] - LP[2]; norm(k.f); }
+  for (let a = 0; a < 3; a++) { k.vel[a] = (LP[a] - k.p[a]) / dt; k.p[a] = LP[a]; k.n[a] = LN[a]; }
+  if (k.airT >= k.hopT - 1e-9) { land(race, k, k.hopI, k.hopSp, G.loopCool); k.surf = Math.min(G.surfMax, k.surf + G.loopSurf); }
+}
+// snow-current ride (b53): along the ribbon at the pace of driving the route it cuts (a little quicker); steering moves
+// across it (the edge is slower); snowflakes on it fill the surf meter
+function startRide(race, k, tp, sp) {
+  const c = race.route.currents[k.curReady];
+  k.hopCur = k.curReady; k.hopKind = 2; k.hopD = c.P; k.rideD = 0; k.rideO = 0; k.flakeMask = 0;
+  k.hopT = Math.max(G.curTMin, Math.min(G.curTMax, c.D / Math.max(sp, 0.5 * tp) * G.curPace));
+  k.hopSp = Math.min(sp, tp * R.boostCap); k.hopFrom = k.ri; k.hopI = c.k;
+  k.hop = true; k.air = true; k.airT = 0; k.curReady = -1; k.rides++; k.wind = 0; k.prevGrip = false;
+  if (k.i === race.player) emit(race, 'leap', k.i, -1);
+}
+function rideStep(race, k, dt) {
+  const c = race.route.currents[k.hopCur], W = G.curHalfW, M = G.curSamples;
+  k.airT += dt;
+  k.rideO = Math.max(-W, Math.min(W, k.rideO + k.steer * G.curSteer * dt));
+  const d0 = k.rideD; k.rideD = Math.min(c.P, k.rideD + c.P / k.hopT * (1 - G.curEdgeSlow * Math.abs(k.rideO) / W) * dt);
+  for (let f = 0; f < c.fu.length; f++) { const at = c.fu[f] * c.P; if (d0 < at && k.rideD >= at && !(k.flakeMask & (1 << f)) && Math.abs(k.rideO - c.fo[f]) < G.curFlakeR) { k.flakeMask |= 1 << f; k.surf = Math.min(G.surfMax, k.surf + G.curFlakeSurf); if (k.i === race.player) emit(race, 'flake', k.i, f); } }
+  let q = 0; while (q < M - 1 && c.cum[q + 1] < k.rideD) q++;
+  const t = Math.min(1, (k.rideD - c.cum[q]) / Math.max(1e-9, c.cum[q + 1] - c.cum[q])), P = c.pts, u = k.rideD / c.P;
+  for (let a = 0; a < 3; a++) { k.f[a] = P[q * 3 + 3 + a] - P[q * 3 + a]; k.n[a] = c.n0[a] + (c.n1[a] - c.n0[a]) * u; }
+  norm(k.f); let dn = dot(k.n, k.f); k.n[0] -= dn * k.f[0]; k.n[1] -= dn * k.f[1]; k.n[2] -= dn * k.f[2]; norm(k.n);
+  const lx = k.n[1] * k.f[2] - k.n[2] * k.f[1], ly = k.n[2] * k.f[0] - k.n[0] * k.f[2], lz = k.n[0] * k.f[1] - k.n[1] * k.f[0];
+  const ox = P[q * 3] + (P[q * 3 + 3] - P[q * 3]) * t + lx * k.rideO, oy = P[q * 3 + 1] + (P[q * 3 + 4] - P[q * 3 + 1]) * t + ly * k.rideO, oz = P[q * 3 + 2] + (P[q * 3 + 5] - P[q * 3 + 2]) * t + lz * k.rideO;
+  k.vel[0] = (ox - k.p[0]) / dt; k.vel[1] = (oy - k.p[1]) / dt; k.vel[2] = (oz - k.p[2]) / dt; k.p[0] = ox; k.p[1] = oy; k.p[2] = oz;
+  if (k.rideD >= c.P) land(race, k, c.k, k.hopSp, 0);
+}
+// end of a loop or ride: on the route point, facing along it, gates under the path count as passed
+function land(race, k, idx, sp, cool) {
+  const rt = race.route, i3 = idx * 3;
+  k.hop = false; k.air = false; k.warp = true; k.ri = idx; k.hopCool = cool; k.hopKind = 0;
+  for (let a = 0; a < 3; a++) { k.p[a] = rt.pos[i3 + a]; k.f[a] = rt.tan[i3 + a]; }
+  stickToSurface(k);
+  for (let a = 0; a < 3; a++) k.vel[a] = k.f[a] * sp;
+  const span = (idx - k.hopFrom + rt.n) % rt.n;
+  for (let c = 0; c < rt.gates.length && !k.finished; c++) {
+    const fwd = (rt.gates[k.gate] - k.hopFrom + rt.n) % rt.n;
+    if (fwd > 0 && fwd <= span) passGate(race, k); else break;
+  }
 }
 // glass leap: a short hop along a fixed arc to the landing ring on the route ahead, then back on the road facing along it
 function startHop(race, k, tp, sp) {
@@ -213,6 +380,8 @@ function startHop(race, k, tp, sp) {
   if (k.i === race.player) emit(race, 'leap', k.i, -1);
 }
 function hopStep(race, k, dt) {
+  if (k.hopKind === 1) { loopStep(race, k, dt); return; }
+  if (k.hopKind === 2) { rideStep(race, k, dt); return; }
   const rt = race.route;
   k.airT += dt;
   const u = Math.min(1, k.airT / k.hopT), b = 4 * G.hopHeight * u * (1 - u);
@@ -264,13 +433,22 @@ function shakeStep(race, dt) {
   else {
     // back down: the route swaps layout; each kart's next gate keeps its share of the lap
     sh.phase = 0; const from = race.route; race.layout = race.layout === 'A' ? 'B' : 'A'; race.route = race.routes[race.layout];
-    for (let j = 0; j < race.karts.length; j++) { const k = race.karts[j]; k.gate = Math.min(race.route.gates.length - 1, Math.round(k.gate / from.gates.length * race.route.gates.length)); k.ri = race.route.gates[(k.gate - 1 + race.route.gates.length) % race.route.gates.length]; k.lastGateT = race.t; if (k.hop) { k.hopI = k.ri; k.hopFrom = k.ri; } }
+    for (let j = 0; j < race.karts.length; j++) { const k = race.karts[j]; k.gate = Math.min(race.route.gates.length - 1, Math.round(k.gate / from.gates.length * race.route.gates.length)); k.ri = race.route.gates[(k.gate - 1 + race.route.gates.length) % race.route.gates.length]; k.lastGateT = race.t; if (k.hop) { k.hopI = k.ri; k.hopFrom = k.ri; if (k.hopKind) land(race, k, k.ri, k.hopSp, 0); } }
   }
 }
 function prog(race, k) {
   if (k.finished) return 1e6 - k.finishT;
-  const rt = race.route, gi = rt.gates[k.gate], i3 = gi * 3, d = Math.hypot(k.p[0] - rt.pos[i3], k.p[1] - rt.pos[i3 + 1], k.p[2] - rt.pos[i3 + 2]);
-  return k.lap * 1000 + (k.gate === 0 ? rt.gates.length : k.gate) - Math.min(1, d / (G.gateGap * 2));
+  const rt = race.route, gi = rt.gates[k.gate], i3 = gi * 3;
+  let d = Math.hypot(k.p[0] - rt.pos[i3], k.p[1] - rt.pos[i3 + 1], k.p[2] - rt.pos[i3 + 2]);
+  // during a loop or ride: along the route from the point between take-off and landing that matches the time flown
+  // (gates under the flown part count as passed, as they will at landing)
+  let gate = k.gate === 0 ? rt.gates.length : k.gate;
+  if (k.hop && k.hopKind) {
+    const flown = (k.hopI - k.hopFrom + rt.n) % rt.n * Math.min(1, k.airT / k.hopT); let g = k.gate;
+    for (let c = 0; c < rt.gates.length; c++) { const off = (rt.gates[g] - k.hopFrom + rt.n) % rt.n; if (off > 0 && off <= flown) { gate++; g = (g + 1) % rt.gates.length; } else break; }
+    d = (((rt.gates[g] - k.hopFrom + rt.n) % rt.n) - flown) * rt.step;
+  }
+  return k.lap * 1000 + gate - Math.min(1, d / (G.gateGap * 2));
 }
 function rank(race) {
   const o = race.order;
@@ -301,7 +479,9 @@ export function stepDome(race, playerInput) {
   const ks = race.karts;
   for (let j = 0; j < ks.length; j++) {
     const k = ks[j];
-    if (k.isPlayer && playerInput && !playerInput.auto) { findRi(race, k); k.steer = playerInput.steer; k.go = playerInput.go; k.surfIn = playerInput.surf; k.leapIn = playerInput.leap; }
+    // during a loop or ride the nearest route point means nothing (over the ceiling, in the air): keep the take-off point
+    if (k.hop) { if (k.isPlayer && playerInput && !playerInput.auto) k.steer = playerInput.steer; else drive(race, k); continue; }
+    if (k.isPlayer && playerInput && !playerInput.auto) { findRi(race, k); k.steer = playerInput.steer; k.go = playerInput.go; k.surfIn = playerInput.surf; k.leapIn = playerInput.leap; k.gripIn = !!playerInput.grip; }
     else { findRi(race, k); drive(race, k); }
   }
   for (let j = 0; j < ks.length; j++) stepKart(race, ks[j], dt);

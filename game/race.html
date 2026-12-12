@@ -37,6 +37,7 @@
   .btn { position: fixed; z-index: 4; width: 76px; height: 76px; border-radius: 50%; border: 3px solid #fff9; background: #0005; color: #fff; font-weight: 800; font-size: 14px; display: none; align-items: center; justify-content: center; text-align: center; }
   #btnDrift { right: 22px; bottom: 26px; }
   #btnItem { right: 112px; bottom: 60px; }
+  #btnGrip { right: 202px; bottom: 26px; }
   #btnPause { position: fixed; right: 14px; top: 44px; z-index: 4; min-width: 44px; min-height: 44px; border-radius: 10px; border: 0; background: #0005; color: #fff; font-size: 18px; }
   body.touch .pad, body.touch .btn { display: flex; }
 </style>
@@ -56,8 +57,9 @@
 <div class="pad" id="steerPad"><div id="steerKnob"></div></div>
 <div class="btn" id="btnItem">SURF</div>
 <div class="btn" id="btnDrift">LEAP</div>
+<div class="btn" id="btnGrip">GRIP</div>
 <button id="btnPause" aria-label="Pause">II</button>
-<div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Shift surf, Space leap off the glass, P pause, M music on/off.<br>Phone: left thumb steers, it drives itself.<br>Follow the faint line; cross each gate mark in order (the green one is next). Space on the glass hops you to the blue dot ahead. Watch the Kid: his eyes turn to the side first, then his mittens grab the globe, then it tilts.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button><button id="btnMusic">Music: on</button></div></div>
+<div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Shift surf, Space loop or ride, hold S or Down to grip, P pause, M music on/off.<br>Phone: left thumb steers, it drives itself.<br>Follow the faint line; cross each gate mark in order (the green one is next). On the glass at speed, Space loops you up over the ceiling to the blue dot ahead. At a blue ring, Space rides the snow current through the air: steer to catch the snowflakes. Hold grip to stop sliding and stay on the glass; grip while the globe tips to wind up, let go to slingshot forward. Watch the Kid: his eyes turn to the side first, then his mittens grab the globe, then it tilts.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button><button id="btnMusic">Music: on</button></div></div>
 <div id="results"><div class="card"><h2 id="resTitle">Results</h2><ol id="resList"></ol><button id="btnAgain">Race again</button><a id="toSelect" href="index.html" style="display:none"><button>Pick globes</button></a></div></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module" src="race.js"></script>

@@ -152,6 +152,8 @@ export const RACE = {
   camAhead: 0.02,
   // camera follow softness (higher = tighter)
   camFollow: 8,
+  // b53: faster follow during a dome loop or snow ride (the kart moves several times its driving speed there)
+  camFollowMove: 30,
   // near and far planes (world units)
   near: 0.001,
   far: 1.2,
@@ -249,6 +251,73 @@ export const DOME = {
   // landing dot shown flat on the route while a hop is ready and during the hop: radius (world units) and colour
   hopRingR: 0.005,
   hopRingColour: '#9fe8ff',
+  // b53 (owner 2026-12-12: the hop "just seems like character jumping"; chose Dome loop and Snow-current ride, and
+  // Grip + slingshot). Switches: the old short hop off, the three new moves on
+  hopOn: false,
+  loopOn: true,
+  currentOn: true,
+  gripOn: true,
+  // Dome loop: from the glass, Leap sends the kart up the glass, over the ceiling upside down and back down onto the
+  // route ahead. A full loop to the far side lands half a lap ahead (measured 0.82-1.57 u), so it lands 1-2 gates
+  // ahead instead [team]. Lowest speed to start (share of top); route distance ahead it may land (units)
+  loopMin: 0.6,
+  loopDMin: 0.14,
+  loopDMax: 0.3,
+  // landing spot must be on the glass or this close to it (units of s): keeps the descent off the floor props
+  loopEdge: 0.02,
+  // how close to the ceiling's centre it passes: control points pulled this far past the pole (0 = through the pole)
+  loopPole: -0.2,
+  // time = route distance / take-off speed x pace, clamped (s); landing speed = top x boostCap; surf meter added (s)
+  loopPace: 0.9,
+  loopTMin: 2.2,
+  loopTMax: 3.6,
+  loopSurf: 0.8,
+  // seconds after a loop before the next
+  loopCool: 4,
+  // Snow-current ride: ribbons of swirling snow through the air between two route points (1-2 per layout, placed
+  // where the route bends so the ribbon cuts the corner). Route distance spanned (units), straight-line share max
+  curDMin: 0.12,
+  curDMax: 0.24,
+  curRatioMax: 0.8,
+  // how high the ribbon arcs toward the globe's centre (units), its half width (units), samples along it
+  curHeight: 0.07,
+  curHalfW: 0.008,
+  curSamples: 48,
+  // entry: within this distance of the ribbon's start, press Leap (units); lowest speed (share of top)
+  curEntryR: 0.012,
+  curMin: 0.3,
+  // ride time = route distance / speed x pace, clamped (s); steering moves across the ribbon (units/s);
+  // at the ribbon's edge progress slows by this share
+  curPace: 0.85,
+  curTMin: 1.5,
+  curTMax: 3.2,
+  curSteer: 0.03,
+  curEdgeSlow: 0.35,
+  // snowflakes along the ribbon: count, pickup distance across (units), surf meter each (s)
+  curFlakes: 5,
+  curFlakeR: 0.004,
+  curFlakeSurf: 0.3,
+  // ribbon look (plain shapes): colour, opacity; entry ring colour
+  curColour: '#bfe9ff',
+  curOpacity: 0.28,
+  curRingColour: '#9fe8ff',
+  // Grip: hold to plant the felt tyres. Sideways grip while held (per s; normal is grip above); stick to the glass
+  // while held (share of gravity; 1 or more = never falls); top speed share while held; how fast it brakes down to it
+  gripHold: 40,
+  gripStick: 1.1,
+  gripTop: 0.75,
+  gripBrake: 2.0,
+  // slingshot: gripping against a downhill pull winds the tyres; full at windMax (share of top speed) after windFill
+  // s of a full-gravity pull (a 25 degree tilt takes about 2.4x longer). Let go above windMin: flung forward by it
+  windMax: 0.5,
+  windFill: 0.6,
+  windMin: 0.1,
+  // rivals: chance per step to take a ready loop or current
+  aiMoveChance: 0.08,
+  // rivals grip on the glass when speed holds them on with less than this margin over the pull off the glass
+  aiGripMargin: 1.3,
+  // rivals also grip when sliding sideways faster than this share of top speed (a tilt)
+  aiGripSlide: 0.15,
   // route drawn as a faint painted line (owner 2026-12-12: "faint line of track, ring is distracting"): width, colour, opacity
   lineWidth: 0.0022,
   lineColour: '#fff6e0',

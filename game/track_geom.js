@@ -59,6 +59,15 @@ export function meridian(s) {
   return [T.globeR * Math.cos(phi), T.domeLift + T.globeR * Math.sin(phi), -Math.cos(phi), -Math.sin(phi)];
 }
 
+// meridian() into a caller's array (no allocation; per-step code); s past the top is held at the top
+export const S_TOP = sFillet + T.globeR * (Math.PI / 2 - phiC);
+export function meridianTo(s, out) {
+  if (s <= sFloor) { out[0] = s; out[1] = mound(s); out[2] = 0; out[3] = 1; return out; }
+  if (s <= sFillet) { const a = a0 + (s - sFloor) / T.filletR; out[0] = fx + T.filletR * Math.cos(a); out[1] = fy + T.filletR * Math.sin(a); out[2] = -Math.cos(a); out[3] = -Math.sin(a); return out; }
+  const phi = phiC + (Math.min(s, S_TOP) - sFillet) / T.globeR;
+  out[0] = T.globeR * Math.cos(phi); out[1] = T.domeLift + T.globeR * Math.sin(phi); out[2] = -Math.cos(phi); out[3] = -Math.sin(phi); return out;
+}
+
 // unrolled [x, z, h] (units) to world position and road normal
 export function toWorld(x, z, h, outP, outN) {
   const s = Math.hypot(x, z) * T.unit, th = Math.atan2(z, x), c = Math.cos(th), sn = Math.sin(th);
