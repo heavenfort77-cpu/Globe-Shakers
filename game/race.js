@@ -452,7 +452,11 @@ function loop(now) {
 }
 // FRAME-END
 // warm-up under the loading text: every shader and texture is compiled and uploaded before the first frame
-ART.warm(renderer); renderer.compile(scene, camera); hud0('');
+ART.warm(renderer); renderer.compile(scene, camera);
+// draw every hidden piece once (both route lines, the next-gate mark, the hop dot) so none uploads mid-race; then restore
+for (const o of [lines.A, lines.B, nextGate, hopDot]) o.visible = true;
+camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); renderer.render(scene, camera); buildGates(); hopDot.visible = false; nextGate.visible = false;
+hud0('');
 requestAnimationFrame(loop);
 
 // small read-only test hooks
