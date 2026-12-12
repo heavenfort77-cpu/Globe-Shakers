@@ -649,7 +649,7 @@ function drawHud(now) {
   const p = race.karts[race.player];
   // b54: phone buttons light when their move can happen now (Leap: loop or ride ready; Surf: meter; Grip: held), dim otherwise
   if (touchMode) {
-    const st = (p.loopReady || p.loopLate > 0 || p.curReady >= 0 || p.leapBuf > 0 ? 'r' : 'd') + (p.surf > 0.1 && !p.hop ? 'r' : 'd') + (p.gripIn ? 'r' : 'g');
+    const st = (p.loopReady || p.loopLate > 0 || p.curReady >= 0 || p.curLate > 0 || p.leapBuf > 0 ? 'r' : 'd') + (p.surf > 0.1 && !p.hop ? 'r' : 'd') + (p.gripIn ? 'r' : 'g');
     if (st !== shown.btns) { shown.btns = st; for (let i = 0; i < 3; i++) btnEls[i].className = 'btn' + (st[i] === 'r' ? ' ready' : st[i] === 'd' ? ' dim' : ''); }
     // b58: the GRIP button fills round as the slingshot winds (tenths, written only on change)
     const wc = p.gripIn ? Math.round(p.wind / G.windMax * 10) : 0;
@@ -659,7 +659,7 @@ function drawHud(now) {
   setText('lap', 'Lap ' + Math.min(R.laps, Math.max(1, p.lap + 1)) + '/' + R.laps);
   setText('gate', 'Gate ' + (p.gate === 0 ? race.route.gates.length : p.gate) + '/' + race.route.gates.length);
   setText('clock', clockText(Math.max(0, p.finished ? p.finishT : race.t)));
-  setText('item', p.hop ? HOP_TXT[p.hopKind] : p.air ? 'Falling!' : p.gripIn ? GRIP_TXT[Math.round(p.wind / G.windMax * 10)] : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'SURFING' : p.boostT > 0 ? 'BOOST!' : p.curReady >= 0 ? 'Ride ready' : p.loopReady || p.loopLate > 0 ? 'Loop ready' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Surf ready' : '-');
+  setText('item', p.hop ? HOP_TXT[p.hopKind] : p.air ? 'Falling!' : p.gripIn ? GRIP_TXT[Math.round(p.wind / G.windMax * 10)] : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'SURFING' : p.boostT > 0 ? 'BOOST!' : p.curReady >= 0 || p.curLate > 0 ? 'Ride ready' : p.loopReady || p.loopLate > 0 ? 'Loop ready' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Surf ready' : '-');
   const sw = Math.round(p.surf / G.surfMax * 100);
   if (sw !== shown.surf) setSurf(sw);
   setText('call', nextLine); setOpacity('call', now < callUntil);

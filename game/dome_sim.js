@@ -37,10 +37,12 @@ function buildCurrents(rt) {
     const r = c / (j * rt.step); if (r <= G.curRatioMax) cands.push({ i, j, k, r });
   }
   cands.sort((a, b) => a.r - b.r);
-  const gap = Math.round(0.3 / rt.step);
+  const gap = Math.round(0.3 / rt.step), gapStart = Math.round(0.15 / rt.step);
   for (const c of cands) {
     if (out.length >= 2) break;
     if (out.some((o) => { const d = Math.abs(((c.i + c.j / 2) - (o.i + o.j / 2) + 1.5 * n) % n - n / 2); return d < (c.j + o.j) / 2 + gap; })) continue;
+    // b59: the two rings must not start at the same place either (b53 put both rings of a layout at one spot on every track)
+    if (out.some((o) => Math.abs((c.i - o.i + 1.5 * n) % n - n / 2) < gapStart)) continue;
     const cur = makeCurrent(rt, c); if (cur) out.push(cur);
   }
   return out;
@@ -94,7 +96,7 @@ export function createDomeRace(opts) {
       p: [S.x, S.y, S.z], n: [S.nx, S.ny, S.nz], f, vel: [0, 0, 0], s: S.s, air: false, airT: 0,
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: i + 1,
-      steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, leapBuf: 0, loopLate: 0, loopLateI: 0, worst: 8, worstT: 0, leaps: 0, falls: 0,
+      steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, leapBuf: 0, loopLate: 0, loopLateI: 0, curLate: 0, curLateI: 0, rbT: 0, rb: [0, 0, 0], ringNear: false, worst: 8, worstT: 0, leaps: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, flings: 0, boostT: 0, slingT: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
       flakeMask: 0, loops: 0, rides: 0, lp: new Float32Array(8), lcum: new Float32Array(33),
       hop: false, hopReady: false, hopI: 0, hopFrom: 0, hopT: 0, hopCool: 0, hopSp: 0, hs: [0, 0, 0], ht: [0, 0, 0], hn0: [0, 0, 0], hn1: [0, 0, 0], hb: [0, 0, 0], hf0: [0, 0, 0], hf1: [0, 0, 0],
@@ -214,6 +216,7 @@ function stepKart(race, k, dt) {
   if (k.hopCool > 0) k.hopCool -= dt;
   if (k.leapBuf > 0) k.leapBuf -= dt;
   if (k.loopLate > 0) k.loopLate -= dt;
+  if (k.curLate > 0) k.curLate -= dt;
   if (k.hop) { hopStep(race, k, dt); return; }
   k.hopReady = false;
   if (k.air) {
@@ -272,6 +275,8 @@ function stepKart(race, k, dt) {
   const onGlass = k.s > WALL.sFloor, sp2 = dot(k.vel, k.vel), sp = Math.sqrt(sp2);
   // b54: a Leap press is kept for leapBuffer seconds and fires the moment a loop or ride becomes ready (phone fix)
   if (k.leapIn && !k.prevLeap) k.leapBuf = G.leapBuffer;
+  // b59: a ride ring just ahead: no new loop is offered there
+  k.ringNear = G.currentOn && race.phase === 'race' && ringAhead(race, k);
   const press = k.leapBuf > 0 && !race.shake.phase;
   k.loopReady = false; k.curReady = -1;
   // snow current: Leap at a ribbon's start rides it
@@ -279,7 +284,14 @@ function stepKart(race, k, dt) {
     const cs = race.route.currents;
     for (let c = 0; c < cs.length; c++) { const q = cs[c].pts; if (Math.hypot(k.p[0] - q[0], k.p[1] - q[1], k.p[2] - q[2]) < G.curEntryR) k.curReady = c; }
     if (k.curReady >= 0 && press) { startRide(race, k, tp, sp); k.prevLeap = k.leapIn; return; }
-  }
+    // b59: a press up to leapLate after the ring is passed still rides it; the kart glides onto the ribbon (rideBlendT)
+    if (k.curReady >= 0) { k.curLate = G.leapLate; k.curLateI = k.curReady; }
+    else if (k.curLate > 0) {
+      const q = cs[k.curLateI].pts, d = Math.hypot(k.p[0] - q[0], k.p[1] - q[1], k.p[2] - q[2]);
+      if (d > G.curEntryR + G.leapLate * tp * 1.5 || race.shake.phase) k.curLate = 0;
+      else if (press) { k.curReady = k.curLateI; k.rbT = G.rideBlendT; k.rb[0] = k.p[0]; k.rb[1] = k.p[1]; k.rb[2] = k.p[2]; startRide(race, k, tp, sp); k.prevLeap = k.leapIn; return; }
+    }
+  } else k.curLate = 0;
   if (onGlass && race.phase === 'race') {
     const gAway = dot(g, k.n);
     if (sp2 / TC.globeR + (gripping ? G.gripStick : G.stick) * G.gravity < gAway) { k.air = true; k.airT = 0; k.falls++; k.wind = 0; k.prevGrip = false; if (k.i === race.player) emit(race, 'fall', k.i, -1); return; }
@@ -289,7 +301,7 @@ function stepKart(race, k, dt) {
       if (k.hopReady && press) startHop(race, k, tp, sp);
     }
     if (G.loopOn && !k.hop) {
-      k.loopReady = sp > G.loopMin * tp && k.hopCool <= 0 && loopTarget(race, k);
+      k.loopReady = sp > G.loopMin * tp && k.hopCool <= 0 && !k.ringNear && loopTarget(race, k);
       if (k.loopReady && press) startLoop(race, k, tp, sp);
     }
   }
@@ -302,6 +314,12 @@ function stepKart(race, k, dt) {
     else if (press) { k.loopI = k.loopLateI; startLoop(race, k, tp, Math.max(sp, G.loopMin * tp)); }
   }
   k.prevLeap = k.leapIn;
+}
+// b59: a snow current's ring within curPriorityR in front of the kart (loops are not offered there)
+function ringAhead(race, k) {
+  const cs = race.route.currents; if (!G.currentOn) return false;
+  for (let c = 0; c < cs.length; c++) { const q = cs[c].pts, ax = q[0] - k.p[0], ay = q[1] - k.p[1], az = q[2] - k.p[2], d = Math.hypot(ax, ay, az); if (d < G.curPriorityR && ax * k.f[0] + ay * k.f[1] + az * k.f[2] > -G.curEntryR) return true; }
+  return false;
 }
 // dome loop (b53): landing spot = the route point 1-2 gates ahead, on the glass (or within loopEdge of it), that lies
 // furthest round the globe from the kart, so the arc over the ceiling is as much of a loop as the route allows
@@ -327,7 +345,7 @@ function loopPoint(k, u, out, on) {
   out[0] = LM[0] * c; out[1] = LM[1]; out[2] = LM[0] * sn; on[0] = LM[2] * c; on[1] = LM[3]; on[2] = LM[2] * sn;
 }
 function startLoop(race, k, tp, sp) {
-  k.leapBuf = 0; k.loopLate = 0;
+  k.leapBuf = 0; k.loopLate = 0; k.curLate = 0;
   const rt = race.route, b = k.loopI, thA = Math.atan2(k.p[2], k.p[0]), rA = S_TOP - k.s, rB = S_TOP - rt.s[b], thB = rt.th[b];
   const L = k.lp; L[0] = rA * Math.cos(thA); L[1] = rA * Math.sin(thA); L[6] = rB * Math.cos(thB); L[7] = rB * Math.sin(thB);
   L[2] = L[0] * G.loopPole; L[3] = L[1] * G.loopPole; L[4] = L[6] * G.loopPole; L[5] = L[7] * G.loopPole;
@@ -352,7 +370,7 @@ function loopStep(race, k, dt) {
 // snow-current ride (b53): along the ribbon at the pace of driving the route it cuts (a little quicker); steering moves
 // across it (the edge is slower); snowflakes on it fill the surf meter
 function startRide(race, k, tp, sp) {
-  k.leapBuf = 0; k.loopLate = 0;
+  k.leapBuf = 0; k.loopLate = 0; k.curLate = 0;
   const c = race.route.currents[k.curReady];
   k.hopCur = k.curReady; k.hopKind = 2; k.hopD = c.P; k.rideD = 0; k.rideO = 0; k.flakeMask = 0;
   k.hopT = Math.max(G.curTMin, Math.min(G.curTMax, c.D / Math.max(sp, 0.5 * tp) * G.curPace));
@@ -372,7 +390,10 @@ function rideStep(race, k, dt) {
   norm(k.f); let dn = dot(k.n, k.f); k.n[0] -= dn * k.f[0]; k.n[1] -= dn * k.f[1]; k.n[2] -= dn * k.f[2]; norm(k.n);
   const lx = k.n[1] * k.f[2] - k.n[2] * k.f[1], ly = k.n[2] * k.f[0] - k.n[0] * k.f[2], lz = k.n[0] * k.f[1] - k.n[1] * k.f[0];
   const ox = P[q * 3] + (P[q * 3 + 3] - P[q * 3]) * t + lx * k.rideO, oy = P[q * 3 + 1] + (P[q * 3 + 4] - P[q * 3 + 1]) * t + ly * k.rideO, oz = P[q * 3 + 2] + (P[q * 3 + 5] - P[q * 3 + 2]) * t + lz * k.rideO;
-  k.vel[0] = (ox - k.p[0]) / dt; k.vel[1] = (oy - k.p[1]) / dt; k.vel[2] = (oz - k.p[2]) / dt; k.p[0] = ox; k.p[1] = oy; k.p[2] = oz;
+  let px = ox, py = oy, pz = oz;
+  // b59: a late ride glides from where the kart was onto the ribbon
+  if (k.rbT > 0) { k.rbT -= dt; const b0 = 1 - Math.max(0, k.rbT) / G.rideBlendT, b = b0 * b0 * (3 - 2 * b0); px = k.rb[0] + (ox - k.rb[0]) * b; py = k.rb[1] + (oy - k.rb[1]) * b; pz = k.rb[2] + (oz - k.rb[2]) * b; }
+  k.vel[0] = (px - k.p[0]) / dt; k.vel[1] = (py - k.p[1]) / dt; k.vel[2] = (pz - k.p[2]) / dt; k.p[0] = px; k.p[1] = py; k.p[2] = pz;
   if (k.rideD >= c.P) land(race, k, c.k, k.hopSp, 0);
 }
 // end of a loop or ride: on the route point, facing along it, gates under the path count as passed

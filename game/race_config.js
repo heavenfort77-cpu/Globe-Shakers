@@ -338,6 +338,12 @@ export const DOME = {
   // b57 (owner 2026-12-12: "accept a press shortly after it goes off, else most human can't do it"): a Leap press up to
   // this many seconds after a loop stops being ready still loops to the same landing spot; the light stays on that long
   leapLate: 0.4,
+  // b59: the same late press for a snow-current ride; the kart then glides onto the ribbon over rideBlendT seconds
+  rideBlendT: 0.25,
+  // b59: no new loop is offered while a snow current's ring lies this close ahead (world units), so LEAP there means the
+  // ride (lny and nye reach their rings along the glass, where everyone looped over them); a loop window already open
+  // keeps its late-press time
+  curPriorityR: 0.08,
   currentOn: true,
   gripOn: true,
   // Dome loop: from the glass, Leap sends the kart up the glass, over the ceiling upside down and back down onto the
@@ -394,7 +400,8 @@ export const DOME = {
   // s of a full-gravity pull (a 25 degree tilt takes about 2.4x longer). Let go above windMin: flung forward by it
   windMax: 0.5,
   windFill: 0.6,
-  windMin: 0.1,
+  // b59: any charge the GRIP fill shows (one tenth of windMax) flings; it was 0.1 (two tenths) and an early release did nothing
+  windMin: 0.05,
   // rivals: chance per step to take a ready loop or current
   aiMoveChance: 0.08,
   // rivals grip on the glass when speed holds them on with less than this margin over the pull off the glass
@@ -403,7 +410,7 @@ export const DOME = {
   aiGripSlide: 0.15,
   // b58: rivals wind a slingshot on purpose now and then: chance per step on a tilted floor and a straight (they let go
   // when wound, as before) [team]
-  aiSlingChance: 0.006,
+  aiSlingChance: 0.007,
   // route drawn as a faint painted line (owner 2026-12-12: "faint line of track, ring is distracting"): width, colour, opacity
   lineWidth: 0.0022,
   lineColour: '#fff6e0',
