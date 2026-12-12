@@ -5,6 +5,7 @@
 import json, sys
 from playwright.sync_api import sync_playwright
 URL = 'http://127.0.0.1:8765/race.html?track=village&driver=santa&vehicle=sleigh'
+# b57: the controls card shows on a player's first race only (fresh context = first race); phones play landscape only
 SIZES = [('phone landscape', 800, 305, True), ('phone portrait', 390, 844, True), ('laptop', 1366, 768, False), ('desktop', 1920, 1080, False)]
 HUD = ['place', 'lap', 'clock', 'item', 'gate', 'surf', 'call', 'kid', 'btnPause']
 BTN = ['btnItem', 'btnDrift', 'btnGrip']
@@ -25,6 +26,14 @@ with sync_playwright() as p:
     for name, w, h, touch in SIZES:
         ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch, device_scale_factor=1)
         pg = ctx.new_page(); pg.goto(URL); pg.wait_for_function("window.__race && window.__race.state().hints !== undefined", timeout=300000)
+        if touch and h > w:
+            # b57 (owner): portrait is not played: the turn card covers the screen and the race clock waits
+            pg.wait_for_timeout(1500); st = pg.evaluate('window.__race.state()'); pg.wait_for_timeout(1000); st2 = pg.evaluate('window.__race.state()')
+            rc = pg.evaluate("(() => { const e = document.getElementById('rotate'), r = e.getBoundingClientRect(); return { shown: getComputedStyle(e).display !== 'none', w: r.width, h: r.height, text: e.innerText }; })()")
+            check(f'{name}: turn-your-phone card covers the screen, race waits', rc['shown'] and rc['w'] >= w and rc['h'] >= h and 'sideways' in rc['text'] and st['portrait'] and st2['t'] == st['t'], f"{rc} t {st['t']} -> {st2['t']}")
+            pg.set_viewport_size({'width': h, 'height': w}); pg.wait_for_timeout(500)
+            check(f'{name}: turning sideways removes it', not pg.evaluate('window.__race.state().portrait') and pg.evaluate("getComputedStyle(document.getElementById('rotate')).display") == 'none', '')
+            ctx.close(); continue
         # b56 (owner): the controls card before the first race sets off; the clock waits; Start visible without scrolling
         pg.wait_for_timeout(1500); st = pg.evaluate('window.__race.state()')
         hc = pg.evaluate("""(() => { const h = document.getElementById('hints'), b = document.getElementById('btnGo'), r = b.getBoundingClientRect(), c = h.querySelector('.card');
@@ -39,6 +48,9 @@ with sync_playwright() as p:
         check(f'{name}: card fits, Start visible without scrolling, >= 44 px', hc['startBottom'] <= hc['vh'] and hc['scrollH'] <= hc['cardH'] + 2 and hc['startH'] >= 44, json.dumps({k: hc[k] for k in ('startBottom', 'startH', 'vh', 'cardH', 'scrollH')}))
         if touch: pg.tap('#btnGo')
         else: pg.keyboard.press('Space')
+        pg.wait_for_function("window.__race.state().phase === 'race' && window.__race.state().t > 1", timeout=300000)
+        pg.goto(URL); pg.wait_for_function("window.__race && window.__race.state().hints !== undefined", timeout=300000)
+        check(f'{name}: second race on this device starts without the card', not pg.evaluate('window.__race.state().hints') and pg.evaluate("getComputedStyle(document.getElementById('hints')).display") == 'none', '')
         pg.wait_for_function("window.__race.state().phase === 'race' && window.__race.state().t > 1", timeout=300000)
         check(f'{name}: race starts after the card', not pg.evaluate('window.__race.state().hints') and pg.evaluate("getComputedStyle(document.getElementById('hints')).display") == 'none', '')
         # fill the HUD as in play: item text at its longest, a caption, the Kid panel (layout only)

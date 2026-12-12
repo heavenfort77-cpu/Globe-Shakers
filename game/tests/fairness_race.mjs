@@ -59,8 +59,8 @@ function run(track, seed, skill) {
     }
     prop = pl.propHits; kart = pl.kartHits;
     if (race.putBacks > puts) { puts = race.putBacks; }
-    // move-ready windows: contiguous steps with a loop or ride ready; cut short when a move starts (censored)
-    const ready = race.phase === 'race' && !pl.hop && (pl.loopReady || pl.curReady >= 0);
+    // move-ready windows: contiguous steps with the LEAP light on (loop or ride ready, or b57's late-press time); cut short when a move starts (censored)
+    const ready = race.phase === 'race' && !pl.hop && (pl.loopReady || pl.loopLate > 0 || pl.curReady >= 0);
     if (ready && !win) win = { t0: race.t, kind: pl.curReady >= 0 ? 'ride' : 'loop' };
     if (!ready && win) { if (!(pl.hop && !wasHop)) wins.push({ kind: win.kind, len: race.t - win.t0 }); win = null; }
   }
