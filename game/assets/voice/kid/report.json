@@ -1,0 +1,281 @@
+[
+ {
+  "key": "start",
+  "n": 1,
+  "text": "Engines on, my toys!",
+  "heard": "Engine's on my toys!",
+  "sim": 1.0,
+  "movement": 3.9
+ },
+ {
+  "key": "start",
+  "n": 2,
+  "text": "Three, two, one... GO GO GO!",
+  "heard": "Three, two, one, go, go, go!",
+  "sim": 1.0,
+  "movement": 4.9
+ },
+ {
+  "key": "overtake",
+  "n": 1,
+  "text": "Ooh, sneaky pass!",
+  "heard": "Ooh, sneaky pass!",
+  "sim": 1.0,
+  "movement": 4.5
+ },
+ {
+  "key": "overtake",
+  "n": 2,
+  "text": "Zoom! Up you go!",
+  "heard": "Zoom up you go!",
+  "sim": 1.0,
+  "movement": 5.0
+ },
+ {
+  "key": "overtake",
+  "n": 3,
+  "text": "Bye-bye, slowpoke!",
+  "heard": "Bye-bye! Slowpoke!",
+  "sim": 1.0,
+  "movement": 4.6
+ },
+ {
+  "key": "overtaken",
+  "n": 1,
+  "text": "Nooo, they got you!",
+  "heard": "No, they got you!",
+  "sim": 1.0,
+  "movement": 5.4
+ },
+ {
+  "key": "overtaken",
+  "n": 2,
+  "text": "Hey! Get back up there!",
+  "heard": "Hey get back up there",
+  "sim": 1.0,
+  "movement": 6.3
+ },
+ {
+  "key": "nearMiss",
+  "n": 1,
+  "text": "That was SO close!",
+  "heard": "That was so close!",
+  "sim": 1.0,
+  "movement": 4.2
+ },
+ {
+  "key": "nearMiss",
+  "n": 2,
+  "text": "Whoa, missed by a hair!",
+  "heard": "Whoo! Missed by a hair!",
+  "sim": 0.8,
+  "movement": 4.0
+ },
+ {
+  "key": "bigHit",
+  "n": 1,
+  "text": "BONK! Right on target!",
+  "heard": "Bonk! Right on target!",
+  "sim": 1.0,
+  "movement": 3.4
+ },
+ {
+  "key": "bigHit",
+  "n": 2,
+  "text": "Ouch! That one hurt!",
+  "heard": "Ouch! That one hurt!",
+  "sim": 1.0,
+  "movement": 4.7
+ },
+ {
+  "key": "hitYou",
+  "n": 1,
+  "text": "Splat! You got bonked!",
+  "spoken": "Splaaat! You got bonked!",
+  "heard": "Splat! You got bonked!",
+  "sim": 1.0,
+  "seed": 31
+ },
+ {
+  "key": "hitYou",
+  "n": 2,
+  "text": "Ow ow ow, keep going!",
+  "heard": "Ow! Ow! Keep going!",
+  "sim": 0.89,
+  "movement": 4.6
+ },
+ {
+  "key": "fall",
+  "n": 1,
+  "text": "Oopsie! I got you!",
+  "heard": "Oopsie! I got you!",
+  "sim": 1.0,
+  "movement": 5.8
+ },
+ {
+  "key": "fall",
+  "n": 2,
+  "text": "Off you pop... back on!",
+  "spoken": "Off you pop! ... Back on!",
+  "heard": "Off you pop back on!",
+  "sim": 1.0,
+  "seed": 33
+ },
+ {
+  "key": "shake",
+  "n": 1,
+  "text": "SHAKE SHAKE SHAAAKE!",
+  "heard": "Shake, shake, shake!",
+  "sim": 1.0,
+  "movement": 3.2
+ },
+ {
+  "key": "shake",
+  "n": 2,
+  "text": "Hold on to your hats!",
+  "heard": "Hold on to your hats!",
+  "sim": 1.0,
+  "seed": 22,
+  "movement": 3.5,
+  "secs": 1.92
+ },
+ {
+  "key": "lastLap",
+  "n": 1,
+  "text": "Last lap! Go go go!",
+  "heard": "Last lap, go, go, go!",
+  "sim": 1.0,
+  "seed": 22,
+  "movement": 4.3,
+  "secs": 2.88
+ },
+ {
+  "key": "lastLap",
+  "n": 2,
+  "text": "Final lap, my toys!",
+  "heard": "Final lap! My toys!",
+  "sim": 1.0,
+  "seed": 22,
+  "movement": 8.8,
+  "secs": 8.08
+ },
+ {
+  "key": "photoFinish",
+  "n": 1,
+  "text": "Photo finish! Too close!",
+  "heard": "Photo finish! Too close!",
+  "sim": 1.0,
+  "seed": 22,
+  "movement": 4.6,
+  "secs": 2.88
+ },
+ {
+  "key": "photoFinish",
+  "n": 2,
+  "text": "By a whisker!",
+  "heard": "By a whisker!",
+  "sim": 1.0,
+  "seed": 24,
+  "movement": 4.2,
+  "secs": 6.72
+ },
+ {
+  "key": "comeback",
+  "n": 1,
+  "text": "What a comeback!",
+  "heard": "What a comeback!",
+  "sim": 1.0,
+  "seed": 22,
+  "movement": 4.8,
+  "secs": 1.68
+ },
+ {
+  "key": "comeback",
+  "n": 2,
+  "text": "From the back to the front!",
+  "heard": "From the back to the front",
+  "sim": 1.0,
+  "seed": 21,
+  "movement": 3.2,
+  "secs": 2.08
+ },
+ {
+  "key": "win",
+  "n": 1,
+  "text": "WINNER! Top of the tree!",
+  "heard": "Winner! Top of the tree!",
+  "sim": 1.0,
+  "seed": 21,
+  "movement": 5.2,
+  "secs": 3.28
+ },
+ {
+  "key": "win",
+  "n": 2,
+  "text": "You did it, champ!",
+  "heard": "You did it, champ!",
+  "sim": 1.0,
+  "seed": 22,
+  "movement": 3.3,
+  "secs": 2.08
+ },
+ {
+  "key": "leap",
+  "n": 1,
+  "text": "Wheee! Look at it fly!",
+  "heard": "We! Look at it fly!",
+  "sim": 0.8,
+  "seed": 21,
+  "movement": 4.6,
+  "secs": 2.32
+ },
+ {
+  "key": "leap",
+  "n": 2,
+  "text": "Big leap! Did you see that?",
+  "heard": "Big leap! Did you see that?",
+  "sim": 1.0,
+  "seed": 21,
+  "movement": 4.5,
+  "secs": 2.48
+ },
+ {
+  "key": "tilt",
+  "n": 1,
+  "text": "Tilty time!",
+  "spoken": "Tilt-y tilt-y time!",
+  "heard": "Tilty, tilty time!",
+  "sim": 1.0,
+  "seed": 31
+ },
+ {
+  "key": "tilt",
+  "n": 2,
+  "text": "Hold on, I am tipping!",
+  "heard": "Hold on, I'm tipping!",
+  "sim": 0.67,
+  "seed": 21,
+  "movement": 4.3,
+  "secs": 8.72
+ },
+ {
+  "key": "lose",
+  "n": 1,
+  "text": "Next time, little racer!",
+  "heard": "Next time, little racer!",
+  "sim": 1.0,
+  "seed": 22,
+  "movement": 3.8,
+  "secs": 2.48
+ },
+ {
+  "key": "lose",
+  "n": 2,
+  "text": "Still my favourite toy.",
+  "heard": "Still my favorite toy!",
+  "sim": 0.75,
+  "seed": 21,
+  "movement": 3.3,
+  "secs": 2.56
+ }
+]
