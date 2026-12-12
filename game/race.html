@@ -26,6 +26,14 @@
   #kid { left: 50%; top: 46px; width: min(320px, 28vw, 53vh); aspect-ratio: 16 / 9; transform: translate(-50%, -115%); opacity: 0; border-radius: 14px; border: 3px solid #fff; box-shadow: 0 4px 10px #0009;
          background: #5a3020 url(assets/tex/kid_atlas.jpg) 0 0 / 800% 600% no-repeat; transition: transform .12s ease-out, opacity .12s; }
   #kid.on { transform: translate(-50%, 0); opacity: 1; }
+  /* b56: controls card before the first race sets off (owner 2026-12-12); keyboard or touch lines by device */
+  #hints { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000a; z-index: 6; }
+  #hints .card { max-width: min(560px, 94vw); max-height: 94vh; padding: 12px 18px; }
+  #hints h2 { font-size: 20px; margin: 0 0 6px; }
+  #hints ul { margin: 0 0 8px; padding-left: 18px; font-size: 15px; line-height: 1.35; }
+  #hints b { color: #c8323c; }
+  .tch { display: none; } body.touch .tch { display: block; } body.touch .kb { display: none; }
+  #hints .alt { font-size: 14px; } body.touch #hints .alt { display: none; }
   #results, #pausecard { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000a; z-index: 5; }
   .card { background: #fff; color: #3a2416; border-radius: 18px; padding: 18px 22px; min-width: 260px; max-height: 86vh; overflow: auto; }
   .card h2 { margin: 0 0 10px; }
@@ -62,7 +70,11 @@
 <div class="btn" id="btnDrift">LEAP</div>
 <div class="btn" id="btnGrip">GRIP</div>
 <button id="btnPause" aria-label="Pause">II</button>
-<div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Shift surf, Space loop or ride, hold S or Down to grip, P pause, M music on/off.<br>Phone: left thumb steers, it drives itself.<br>Follow the faint line; cross each gate mark in order (the green one is next). On the glass at speed, Space loops you up over the ceiling to the blue dot ahead. At a blue ring, Space rides the snow current through the air: steer to catch the snowflakes. Hold grip to stop sliding and stay on the glass; grip while the globe tips to wind up, let go to slingshot forward. Watch the Kid: his eyes turn to the side first, then his mittens grab the globe, then it tilts.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button><button id="btnMusic">Music: on</button><button id="btnKidOver">Kid: over the houses</button></div></div>
+<div id="hints"><div class="card"><h2>How to race</h2>
+<ul class="kb"><li><b>Left / Right</b> or <b>A / D</b> steer, <b>Up</b> or <b>W</b> go</li><li><b>Space</b> = LEAP: when "Loop ready" or "Ride ready" shows, loop over the ceiling or ride the snow current</li><li>Hold <b>S</b> or <b>Down</b> = GRIP: stick to the glass; let go to slingshot</li><li><b>Shift</b> = SURF: spend the blue bar for speed</li><li>Cross the green gate next. Watch the Kid: eyes, then mittens, then the globe tips</li><li><b>P</b> or <b>Esc</b> pause and help</li></ul>
+<ul class="tch"><li><b>Left thumb</b> steers; your kart drives itself</li><li><b>LEAP</b> when it lights blue: loop over the ceiling or ride the snow current</li><li>Hold <b>GRIP</b>: stick to the glass; let go to slingshot</li><li><b>SURF</b>: spend the blue bar for speed</li><li>Cross the green gate next. Watch the Kid: eyes, then mittens, then the globe tips</li><li><b>II</b> pause and help</li></ul>
+<button id="btnGo">Start race</button><span class="alt">or press Space or Enter</span></div></div>
+<div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Shift = SURF, Space = LEAP (loop or ride), hold S or Down = GRIP, P pause, M music on/off.<br>Phone: left thumb steers, it drives itself; LEAP, GRIP and SURF buttons on the right.<br>Follow the faint line; cross each gate mark in order (the green one is next). On the glass at speed, Space loops you up over the ceiling to the blue dot ahead. At a blue ring, Space rides the snow current through the air: steer to catch the snowflakes. Hold grip to stop sliding and stay on the glass; grip while the globe tips to wind up, let go to slingshot forward. Watch the Kid: his eyes turn to the side first, then his mittens grab the globe, then it tilts.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button><button id="btnMusic">Music: on</button><button id="btnKidOver">Kid: over the houses</button></div></div>
 <div id="results"><div class="card"><h2 id="resTitle">Results</h2><ol id="resList"></ol><button id="btnAgain">Race again</button><a id="toSelect" href="index.html" style="display:none"><button>Pick globes</button></a></div></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module" src="race.js"></script>

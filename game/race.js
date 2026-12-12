@@ -324,12 +324,16 @@ function setMusicOn(v) { musicOn = v; try { localStorage.setItem('gsgp_music', v
 function setEngine(rate, vol) { engineRate = rate; engineSrc.playbackRate.setTargetAtTime(rate, actx.currentTime, 0.05); engineGain.gain.setTargetAtTime(vol, actx.currentTime, 0.08); }
 
 // ---------- controls: keyboard and touch (left thumb steers, it drives itself) ----------
+// b56: the controls card holds the first race of a visit before the countdown (not in auto, bench or fast runs; hints=0 skips)
+let hintOpen = R.firstRaceHints && !AUTO && !FAST && Q.get('hints') !== '0';
+function closeHints() { if (!hintOpen) return; hintOpen = false; $('hints').style.display = 'none'; last = performance.now(); }
 const keys = {}, input = { steer: 0, go: 0, surf: false, leap: false, auto: AUTO };
 let touchMode = matchMedia('(pointer: coarse)').matches, paused = false, steerTouch = null, steerX0 = 0, steerVal = 0, btnLeap = false, btnSurf = false, btnGrip = false, tapLeap = false, tapSurf = false;
 if (touchMode) document.body.classList.add('touch');
 if (Q.get('from') === 'select') $('toSelect').style.display = '';
 addEventListener('keydown', (e) => {
   initSound();
+  if (hintOpen) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); closeHints(); } return; }
   if (e.repeat) { if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); return; }
   if (e.code === 'KeyP' || e.code === 'Escape') { setPaused(!paused); return; }
   if (e.code === 'KeyM') { setMusicOn(!musicOn); return; }
@@ -351,6 +355,7 @@ for (const [id, set] of [['btnDrift', (v) => { btnLeap = v; if (v) tapLeap = tru
 }
 $('btnPause').addEventListener('click', () => setPaused(!paused));
 $('btnResume').addEventListener('click', () => setPaused(false));
+$('btnGo').addEventListener('click', closeHints);
 $('btnMusic').addEventListener('click', () => setMusicOn(!musicOn)); setMusicOn(musicOn);
 // b55: compare the Kid drawn over the houses (no prop hides his eyes) with the Kid hidden by them (owner to choose)
 function setKidOver(v) { KS.overProps = v; if (kidIn) { KID.root.removeFromParent(); kidIn = false; } $('btnKidOver').textContent = v ? 'Kid: over the houses' : 'Kid: behind the houses'; }
@@ -608,7 +613,8 @@ function loop(now) {
     if (paused || contextLost) return;
     // tier: step the pixel ratio down if frames stay slow (owner rule 31)
     if (!LOCK_TIER) { slowT = dt > 0.02 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2 && pixelRatio > 0.8) { pixelRatio = Math.max(0.8, pixelRatio - 0.2); renderer.setPixelRatio(pixelRatio); if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; slowT = 0; } }
-    acc += Math.min(dt, R.maxFrame);
+    // b56: while the controls card is up the grid is drawn but the race clock does not run
+    if (!hintOpen) acc += Math.min(dt, R.maxFrame);
     if (FAST) acc = R.step * FAST;
     const p = race.karts[race.player];
     input.steer = keys.ArrowLeft || keys.KeyA ? 1 : keys.ArrowRight || keys.KeyD ? -1 : steerVal;
@@ -694,11 +700,12 @@ if (KID) {
 }
 buildGates(); hopDot.visible = false; nextGate.visible = false; curKey = -1; drawCurrents();
 hud0('');
+if (hintOpen) $('hints').style.display = 'flex';
 requestAnimationFrame(loop);
 
 // small read-only test hooks
 window.__race = {
-  state: () => ({ phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
+  state: () => ({ hints: hintOpen, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
   counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length }),
   contacts: () => ({ jolt: race.phys.contacts, props: race.phys.props, putBacks: race.putBacks }),
   restart,

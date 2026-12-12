@@ -9,6 +9,8 @@ export const RACE = {
   laps: 3,
   // countdown length before GO (s)
   countdown: 3,
+  // b56 (owner 2026-12-12): show the controls card before the first race of a visit sets off (off: straight to the countdown)
+  firstRaceHints: true,
   // karts in a race: 1 player plus 7 rivals (GDD 3)
   karts: 8,
 
