@@ -47,7 +47,7 @@ export function createDomeRace(opts) {
       i, driver: roster[i].driver, vehicle: roster[i].vehicle, isPlayer: !!roster[i].player, dr, ve, cl,
       skill: R.skills[roster[i].player ? opts.playerSkill || 'pro' : R.rivalSkill], wob: 0,
       p: [S.x, S.y, S.z], n: [S.nx, S.ny, S.nz], f, vel: [0, 0, 0], s: S.s, air: false, airT: 0,
-      p0: [0, 0, 0], v0: [0, 0, 0], warp: false, surf: 0, surfT: 0, vCap: 0,
+      p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: i + 1,
       steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, worst: 8, worstT: 0, leaps: 0, falls: 0,
       hop: false, hopReady: false, hopI: 0, hopFrom: 0, hopT: 0, hopCool: 0, hopSp: 0, hs: [0, 0, 0], ht: [0, 0, 0], hn0: [0, 0, 0], hn1: [0, 0, 0], hb: [0, 0, 0], hf0: [0, 0, 0], hf1: [0, 0, 0],

@@ -77,6 +77,13 @@ export function createDomePhysics(J, race, boxes) {
         const qx = p.GetX() - aim[i * 3], qy = p.GetY() - aim[i * 3 + 1], qz = p.GetZ() - aim[i * 3 + 2];
         if (qx * qx + qy * qy + qz * qz < R.physQuietPos * R.physQuietPos * K * K && ex * ex + ey * ey + ez * ez < R.physQuiet * R.physQuiet * K * K) continue;
         this.contacts++;
+        // b50: count hits per kart, one per contact episode (a new one after hitGap without contact): a kart close by, or a prop
+        if (race.t - k.lastHitT > R.hitGap) {
+          let near = false;
+          for (let j = 0; j < n; j++) { if (j === i) continue; const o = race.karts[j], dx = o.p[0] - k.p[0], dy = o.p[1] - k.p[1], dz = o.p[2] - k.p[2]; if (dx * dx + dy * dy + dz * dz < R.kartHitNear * R.kartHitNear) { near = true; break; } }
+          if (near) k.kartHits++; else k.propHits++;
+        }
+        k.lastHitT = race.t;
         k.p[0] += qx / K; k.p[1] += qy / K; k.p[2] += qz / K;
         // nose-to-tail hits change the speed along the heading; side hits shove sideways and keep it
         const ef = ex * k.f[0] + ey * k.f[1] + ez * k.f[2];

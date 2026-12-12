@@ -4,16 +4,18 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND } from './race_config.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createDomeRace, stepDome, startShake } from './dome_sim.js';
 import { createDomePhysics } from './dome_phys.js';
+import { loadKartArt } from './kart_art.js';
 import initJolt from './vendor/jolt/jolt-physics.wasm.js';
 
 const Q = new URLSearchParams(location.search);
-const TRACK = Q.get('track') || 'village', AUTO = Q.get('auto') === '1', FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
-const SHAKE_AT = Q.has('shake') ? +Q.get('shake') : -1, LOCK_TIER = Q.get('tier') === 'lock';
+const BENCH = Q.get('bench') === '1';
+const TRACK = Q.get('track') || 'village', AUTO = Q.get('auto') === '1' || BENCH, FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
+const SHAKE_AT = Q.has('shake') ? +Q.get('shake') : -1, LOCK_TIER = Q.get('tier') === 'lock' || BENCH;
 const HOME = { santa: 'sleigh', elf: 'tincar', frost: 'skate', time: 'rocket', lion: 'dragon', cupid: 'choco', bunny: 'egg', jack: 'cauldron' };
 const GLOBE = GLOBES.find((g) => g.id === TRACK) || GLOBES[0];
 const PDRIVER = Q.get('driver') || GLOBE.driver || 'santa', PVEH = Q.get('vehicle') || HOME[PDRIVER];
@@ -23,7 +25,6 @@ function roster() {
   out.push({ driver: PDRIVER, vehicle: PVEH, player: true });
   return out;
 }
-const colourOf = (list, id) => (list.find((x) => x.id === id) || {}).colour || '#888888';
 const $ = (id) => document.getElementById(id);
 
 // ---------- renderer, scene, camera ----------
@@ -36,7 +37,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(R.colours.ro
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, R.near, R.far);
 scene.add(new THREE.HemisphereLight('#fff4e6', '#6a5a7a', 1.6));
 const sun = new THREE.DirectionalLight('#fff2dd', 1.6); sun.position.set(0.3, 1, 0.5); scene.add(sun);
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 let contextLost = false;
 renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); contextLost = true; });
 renderer.domElement.addEventListener('webglcontextrestored', () => { contextLost = false; });
@@ -73,7 +74,25 @@ const base = new THREE.Mesh(new THREE.CylinderGeometry(TC.globeR * 0.86, TC.glob
 base.position.y = -0.07; globe.add(base);
 const room = new THREE.Group(); scene.add(room);
 const table = new THREE.Mesh(new THREE.BoxGeometry(3, 0.06, 2), new THREE.MeshStandardMaterial({ color: '#633C2A', roughness: 0.6 })); table.position.y = -0.17; room.add(table);
-for (let i = 0; i < 6; i++) { const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffd27a' : '#ff9a5a' })); const a = i / 6 * Math.PI * 2; lamp.position.set(Math.cos(a) * 1.1, 0.35 + (i % 3) * 0.12, Math.sin(a) * 1.1); room.add(lamp); }
+// b48: the Kid's room outside the glass is the approved blurred room (art/kid/out/room.png): one background pass,
+// turned with the tilt like the room; snow drifts inside the globe (one draw, moved on the GPU)
+try { const bg = await new THREE.TextureLoader().loadAsync('assets/tex/room.jpg'); bg.mapping = THREE.EquirectangularReflectionMapping; bg.colorSpace = THREE.SRGBColorSpace; scene.background = bg; scene.backgroundIntensity = RA.roomLight; } catch (e) { console.error('room picture failed, plain room: ' + e.message); }
+const snow = RA.snowOn ? (() => {
+  const n = RA.snowCount, pos = new Float32Array(n * 3), rnd = new Float32Array(n); let sd = 11;
+  const r1 = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let i = 0; i < n; i++) { const a = r1() * Math.PI * 2, rr = Math.sqrt(r1()) * TC.globeR; pos.set([Math.cos(a) * rr, r1(), Math.sin(a) * rr], i * 3); rnd[i] = r1(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('rnd', new THREE.BufferAttribute(rnd, 1));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, TC.domeLift, 0), TC.globeR * 1.2);
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { vh: { value: innerHeight * pixelRatio }, t: { value: 0 }, R: { value: TC.globeR }, lift: { value: TC.domeLift }, size: { value: RA.snowSize }, col: { value: new THREE.Color(RA.snowColour) }, op: { value: RA.snowOpacity } },
+    vertexShader: `attribute float rnd; uniform float t, R, lift, size, vh; varying float vIn;
+      void main() { float h = 2.0 * R; float y = lift - R + mod(position.y * h - t * (0.4 + rnd) * ${RA.snowFall.toFixed(4)}, h);
+        vec3 p = vec3(position.x + sin(t * 0.7 + rnd * 40.0) * R * 0.04, y, position.z + cos(t * 0.6 + rnd * 30.0) * R * 0.04);
+        vIn = step(length(p - vec3(0.0, lift, 0.0)), R * 0.985) * step(-0.002, p.y);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = min(size * (0.6 + rnd * 0.8) * projectionMatrix[1][1] * vh * 0.5 / max(-mv.z, 0.002), 24.0); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 col; uniform float op; varying float vIn;
+      void main() { if (vIn < 0.5) discard; float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(col, op * smoothstep(0.5, 0.15, d)); }` });
+  const pts = new THREE.Points(g, m); pts.matrixAutoUpdate = false; pts.renderOrder = 3; globe.add(pts); return m;
+})() : null;
 for (const o of [globe, room]) o.traverse((c) => { c.updateMatrix(); c.matrixAutoUpdate = c === room; });
 
 // ---------- race, physics (Jolt), gates ----------
@@ -82,7 +101,6 @@ let BOXES = {};
 try { BOXES = await (await fetch('assets/colliders.json')).json(); } catch (e) { console.error('prop colliders failed: ' + e.message); }
 function newRace() { const r = createDomeRace({ track: TRACK, seed: (Date.now() & 0xffff) + 1, roster: roster() }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK]); return r; }
 let race = newRace();
-hud0('');
 // the route: a faint painted line on the surface, one per layout, built once
 const LIFT = 0.0004, lineMat = new THREE.MeshBasicMaterial({ color: G.lineColour, transparent: true, opacity: G.lineOpacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
 function routeLine(rt) {
@@ -121,36 +139,84 @@ function buildGates() {
 }
 buildGates();
 
-// ---------- karts (plain shapes: vehicle box, rider box) ----------
+// ---------- karts: the approved riders in their vehicles (kart_art.js), built once; a restart only resets them ----------
+const ART = await loadKartArt(renderer);
 const kartObjs = [];
-const bodyGeo = new THREE.BoxGeometry(0.0046, 0.0018, 0.0064), riderGeo = new THREE.BoxGeometry(0.0026, 0.0032, 0.0024);
+// soft contact shadows: one instanced draw for all karts
+const shadowGeo = new THREE.PlaneGeometry(R.kartHalfW * 2 * KA.shadowW, R.kartHalfL * 2 * KA.shadowL).rotateX(-Math.PI / 2);
+shadowGeo.computeBoundingSphere(); shadowGeo.boundingSphere.center.set(0, TC.domeLift, 0); shadowGeo.boundingSphere.radius = TC.globeR * 1.2;
+const shadows = new THREE.InstancedMesh(shadowGeo, ART.shadowMat, 8); shadows.matrixAutoUpdate = false; shadows.renderOrder = 1; scene.add(shadows);
 function makeKarts() {
-  for (const o of kartObjs) scene.remove(o.g);
-  kartObjs.length = 0;
-  for (const k of race.karts) {
-    const g = new THREE.Group(); g.matrixAutoUpdate = false;
-    const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: colourOf(VEHICLES, k.vehicle), roughness: 0.4 })); body.position.y = 0.0011;
-    const rider = new THREE.Mesh(riderGeo, new THREE.MeshStandardMaterial({ color: colourOf(DRIVERS, k.driver), roughness: 0.7 })); rider.position.set(0, 0.0034, -0.0008);
-    for (const c of [body, rider]) { c.updateMatrix(); c.matrixAutoUpdate = false; g.add(c); }
-    scene.add(g); kartObjs.push({ g, pp: new THREE.Vector3(...k.p), pf: new THREE.Vector3(...k.f) });
+  if (kartObjs.length !== race.karts.length) {
+    for (const o of kartObjs) scene.remove(o.g);
+    kartObjs.length = 0;
+    for (const k of race.karts) { const g = ART.makeKart(k.driver, k.vehicle, k === race.karts[race.player]); scene.add(g); kartObjs.push({ g, pp: new THREE.Vector3(), pf: new THREE.Vector3() }); }
   }
+  // kept, not rebuilt: reset what a rebuild used to reset (interpolation start, visibility)
+  for (let i = 0; i < race.karts.length; i++) { const k = race.karts[i], o = kartObjs[i]; o.pp.set(k.p[0], k.p[1], k.p[2]); o.pf.set(k.f[0], k.f[1], k.f[2]); o.g.visible = true; }
+  shadows.count = race.karts.length;
 }
 makeKarts();
 
-// ---------- sound: buffers rendered once, one-shot sources (1-4 kHz layer on every warning) ----------
-let actx = null; const SND = {};
+// ---------- sound (b49): the owner's song for this globe, effects rendered once into buffers, one-shot sources ----------
+// Every warning and gameplay sound has a 1-4 kHz layer (heard on laptop speakers). One mix: master, music, effects.
+let sndAir = false, sndSurf = false, sndHits = 0, sndFin = false, engineVol = -1;
+let actx = null, master = null, sfxBus = null, musicBus = null, music = null, engineSrc = null, engineGain = null, soundReady = false, engineRate = 1;
+let musicOn = true; try { musicOn = localStorage.getItem('gsgp_music') !== 'off'; } catch (e) { /* storage blocked: music on */ }
+const SND = {};
 async function renderSound(dur, fn) { const oc = new OfflineAudioContext(1, Math.ceil(44100 * dur), 44100); fn(oc); return oc.startRendering(); }
-function tone(oc, f, t0, len, vol, type) { const o = oc.createOscillator(), g = oc.createGain(); o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + len); o.connect(g).connect(oc.destination); o.start(t0); o.stop(t0 + len); }
-async function initSound() {
-  if (actx) return; actx = new AudioContext();
-  SND.beep = await renderSound(0.15, (oc) => tone(oc, 880, 0, 0.14, 0.25));
-  SND.go = await renderSound(0.35, (oc) => tone(oc, 1760, 0, 0.33, 0.25));
-  SND.eyes = await renderSound(0.2, (oc) => { tone(oc, 1500, 0, 0.08, 0.15); tone(oc, 2200, 0.08, 0.08, 0.15); });
-  SND.hand = await renderSound(0.3, (oc) => { tone(oc, 300, 0, 0.25, 0.25, 'triangle'); tone(oc, 1800, 0, 0.1, 0.15); });
-  SND.gate = await renderSound(0.2, (oc) => { tone(oc, 1320, 0, 0.08, 0.15); tone(oc, 1980, 0.07, 0.1, 0.15); });
-  SND.shake = await renderSound(1.5, (oc) => { tone(oc, 55, 0, 1.4, 0.5, 'sawtooth'); for (let i = 0; i < 6; i++) tone(oc, 1200, i * 0.25, 0.1, 0.15); });
+function tone(oc, f, t0, len, vol, type, f1) {
+  const o = oc.createOscillator(), g = oc.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t0); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t0 + len);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.01, len / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+  o.connect(g).connect(oc.destination); o.start(t0); o.stop(t0 + len);
 }
-function play(name) { if (!actx || !SND[name]) return; const s = actx.createBufferSource(); s.buffer = SND[name]; s.connect(actx.destination); s.start(); }
+function noise(oc, t0, len, vol, type, f0, f1, q) {
+  const n = Math.ceil(44100 * len), buf = oc.createBuffer(1, n, 44100), d = buf.getChannelData(0); let sd = 7;
+  for (let i = 0; i < n; i++) { sd = (sd * 16807) % 2147483647; d[i] = sd / 1073741823.5 - 1; }
+  const src = oc.createBufferSource(), fl = oc.createBiquadFilter(), g = oc.createGain(); src.buffer = buf; fl.type = type; fl.Q.value = q || 1;
+  fl.frequency.setValueAtTime(f0, t0); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t0 + len);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.03, len / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+  src.connect(fl).connect(g).connect(oc.destination); src.start(t0);
+}
+const bell = (oc, f, t0, len, vol) => { tone(oc, f, t0, len, vol, 'sine'); tone(oc, f * 2.76, t0, len * 0.5, vol * 0.35, 'sine'); tone(oc, f * 5.4, t0, len * 0.25, vol * 0.15, 'sine'); };
+async function initSound() {
+  if (actx) { if (actx.state === 'suspended' && !paused) actx.resume(); return; }
+  actx = new AudioContext(); master = actx.createGain(); master.gain.value = SOUND.master; master.connect(actx.destination);
+  sfxBus = actx.createGain(); sfxBus.gain.value = SOUND.effects; sfxBus.connect(master);
+  musicBus = actx.createGain(); musicBus.gain.value = musicOn ? SOUND.music : 0; musicBus.connect(master);
+  const B = await Promise.all([
+    renderSound(0.18, (oc) => { tone(oc, 880, 0, 0.16, 0.25); tone(oc, 1760, 0, 0.1, 0.1, 'sine'); }),
+    renderSound(0.6, (oc) => { for (const f of [1047, 1319, 1568]) tone(oc, f, 0, 0.55, 0.14, 'square'); tone(oc, 2093, 0, 0.3, 0.1, 'sine'); }),
+    renderSound(0.22, (oc) => { tone(oc, 1500, 0, 0.08, 0.16, 'sine'); tone(oc, 2200, 0.09, 0.1, 0.16, 'sine'); }),
+    renderSound(0.4, (oc) => { noise(oc, 0, 0.35, 0.35, 'bandpass', 900, 2200, 1.2); tone(oc, 260, 0, 0.2, 0.3, 'triangle', 140); tone(oc, 1800, 0.05, 0.1, 0.12, 'sine'); }),
+    renderSound(0.9, (oc) => { tone(oc, 190, 0, 0.85, 0.22, 'sawtooth', 110); noise(oc, 0, 0.8, 0.12, 'bandpass', 2500, 1500, 6); }),
+    renderSound(0.7, (oc) => { bell(oc, 1320, 0, 0.6, 0.16); bell(oc, 1980, 0.07, 0.6, 0.12); }),
+    renderSound(0.7, (oc) => { noise(oc, 0, 0.65, 0.5, 'bandpass', 500, 3200, 2); tone(oc, 1200, 0, 0.3, 0.06, 'sine', 2400); }),
+    renderSound(0.35, (oc) => { tone(oc, 220, 0, 0.3, 0.35, 'sine', 880); tone(oc, 2000, 0, 0.04, 0.15, 'square'); }),
+    renderSound(0.3, (oc) => { tone(oc, 90, 0, 0.25, 0.5, 'sine', 45); noise(oc, 0, 0.12, 0.3, 'lowpass', 2500, 400); }),
+    renderSound(0.2, (oc) => { tone(oc, 210, 0, 0.12, 0.35, 'triangle', 120); noise(oc, 0, 0.09, 0.35, 'bandpass', 1600, 900, 2); }),
+    renderSound(0.8, (oc) => { tone(oc, 1800, 0, 0.75, 0.16, 'sine', 380); noise(oc, 0.3, 0.4, 0.1, 'lowpass', 1200, 300); }),
+    renderSound(1.8, (oc) => { tone(oc, 50, 0, 1.7, 0.45, 'sawtooth', 38); noise(oc, 0, 1.6, 0.25, 'lowpass', 300, 120); for (let i = 0; i < 12; i++) bell(oc, 2200 + (i * 613) % 1800, i * 0.13, 0.25, 0.08); }),
+    renderSound(1.6, (oc) => { [523, 659, 784, 1047].forEach((f, i) => tone(oc, f, i * 0.12, 0.5 + i * 0.2, 0.15, 'square')); bell(oc, 2093, 0.48, 1.0, 0.14); }),
+    // engine: one second, whole cycles of 80 and 160 Hz so the loop is seamless
+    renderSound(1, (oc) => {
+      const g = oc.createGain(), lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; g.gain.value = 0.25; lp.connect(g).connect(oc.destination);
+      for (const [f, t, v] of [[80, 'sawtooth', 0.5], [160, 'square', 0.25], [240, 'triangle', 0.2]]) { const o = oc.createOscillator(), og = oc.createGain(); o.type = t; o.frequency.value = f; og.gain.value = v; o.connect(og).connect(lp); o.start(0); o.stop(1); }
+    }),
+  ]);
+  ['beep', 'go', 'eyes', 'hand', 'tilt', 'gate', 'surf', 'hop', 'land', 'bump', 'fall', 'shake', 'finish', 'engine'].forEach((n, i) => { SND[n] = B[i]; });
+  engineGain = actx.createGain(); engineGain.gain.value = 0; engineGain.connect(sfxBus);
+  engineSrc = actx.createBufferSource(); engineSrc.buffer = SND.engine; engineSrc.loop = true; engineSrc.connect(engineGain); engineSrc.start();
+  // the owner's song for this globe (claude/SOUNDTRACK.md); globes without their own song yet play the title song
+  music = new Audio('assets/music/' + (SOUND.songs[TRACK] || SOUND.songs.title) + '.mp3'); music.loop = true; music.preload = 'auto';
+  actx.createMediaElementSource(music).connect(musicBus);
+  soundReady = true; syncMusic();
+}
+function play(name) { if (!soundReady || !SND[name]) return; const s = actx.createBufferSource(); s.buffer = SND[name]; s.connect(sfxBus); s.start(); }
+function syncMusic() { if (!soundReady) return; if (paused || document.hidden) { music.pause(); actx.suspend(); } else { actx.resume(); if (music.paused) music.play().catch(() => {}); } }
+function setMusicOn(v) { musicOn = v; try { localStorage.setItem('gsgp_music', v ? 'on' : 'off'); } catch (e) { /* storage blocked */ } if (musicBus) musicBus.gain.value = v ? SOUND.music : 0; $('btnMusic').textContent = 'Music: ' + (v ? 'on' : 'off'); }
+// engine pitch follows the player's speed; written only when it changes enough
+function setEngine(rate, vol) { engineRate = rate; engineSrc.playbackRate.setTargetAtTime(rate, actx.currentTime, 0.05); engineGain.gain.setTargetAtTime(vol, actx.currentTime, 0.08); }
 
 // ---------- controls: keyboard and touch (left thumb steers, it drives itself) ----------
 const keys = {}, input = { steer: 0, go: 0, surf: false, leap: false, auto: AUTO };
@@ -161,6 +227,7 @@ addEventListener('keydown', (e) => {
   initSound();
   if (e.repeat) { if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); return; }
   if (e.code === 'KeyP' || e.code === 'Escape') { setPaused(!paused); return; }
+  if (e.code === 'KeyM') { setMusicOn(!musicOn); return; }
   keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -178,14 +245,17 @@ for (const [id, set] of [['btnDrift', (v) => { btnLeap = v; }], ['btnItem', (v) 
 }
 $('btnPause').addEventListener('click', () => setPaused(!paused));
 $('btnResume').addEventListener('click', () => setPaused(false));
+$('btnMusic').addEventListener('click', () => setMusicOn(!musicOn)); setMusicOn(musicOn);
 $('btnRestart2').addEventListener('click', () => { setPaused(false); restart(); });
 $('btnAgain').addEventListener('click', () => restart());
-function setPaused(v) { if (race.phase === 'done' && v) return; paused = v; $('pausecard').style.display = v ? 'flex' : 'none'; if (!v) last = performance.now(); }
+function setPaused(v) { if (race.phase === 'done' && v) return; paused = v; $('pausecard').style.display = v ? 'flex' : 'none'; if (!v) last = performance.now(); syncMusic(); }
 
 // ---------- HUD, the Kid's tells and the narrator placeholder (DOM written only on change) ----------
 const hud = { place: $('place'), lap: $('lap'), clock: $('clock'), item: $('item'), call: $('call'), big: $('big'), warn: $('warn'), debug: $('debug'), gate: $('gate') };
-const surfBar = $('surf').firstElementChild, kidEl = $('kid'), mitten = $('mitten'), pupils = [...document.querySelectorAll('#kid .eye b')];
-const shown = { place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', px: 99, py: 99, mitOn: -1, mx: -1, my: -1 };
+const surfBar = $('surf').firstElementChild, kidEl = $('kid');
+// the Kid's frame table (art/kid/race_frames.py); the panel stays hidden if it fails to load
+let KF = null; try { KF = await (await fetch('assets/tex/kid_atlas.json')).json(); } catch (e) { console.error('Kid frames failed: ' + e.message); }
+const shown = { place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 const PRIO = { win: 10, lose: 10, photoFinish: 9, shake: 8, fall: 7, leap: 6, tilt: 5, comeback: 6, lastLap: 5, overtake: 4, overtaken: 3, start: 2 };
 const callIdx = {}; let lastCall = -99, callUntil = 0, nextLine = '', resultsShownAt = -1, resultsOpen = false;
@@ -194,6 +264,31 @@ function setOpacity(key, on) { const v = on ? 1 : 0; const s = key === 'call' ? 
 const DIGITS = ['GO!', '1', '2', '3'];
 function clockText(t) { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
 function showError(e) { console.error(e); hud.big.textContent = 'Error: ' + e.message; paused = true; }
+// b50 bench (race.html?bench=1): plays itself on the default tier (locked), settles 6 s after the start, then times
+// 20 s of real frames on this device and shows the numbers on screen. Frame times go in a preallocated array.
+const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null };
+function benchDone() {
+  const a = Array.from(BEN.d.subarray(0, BEN.n)).sort((x, y) => x - y), sum = a.reduce((q, v) => q + v, 0);
+  const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info');
+  BEN.result = { track: TRACK, frames: BEN.n, fps: +(BEN.n / (sum / 1000)).toFixed(1), p95: +(a[Math.floor(BEN.n * 0.95)] || 0).toFixed(1), worst: +(a[BEN.n - 1] || 0).toFixed(1), over100: a.filter((v) => v > 100).length,
+    calls: BEN.calls, triangles: BEN.tris, geometriesStart: BEN.mem0, geometriesEnd: renderer.info.memory.geometries, pixelRatio, screen: innerWidth + 'x' + innerHeight, gpu: x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) };
+  const r = BEN.result, ok = r.fps >= 55 && r.p95 <= 20 && r.worst <= 100;
+  $('resTitle').textContent = 'Bench: ' + (ok ? 'PASS' : 'FAIL');
+  $('resList').innerHTML = ['fps ' + r.fps + ' (need 55)', 'p95 frame ' + r.p95 + ' ms (need 20)', 'worst frame ' + r.worst + ' ms (need 100), over 100 ms: ' + r.over100, 'draw calls ' + r.calls + ', triangles ' + r.triangles,
+    'track ' + r.track + ', screen ' + r.screen + ', pixel ratio ' + r.pixelRatio, 'GPU: ' + r.gpu].map((t) => '<li>' + t.replace(/</g, '') + '</li>').join('');
+  $('results').style.display = 'flex'; resultsOpen = true;
+}
+function benchFrame(dt) {
+  if (BEN.phase === 0) { if (race.phase === 'race') { BEN.phase = 1; BEN.t = 0; } return; }
+  BEN.t += dt;
+  if (BEN.phase === 1) { if (BEN.t >= 6) { BEN.phase = 2; BEN.t = 0; BEN.n = 0; BEN.mem0 = renderer.info.memory.geometries; } return; }
+  if (BEN.phase === 2) {
+    if (BEN.n < BEN.d.length) BEN.d[BEN.n++] = dt * 1000;
+    if (renderer.info.render.calls > BEN.calls) BEN.calls = renderer.info.render.calls;
+    if (renderer.info.render.triangles > BEN.tris) BEN.tris = renderer.info.render.triangles;
+    if (BEN.t >= 20) { BEN.phase = 3; benchDone(); }
+  }
+}
 function showResults() {
   const list = $('resList'), ks = race.karts.slice().sort((a, b) => a.place - b.place);
   list.textContent = '';
@@ -206,11 +301,14 @@ function restart() {
   makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; input.auto = AUTO; lastCall = -99; callUntil = 0;
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
+  sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
 }
 
 // style writers, called only when the value changed (the caller compares against shown)
-function setPupils(px, py) { shown.px = px; shown.py = py; const t = 'translate(' + px + 'px,' + py + 'px)'; for (const b of pupils) b.style.transform = t; }
-function setMitten(on, mx, my) { shown.mitOn = on; shown.mx = mx; shown.my = my; if (on) { mitten.style.left = mx + 'px'; mitten.style.top = my + 'px'; } mitten.style.opacity = on ? 1 : 0; }
+function setKidFrame(f) {
+  shown.kf = f; const rows = Math.ceil(Object.keys(KF.frames).length / KF.cols);
+  kidEl.style.backgroundPosition = (f % KF.cols) / (KF.cols - 1) * 100 + '% ' + Math.floor(f / KF.cols) / (rows - 1) * 100 + '%';
+}
 function setSurf(sw) { shown.surf = sw; surfBar.style.width = sw + '%'; }
 
 // ---------- per-frame drawing ----------
@@ -218,6 +316,7 @@ let last = performance.now(), acc = 0, slowT = 0, frames = 0, evBest = '', evPr 
 const camPos = new THREE.Vector3(), camUp = new THREE.Vector3(0, 1, 0), camLook = new THREE.Vector3(), Pi = new THREE.Vector3(), Fi = new THREE.Vector3();
 // FRAME-START
 function drawKarts(a) {
+  shadows.instanceMatrix.needsUpdate = true;
   for (let i = 0; i < race.karts.length; i++) {
     const k = race.karts[i], o = kartObjs[i];
     o.g.visible = k.putT <= 0 || k.putT < 0.4;
@@ -228,6 +327,9 @@ function drawKarts(a) {
     if (k.air && !k.hop) Fi.set(k.vel[0], k.vel[1], k.vel[2]).normalize();
     Lf.crossVectors(N, Fi).normalize(); F.crossVectors(Lf, N);
     o.g.matrix.makeBasis(Lf, N, F); o.g.matrix.setPosition(Pi); o.g.matrixWorldNeedsUpdate = true;
+    // contact shadow on the surface under the kart (hidden in the air)
+    if (k.air || !o.g.visible) M4.makeScale(0, 0, 0); else { M4.copy(o.g.matrix); P.copy(N).multiplyScalar(LIFT); M4.elements[12] += P.x; M4.elements[13] += P.y; M4.elements[14] += P.z; }
+    shadows.setMatrixAt(i, M4);
     if (i === race.player) {
       // chase camera behind the kart, its up is the surface normal (left stays left on the glass and the ceiling)
       Up.copy(Pi).addScaledVector(F, -R.camBack).addScaledVector(N, R.camUp);
@@ -249,7 +351,8 @@ function handleEvents() {
   for (let e = 0; e < race.evN; e++) {
     const ev = race.events[e], pr = PRIO[ev.type] || 0;
     if (pr > evPr && RACE_CALLS[ev.type]) { evPr = pr; evBest = ev.type; }
-    if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes');
+    if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
+    else if (ev.kart === race.player && (ev.type === 'fall' || ev.type === 'leap')) play(ev.type === 'fall' ? 'fall' : 'hop');
   }
 }
 function narrate(now) {
@@ -260,21 +363,27 @@ function narrate(now) {
   }
   evBest = ''; evPr = 0;
 }
-// the Kid: his eyes turn toward the side the globe will lean (tell 1), then his mitten shows there (tell 2)
+// the Kid's panel: his eyes turn toward the side the globe will lean (tell 1), then both mittens reach in and grip
+// (tell 2), then the tilt; a Globe Shake plays his approved shake. Frames from the approved model (kid_atlas).
 function drawKid() {
-  const tl = race.tilt, warn = race.shake.phase === 1 || tl.phase === 'eyes' || tl.phase === 'hand' || tl.phase === 'tilt';
-  const kidState = warn ? 'on' : '';
-  if (shown.kid !== kidState) { shown.kid = kidState; kidEl.className = 'hud' + (warn ? ' on' : ''); }
-  // where the lean points on screen: the horizontal lean direction in the camera's right and up
+  const tl = race.tilt, sh = race.shake.phase === 1, warn = sh || tl.phase === 'eyes' || tl.phase === 'hand' || tl.phase === 'tilt';
+  const kidState = warn && KF ? 'on' : '';
+  if (shown.kid !== kidState) { shown.kid = kidState; kidEl.className = 'hud' + (kidState ? ' on' : ''); }
+  if (!kidState) { shown.mitOn = 0; return; }
+  // where the lean points on screen: the horizontal lean direction in the camera's right axis
   B.set(1, 0, 0).applyQuaternion(camera.quaternion); Up.set(0, 1, 0).applyQuaternion(camera.quaternion);
-  let sx = tl.lookX * B.x + tl.lookZ * B.z, sy = tl.lookX * Up.x + tl.lookZ * Up.z;
-  if (race.shake.phase) { sx = Math.sin(race.t * 30); sy = 1; }
-  const m = Math.hypot(sx, sy) || 1, px = Math.round(sx / m * 8), py = Math.round(-sy / m * 8);
-  if (px !== shown.px || py !== shown.py) setPupils(px, py);
-  const on = tl.phase === 'hand' || tl.phase === 'tilt' || race.shake.phase === 1 ? 1 : 0;
-  const mx = on ? Math.round(innerWidth / 2 + sx / m * innerWidth * 0.38 - 32) : 0, my = on ? Math.round(innerHeight / 2 - sy / m * innerHeight * 0.35 - 32) : 0;
-  if (on && shown.mitOn !== 1) play('hand');
-  if (on !== shown.mitOn || mx !== shown.mx || my !== shown.my) setMitten(on, mx, my);
+  const sx = tl.lookX * B.x + tl.lookZ * B.z, sy = tl.lookX * Up.x + tl.lookZ * Up.z, m = Math.hypot(sx, sy) || 1, u = sx / m;
+  let f;
+  if (sh) f = KF.frames['shake' + (Math.floor(race.t * 2.6 * KF.shakeN) % KF.shakeN)];
+  else if (tl.phase === 'eyes') f = KF.frames['glance_' + (u < -0.6 ? 'L' : u < -0.2 ? 'l' : u > 0.6 ? 'R' : u > 0.2 ? 'r' : 'c')];
+  else {
+    const side = u < -0.3 ? 'L' : u > 0.3 ? 'R' : 'c', step = tl.phase === 'hand' ? Math.min(KF.grabSteps - 1, Math.floor((1 - tl.t / G.handLead) * KF.grabSteps)) : KF.grabSteps - 1;
+    f = KF.frames['grab_' + side + step];
+  }
+  const hand = tl.phase === 'hand' || tl.phase === 'tilt' || sh ? 1 : 0;
+  if (hand && shown.mitOn !== 1) play('hand');
+  shown.mitOn = hand;
+  if (f !== shown.kf) setKidFrame(f);
 }
 function drawHud(now) {
   const p = race.karts[race.player];
@@ -297,7 +406,7 @@ function loop(now) {
     const dt = (now - last) / 1000; last = now; dtDraw = Math.min(dt, R.maxFrame);
     if (paused || contextLost) return;
     // tier: step the pixel ratio down if frames stay slow (owner rule 31)
-    if (!LOCK_TIER) { slowT = dt > 0.02 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2 && pixelRatio > 0.8) { pixelRatio = Math.max(0.8, pixelRatio - 0.2); renderer.setPixelRatio(pixelRatio); slowT = 0; } }
+    if (!LOCK_TIER) { slowT = dt > 0.02 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2 && pixelRatio > 0.8) { pixelRatio = Math.max(0.8, pixelRatio - 0.2); renderer.setPixelRatio(pixelRatio); if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; slowT = 0; } }
     acc += Math.min(dt, R.maxFrame);
     if (FAST) acc = R.step * FAST;
     const p = race.karts[race.player];
@@ -314,20 +423,36 @@ function loop(now) {
       if (p.gate !== g0) play('gate');
     }
     narrate(now);
+    if (soundReady) {
+      // the player's own sounds: landing, surf, bumps, finish, engine pitch by speed
+      const hits = p.propHits + p.kartHits, inAir = p.air || p.hop;
+      if (sndAir && !inAir) play('land'); sndAir = inAir;
+      if (p.surfT > 0 && !sndSurf) play('surf'); sndSurf = p.surfT > 0;
+      if (hits > sndHits) play('bump'); sndHits = hits;
+      if (p.finished && !sndFin) play('finish'); sndFin = p.finished;
+      const sp = Math.min(1.5, Math.hypot(p.vel[0], p.vel[1], p.vel[2]) / (R.vMaxRef * p.cl.top)), rate = SOUND.engineRate[0] + (SOUND.engineRate[1] - SOUND.engineRate[0]) * sp;
+      const vol = race.phase === 'race' && !p.finished && !inAir ? SOUND.engine : race.phase === 'race' && !p.finished ? SOUND.engine * 0.5 : 0;
+      if (Math.abs(rate - engineRate) > 0.03 || vol !== engineVol) { engineVol = vol; setEngine(rate, vol); }
+    }
     drawKarts(FAST ? 1 : acc / R.step); drawGates();
     // the Kid's tilt: the room outside leans the other way; a Globe Shake swings it wildly (GDD 4 and 8)
     shakeT = race.shake.phase ? shakeT + dtDraw : 0;
     room.rotation.z = race.tilt.x * Math.PI / 180 + (race.shake.phase ? Math.sin(shakeT * 14) * 0.15 : 0);
     room.rotation.x = -race.tilt.z * Math.PI / 180 + (race.shake.phase ? Math.sin(shakeT * 9) * 0.1 : 0);
+    scene.backgroundRotation.set(room.rotation.x, RA.roomYaw, room.rotation.z);
+    if (snow) snow.uniforms.t.value += dtDraw * (race.shake.phase ? RA.snowShake : 1);
     camera.position.copy(camPos); camera.up.copy(camUp); camera.lookAt(camLook);
     renderer.render(scene, camera); frames++;
     drawKid(); drawHud(now);
     if (p.finished && resultsShownAt < 0) resultsShownAt = now;
-    if (resultsShownAt >= 0 && !resultsOpen && (race.phase === 'done' || now - resultsShownAt > 15000)) showResults();
+    if (resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > 15000)) showResults();
+    if (BEN.on && BEN.phase < 3) benchFrame(dt);
     if (DEBUG && frames % 30 === 0) setText('debug', 'calls ' + renderer.info.render.calls + '  tris ' + renderer.info.render.triangles + '  ratio ' + pixelRatio.toFixed(2));
   } catch (e) { showError(e); }
 }
 // FRAME-END
+// warm-up under the loading text: every shader and texture is compiled and uploaded before the first frame
+ART.warm(renderer); renderer.compile(scene, camera); hud0('');
 requestAnimationFrame(loop);
 
 // small read-only test hooks
@@ -336,4 +461,10 @@ window.__race = {
   counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length }),
   contacts: () => ({ jolt: race.phys.contacts, props: race.phys.props, putBacks: race.putBacks }),
   restart,
+  // b49: sound state, and the loudest sample of each effect (proves none rendered silent)
+  sound: () => ({ ready: soundReady, ctx: actx ? actx.state : 'none', song: music ? music.src.split('/').pop() : '', playing: !!music && !music.paused, time: music ? music.currentTime : 0, musicOn,
+    peaks: Object.fromEntries(Object.entries(SND).map(([n, b]) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return [n, +m.toFixed(3)]; })) }),
+  // b50: hit counts per kart (prop hits and kart bumps, as episodes)
+  bench: () => BEN.result,
+  hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),
 };

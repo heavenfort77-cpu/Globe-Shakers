@@ -47,6 +47,10 @@ export const RACE = {
   maxShove: 0.03,
   // velocity change (world units per second) below which a kart counts as untouched by Jolt this step
   physQuiet: 0.0002,
+  // b50 hit count: a contact with another kart's centre this close is a kart bump, otherwise a prop hit (world units)
+  kartHitNear: 0.009,
+  // b50 hit count: seconds without contact before the next contact counts as a new hit
+  hitGap: 0.3,
   // and position change (world units) below which it counts as untouched
   physQuietPos: 0.000002,
   // Jolt solver: share of overlap removed per position step, and position steps per step (Jolt defaults 0.2 and 2)
@@ -153,6 +157,61 @@ export const RACE = {
   far: 1.2,
   // colours: room, road, kerb, rail, ceiling road, item box, snowball, robin, lights trap, glass
   colours: { room: '#2a1d18', road: '#5b5f66', kerb1: '#c8323c', kerb2: '#f4f4f4', rail: '#d9dde6', ceiling: '#7f6aa8', box: '#ffd54a', snowball: '#ffffff', robin: '#d8452e', lights: '#5ee07a', glass: '#cfe6ff', bang: '#ffb347', warn: '#ff3b30' },
+};
+
+// b48: the approved riders and vehicles in the race (kart_art.js, assets/karts.json from tools/build_karts.mjs).
+// Colours are not here: they come from the approved art/riders/index.html CONFIG at build time.
+export const KART_ART = {
+  // model metres to globe units: the sleigh (1.97 m) is the collider's length (2 x kartHalfL = 0.0064) [start]
+  scale: 0.00325,
+  // gap between the vehicle's floor and the surface (world units)
+  lift: 0.0001,
+  // felt light, in view space (the Kid looks from the camera): upper left front, and the warm back light
+  key: [-0.5, 0.72, 0.55],
+  back: [0.8, 0.15, -0.55],
+  // felt fibre and knit repeats per model metre (same as the approved rider views)
+  fibre: 14,
+  knit: 5,
+  // fuzz shells on the player's rider only: count and spacing (model metres)
+  fuzzLayers: 2,
+  fuzz: 0.0035,
+  // reflection for gold and chrome: room colour, lamp colour, strength
+  envRoom: '#4a3426',
+  envLamp: '#fff4e0',
+  envIntensity: 1.2,
+  // soft contact shadow under each kart: darkness and size (x collider width, x collider length)
+  shadowOpacity: 0.45,
+  shadowW: 1.5,
+  shadowL: 1.3,
+};
+
+// b48: the room outside the glass and the snow inside the globe (race.js)
+export const ROOM_ART = {
+  // the approved blurred room (art/kid/out/room.png) as the backdrop: brightness, turn so the tree shows at the start
+  roomLight: 0.9,
+  roomYaw: 0,
+  // snow inside the globe: on/off, flake count, flake size and fall speed (world units, per second),
+  // colour, opacity, how much faster it whirls during a Globe Shake
+  snowOn: true,
+  snowCount: 260,
+  snowSize: 0.0014,
+  snowFall: 0.03,
+  snowColour: '#ffffff',
+  snowOpacity: 0.85,
+  snowShake: 6,
+};
+
+// b49: sound. Songs are the owner's (Gemini, claude/SOUNDTRACK.md), loudness-matched copies in assets/music/.
+export const SOUND = {
+  // mix: master, music, effects, engine loudness (0..1)
+  master: 0.9,
+  music: 0.45,
+  effects: 0.8,
+  engine: 0.35,
+  // engine pitch at standstill and at top speed (playback rate)
+  engineRate: [0.6, 1.9],
+  // song per globe; Valentine's and Easter have no song yet (owner makes them), so they play the title song
+  songs: { title: 'glass_top_pole_position', village: 'sleigh_sleigh_overdrive', workshop: 'elbows_on_the_wheel', ice: 'above_the_frostline', lny: 'gemini_music', halloween: 'globe_on_fire', nye: 'ticking_at_the_redline' },
 };
 
 // Race model 2 (b46, owner 2026-12-12, claude/RACE-MODEL.md): the whole dome is road, gates on the route, the Kid
