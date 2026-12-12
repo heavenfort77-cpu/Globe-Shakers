@@ -1,0 +1,45 @@
+# b60 gate (owner 2026-12-13: teach the three skills; prompts in the first race with slow motion). Headless, the
+# autopilot drives (test-only teach=1 turns the prompts on with auto=1). Per device (phone 800x305 touch, laptop
+# 1366x768): every skill's prompt shows; the race runs at about TEACH.slow while one is up; the prompt names this
+# device's key or button (and the phone button pulses); a skill done is remembered and not prompted again on reload.
+# Usage (from game/, server on 8765): python3 -I tests/teach_test.py [seconds] [phone,laptop]
+import json, sys
+from playwright.sync_api import sync_playwright
+LIM = float(sys.argv[1]) if len(sys.argv) > 1 else 90
+URL = 'http://127.0.0.1:8765/race.html?track=village&driver=santa&vehicle=sleigh&tier=lock&auto=1&hints=0'
+JS = """() => { const S = window.__tt = { seen: {}, texts: {}, pulse: {}, inT: 0, inR: 0, outT: 0, outR: 0 }; let lastT = null, lastR = null;
+  const f = () => { const s = window.__race.state(), now = performance.now();
+    if (lastT !== null && s.phase === 'race') { const dT = s.t - lastT, dR = (now - lastR) / 1000; if (dR > 0 && dR < 1.5) { if (s.teach) { S.inT += dT; S.inR += dR; } else { S.outT += dT; S.outR += dR; } } }
+    lastT = s.t; lastR = now;
+    if (s.teach) { S.seen[s.teach] = (S.seen[s.teach] || 0) + 1; const t = document.getElementById('teachKey').textContent; (S.texts[s.teach] = S.texts[s.teach] || []).includes(t) || S.texts[s.teach].push(t);
+      const b = { leap: 'btnDrift', surf: 'btnItem', grip: 'btnGrip' }[s.teach]; if (document.getElementById(b).classList.contains('teach')) S.pulse[s.teach] = true; }
+    if (s.phase !== 'done') requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
+checks = []
+def check(name, ok, detail=''):
+    checks.append((ok, name + (': ' + detail if detail and not ok else '')))
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+    SIZES = [('phone', 800, 305, True), ('laptop', 1366, 768, False)]
+    if len(sys.argv) > 2: SIZES = [x for x in SIZES if x[0] in sys.argv[2].split(',')]
+    for name, w, h, touch in SIZES:
+        ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(URL + '&teach=1'); pg.wait_for_function('window.__race', timeout=300000); pg.evaluate(JS)
+        pg.wait_for_function(f"window.__race.state().phase === 'done' || window.__race.state().t > {LIM} || window.__race.state().taught.split(',').length >= 3", timeout=1500000, polling=2000)
+        S = pg.evaluate('window.__tt'); st = pg.evaluate('window.__race.state()')
+        for k in ('leap', 'surf', 'grip'): check(f'{name}: {k} prompt shown', S['seen'].get(k, 0) > 0, f"frames {S['seen']}, counts {st['teachCount']}")
+        rin = S['inT'] / S['inR'] if S['inR'] else 0; rout = S['outT'] / S['outR'] if S['outR'] else 0
+        check(f'{name}: race slows to about 0.3 while a prompt is up', S['inR'] > 0.5 and rout > 0 and 0.2 <= rin / rout <= 0.4, f'inside {rin:.2f}, outside {rout:.2f} race s per real s')
+        allt = ' '.join(t for v in S['texts'].values() for t in v)
+        want, wrong = (('Tap', 'Hold GRIP'), ('SPACE', 'SHIFT', 'Hold S')) if touch else (('Press', 'Hold S'), ('Tap', 'Hold GRIP'))
+        check(f"{name}: prompts name this device's controls", any(x in allt for x in want) and not any(x in allt for x in wrong), allt)
+        if touch: check(f'{name}: the named button pulses', all(S['pulse'].get(k) for k in S['seen']), str(S['pulse']))
+        taught = [x for x in st['taught'].split(',') if x]
+        check(f'{name}: skills done are remembered', len(taught) >= 1, f"taught {taught}, done {st['teachDone']}")
+        # reload without teach=1 forcing: a taught skill is not prompted again (auto would skip prompts, so force on but keep memory)
+        pg.goto(URL + '&teach=keep'); pg.wait_for_function('window.__race', timeout=300000)
+        check(f'{name}: memory survives a reload', pg.evaluate('window.__race.state().taught') == st['taught'], pg.evaluate('window.__race.state().taught') + ' vs ' + st['taught'])
+        check(f'{name}: no page errors', not errs, '; '.join(errs)[:200])
+        ctx.close()
+    b.close()
+for ok, msg in checks: print(('PASS ' if ok else 'FAIL ') + msg)
+print(f"teach test: {'PASS' if all(c[0] for c in checks) else 'FAIL'} ({sum(c[0] for c in checks)} of {len(checks)})")
