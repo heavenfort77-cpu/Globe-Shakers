@@ -79,7 +79,8 @@ for (const o of [globe, room]) o.traverse((c) => { c.updateMatrix(); c.matrixAut
 
 // ---------- race and its roads (built once; a restart reuses them); Jolt solves the collisions ----------
 hud0('Loading physics...');
-const JOLT = await initJolt();
+// if the physics engine cannot start here, say so on screen instead of hanging on the loading line
+const JOLT = await initJolt().catch((e) => { hud0('Physics could not load: ' + e.message); throw e; });
 let race = createRace({ track: TRACK, seed: (Date.now() & 0xffff) + 1, roster: roster() });
 race.phys = createPhysics(JOLT, race);
 hud0('');
