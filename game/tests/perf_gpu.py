@@ -6,7 +6,8 @@
 # Usage: python3 -I tests/perf_gpu.py <base url> <out.json> [--allow-software]
 # Exit 1 on any FAIL line. Gates (owner): renderer is a real GPU; play and shelf mean fps >= 55 and >= 0.9 x ref;
 # p95 frame <= 20 ms; worst frame <= 100 ms; draw calls < 500; triangles < 0.5M; memory counts flat.
-import json, sys, time, urllib.request
+import json, os, sys, time, urllib.request
+from collections import defaultdict
 T0 = time.time()
 def log(msg): print(f'[{time.time() - T0:6.1f}s] {msg}', flush=True)
 from playwright.sync_api import sync_playwright
@@ -16,7 +17,36 @@ ALLOW_SOFT = '--allow-software' in sys.argv
 ARGS = ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--disable-gpu-vsync', '--disable-frame-rate-limit'] if not ALLOW_SOFT else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 SETTLE, TIMED = 6000, 20000
 # race tracks measured on the real GPU: the heaviest by triangles (b50 headless counts) and the village
-RACE_TRACKS = ['lny', 'village']
+RACE_TRACKS = os.environ.get('PERF_TRACKS', 'lny,village').split(',')
+# b51 measurement (env): PERF_REPEAT clean race benches per track (noise band inside one run, every one gated);
+# PERF_PROFILE=1 adds one more race per track under the V8 sampling profiler (causes; its numbers are not gated);
+# PERF_LADDER=1 adds controls: the reference scene again at the end (VM drift), and the village race with the select
+# page left open in another window, as every run up to run 5 did (b51 found the select page was never closed).
+REPEAT = int(os.environ.get('PERF_REPEAT', '1')); PROFILE = os.environ.get('PERF_PROFILE') == '1'; LADDER = os.environ.get('PERF_LADDER') == '1'
+CAPS = """() => { const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return {};
+  return Object.fromEntries(['EXT_disjoint_timer_query_webgl2', 'KHR_parallel_shader_compile', 'WEBGL_debug_renderer_info'].map(e => [e, !!gl.getExtension(e)])); }"""
+
+def summarize(prof, ms):
+    # self and inclusive time per function from a V8 CPU profile; time per file; GC, idle and program shares
+    nodes = {n['id']: n for n in prof['nodes']}; parent = {}
+    for n in prof['nodes']:
+        for c in n.get('children', []): parent[c] = n['id']
+    def key(n):
+        cf = n['callFrame']; f = cf['url'].rsplit('/', 1)[-1] or '-'
+        return f"{cf['functionName'] or '(anon)'} {f}:{cf['lineNumber'] + 1}", f
+    selfT, incT, fileT = defaultdict(float), defaultdict(float), defaultdict(float)
+    smp, dts = prof['samples'], prof['timeDeltas']
+    for i, sid in enumerate(smp):
+        dt = (dts[i + 1] if i + 1 < len(dts) else 0) / 1000.0
+        k, f = key(nodes[sid]); selfT[k] += dt; fileT[f if not k.startswith('(') else k.split(' ')[0]] += dt
+        seen, cur = set(), sid
+        while cur is not None:
+            kk = key(nodes[cur])[0]
+            if kk not in seen: seen.add(kk); incT[kk] += dt
+            cur = parent.get(cur)
+    tot = sum(selfT.values()) or 1
+    top = lambda d, n: [[k, round(v, 1), round(100 * v / tot, 1)] for k, v in sorted(d.items(), key=lambda x: -x[1])[:n]]
+    return {'sampled_ms': round(tot, 1), 'window_ms': ms, 'self': top(selfT, 25), 'inclusive': top({k: v for k, v in incT.items() if not k.startswith('(root)')}, 25), 'files': top(fileT, 12)}
 
 RECORDER = """() => { const d = new Float64Array(20000); let n = 0, last = 0, on = false; window.__rec = { start() { n = 0; last = 0; on = true; },
   stop() { on = false; const a = Array.from(d.subarray(0, n)).sort((x, y) => x - y); const sum = a.reduce((s, v) => s + v, 0);
@@ -50,6 +80,7 @@ with sync_playwright() as p:
     res['gpu'] = pg.evaluate(GPU); log('GPU: ' + res['gpu'])
     soft = any(k in res['gpu'] for k in ('SwiftShader', 'llvmpipe', 'Software'))
     gate('real GPU', ALLOW_SOFT or not soft, res['gpu'])
+    res['caps'] = pg.evaluate(CAPS); log('caps: ' + json.dumps(res['caps']))
 
     # reference scene: the runner's ceiling in this same run
     pg.wait_for_function('window.__ready', timeout=120000); log('ref ready'); pg.evaluate(RECORDER); pg.wait_for_timeout(SETTLE)
@@ -77,24 +108,49 @@ with sync_playwright() as p:
     res['tier'] = pg.evaluate('window.__game.tier'); res['errors'] = errs + pg.evaluate('window.__game.errors')
     gate('no page errors, tier stayed medium', not res['errors'] and res['tier'] == 'medium', f"tier {res['tier']}; {'; '.join(res['errors'])[:200]}")
     pg.screenshot(path=OUT.replace('.json', '.png'))
-    # b50: the race with the full art (riders, vehicles, room, snow) on the default tier, by its own bench mode
-    # (race.html?bench=1: plays itself, 6 s settle, 20 s timed); the heaviest track by triangles and the village
-    for t in RACE_TRACKS:
+    # b51: close the select page before the races (it kept animating in its own window through every race bench up to run 5)
+    pg.close()
+    def race_bench(t, tag, prof=False):
         rp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); rerr = []; rp.on('pageerror', lambda e: rerr.append(str(e)))
         rp.on('console', lambda m: log('race console ' + m.type + ': ' + m.text[:200]) if m.type in ('error', 'warning') else None)
         try:
-            rp.goto(BASE + f'/race.html?track={t}&bench=1', wait_until='domcontentloaded', timeout=120000); log(f'race {t} DOM ready')
-            rp.wait_for_function('window.__race', timeout=180000); log(f'race {t} loaded')
+            rp.goto(BASE + f'/race.html?track={t}&bench=1', wait_until='domcontentloaded', timeout=120000); log(f'race {t} {tag} DOM ready')
+            rp.wait_for_function('window.__race', timeout=180000); log(f'race {t} {tag} loaded')
+            if prof:
+                cdp = rp.context.new_cdp_session(rp); cdp.send('Profiler.enable'); cdp.send('Profiler.setSamplingInterval', {'interval': 250})
+                rp.wait_for_function("window.__race.state().phase === 'race' && window.__race.state().t >= 6", timeout=240000, polling=50)
+                cdp.send('Profiler.start'); rp.wait_for_timeout(TIMED); pr = cdp.send('Profiler.stop')['profile']
+                res['profile_' + t] = summarize(pr, TIMED); log(f'race {t} profile: ' + json.dumps(res['profile_' + t]['files']))
             rp.wait_for_function('window.__race.bench()', timeout=240000)
         except Exception as e:
-            gate(f'race {t} bench finished', False, str(e).split(chr(10))[0][:200]); rp.screenshot(path=OUT.replace('.json', f'_race_{t}_fail.png')); rp.close(); continue
-        r = rp.evaluate('window.__race.bench()'); res['race_' + t] = r; ref = res['ref']['fps']; log(f'race {t} measured: ' + json.dumps(r))
-        gate(f'race {t} fps >= 55 and >= 0.9 x ref', r['fps'] >= 55 and r['fps'] >= 0.9 * ref, f"{r['fps']:.1f} fps (ref {ref:.1f})")
-        gate(f'race {t} p95 <= 20 ms', r['p95'] <= 20, f"{r['p95']:.1f} ms")
-        gate(f'race {t} worst <= 100 ms', r['worst'] <= 100, f"{r['worst']:.1f} ms, {r['over100']} frames over 100 ms")
-        gate(f'race {t} calls < 500, tris < 0.5M', r['calls'] < 500 and r['triangles'] < 500000, f"{r['calls']} calls, {r['triangles']} tris")
-        gate(f'race {t} memory flat, no page errors', r['geometriesStart'] == r['geometriesEnd'] and not rerr, f"geometries {r['geometriesStart']} -> {r['geometriesEnd']}; {'; '.join(rerr)[:160]}")
-        rp.screenshot(path=OUT.replace('.json', f'_race_{t}.png')); rp.close()
+            gate(f'race {t} {tag} bench finished', False, str(e).split(chr(10))[0][:200]); rp.screenshot(path=OUT.replace('.json', f'_race_{t}_fail.png')); rp.close(); return None
+        r = rp.evaluate('window.__race.bench()'); r['errors'] = rerr; log(f'race {t} {tag} measured: ' + json.dumps({k: v for k, v in r.items() if k != 'long'}))
+        if tag == 'r1': rp.screenshot(path=OUT.replace('.json', f'_race_{t}.png'))
+        rp.close(); return r
+    for t in RACE_TRACKS:
+        for i in range(REPEAT):
+            tag = f'r{i + 1}'; r = race_bench(t, tag)
+            if r is None: continue
+            res['race_' + t + ('' if i == 0 else '_' + tag)] = r; ref = res['ref']['fps']; nm = f'race {t}' + ('' if i == 0 else ' ' + tag)
+            gate(f'{nm} fps >= 55 and >= 0.9 x ref', r['fps'] >= 55 and r['fps'] >= 0.9 * ref, f"{r['fps']:.1f} fps (ref {ref:.1f})")
+            gate(f'{nm} p95 <= 20 ms', r['p95'] <= 20, f"{r['p95']:.1f} ms")
+            gate(f'{nm} worst <= 100 ms', r['worst'] <= 100, f"{r['worst']:.1f} ms, {r['over100']} frames over 100 ms")
+            gate(f'{nm} calls < 500, tris < 0.5M', r['calls'] < 500 and r['triangles'] < 500000, f"{r['calls']} calls, {r['triangles']} tris")
+            gate(f'{nm} memory flat, no page errors', r['geometriesStart'] == r['geometriesEnd'] and not r['errors'], f"geometries {r['geometriesStart']} -> {r['geometriesEnd']}; {'; '.join(r['errors'])[:160]}")
+        if PROFILE:
+            r = race_bench(t, 'profiled', prof=True)
+            if r: res['race_' + t + '_profiled'] = r
+    if LADDER:
+        # control 1: the select page open and idle in another window during a village race (the old arrangement)
+        sp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); sp.goto(BASE + '/index.html?tier=medium', wait_until='domcontentloaded')
+        sp.wait_for_function('window.__game && window.__game.ready', timeout=180000); log('ladder: select page open')
+        r = race_bench('village', 'with-select-open')
+        if r: res['ladder_village_select_open'] = r
+        sp.close()
+        # control 2: the reference scene again at the end (did the VM slow down during the job?)
+        rp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); rp.goto(BASE + '/tests/ref.html', wait_until='domcontentloaded')
+        rp.wait_for_function('window.__ready', timeout=120000); rp.evaluate(RECORDER); rp.wait_for_timeout(SETTLE)
+        rp.evaluate('window.__rec.start()'); rp.wait_for_timeout(TIMED); res['ref_end'] = rp.evaluate('window.__rec.stop()'); log('ref end: ' + json.dumps(res['ref_end'])); rp.close()
     b.close()
 
 json.dump(res, open(OUT, 'w'), indent=1)
