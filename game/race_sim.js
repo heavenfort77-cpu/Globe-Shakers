@@ -171,6 +171,16 @@ function drive(race, k) {
   let dt = tr.H * R.aiLine * Math.tanh(ksum * tr.step * 3);
   if (!k.item && race.shake.phase !== 2) for (let b = 0; b < race.boxes.length; b++) { const bx = race.boxes[b], g = gapAhead(tr, k.s, bx.s); if (bx.live && g > 0 && g < 0.05) { dt = bx.d; break; } }
   for (let p = 0; p < race.traps.length; p++) { const tp = race.traps[p]; if (!tp.live) continue; const g = gapAhead(tr, k.s, tp.s); if (g > 0 && g < 0.04 && Math.abs(tp.d - k.d) < 0.007) dt = tp.d + (tp.d > k.d ? -0.009 : 0.009); }
+  // passing: closing on a kart ahead in the same lane, pull out beside it on the side with more road
+  const lane = R.kartHalfW * 2 + R.aiPassGap;
+  for (let j = 0; j < race.karts.length; j++) {
+    const o = race.karts[j]; if (o === k || o.putT > 0) continue;
+    const g = gapAhead(tr, k.s, o.s);
+    if (g > 0 && g < R.aiPassLook && Math.abs(o.d - dt) < lane && (o.v < k.v + 0.002 || g < R.kartHalfL * 3)) {
+      const left = o.d + lane, right = o.d - lane, room = tr.H * 0.85;
+      dt = left <= room && (right < -room || Math.abs(left - k.d) <= Math.abs(right - k.d)) ? left : right;
+    }
+  }
   if (dt > tr.H * 0.85) dt = tr.H * 0.85; if (dt < -tr.H * 0.85) dt = -tr.H * 0.85;
   const kap = tr.kap[i0], psiDes = Math.atan(R.aiKd * (dt - k.d)) * 0.5;
   const wDes = kap * k.v + R.aiKpsi * (psiDes - k.psi);
@@ -286,18 +296,25 @@ function rank(race) {
   }
 }
 
+// bumps: two kart boxes that overlap are pushed apart along the shallower overlap. Side by side they shove sideways
+// (heavier karts shove harder); nose to tail the one behind is set back and loses most of its extra speed.
 function bumps(race) {
-  const ks = race.karts, tr = race.tr, r2 = R.kartR * 2;
-  for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++) {
+  const ks = race.karts, tr = race.tr, w2 = R.kartHalfW * 2, l2 = R.kartHalfL * 2, lim = tr.H + R.edgeMargin;
+  // a few passes, so a kart pushed out of one bump into a third kart is sorted out in the same step
+  for (let pass = 0; pass < R.bumpPasses; pass++) for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++) {
     const A = ks[a], B = ks[b]; if (A.putT > 0 || B.putT > 0 || A.air !== B.air) continue;
-    const g = gapAhead(tr, A.s, B.s), dd = B.d - A.d;
-    if (Math.abs(g) < r2 && Math.abs(dd) < r2) {
-      const push = (r2 - Math.abs(dd)) * 0.5, wa = A.dr.weight * (A.dr.shove || 1), wb = B.dr.weight * (B.dr.shove || 1), sa = wb / (wa + wb), sb = wa / (wa + wb), sg = dd >= 0 ? 1 : -1;
-      A.d -= sg * push * sa * 2; B.d += sg * push * sb * 2;
+    const g = gapAhead(tr, A.s, B.s), dd = B.d - A.d, os = l2 - Math.abs(g), od = w2 - Math.abs(dd);
+    if (os <= 0 || od <= 0) continue;
+    const wa = A.dr.weight * (A.dr.shove || 1), wb = B.dr.weight * (B.dr.shove || 1), sa = wb / (wa + wb), sb = wa / (wa + wb);
+    if (od / w2 < os / l2) {
+      const sg = dd >= 0 ? 1 : -1;
+      A.d -= sg * od * sa; B.d += sg * od * sb;
       // a bump never pushes a kart through a rail or past the edge: the edge check of the next step decides
-      const lim = tr.H + R.edgeMargin;
       if (A.d > lim) A.d = lim; if (A.d < -lim) A.d = -lim; if (B.d > lim) B.d = lim; if (B.d < -lim) B.d = -lim;
-      if (g > 0) { A.v *= 0.995; } else { B.v *= 0.995; }
+    } else {
+      const front = g >= 0 ? B : A, back = g >= 0 ? A : B;
+      back.s -= os; if (back.s < 0) { back.s += tr.L; back.lap--; }
+      if (back.v > front.v) back.v = front.v + (back.v - front.v) * R.bumpKeep;
     }
   }
 }

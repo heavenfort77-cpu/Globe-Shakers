@@ -23,8 +23,15 @@ export const RACE = {
   fullSpeedR: 0.078,
   // speed lost per second per rad/s of steering beyond grip
   scrub: 0.035,
-  // half the width and the length of a kart, for bumps and hits
+  // half the width and the length of a kart, for hits and item pickups
   kartR: 0.0028,
+  // bump box: half width and half length of a kart as drawn (race.js boxes 4.6 x 6.4 mm)
+  kartHalfW: 0.0023,
+  kartHalfL: 0.0032,
+  // a kart that runs into the one ahead keeps this share of the speed difference (the rest is lost in the bump)
+  bumpKeep: 0.3,
+  // bump passes per step (several karts touching at once)
+  bumpPasses: 3,
   // off the tarmac (snow): top speed share
   offroadCap: 0.55,
   // how far past the road edge a kart can go before a rail bounces it or it falls
@@ -95,6 +102,10 @@ export const RACE = {
   aiLook: 0.05,
   // how strongly a rival takes the inside line (share of half the road width)
   aiLine: 0.45,
+  // passing (batch 44, owner: karts bundle and jam at the start): a rival that closes on a kart within this distance
+  // ahead pulls out beside it, leaving this side gap
+  aiPassLook: 0.022,
+  aiPassGap: 0.003,
   // steering gains: lateral error and heading error
   aiKd: 60,
   aiKpsi: 3.0,

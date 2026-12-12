@@ -54,6 +54,20 @@ for (const sk of ['novice', 'fair', 'pro']) {
   if (sk === 'novice') { if (top4 >= 10) pass++; else { fail++; console.log(`FAIL fresh-player stand-in: top 4 in only ${top4} of 20 village races`); } }
 }
 if (m.bad.some((b) => b.includes('without a put-back'))) pass++; else { fail++; console.log('FAIL mutation: the off-road check did not fire on a planted fault'); }
+// start pack (batch 44, owner: "they bundle and jam themselves at the start"): over the first 20 s after GO, kart boxes
+// (4.6 x 6.4 mm) must not be drawn inside each other, and the pack must not queue in one lane (before the fix: 7.4-8.0
+// nose-to-tail pairs and 0.30-0.43 overlapping pairs per step; after: 4.2-4.7 and 0.00-0.01)
+const BOX_HW = 0.0046 / 2, BOX_HL = 0.0064 / 2; // the kart boxes race.js draws (bodyGeo), independent of the sim's own values
+for (const seed of [1, 2, 3]) {
+  const race = createRace({ track: 'village', seed, roster: ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 })) });
+  let overlap = 0, queue = 0, n = 0;
+  while (race.t < 20) { step(race, { auto: true }); if (race.t <= 0) continue; n++;
+    for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) { const A = race.karts[a], B = race.karts[b], g = Math.abs(A.s - B.s), dd = Math.abs(A.d - B.d);
+      if (g < 2 * BOX_HL - 1e-4 && dd < 2 * BOX_HW - 1e-4) overlap++; else if (g < 6 * BOX_HL && dd < 2 * BOX_HW) queue++; } }
+  const ov = overlap / n, qu = queue / n;
+  lines.push(`start pack seed ${seed}: overlapping ${ov.toFixed(2)}, nose-to-tail ${qu.toFixed(2)} pairs per step`);
+  if (ov <= 0.05 && qu <= 6) pass++; else { fail++; console.log(`FAIL start pack seed ${seed}: overlapping ${ov.toFixed(2)} (max 0.05), nose-to-tail ${qu.toFixed(2)} (max 6)`); }
+}
 console.log(lines.join('\n'));
 console.log(`race sim: ${fail ? 'FAIL' : 'PASS'} (${pass} of ${pass + fail}) in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 process.exit(fail ? 1 : 0);
