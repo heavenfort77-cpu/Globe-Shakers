@@ -11,7 +11,7 @@ import initJolt from 'jolt-physics/wasm';
 const J = await initJolt();
 const BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
-const LIMIT = 300, SF = {};
+const LIMIT = 300, SF = {}, bumpedLandings = [];
 function newRace(o) { const r = createDomeRace(o); r.phys = createDomePhysics(J, r, BOXES[o.track]); return r; }
 function run(track, layout, seed, opt = {}) {
   const roster = ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 }));
@@ -38,7 +38,9 @@ function run(track, layout, seed, opt = {}) {
       const tMax = [G.hopTimeMax, G.loopTMax, G.curTMax / (1 - G.curEdgeSlow)][hop.kind], aMax = [G.hopAhead * 1.5, (Math.round(G.loopDMax / rt.step) + 1) * rt.step, (Math.round(G.curDMax / rt.step) + 1) * rt.step + G.curEntryR][hop.kind];
       if (air > tMax + 2 * R.step) bad.push(`${tag} t=${race.t.toFixed(2)} move ${hop.kind} ${air.toFixed(2)} s in the air (max ${tMax.toFixed(2)})`);
       if (!(gain > 0 && gain <= aMax)) bad.push(`${tag} t=${race.t.toFixed(2)} move ${hop.kind} landed ${gain.toFixed(3)} along the route (want 0 to ${aMax.toFixed(3)} ahead)`);
-      if (off > 0.001) bad.push(`${tag} t=${race.t.toFixed(2)} leap landed ${off.toFixed(4)} off its ring`);
+      // b58: a kart bumped in the landing step is moved by the contact after the exact landing: counted apart, not as a miss
+      if (off > 0.001 && pl.lastHitT === race.t) bumpedLandings.push(`${tag} t=${race.t.toFixed(2)} ${off.toFixed(4)}`);
+      else if (off > 0.001) bad.push(`${tag} t=${race.t.toFixed(2)} leap landed ${off.toFixed(4)} off its ring`);
       hop = null;
     }
     if (opt.mutate && race.t > 10 && race.t < 10.02) { const k = race.karts[3]; k.p[1] += 0.01; }
@@ -80,5 +82,6 @@ for (const sk of ['novice', 'pro']) {
   if (sk === 'novice') ok(top4 >= 10, `fresh-player stand-in: top 4 in only ${top4} of 20 village races`);
 }
 console.log(lines.join('\n'));
+console.log(`landings moved by a bump in the same step (reported, not failed): ${bumpedLandings.length}${bumpedLandings.length ? " (" + bumpedLandings.join("; ") + ")" : ""}`);
 console.log(`dome race sim: ${fail ? 'FAIL' : 'PASS'} (${pass} of ${pass + fail}) in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 process.exit(fail ? 1 : 0);
