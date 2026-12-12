@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS } from './race_config.js';
-import { makeKid, KID_CAM } from './kid3d.js';
+import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
@@ -15,6 +15,9 @@ import { loadKartArt } from './kart_art.js';
 import initJolt from './vendor/jolt/jolt-physics.wasm.js';
 
 const Q = new URLSearchParams(location.search);
+// test only: kideye=<units> tries another eye height for the Kid (tests/kid_visibility.py)
+if (Q.has('kideye')) KS.eyeH = +Q.get('kideye');
+if (Q.has('kidover')) KS.overProps = Q.get('kidover') === '1';
 const BENCH = Q.get('bench') === '1';
 const TRACK = Q.get('track') || 'village', AUTO = Q.get('auto') === '1' || BENCH, FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
 const SHAKE_AT = Q.has('shake') ? +Q.get('shake') : -1, LOCK_TIER = Q.get('tier') === 'lock' || BENCH;
@@ -107,27 +110,35 @@ if (KS.on) {
     } catch (e) { console.error('Kid model failed: ' + e.message); }
   }
 }
-// the approved shot as a layer over the race: his own scene, camera (art/kid/index.html, not close) and lights
-// (key #fff1dc 1.7 from the key direction, hemisphere #ffe9d2 / #8fa0c8 0.7); the race renders first, then the depth
-// is cleared and he is drawn on top, so the props never hide him and the karts show below and around him
-const kidScene = new THREE.Scene(), kidCam = new THREE.PerspectiveCamera(KID_CAM.fov, innerWidth / innerHeight, 0.1, 60);
+// b55: the Kid stands in the room outside the real glass (owner 2026-12-12 18:13: the rim that came with the overlay
+// "would break the immersion"; chose "behind the real glass"). He is drawn in the race scene with the race camera, so
+// the globe's floor edge and the props hide him naturally and the glass lies over him. Measured once from the model:
+// his eye height and how far his front (mittens in) reaches toward the glass, in his own units.
+const kidEye = new THREE.Vector3(), kidBox = new THREE.Box3(), kidEyeBox = new THREE.Box3();
+if (KID) {
+  KID.pose({ reach: 1, grip: 1 }); KID.root.updateMatrixWorld(true);
+  KID.root.getObjectByName('eye_l').getWorldPosition(kidEye); kidBox.setFromObject(KID.root); kidEyeBox.setFromObject(KID.root.getObjectByName('eye_l')); KID.pose({});
+  KID.root.matrixAutoUpdate = false;
+  // the felt fuzz shell is pushed out along the normal in world units (approved 0.018 at his own size): scale it with
+  // him, or at race size the shell stands off his mittens like spikes
+  const sc0 = KS.eyeH / kidEye.y; for (const m of KID.materials) m.uniforms.off.value *= sc0;
+}
+const kidM = new THREE.Matrix4(), kidS = new THREE.Matrix4(), kidQ = new THREE.Quaternion(), kUp = new THREE.Vector3(), kH = new THREE.Vector3(0, 0, -1), kV = new THREE.Vector3(), kX = new THREE.Vector3(), kP = new THREE.Vector3();
+let kidTell = false, kidE = 0, kidIn = false, kidUp = true, kidOff = false;
+let kidVisRT = null;
+// `overProps`: he is drawn after the race with only the globe's floor and base in depth, so the floor edge still hides
+// everything of him below it but no prop covers his eyes. His own lights as in the approved viewer.
+const kidOver = new THREE.Scene();
 if (KID) {
   const kl = new THREE.DirectionalLight('#fff1dc', 1.7); kl.position.set(-0.5, 0.72, 0.55).multiplyScalar(10);
-  kidScene.add(kl, new THREE.HemisphereLight('#ffe9d2', '#8fa0c8', 0.7));
-  kidCam.position.set(...KID_CAM.pos); kidCam.lookAt(...KID_CAM.look); kidCam.updateMatrixWorld();
-  kidScene.add(KID.root); KID.root.matrixAutoUpdate = true;
-  // the approved globe's rim (art/kid/index.html: wood #5a3420 and its gold ring, same shapes and the same room light)
-  // is drawn as he peeks over it; its snow floor is drawn into depth only, so everything of him below the rim stays
-  // hidden as in the approved shot and the race shows there instead
-  kidScene.environment = KID.env; kidScene.environmentIntensity = 0.55;
-  const RR = 5.6, cut = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }), lathe = (pts, m) => { const o = new THREE.Mesh(new THREE.LatheGeometry(pts.map((q) => new THREE.Vector2(q[0], q[1])), 160), m); o.position.z = RR; kidScene.add(o); return o; };
-  lathe([[RR - 0.02, -1.2], [RR, -0.35], [RR - 0.05, -0.22], [RR - 0.02, -0.08], [RR + 0.12, 0], [RR + 0.5, 0], [RR + 0.75, -0.15]], new THREE.MeshStandardMaterial({ color: '#5a3420', roughness: 0.28, side: THREE.DoubleSide }));
-  lathe([[RR - 0.10, -0.42], [RR - 0.16, -0.37], [RR - 0.10, -0.32]], new THREE.MeshStandardMaterial({ color: '#e2b850', roughness: 0.25, metalness: 0.6, side: THREE.DoubleSide }));
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(RR - 0.01, 96), cut); floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.72, RR); floor.renderOrder = -1;
-  kidScene.add(floor);
+  kidOver.add(kl, new THREE.HemisphereLight('#ffe9d2', '#8fa0c8', 0.7));
+  const cut = new THREE.MeshBasicMaterial({ colorWrite: false });
+  const fl = new THREE.Mesh(new THREE.CircleGeometry(TC.globeR, 64), cut); fl.rotation.x = -Math.PI / 2;
+  const bs = new THREE.Mesh(new THREE.CylinderGeometry(TC.globeR * 0.95, TC.globeR * 0.95, 0.4, 48), cut); bs.position.y = -0.2;
+  // drawn first, so his parts below the floor edge fail the depth test
+  fl.renderOrder = bs.renderOrder = -1;
+  kidOver.add(fl, bs);
 }
-const kidCam0 = { x: KID_CAM.pos[0], y: KID_CAM.pos[1], rz: kidCam.rotation.z };
-let kidTell = false, kidE = 0;
 const kidQPose = { gx: 0, gy: 0, lid: 0, low: 0, reach: 0, grip: 0, roll: 0, sx: 0, sy: 0 };
 
 // ---------- race, physics (Jolt), gates ----------
@@ -241,6 +252,7 @@ makeKarts();
 // ---------- sound (b49): the owner's song for this globe, effects rendered once into buffers, one-shot sources ----------
 // Every warning and gameplay sound has a 1-4 kHz layer (heard on laptop speakers). One mix: master, music, effects.
 let sndAir = false, sndSurf = false, sndHits = 0, sndFin = false, engineVol = -1;
+let voiceBus = null, voiceSrc = null, voiceCount = 0;
 let actx = null, master = null, sfxBus = null, musicBus = null, music = null, engineSrc = null, engineGain = null, soundReady = false, engineRate = 1;
 let musicOn = true; try { musicOn = localStorage.getItem('gsgp_music') !== 'off'; } catch (e) { /* storage blocked: music on */ }
 const SND = {};
@@ -290,7 +302,18 @@ async function initSound() {
   // the owner's song for this globe (claude/SOUNDTRACK.md); globes without their own song yet play the title song
   music = new Audio('assets/music/' + (SOUND.songs[TRACK] || SOUND.songs.title) + '.mp3'); music.loop = true; music.preload = 'auto';
   actx.createMediaElementSource(music).connect(musicBus);
+  voiceBus = actx.createGain(); voiceBus.gain.value = SOUND.voice; voiceBus.connect(master);
+  await Promise.all(Object.entries(VOICE_RAW).flatMap(([k, list]) => list.map((b, i) => b && actx.decodeAudioData(b).then((buf) => { (VOICE[k] || (VOICE[k] = []))[i] = buf; }).catch((e) => console.error('voice ' + k + ' decode failed: ' + e.message)))));
   soundReady = true; syncMusic();
+}
+// one Kid line at a time; the music dips under him and comes back after (on the audio clock). Returns its length (s).
+function sayVoice(k, i) {
+  const buf = soundReady && VOICE[k] && VOICE[k][i]; if (!buf) return 0;
+  if (voiceSrc) { try { voiceSrc.stop(); } catch (e) { /* already ended */ } }
+  voiceSrc = actx.createBufferSource(); voiceSrc.buffer = buf; voiceSrc.connect(voiceBus); voiceSrc.start(); voiceCount++;
+  const t = actx.currentTime, base = musicOn ? SOUND.music : 0, g = musicBus.gain;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.setTargetAtTime(base * SOUND.duck, t, 0.05); g.setTargetAtTime(base, t + buf.duration, 0.2);
+  return buf.duration;
 }
 function play(name) { if (!soundReady || !SND[name]) return; const s = actx.createBufferSource(); s.buffer = SND[name]; s.connect(sfxBus); s.start(); }
 function syncMusic() { if (!soundReady) return; if (paused || document.hidden) { music.pause(); actx.suspend(); } else { actx.resume(); if (music.paused) music.play().catch(() => {}); } }
@@ -327,6 +350,9 @@ for (const [id, set] of [['btnDrift', (v) => { btnLeap = v; if (v) tapLeap = tru
 $('btnPause').addEventListener('click', () => setPaused(!paused));
 $('btnResume').addEventListener('click', () => setPaused(false));
 $('btnMusic').addEventListener('click', () => setMusicOn(!musicOn)); setMusicOn(musicOn);
+// b55: compare the Kid drawn over the houses (no prop hides his eyes) with the Kid hidden by them (owner to choose)
+function setKidOver(v) { KS.overProps = v; if (kidIn) { KID.root.removeFromParent(); kidIn = false; } $('btnKidOver').textContent = v ? 'Kid: over the houses' : 'Kid: behind the houses'; }
+$('btnKidOver').addEventListener('click', () => setKidOver(!KS.overProps)); setKidOver(KS.overProps);
 $('btnRestart2').addEventListener('click', () => { setPaused(false); restart(); });
 $('btnAgain').addEventListener('click', () => restart());
 function setPaused(v) { if (race.phase === 'done' && v) return; paused = v; $('pausecard').style.display = v ? 'flex' : 'none'; if (!v) last = performance.now(); syncMusic(); }
@@ -335,6 +361,10 @@ function setPaused(v) { if (race.phase === 'done' && v) return; paused = v; $('p
 const hud = { place: $('place'), lap: $('lap'), clock: $('clock'), item: $('item'), call: $('call'), big: $('big'), warn: $('warn'), debug: $('debug'), gate: $('gate') };
 const surfBar = $('surf').firstElementChild, kidEl = $('kid');
 // the Kid's frame table (art/kid/race_frames.py); the panel stays hidden if it fails to load
+// b55: the Kid's voice (owner 2026-12-12, his clips made in Google AI Studio, assets/voice/<call>_<n>.mp3, one per line
+// of RACE_CALLS, silence trimmed and loudness-matched to -16 LUFS). Fetched while loading, decoded once when sound starts.
+const VOICE = {}, VOICE_RAW = {};
+await Promise.all(Object.entries(RACE_CALLS).flatMap(([k, lines]) => lines.map((_, i) => fetch('assets/voice/' + k + '_' + (i + 1) + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { (VOICE_RAW[k] || (VOICE_RAW[k] = []))[i] = b; }).catch((e) => console.error('voice ' + k + '_' + (i + 1) + ' failed: ' + e.message)))));
 let KF = null; try { KF = await (await fetch('assets/tex/kid_atlas.json')).json(); } catch (e) { console.error('Kid frames failed: ' + e.message); }
 const btnEls = [$('btnDrift'), $('btnItem'), $('btnGrip')];
 const shown = { btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
@@ -388,7 +418,8 @@ function showResults() {
 }
 function restart() {
   race.phys.destroy(); race = newRace(); buildGates();
-  if (kidE > 0) { kidE = 0; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+  kidE = 0; if (kidIn) { KID.root.removeFromParent(); kidIn = false; }
+  if (kidOff) { kidOff = false; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; input.auto = AUTO; lastCall = -99; callUntil = 0;
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
@@ -456,7 +487,8 @@ function narrate(now) {
   if (!evBest) return;
   if (now - lastCall >= R.callGap * 1000 || evPr >= 8) {
     const lines = RACE_CALLS[evBest], i = callIdx[evBest] || 0; callIdx[evBest] = i + 1;
-    nextLine = lines[i % lines.length]; lastCall = now; callUntil = now + R.callShow * 1000;
+    const d = sayVoice(evBest, i % lines.length);
+    nextLine = lines[i % lines.length]; lastCall = now; callUntil = now + Math.max(R.callShow, d + 0.3) * 1000;
   }
   evBest = ''; evPr = 0;
 }
@@ -464,8 +496,8 @@ function narrate(now) {
 // (tell 2), then the tilt; a Globe Shake plays his approved shake. Frames from the approved model (kid_atlas).
 function drawKid() {
   const tl = race.tilt, sh = race.shake.phase === 1, warn = sh || tl.phase === 'eyes' || tl.phase === 'hand' || tl.phase === 'tilt';
-  // b54: with the approved model loaded the Kid is drawn as a layer over the race (drawKidLayer) and the small panel stays hidden
-  const kidState = warn && KF && !KID ? 'on' : '';
+  // b55: with the approved model loaded the Kid stands outside the real glass (placeKid) and the small panel stays hidden
+  const kidState = warn && KF && (!KID || !kidUp) ? 'on' : '';
   if (shown.kid !== kidState) { shown.kid = kidState; kidEl.className = 'hud' + (kidState ? ' on' : ''); }
   if (!warn) { shown.mitOn = 0; return; }
   // where the lean points on screen: the horizontal lean direction in the camera's right axis
@@ -474,7 +506,7 @@ function drawKid() {
   const hand = tl.phase === 'hand' || tl.phase === 'tilt' || sh ? 1 : 0;
   if (hand && shown.mitOn !== 1) play('hand');
   shown.mitOn = hand;
-  if (KID) {
+  if (KID && kidUp) {
     // the approved poses (art/kid/race_frames.py, gif.py), driven by the tell's own clock instead of fixed frames
     const q = kidQPose, au = Math.min(1, Math.abs(u));
     if (sh) {
@@ -503,17 +535,25 @@ function drawKid() {
 // b54: the Kid's layer. His camera keeps the approved framing; on wide screens it zooms in toward a 16:9 width
 // (`cover`), and `lift` moves him up the screen so the player's kart and the track stay in view below him. Narrow
 // screens shrink him like the approved viewer (K = 2 x clamp(aspect x 1.12, 0.5, 1)).
-function drawKidLayer(e) {
-  const a = camera.aspect, ee = e * e * (3 - 2 * e), lift = KS.lift - (1 - ee) * KS.enter;
-  kidCam.aspect = a;
-  const wide = a > 16 / 9 ? 2 * Math.atan(Math.tan(KID_CAM.fov * Math.PI / 360) * (16 / 9) / a) * 180 / Math.PI : KID_CAM.fov;
-  kidCam.fov = KID_CAM.fov + (wide - KID_CAM.fov) * KS.cover;
-  // setViewOffset sets the aspect to fullWidth / fullHeight: keep the screen's shape
-  kidCam.setViewOffset(a * 1000, 1000, 0, lift * 1000, a * 1000, 1000);
-  KID.root.scale.setScalar(Math.min(1, Math.max(0.5, a * 1.12)));
-  // the approved shake also moves his camera a little (cam.rotation.z and position follow roll, sx, sy)
-  const q = kidQPose; kidCam.rotation.z = kidCam0.rz + q.roll * 0.35; kidCam.position.x = kidCam0.x - q.sx * 0.25; kidCam.position.y = kidCam0.y - q.sy * 0.3;
-  renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidScene, kidCam); renderer.autoClear = true;
+// He stands where the player's view meets the glass: along the camera's heading, flattened in the room, his front just
+// outside the glass, upright in the room (he holds the globe, so the tilt turns him with the room), facing the camera.
+// His size is fixed in the world (eyes KS.eyeH above the floor); he rises up from behind the globe's edge over `ease`.
+function placeKid(e) {
+  // size: KS.eyeH sets his scale (eyes that high above his own base); he then stands lower, so the globe's floor edge
+  // cuts across his lower lids (`lidAbove` above the floor) as the approved rim does
+  const ee = e * e * (3 - 2 * e), sc = KS.eyeH / kidEye.y, down = (kidEyeBox.min.y - KS.lidAbove / sc) * sc;
+  kUp.set(0, 1, 0).applyQuaternion(room.quaternion);
+  camera.getWorldDirection(kV); kV.addScaledVector(kUp, -kV.dot(kUp));
+  if (kV.lengthSq() > 1e-6) kH.copy(kV.normalize());
+  // his front reaches kidBox.max.z (his units) toward us: put it KS.gap beyond the glass at his eye height
+  const eyeY = KS.eyeH - down, r = Math.sqrt(Math.max(0, TC.globeR * TC.globeR - (eyeY - TC.domeLift) ** 2)) + KS.gap + kidBox.max.z * sc;
+  kP.set(0, 0, 0).addScaledVector(kH, r).addScaledVector(kUp, -down - (1 - ee) * KS.enter);
+  // basis: his +z faces back toward the globe's centre, +y the room's up
+  kV.copy(kH).negate(); kX.crossVectors(kUp, kV).normalize(); kV.crossVectors(kX, kUp);
+  kidM.makeBasis(kX, kUp, kV); kidQ.setFromRotationMatrix(kidM); KID.setKey(kidQ);
+  kidM.multiply(kidS.makeScale(sc, sc, sc)); kidM.setPosition(kP);
+  KID.root.matrix.copy(kidM); KID.root.matrixWorldNeedsUpdate = true;
+  if (!kidIn) { (KS.overProps ? kidOver : scene).add(KID.root); kidIn = true; }
 }
 function drawHud(now) {
   const p = race.karts[race.player];
@@ -579,14 +619,22 @@ function loop(now) {
     if (snow) snow.uniforms.t.value += dtDraw * (race.shake.phase ? RA.snowShake : 1);
     camera.position.copy(camPos); camera.up.copy(camUp); camera.lookAt(camLook);
     // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
-    // he rises in from below over `ease` seconds and the race view slides down by `drop` so the kart stays below the rim
+    // he rises from behind the globe's edge over `ease` seconds and sinks back out
     const tl = race.tilt; kidTell = !!KID && !p.finished && (race.shake.phase === 1 || tl.phase === 'eyes' || tl.phase === 'hand');
-    const kE0 = kidE; kidE = kidTell ? Math.min(1, kidE + dtDraw / KS.ease) : Math.max(0, kidE - dtDraw / KS.ease);
+    // he stands in the room only while the camera is upright in it (on the floor); on the glass, the ceiling or in a
+    // loop the b48 eyes panel gives the tell instead, so its side still reads
+    kidUp = camUp.dot(kUp.set(0, 1, 0).applyQuaternion(room.quaternion)) > KS.upright;
+    const kWant = kidTell && kidUp;
+    kidE = kWant ? Math.min(1, kidE + dtDraw / KS.ease) : Math.max(0, kidE - dtDraw / KS.ease);
+    // while he is in, the view tilts up by `drop` of the screen (off-axis, no change of perspective) so his eyes sit in
+    // the upper half and the kart lower down
     if (kidE > 0) { const ee = kidE * kidE * (3 - 2 * kidE); camera.setViewOffset(camera.aspect * 1000, 1000, 0, -KS.drop * ee * 1000, camera.aspect * 1000, 1000); }
-    else if (kE0 > 0) { camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+    else if (kidOff) { camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+    kidOff = kidE > 0;
     drawKid();
+    if (kidE > 0) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidIn = false; }
     renderer.render(scene, camera); frames++;
-    if (kidE > 0) drawKidLayer(kidE);
+    if (kidIn && KS.overProps) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidOver, camera); renderer.autoClear = true; }
     drawHud(now);
     if (p.finished && resultsShownAt < 0) resultsShownAt = now;
     if (resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > 15000)) showResults();
@@ -604,7 +652,18 @@ if (border) border.showAll();
 camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
 renderer.render(scene, camera);
 // b54: the Kid's layer drawn once with his mittens in, so his shaders and textures are ready before the race
-if (KID) { KID.pose({ reach: 1, grip: 0.5 }); drawKidLayer(1); renderer.compile(kidScene, kidCam); drawKidLayer(1); KID.pose({}); }
+// b55: the Kid drawn once exactly as in play (a level camera, his real place outside the glass, his floor cut-out), so
+// his shaders, textures and meshes are uploaded now; proof: geometries and textures do not change at his first tell
+if (KID) {
+  camera.position.set(0, 0.02, 0.1); camera.lookAt(0, 0.03, -1); camera.updateMatrixWorld(); camUp.set(0, 1, 0);
+  KID.pose({ reach: 1, grip: 0.5 }); placeKid(1); KID.root.updateMatrixWorld(true);
+  const host = KS.overProps ? kidOver : scene; renderer.compile(host, camera); renderer.render(scene, camera);
+  if (KS.overProps) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidOver, camera); renderer.autoClear = true; }
+  // the other host too, so the pause-card switch never uploads mid-race
+  KID.root.removeFromParent(); (KS.overProps ? scene : kidOver).add(KID.root); renderer.render(scene, camera); renderer.autoClear = false; renderer.render(kidOver, camera); renderer.autoClear = true;
+  KID.root.removeFromParent(); kidIn = false; KID.pose({});
+  camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+}
 buildGates(); hopDot.visible = false; nextGate.visible = false; curKey = -1; drawCurrents();
 hud0('');
 requestAnimationFrame(loop);
@@ -616,13 +675,34 @@ window.__race = {
   contacts: () => ({ jolt: race.phys.contacts, props: race.phys.props, putBacks: race.putBacks }),
   restart,
   // b49: sound state, and the loudest sample of each effect (proves none rendered silent)
-  sound: () => ({ ready: soundReady, ctx: actx ? actx.state : 'none', song: music ? music.src.split('/').pop() : '', playing: !!music && !music.paused, time: music ? music.currentTime : 0, musicOn,
+  sound: () => ({ voices: Object.values(VOICE).reduce((n, l) => n + l.filter(Boolean).length, 0), voicePeakMin: +Math.min(...Object.values(VOICE).flatMap((l) => l.map((b) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return m; }))).toFixed(3), voiceCount, ready: soundReady, ctx: actx ? actx.state : 'none', song: music ? music.src.split('/').pop() : '', playing: !!music && !music.paused, time: music ? music.currentTime : 0, musicOn,
     peaks: Object.fromEntries(Object.entries(SND).map(([n, b]) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return [n, +m.toFixed(3)]; })) }),
   // b50: hit counts per kart (prop hits and kart bumps, as episodes)
   bench: () => BEN.result,
   // b53: the player's moves (loop, snow ride, grip) and how many each kart made
+  // b55 test hook: share of the Kid's outline not hidden by the globe's props and floor, from the current camera
+  // (a small mask render; built on first use, not part of play)
+  kidVis: () => {
+    if (!kidIn) return null;
+    const w = 200, h = Math.round(200 / camera.aspect), rt = kidVisRT || (kidVisRT = new THREE.WebGLRenderTarget(w, h)), buf = new Uint8Array(w * h * 4);
+    const white = new THREE.MeshBasicMaterial({ color: '#fff' }), black = new THREE.MeshBasicMaterial({ color: '#000' }), prevAuto = renderer.autoClear, bg = scene.background;
+    const count = () => { renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf); let n = 0; for (let i = 0; i < buf.length; i += 4) if (buf[i] > 128) n++; return n; };
+    scene.background = null; renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1);
+    KID.root.visible = false; scene.overrideMaterial = black; renderer.clear(); renderer.render(scene, camera);
+    KID.root.visible = true; KID.root.traverse((o) => o.layers.set(1)); camera.layers.set(1); scene.overrideMaterial = white; renderer.autoClear = false; renderer.render(scene, camera);
+    const seen = count(); renderer.clear(); renderer.render(scene, camera); const all = count();
+    // the same for his eyes alone (they carry the tell): depth from the race and the rest of him, then the eyes
+    const eyes = [KID.root.getObjectByName('eye_l'), KID.root.getObjectByName('eye_r')];
+    for (const e of eyes) e.layers.set(2);
+    camera.layers.set(0); camera.layers.enable(1); scene.overrideMaterial = black; renderer.clear(); renderer.render(scene, camera);
+    camera.layers.set(2); scene.overrideMaterial = white; renderer.render(scene, camera); const eSeen = count();
+    renderer.clear(); renderer.render(scene, camera); const eAll = count();
+    KID.root.traverse((o) => o.layers.set(0)); camera.layers.set(0); scene.overrideMaterial = null; renderer.autoClear = prevAuto; scene.background = bg; renderer.setRenderTarget(null);
+    white.dispose(); black.dispose();
+    return { seen, all, share: all ? +(seen / all).toFixed(3) : 0, screen: +(all / (w * h)).toFixed(3), eyes: eAll ? +(eSeen / eAll).toFixed(3) : 0, eyesOnScreen: eAll };
+  },
   // b54: the Kid's shot: on, in the scene, field of view, his reach and grip
-  kid: () => ({ model: !!KID, shot: kidTell, fov: +kidCam.fov.toFixed(2), reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
+  kid: () => ({ model: !!KID, shot: kidTell, inScene: kidIn, upright: kidUp, reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
   moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),
 };

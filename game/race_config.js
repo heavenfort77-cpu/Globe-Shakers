@@ -189,21 +189,28 @@ export const KART_ART = {
 
 // b48: the room outside the glass and the snow inside the globe (race.js)
 // b54: the Kid's grab takes up the screen with the drivers on track (owner 2026-12-12, his approved kid_grab.gif).
-// During his tells (eyes, then mittens) and a Globe Shake warning the approved shot of him is drawn over the race
-// (his own camera and lights); the race keeps running and shows below and around him.
+// During his tells (eyes, then mittens) and a Globe Shake warning the approved Kid model stands outside the real glass
+// ahead of the camera (b55), at a fixed giant size; the race keeps running in front of him.
 export const KID_SHOT = {
   // on/off; off brings back the small b48 panel
   on: true,
-  // 0 = the approved vertical view at every screen shape; 1 = the width of the approved 16:9 shot (wide phones zoom in)
-  cover: 0.5,
-  // moves him up the screen (share of its height) so the kart and the track show below him (the kart sits about 56%
-  // down on a phone held sideways)
-  lift: 0.3,
-  // the race view slides down by this share of the screen while he is in (the kart then sits below the rim)
-  drop: 0.2,
-  // seconds to rise in and sink out; how far below he starts (share of the screen)
-  ease: 0.15,
-  enter: 0.5,
+  // b55: he stands outside the real glass. His eye height above the globe's floor (units; props reach 0.13 at p90 on
+  // village, the dome's top is 0.45), gap between the glass and his mittens (units), how far below he starts (units)
+  eyeH: 0.14,
+  // his lower lids this far above the globe's floor (units): the floor edge hides everything of him below, like the
+  // approved rim
+  lidAbove: 0.004,
+  // true: no prop ever covers him (only the globe's floor edge hides his lower part); false: props hide him naturally
+  // (b55 measured on village: his eyes 6-16% visible in a typical tell, under half in 4-6 of 6 tells)
+  overProps: true,
+  gap: 0.004,
+  enter: 0.2,
+  // seconds to rise in and sink out
+  ease: 0.18,
+  // the view tilts up by this share of the screen while he is in (the kart sits lower, his eyes in the upper half)
+  drop: 0.18,
+  // camera counts as upright in the room above this (cosine); otherwise the small eyes panel gives the tell
+  upright: 0.8,
   // eye glance: degrees per unit of screen side (approved: 20 at full right), look up at rest and at full side
   glanceX: 20,
   glanceY: [2, 6],
@@ -238,6 +245,9 @@ export const SOUND = {
   music: 0.45,
   effects: 0.8,
   engine: 0.35,
+  // b55: the Kid's voice loudness, and how far the music dips while he speaks (share of its level)
+  voice: 1.0,
+  duck: 0.45,
   // engine pitch at standstill and at top speed (playback rate)
   engineRate: [0.6, 1.9],
   // song per globe; Valentine's and Easter have no song yet (owner makes them), so they play the title song

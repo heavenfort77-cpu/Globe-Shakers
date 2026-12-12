@@ -22,6 +22,9 @@ with sync_playwright() as p:
         if track == 'village':
             silent = [n for n, v in s['peaks'].items() if v < 0.02]
             check('14 effects rendered, none silent', len(s['peaks']) == 14 and not silent, str(s['peaks']))
+            # b55: the Kid's 31 voice lines decoded, none silent, and he speaks during the race
+            check('31 Kid voice lines decoded, none silent', s['voices'] == 31 and s['voicePeakMin'] > 0.05, f"{s['voices']} lines, quietest peak {s['voicePeakMin']}")
+            pg.wait_for_function('window.__race.sound().voiceCount > 0', timeout=120000); check('the Kid speaks in the race', pg.evaluate('window.__race.sound().voiceCount') > 0, str(pg.evaluate('window.__race.sound().voiceCount')))
             pg.keyboard.press('KeyP'); time.sleep(0.5); s2 = pg.evaluate('window.__race.sound()')
             check('pause stops the song', not s2['playing'] and s2['ctx'] == 'suspended', json.dumps(s2)[:160])
             pg.keyboard.press('KeyP'); time.sleep(0.8); s3 = pg.evaluate('window.__race.sound()')
