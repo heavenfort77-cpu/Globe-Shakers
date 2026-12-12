@@ -1,10 +1,10 @@
-# Real-GPU frame-rate gate (owner rules 24-25). Runs only on a push to branch perf-run, so ordinary pushes never spend Mac minutes.
+# Real-GPU frame-rate gate (owner rules 24-25). Runs only on a push to branch perf-run or perf-* (b50), so ordinary pushes never spend Mac minutes.
 # Results come back as a commit on branch ci-out-perf (perf.json, perf.txt, perf.png), whatever the outcome.
 # The job is green even when gates fail: count the FAIL lines in perf.txt, never trust the tick.
 name: perf-gpu
 on:
   push:
-    branches: [perf-run]
+    branches: [perf-run, "perf-*"]
 permissions:
   contents: write
 jobs:
