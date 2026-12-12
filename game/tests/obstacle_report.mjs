@@ -3,7 +3,7 @@
 //  - prop hits and kart bumps per kart per lap (hit episodes, dome_phys.js)
 //  - pinch: share of the route where a prop stands within one kart width of the line
 //  - view: share of race time the chase camera's line of sight to the player's kart, or to the next gate, passes
-//    through a prop box (camera at its target spot, no smoothing)
+//    through a prop box (camera at its target spot, no smoothing); and how often the camera is inside or near a prop
 // Usage (from game/): node tests/obstacle_report.mjs [out.json]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createDomeRace, stepDome } from '../dome_sim.js';
@@ -47,7 +47,7 @@ function pinch(track, rt) {
 }
 const out = {};
 for (const track of ids) {
-  const B3 = boxes3(track), acc = { props: BOXES[track].length, pinchA: 0, pinchB: 0, races: 0, rivalPropPerLap: 0, rivalKartPerLap: 0, rivalMaxPropPerLap: 0, novicePropPerLap: 0, proPropPerLap: 0, kartHidden: 0, gateHidden: 0, samples: 0, noviceFinish: [] };
+  const B3 = boxes3(track), acc = { props: BOXES[track].length, pinchA: 0, pinchB: 0, races: 0, rivalPropPerLap: 0, rivalKartPerLap: 0, rivalMaxPropPerLap: 0, novicePropPerLap: 0, proPropPerLap: 0, kartHidden: 0, gateHidden: 0, camIn: 0, camNear: 0, samples: 0, noviceFinish: [] };
   for (const layout of ['A', 'B']) for (const seed of SEEDS) for (const skill of ['novice', 'pro']) {
     const roster = ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 }));
     const race = createDomeRace({ track, layout, seed, roster, playerSkill: skill }); race.phys = createDomePhysics(J, race, BOXES[track]);
@@ -59,6 +59,8 @@ for (const track of ids) {
       const p = race.karts[race.player]; if (p.finished || p.air) continue;
       for (let c = 0; c < 3; c++) { cam[c] = p.p[c] - p.f[c] * R.camBack + p.n[c] * R.camUp; tgt[c] = p.p[c] + p.n[c] * R.kartHalfH; }
       acc.samples++; if (blocked(B3, cam, tgt)) acc.kartHidden++;
+      // the camera inside a prop box, or within 0.008 of one (the prop then fills much of the screen)
+      { let inside = false, near = false; for (const x of B3) { const dx = Math.max(x[0] - cam[0], 0, cam[0] - x[3]), dy = Math.max(x[1] - cam[1], 0, cam[1] - x[4]), dz = Math.max(x[2] - cam[2], 0, cam[2] - x[5]), d = Math.hypot(dx, dy, dz); if (d === 0) inside = true; if (d < 0.008) near = true; } if (inside) acc.camIn++; if (near) acc.camNear++; }
       const rt = race.route, gi = rt.gates[p.gate] * 3; for (let c = 0; c < 3; c++) tgt[c] = rt.pos[gi + c] + rt.nrm[gi + c] * 0.002;
       if (blocked(B3, cam, tgt)) acc.gateHidden++;
     }
@@ -73,7 +75,7 @@ for (const track of ids) {
   }
   const n = acc.races, half = n / 2, r2 = (v) => +v.toFixed(2);
   out[track] = { props: acc.props, pinchA: r2(acc.pinchA * 100), pinchB: r2(acc.pinchB * 100), rivalPropPerLap: r2(acc.rivalPropPerLap / n), rivalMaxPropPerLap: r2(acc.rivalMaxPropPerLap), rivalKartPerLap: r2(acc.rivalKartPerLap / n),
-    novicePropPerLap: r2(acc.novicePropPerLap / half), proPropPerLap: r2(acc.proPropPerLap / half), kartHiddenPct: r2(acc.kartHidden / acc.samples * 100), gateHiddenPct: r2(acc.gateHidden / acc.samples * 100), noviceFinish: acc.noviceFinish.join(' ') };
+    novicePropPerLap: r2(acc.novicePropPerLap / half), proPropPerLap: r2(acc.proPropPerLap / half), kartHiddenPct: r2(acc.kartHidden / acc.samples * 100), gateHiddenPct: r2(acc.gateHidden / acc.samples * 100), camInsidePct: r2(acc.camIn / acc.samples * 100), camNearPct: r2(acc.camNear / acc.samples * 100), noviceFinish: acc.noviceFinish.join(' ') };
   console.log(track.padEnd(10), JSON.stringify(out[track]));
 }
 if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(out, null, 1));

@@ -14,7 +14,7 @@ ALLOW_SOFT = '--allow-software' in sys.argv
 ARGS = ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--disable-gpu-vsync', '--disable-frame-rate-limit'] if not ALLOW_SOFT else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 SETTLE, TIMED = 6000, 20000
 # race tracks measured on the real GPU: the heaviest by triangles (b50 headless counts) and the village
-RACE_TRACKS = ['village']
+RACE_TRACKS = ['lny', 'village']
 
 RECORDER = """() => { const d = new Float64Array(20000); let n = 0, last = 0, on = false; window.__rec = { start() { n = 0; last = 0; on = true; },
   stop() { on = false; const a = Array.from(d.subarray(0, n)).sort((x, y) => x - y); const sum = a.reduce((s, v) => s + v, 0);

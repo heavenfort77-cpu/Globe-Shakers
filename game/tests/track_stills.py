@@ -11,7 +11,7 @@ with sync_playwright() as p:
     for t in TRACKS:
         pg = b.new_page(viewport={'width': 1280, 'height': 720}); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
-        pg.goto(f'http://127.0.0.1:8765/race.html?track={t}&auto=1&fast=2&tier=lock'); pg.wait_for_function('window.__race', timeout=180000)
+        pg.goto(f'http://127.0.0.1:8765/race.html?track={t}&auto=1&fast=8&tier=lock'); pg.wait_for_function('window.__race', timeout=180000)
         mc = mt = 0
         for at in TIMES:
             while pg.evaluate('window.__race.state().t') < at:
