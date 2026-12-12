@@ -1,0 +1,125 @@
+[   7.5s] server not ready: <urlopen error timed out>
+[  13.5s] server not ready: <urlopen error timed out>
+[  19.5s] server not ready: <urlopen error timed out>
+[  25.6s] server not ready: <urlopen error timed out>
+[  31.6s] server not ready: <urlopen error timed out>
+[  33.7s] server answers
+[  33.7s] browser launched: 153.0.8010.12
+[  38.0s] ref.html DOM ready
+[  38.8s] GPU: ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)
+[  38.8s] console error: Failed to load resource: the server responded with a status of 404 (File not found)
+[  38.9s] caps: {"EXT_disjoint_timer_query_webgl2": true, "KHR_parallel_shader_compile": true, "WEBGL_debug_renderer_info": true}
+[  39.1s] ref ready
+[  70.3s] ref measured: {"frames": 6011, "fps": 299.84835484965174, "p95": 10.700000000000728, "worst": 58.20000000000073, "over100": 0}
+[  80.2s] select scene ready
+[ 106.5s] shelf measured: {"frames": 3794, "fps": 189.2373147653986, "p95": 11.5, "worst": 26.799999999999272, "over100": 0, "calls": 26, "tris": 36890, "memory": [54, 54, 13, 13, 17, 17]}
+[ 132.7s] play measured: {"frames": 3525, "fps": 175.79819862952212, "p95": 12.69999999999709, "worst": 80.30000000000291, "over100": 0, "calls": 53, "tris": 89904, "memory": [54, 54, 13, 13, 17, 17]}
+[ 135.4s] race lny r1 DOM ready
+[ 138.5s] race lny r1 loaded
+[ 168.3s] race lny r1 measured: {"track": "lny", "frames": 4197, "fps": 209.7, "p95": 11.5, "worst": 62.2, "over100": 0, "calls": 39, "triangles": 147356, "geometriesStart": 58, "geometriesEnd": 58, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 18.2, "cpuWorst": 64.6, "gpuFrames": 144, "gpuP50": 2.12, "gpuP95": 3.7, "hide": "", "heapMB": 40.5, "errors": []}
+[ 169.9s] race lny r2 DOM ready
+[ 170.6s] race lny r2 loaded
+[ 200.6s] race lny r2 measured: {"track": "lny", "frames": 4164, "fps": 208.2, "p95": 11.4, "worst": 39.4, "over100": 0, "calls": 37, "triangles": 146760, "geometriesStart": 58, "geometriesEnd": 58, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 17.5, "cpuWorst": 44.9, "gpuFrames": 176, "gpuP50": 2.33, "gpuP95": 3.85, "hide": "", "heapMB": 40.6, "errors": []}
+[ 201.3s] race lny profiled DOM ready
+[ 202.3s] race lny profiled loaded
+[ 232.4s] race lny profile: [["-", 15061.8, 73.0], ["(program)", 2062.6, 10.0], ["three.module.js", 1458.4, 7.1], ["(idle)", 1176.6, 5.7], ["three.core.js", 330.8, 1.6], ["jolt-physics.wasm.wasm", 216.2, 1.0], ["race.js", 195.3, 0.9], ["dome_sim.js", 73.0, 0.4], ["jolt-physics.wasm.js", 14.9, 0.1], ["(garbage", 12.0, 0.1], ["track_geom.js", 10.3, 0.1], ["dome_phys.js", 8.6, 0.0]]
+[ 232.5s] race lny profiled measured: {"track": "lny", "frames": 4471, "fps": 223.5, "p95": 10.7, "worst": 127.2, "over100": 1, "calls": 39, "triangles": 147356, "geometriesStart": 58, "geometriesEnd": 58, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 16.4, "cpuWorst": 137.5, "gpuFrames": 168, "gpuP50": 2.39, "gpuP95": 3.79, "hide": "", "heapMB": 43.8, "errors": []}
+[ 233.1s] race village r1 DOM ready
+[ 234.3s] race village r1 loaded
+[ 264.5s] race village r1 measured: {"track": "village", "frames": 3116, "fps": 155.8, "p95": 17.8, "worst": 40.3, "over100": 0, "calls": 39, "triangles": 167398, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 21.2, "cpuWorst": 48.2, "gpuFrames": 152, "gpuP50": 2.8, "gpuP95": 4.09, "hide": "", "heapMB": 38.8, "errors": []}
+[ 266.5s] race village r2 DOM ready
+[ 267.4s] race village r2 loaded
+[ 298.0s] race village r2 measured: {"track": "village", "frames": 3085, "fps": 154.2, "p95": 18.2, "worst": 63.4, "over100": 0, "calls": 39, "triangles": 167398, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 21.4, "cpuWorst": 69.3, "gpuFrames": 144, "gpuP50": 2.77, "gpuP95": 5.91, "hide": "", "heapMB": 41.8, "errors": []}
+[ 298.7s] race village profiled DOM ready
+[ 299.5s] race village profiled loaded
+[ 329.8s] race village profile: [["-", 15322.9, 74.2], ["(program)", 2438.4, 11.8], ["three.module.js", 1202.5, 5.8], ["(idle)", 997.7, 4.8], ["three.core.js", 250.8, 1.2], ["jolt-physics.wasm.wasm", 198.3, 1.0], ["race.js", 128.6, 0.6], ["dome_sim.js", 81.8, 0.4], ["track_geom.js", 17.7, 0.1], ["(garbage", 14.6, 0.1], ["dome_phys.js", 5.3, 0.0], ["(anon)", 2.4, 0.0]]
+[ 329.9s] race village profiled measured: {"track": "village", "frames": 3409, "fps": 170.3, "p95": 17.4, "worst": 116.4, "over100": 1, "calls": 39, "triangles": 167398, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 21, "cpuWorst": 117.7, "gpuFrames": 160, "gpuP50": 2.58, "gpuP95": 4.29, "hide": "", "heapMB": 38.4, "errors": []}
+[ 330.5s] race village hide-none DOM ready
+[ 331.5s] race village hide-none loaded
+[ 361.6s] race village hide-none measured: {"track": "village", "frames": 3086, "fps": 154.2, "p95": 17.9, "worst": 42.5, "over100": 0, "calls": 39, "triangles": 167398, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 20.8, "cpuWorst": 42.1, "gpuFrames": 152, "gpuP50": 2.68, "gpuP95": 4.45, "hide": "", "heapMB": 38.5, "errors": []}
+[ 362.2s] race village hide-glass DOM ready
+[ 363.1s] race village hide-glass loaded
+[ 393.3s] race village hide-glass measured: {"track": "village", "frames": 3014, "fps": 150.7, "p95": 18.6, "worst": 54.8, "over100": 0, "calls": 37, "triangles": 159462, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 23.6, "cpuWorst": 57.4, "gpuFrames": 128, "gpuP50": 2.69, "gpuP95": 4.16, "hide": "glass", "heapMB": 39.1, "errors": []}
+[ 394.3s] race village hide-snow DOM ready
+[ 395.1s] race village hide-snow loaded
+[ 425.8s] race village hide-snow measured: {"track": "village", "frames": 3129, "fps": 156.4, "p95": 18, "worst": 37.2, "over100": 0, "calls": 38, "triangles": 167398, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 21.8, "cpuWorst": 38.3, "gpuFrames": 152, "gpuP50": 2.75, "gpuP95": 4.74, "hide": "snow", "heapMB": 37.7, "errors": []}
+[ 426.5s] race village hide-bg DOM ready
+[ 427.7s] race village hide-bg loaded
+[ 459.0s] race village hide-bg measured: {"track": "village", "frames": 3257, "fps": 162.8, "p95": 18.1, "worst": 39.8, "over100": 0, "calls": 38, "triangles": 167386, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 21.6, "cpuWorst": 43.9, "gpuFrames": 144, "gpuP50": 2.75, "gpuP95": 4.88, "hide": "bg", "heapMB": 42.7, "errors": []}
+[ 459.6s] race village hide-room DOM ready
+[ 460.7s] race village hide-room loaded
+[ 491.3s] race village hide-room measured: {"track": "village", "frames": 2836, "fps": 141.7, "p95": 21.4, "worst": 41.6, "over100": 0, "calls": 38, "triangles": 167386, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 23.8, "cpuWorst": 49.9, "gpuFrames": 136, "gpuP50": 2.77, "gpuP95": 4.34, "hide": "room", "heapMB": 41.3, "errors": []}
+[ 491.9s] race village hide-interior DOM ready
+[ 492.9s] race village hide-interior loaded
+[ 523.2s] race village hide-interior measured: {"track": "village", "frames": 2940, "fps": 147, "p95": 20.2, "worst": 64.4, "over100": 0, "calls": 36, "triangles": 151034, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 23.7, "cpuWorst": 64.8, "gpuFrames": 128, "gpuP50": 2.61, "gpuP95": 4.56, "hide": "interior", "heapMB": 36.3, "errors": []}
+[ 523.9s] race village hide-base DOM ready
+[ 524.9s] race village hide-base loaded
+[ 556.9s] race village hide-base measured: {"track": "village", "frames": 3221, "fps": 161, "p95": 19.1, "worst": 37.8, "over100": 0, "calls": 38, "triangles": 167206, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 22.4, "cpuWorst": 38.7, "gpuFrames": 136, "gpuP50": 2.67, "gpuP95": 4.27, "hide": "base", "heapMB": 38.7, "errors": []}
+[ 557.7s] race village hide-shadows DOM ready
+[ 558.8s] race village hide-shadows loaded
+[ 589.4s] race village hide-shadows measured: {"track": "village", "frames": 2961, "fps": 148, "p95": 19.5, "worst": 144, "over100": 1, "calls": 38, "triangles": 167382, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 22, "cpuWorst": 133.7, "gpuFrames": 136, "gpuP50": 2.74, "gpuP95": 4.94, "hide": "shadows", "heapMB": 40.4, "errors": []}
+[ 590.2s] race village hide-border DOM ready
+[ 591.0s] race village hide-border loaded
+[ 621.4s] race village hide-border measured: {"track": "village", "frames": 2899, "fps": 144.9, "p95": 19.5, "worst": 38.5, "over100": 0, "calls": 39, "triangles": 164806, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 22.2, "cpuWorst": 37.5, "gpuFrames": 140, "gpuP50": 2.33, "gpuP95": 4.05, "hide": "border", "heapMB": 38.7, "errors": []}
+[ 622.4s] race village hide-karts DOM ready
+[ 623.5s] race village hide-karts loaded
+[ 656.1s] race village hide-karts measured: {"track": "village", "frames": 3236, "fps": 161.7, "p95": 20.2, "worst": 45, "over100": 0, "calls": 27, "triangles": 66036, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 23.4, "cpuWorst": 55.3, "gpuFrames": 72, "gpuP50": 2.2, "gpuP95": 3.59, "hide": "karts", "heapMB": 37.8, "errors": []}
+[ 657.4s] race village hide-msaa DOM ready
+[ 658.5s] race village hide-msaa loaded
+[ 689.2s] race village hide-msaa measured: {"track": "village", "frames": 3130, "fps": 156.4, "p95": 20.2, "worst": 36, "over100": 0, "calls": 40, "triangles": 164826, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 22.4, "cpuWorst": 36.4, "gpuFrames": 144, "gpuP50": 2.6, "gpuP95": 4.2, "hide": "msaa", "heapMB": 40.7, "errors": []}
+[ 690.4s] ladder: select page open
+[ 692.1s] race village with-select-open DOM ready
+[ 694.4s] race village with-select-open loaded
+[ 724.7s] race village with-select-open measured: {"track": "village", "frames": 2375, "fps": 118.7, "p95": 19.9, "worst": 49.3, "over100": 0, "calls": 39, "triangles": 167398, "geometriesStart": 60, "geometriesEnd": 60, "pixelRatio": 1, "screen": "1920x1080", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 27.9, "cpuWorst": 79, "gpuFrames": 112, "gpuP50": 1.55, "gpuP95": 4.02, "hide": "", "heapMB": 37.3, "errors": []}
+[ 758.9s] ref end: {"frames": 4275, "fps": 213.5034035688779, "p95": 20.299999999999272, "worst": 57.39999999999782, "over100": 0}
+PASS real GPU: ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)
+FAIL shelf fps >= 55 and >= 0.9 x ref: 189.2 fps (ref 299.8)
+PASS shelf p95 <= 20 ms: 11.5 ms
+PASS shelf worst <= 100 ms: 26.8 ms, 0 frames over 100 ms
+PASS shelf calls < 500, tris < 0.5M: 26 calls, 36890 tris
+FAIL play fps >= 55 and >= 0.9 x ref: 175.8 fps (ref 299.8)
+PASS play p95 <= 20 ms: 12.7 ms
+PASS play worst <= 100 ms: 80.3 ms, 0 frames over 100 ms
+PASS play calls < 500, tris < 0.5M: 53 calls, 89904 tris
+PASS memory flat over play: [54, 54, 13, 13, 17, 17]
+PASS no page errors, tier stayed medium: tier medium; 
+FAIL race lny fps >= 55 and >= 0.9 x ref: 209.7 fps (ref 299.8)
+PASS race lny p95 <= 20 ms: 11.5 ms
+PASS race lny worst <= 100 ms: 62.2 ms, 0 frames over 100 ms
+PASS race lny calls < 500, tris < 0.5M: 39 calls, 147356 tris
+PASS race lny memory flat, no page errors: geometries 58 -> 58; 
+FAIL race lny r2 fps >= 55 and >= 0.9 x ref: 208.2 fps (ref 299.8)
+PASS race lny r2 p95 <= 20 ms: 11.4 ms
+PASS race lny r2 worst <= 100 ms: 39.4 ms, 0 frames over 100 ms
+PASS race lny r2 calls < 500, tris < 0.5M: 37 calls, 146760 tris
+PASS race lny r2 memory flat, no page errors: geometries 58 -> 58; 
+FAIL race village fps >= 55 and >= 0.9 x ref: 155.8 fps (ref 299.8)
+PASS race village p95 <= 20 ms: 17.8 ms
+PASS race village worst <= 100 ms: 40.3 ms, 0 frames over 100 ms
+PASS race village calls < 500, tris < 0.5M: 39 calls, 167398 tris
+PASS race village memory flat, no page errors: geometries 60 -> 60; 
+FAIL race village r2 fps >= 55 and >= 0.9 x ref: 154.2 fps (ref 299.8)
+PASS race village r2 p95 <= 20 ms: 18.2 ms
+PASS race village r2 worst <= 100 ms: 63.4 ms, 0 frames over 100 ms
+PASS race village r2 calls < 500, tris < 0.5M: 39 calls, 167398 tris
+PASS race village r2 memory flat, no page errors: geometries 60 -> 60; 
+INFO race_lny: fps 209.7, p95 11.5, worst 62.2, cpu p95 18.2, gpu p50 2.12 p95 3.7 (144 frames), calls 39, tris 147356
+INFO race_lny_r2: fps 208.2, p95 11.4, worst 39.4, cpu p95 17.5, gpu p50 2.33 p95 3.85 (176 frames), calls 37, tris 146760
+INFO race_lny_profiled: fps 223.5, p95 10.7, worst 127.2, cpu p95 16.4, gpu p50 2.39 p95 3.79 (168 frames), calls 39, tris 147356
+INFO race_village: fps 155.8, p95 17.8, worst 40.3, cpu p95 21.2, gpu p50 2.8 p95 4.09 (152 frames), calls 39, tris 167398
+INFO race_village_r2: fps 154.2, p95 18.2, worst 63.4, cpu p95 21.4, gpu p50 2.77 p95 5.91 (144 frames), calls 39, tris 167398
+INFO race_village_profiled: fps 170.3, p95 17.4, worst 116.4, cpu p95 21, gpu p50 2.58 p95 4.29 (160 frames), calls 39, tris 167398
+INFO hide_none: fps 154.2, p95 17.9, worst 42.5, cpu p95 20.8, gpu p50 2.68 p95 4.45 (152 frames), calls 39, tris 167398
+INFO hide_glass: fps 150.7, p95 18.6, worst 54.8, cpu p95 23.6, gpu p50 2.69 p95 4.16 (128 frames), calls 37, tris 159462
+INFO hide_snow: fps 156.4, p95 18, worst 37.2, cpu p95 21.8, gpu p50 2.75 p95 4.74 (152 frames), calls 38, tris 167398
+INFO hide_bg: fps 162.8, p95 18.1, worst 39.8, cpu p95 21.6, gpu p50 2.75 p95 4.88 (144 frames), calls 38, tris 167386
+INFO hide_room: fps 141.7, p95 21.4, worst 41.6, cpu p95 23.8, gpu p50 2.77 p95 4.34 (136 frames), calls 38, tris 167386
+INFO hide_interior: fps 147, p95 20.2, worst 64.4, cpu p95 23.7, gpu p50 2.61 p95 4.56 (128 frames), calls 36, tris 151034
+INFO hide_base: fps 161, p95 19.1, worst 37.8, cpu p95 22.4, gpu p50 2.67 p95 4.27 (136 frames), calls 38, tris 167206
+INFO hide_shadows: fps 148, p95 19.5, worst 144, cpu p95 22, gpu p50 2.74 p95 4.94 (136 frames), calls 38, tris 167382
+INFO hide_border: fps 144.9, p95 19.5, worst 38.5, cpu p95 22.2, gpu p50 2.33 p95 4.05 (140 frames), calls 39, tris 164806
+INFO hide_karts: fps 161.7, p95 20.2, worst 45, cpu p95 23.4, gpu p50 2.2 p95 3.59 (72 frames), calls 27, tris 66036
+INFO hide_msaa: fps 156.4, p95 20.2, worst 36, cpu p95 22.4, gpu p50 2.6 p95 4.2 (144 frames), calls 40, tris 164826
+INFO ladder_village_select_open: fps 118.7, p95 19.9, worst 49.3, cpu p95 27.9, gpu p50 1.55 p95 4.02 (112 frames), calls 39, tris 167398
+perf gate: 25 of 31 pass
+exit=1
