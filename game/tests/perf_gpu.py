@@ -110,11 +110,11 @@ with sync_playwright() as p:
     pg.screenshot(path=OUT.replace('.json', '.png'))
     # b51: close the select page before the races (it kept animating in its own window through every race bench up to run 5)
     pg.close()
-    def race_bench(t, tag, prof=False):
+    def race_bench(t, tag, prof=False, extra=''):
         rp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); rerr = []; rp.on('pageerror', lambda e: rerr.append(str(e)))
         rp.on('console', lambda m: log('race console ' + m.type + ': ' + m.text[:200]) if m.type in ('error', 'warning') else None)
         try:
-            rp.goto(BASE + f'/race.html?track={t}&bench=1', wait_until='domcontentloaded', timeout=120000); log(f'race {t} {tag} DOM ready')
+            rp.goto(BASE + f'/race.html?track={t}&bench=1{extra}', wait_until='domcontentloaded', timeout=120000); log(f'race {t} {tag} DOM ready')
             rp.wait_for_function('window.__race', timeout=180000); log(f'race {t} {tag} loaded')
             if prof:
                 cdp = rp.context.new_cdp_session(rp); cdp.send('Profiler.enable'); cdp.send('Profiler.setSamplingInterval', {'interval': 250})
@@ -140,6 +140,11 @@ with sync_playwright() as p:
         if PROFILE:
             r = race_bench(t, 'profiled', prof=True)
             if r: res['race_' + t + '_profiled'] = r
+    # b51 GPU ladder (env PERF_HIDE_LADDER=part,...): the village race with one part hidden at a time, GPU time per
+    # frame by timer query; 'none' first as the same-session baseline. Info only, not gated.
+    for part in (['none'] + os.environ['PERF_HIDE_LADDER'].split(',')) if os.environ.get('PERF_HIDE_LADDER') else []:
+        r = race_bench('village', 'hide-' + part, extra='' if part == 'none' else '&hide=' + part)
+        if r: res['hide_' + part] = r
     if LADDER:
         # control 1: the select page open and idle in another window during a village race (the old arrangement)
         sp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); sp.goto(BASE + '/index.html?tier=medium', wait_until='domcontentloaded')
@@ -155,5 +160,7 @@ with sync_playwright() as p:
 
 json.dump(res, open(OUT, 'w'), indent=1)
 for g in res['gates']: print(('PASS ' if g['pass'] else 'FAIL ') + g['gate'] + ': ' + g['detail'])
+for k, r in res.items():
+    if k.startswith(('race_', 'hide_', 'ladder_')) and isinstance(r, dict): print(f"INFO {k}: fps {r['fps']}, p95 {r['p95']}, worst {r['worst']}, cpu p95 {r.get('cpuP95')}, gpu p50 {r.get('gpuP50', '-')} p95 {r.get('gpuP95', '-')} ({r.get('gpuFrames', '-')} frames), calls {r['calls']}, tris {r['triangles']}")
 print(f"perf gate: {sum(g['pass'] for g in res['gates'])} of {len(res['gates'])} pass")
 sys.exit(1 if fails else 0)

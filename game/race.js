@@ -33,7 +33,9 @@ function roster() {
 const $ = (id) => document.getElementById(id);
 
 // ---------- renderer, scene, camera ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+// b51 test-only: race.html?bench=1&hide=<part,...> hides parts for the GPU ladder (msaa turns off antialiasing)
+const HIDE = BENCH ? (Q.get('hide') || '').split(',').filter(Boolean) : [];
+const renderer = new THREE.WebGLRenderer({ antialias: !HIDE.includes('msaa'), powerPreference: 'high-performance' });
 let pixelRatio = Math.min(devicePixelRatio || 1, R.pixelRatio);
 renderer.setPixelRatio(pixelRatio); renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -379,6 +381,16 @@ function showError(e) { console.error(e); hud.big.textContent = 'Error: ' + e.me
 // b50 bench (race.html?bench=1): plays itself on the default tier (locked), settles 6 s after the start, then times
 // 20 s of real frames on this device and shows the numbers on screen. Frame times go in a preallocated array.
 const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, kidChanged: false, prevCpu: 0 };
+// b51: GPU time of each frame's passes (EXT_disjoint_timer_query_webgl2, bench only): a ring of 8 queries read back
+// a few frames later, never waited on
+const GQ = { gl: renderer.getContext(), ext: null, q: [], st: new Int8Array(8), w: 0, n: 0, d: new Float32Array(6000) };
+if (BENCH) { GQ.ext = GQ.gl.getExtension('EXT_disjoint_timer_query_webgl2'); if (GQ.ext) for (let i = 0; i < 8; i++) GQ.q.push(GQ.gl.createQuery()); }
+function gqBegin() { if (!GQ.ext || BEN.phase !== 2 || GQ.st[GQ.w]) return -1; GQ.gl.beginQuery(GQ.ext.TIME_ELAPSED_EXT, GQ.q[GQ.w]); return GQ.w; }
+function gqEnd(i) { if (i < 0) return; GQ.gl.endQuery(GQ.ext.TIME_ELAPSED_EXT); GQ.st[i] = 1; GQ.w = (i + 1) % 8; }
+function gqPoll() {
+  if (!GQ.ext) return; const gl = GQ.gl, dis = gl.getParameter(GQ.ext.GPU_DISJOINT_EXT);
+  for (let i = 0; i < 8; i++) if (GQ.st[i] && gl.getQueryParameter(GQ.q[i], gl.QUERY_RESULT_AVAILABLE)) { if (!dis && GQ.n < GQ.d.length) GQ.d[GQ.n++] = gl.getQueryParameter(GQ.q[i], gl.QUERY_RESULT) / 1e6; GQ.st[i] = 0; }
+}
 // what happened this frame, for the long-frame log (b51 diagnosis): logic steps run, Kid panel frame change, events
 function benchDone() {
   const a = Array.from(BEN.d.subarray(0, BEN.n)).sort((x, y) => x - y), sum = a.reduce((q, v) => q + v, 0);
@@ -387,6 +399,8 @@ function benchDone() {
     calls: BEN.calls, triangles: BEN.tris, geometriesStart: BEN.mem0, geometriesEnd: renderer.info.memory.geometries, pixelRatio, screen: innerWidth + 'x' + innerHeight, gpu: x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) };
   const c = Array.from(BEN.cpu.subarray(0, BEN.n)).sort((x, y) => x - y);
   BEN.result.cpuP95 = +(c[Math.floor(BEN.n * 0.95)] || 0).toFixed(2); BEN.result.cpuWorst = +(c[BEN.n - 1] || 0).toFixed(2); BEN.result.long = BEN.long;
+  const gq = Array.from(GQ.d.subarray(0, GQ.n)).sort((x, y) => x - y);
+  BEN.result.gpuFrames = GQ.n; BEN.result.gpuP50 = +(gq[Math.floor(GQ.n * 0.5)] || 0).toFixed(2); BEN.result.gpuP95 = +(gq[Math.floor(GQ.n * 0.95)] || 0).toFixed(2); BEN.result.hide = HIDE.join(',');
   BEN.result.heapMB = performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : -1;
   const r = BEN.result, ok = r.fps >= 55 && r.p95 <= 20 && r.worst <= 100;
   $('resTitle').textContent = 'Bench: ' + (ok ? 'PASS' : 'FAIL');
@@ -394,10 +408,22 @@ function benchDone() {
     'track ' + r.track + ', screen ' + r.screen + ', pixel ratio ' + r.pixelRatio, 'GPU: ' + r.gpu].map((t) => '<li>' + t.replace(/</g, '') + '</li>').join('');
   $('results').style.display = 'flex'; resultsOpen = true;
 }
+// b51 ladder: hide the named parts once, when the timed window starts
+let hideKarts = false;
+function applyHide() {
+  for (const h of HIDE) {
+    if (h === 'glass') glass.visible = false; else if (h === 'base') base.visible = false; else if (h === 'room') room.visible = false; else if (h === 'shadows') shadows.visible = false;
+    else if (h === 'bg') scene.background = new THREE.Color(R.colours.room);
+    else if (h === 'snow') { for (const o of globe.children) if (o.isPoints) o.visible = false; }
+    else if (h === 'interior') { for (const o of globe.children) if (Object.values(IN_MAT).includes(o.material)) o.visible = false; }
+    else if (h === 'border' && border) { for (const g of border.groups) g.visible = false; }
+    else if (h === 'karts') hideKarts = true;
+  }
+}
 function benchFrame(dt, cpu) {
   if (BEN.phase === 0) { if (race.phase === 'race') { BEN.phase = 1; BEN.t = 0; } return; }
   BEN.t += dt;
-  if (BEN.phase === 1) { if (BEN.t >= 6) { BEN.phase = 2; BEN.t = 0; BEN.n = 0; BEN.mem0 = renderer.info.memory.geometries; } return; }
+  if (BEN.phase === 1) { if (BEN.t >= 6) { BEN.phase = 2; BEN.t = 0; BEN.n = 0; BEN.mem0 = renderer.info.memory.geometries; applyHide(); } return; }
   if (BEN.phase === 2) {
     if (BEN.n < BEN.d.length) { BEN.d[BEN.n] = dt * 1000; BEN.cpu[BEN.n] = cpu; BEN.n++; }
     // a frame over 20 ms: when it came, its CPU time in the loop, and what this frame did (strings only on long frames)
@@ -441,7 +467,7 @@ function drawKarts(a) {
   shadows.instanceMatrix.needsUpdate = true;
   for (let i = 0; i < race.karts.length; i++) {
     const k = race.karts[i], o = kartObjs[i];
-    o.g.visible = k.putT <= 0 || k.putT < 0.4;
+    o.g.visible = (k.putT <= 0 || k.putT < 0.4) && !hideKarts;
     Pi.set(k.p[0], k.p[1], k.p[2]); Pi.lerpVectors(o.pp, Pi, a);
     Fi.set(k.f[0], k.f[1], k.f[2]); Fi.lerpVectors(o.pf, Fi, a).normalize();
     N.set(k.n[0], k.n[1], k.n[2]);
@@ -633,8 +659,10 @@ function loop(now) {
     kidOff = kidE > 0;
     drawKid();
     if (kidE > 0) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidIn = false; }
+    const gqi = BEN.on ? gqBegin() : -1;
     renderer.render(scene, camera); frames++;
     if (kidIn && KS.overProps) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidOver, camera); renderer.autoClear = true; }
+    if (BEN.on) { gqEnd(gqi); gqPoll(); }
     drawHud(now);
     if (p.finished && resultsShownAt < 0) resultsShownAt = now;
     if (resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > 15000)) showResults();
