@@ -251,10 +251,12 @@ export const TEACH = {
   leapLoop: 'Loop up over the ceiling to the blue dot',
   leapRide: 'Ride the snow current: steer to catch the snowflakes',
   surf: ['Press SHIFT: SURF!', 'Tap SURF!'],
-  surfWhy: 'A burst of speed from the blue bar',
+  surfWhy: 'A short burst of speed from the blue bar (riding downhill fills it)',
   grip: ['Hold S: GRIP!', 'Hold GRIP!'],
   gripWhy: 'The Kid is about to tip the globe: hold to wind up',
   gripGo: ['Let go of S: SLINGSHOT!', 'Let go: SLINGSHOT!'],
+  // b62: why line under "let go": the slingshot is the fastest, longest boost
+  gripGoWhy: 'The fuller it winds, the faster and longer you fly',
   done: 'Nice!',
 };
 export const BOOST_FX = {
@@ -354,7 +356,11 @@ export const DOME = {
   // b53 (owner 2026-12-12: the hop "just seems like character jumping"; chose Dome loop and Snow-current ride, and
   // Grip + slingshot). Switches: the old short hop off, the three new moves on
   hopOn: false,
-  loopOn: true,
+  // b62 (owner 2026-12-13 ~03:00: "is leap necessary? and tilt is the selling point"): LEAP and Dome loops off (code kept
+  // behind this switch until he approves); the two buttons left are GRIP and SURF
+  loopOn: false,
+  // b62: a snow-current ride starts by itself when the kart drives through its blue ring (no button); false = LEAP press
+  curAuto: true,
   // b54: seconds a Leap press waits for a loop or ride to become ready (ready windows measured 0.13-0.25 s on village)
   leapBuffer: 0.5,
   // b57 (owner 2026-12-12: "accept a press shortly after it goes off, else most human can't do it"): a Leap press up to
@@ -424,6 +430,14 @@ export const DOME = {
   windFill: 0.6,
   // b59: any charge the GRIP fill shows (one tenth of windMax) flings; it was 0.1 (two tenths) and an early release did nothing
   windMin: 0.05,
+  // b62 (owner 2026-12-13: "slingshot should be fastest and longer"): a full wind flings the kart to slingTop x top
+  // speed (the boost cap) and holds it there for slingHold s, pushed back up by slingPush (share of top per s) on a
+  // climb; a part wind gives that share of both. SURF stays below: surfCap x top, at most surfBurst s per press [team]
+  slingTop: 1.4,
+  slingHold: 1.6,
+  slingPush: 1.2,
+  surfCap: 1.2,
+  surfBurst: 1.0,
   // rivals: chance per step to take a ready loop or current
   aiMoveChance: 0.08,
   // rivals grip on the glass when speed holds them on with less than this margin over the pull off the glass

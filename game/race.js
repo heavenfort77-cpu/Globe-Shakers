@@ -378,7 +378,9 @@ function closeHints() { if (!hintOpen) return; hintOpen = false; $('hints').styl
 const TEACH_ON = TCH.on && Q.get('teach') !== '0' && (Q.get('teach') === '1' || (!AUTO && !FAST));
 let taught = {}; try { taught = JSON.parse(localStorage.getItem('gsgp.taught') || '{}') || {}; } catch (e) { taught = {}; }
 if (Q.get('teach') === '1') taught = {};
-const TEACH_SKILLS = ['leap', 'surf', 'grip'], TEACH_BTN = { leap: 0, surf: 1, grip: 2 };
+// b62: LEAP exists only while loops are on or rides need a press (both off: GRIP and SURF are the two buttons)
+const LEAP_ON = G.loopOn || !G.curAuto;
+const TEACH_SKILLS = LEAP_ON ? ['leap', 'surf', 'grip'] : ['surf', 'grip'], TEACH_BTN = { leap: 0, surf: 1, grip: 2 };
 const teach = { skill: '', t: 0, fl: 0, shownSkill: '', count: { leap: 0, surf: 0, grip: 0 }, doneN: 0 };
 // b57 (owner 2026-12-12: phones landscape only): a touch screen taller than wide shows the turn card and the race
 // waits; checked on resize and orientation change, not per frame
@@ -433,6 +435,7 @@ const VOICE = {}, VOICE_RAW = {};
 await Promise.all(Object.entries(RACE_CALLS).flatMap(([k, lines]) => lines.map((_, i) => fetch('assets/voice/' + k + '_' + (i + 1) + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { (VOICE_RAW[k] || (VOICE_RAW[k] = []))[i] = b; }).catch((e) => console.error('voice ' + k + '_' + (i + 1) + ' failed: ' + e.message)))));
 let KF = null; try { KF = await (await fetch('assets/tex/kid_atlas.json')).json(); } catch (e) { console.error('Kid frames failed: ' + e.message); }
 const btnEls = [$('btnDrift'), $('btnItem'), $('btnGrip')];
+if (!LEAP_ON) { btnEls[0].hidden = true; document.body.classList.add('noleap'); }
 const shown = { teach: -1, teachKey: '', teachWhy: '', wind: -1, btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 const PRIO = { win: 10, lose: 10, photoFinish: 9, shake: 8, fall: 7, leap: 6, tilt: 5, comeback: 6, lastLap: 5, overtake: 4, overtaken: 3, start: 2 };
@@ -682,7 +685,7 @@ function teachStep(p, dtReal) {
     return;
   }
   if (race.phase !== 'race' || p.finished || race.shake.phase) return;
-  for (let i = 0; i < 3; i++) { const k = TEACH_SKILLS[i]; if (!taught[k] && teachCue(k, p)) { teach.skill = k; teach.t = 0; teach.fl = p.flings; teach.count[k]++; break; } }
+  for (let i = 0; i < TEACH_SKILLS.length; i++) { const k = TEACH_SKILLS[i]; if (!taught[k] && teachCue(k, p)) { teach.skill = k; teach.t = 0; teach.fl = p.flings; teach.count[k]++; break; } }
 }
 // the prompt: written only when its text changes; on phones the button it names pulses
 function drawTeach(p) {
@@ -690,7 +693,7 @@ function drawTeach(p) {
   let key = '', why = '';
   if (k === 'leap') { key = TCH.leap[d]; why = p.curReady >= 0 || p.curLate > 0 ? TCH.leapRide : TCH.leapLoop; }
   else if (k === 'surf') { key = TCH.surf[d]; why = TCH.surfWhy; }
-  else if (k === 'grip') { const go = p.gripIn && p.wind >= TCH.letGo * G.windMax; key = go ? TCH.gripGo[d] : TCH.grip[d]; why = go ? '' : TCH.gripWhy; }
+  else if (k === 'grip') { const go = p.gripIn && p.wind >= TCH.letGo * G.windMax; key = go ? TCH.gripGo[d] : TCH.grip[d]; why = go ? TCH.gripGoWhy : TCH.gripWhy; }
   setText('teachKey', key); setText('teachWhy', why); setOpacity('teach', !!k);
   if (k !== teach.shownSkill) { if (teach.shownSkill) btnEls[TEACH_BTN[teach.shownSkill]].classList.remove('teach'); if (k && touchMode) btnEls[TEACH_BTN[k]].classList.add('teach'); teach.shownSkill = k; }
 }
@@ -732,7 +735,7 @@ function loop(now) {
     const p = race.karts[race.player];
     input.steer = keys.ArrowLeft || keys.KeyA ? 1 : keys.ArrowRight || keys.KeyD ? -1 : steerVal;
     input.go = touchMode || keys.ArrowUp || keys.KeyW ? 1 : 0;
-    input.leap = !!(keys.Space || btnLeap || tapLeap); input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf || tapSurf); input.grip = !!(keys.KeyS || keys.ArrowDown || btnGrip);
+    input.leap = LEAP_ON && !!(keys.Space || btnLeap || tapLeap); input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf || tapSurf); input.grip = !!(keys.KeyS || keys.ArrowDown || btnGrip);
     if (p.finished) input.auto = true;
     let steps = 0;
     while (acc >= R.step && steps < 8) {

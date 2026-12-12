@@ -97,7 +97,7 @@ export function createDomeRace(opts) {
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: i + 1,
       steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, leapBuf: 0, loopLate: 0, loopLateI: 0, curLate: 0, curLateI: 0, rbT: 0, rb: [0, 0, 0], ringNear: false, worst: 8, worstT: 0, leaps: 0, falls: 0,
-      gripIn: false, prevGrip: false, wind: 0, flingT: 0, flings: 0, boostT: 0, slingT: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
+      gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, boostT: 0, slingT: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
       flakeMask: 0, loops: 0, rides: 0, lp: new Float32Array(8), lcum: new Float32Array(33),
       hop: false, hopReady: false, hopI: 0, hopFrom: 0, hopT: 0, hopCool: 0, hopSp: 0, hs: [0, 0, 0], ht: [0, 0, 0], hn0: [0, 0, 0], hn1: [0, 0, 0], hb: [0, 0, 0], hf0: [0, 0, 0], hf1: [0, 0, 0],
     });
@@ -243,7 +243,11 @@ function stepKart(race, k, dt) {
   // and letting go flings the kart forward by the wind (slingshot)
   const gripping = G.gripOn && k.gripIn, tpG = gripping ? tp * G.gripTop : tp;
   if (gripping) k.wind = Math.min(G.windMax, k.wind + Math.hypot(gf, gl) / G.gravity * G.windMax / G.windFill * dt);
-  else if (k.prevGrip && k.wind >= G.windMin) { vf += k.wind * tp; k.flingT = G.windFill; k.wind = 0; k.flings++; if (k.i === race.player) emit(race, 'fling', k.i, -1); }
+  else if (k.prevGrip && k.wind >= G.windMin) {
+    // b62: the slingshot is the fastest, longest boost: a full wind holds slingTop x top for slingHold s (part wind: that share)
+    const q = k.wind / G.windMax; k.slingV = 1 + (G.slingTop - 1) * q; vf = Math.max(vf + k.wind * tp, k.slingV * tp);
+    k.flingT = G.slingHold * q; k.wind = 0; k.flings++; if (k.i === race.player) emit(race, 'fling', k.i, -1);
+  }
   else k.wind = 0;
   k.prevGrip = gripping;
   if (k.flingT > 0) k.flingT -= dt;
@@ -251,12 +255,14 @@ function stepKart(race, k, dt) {
   // engine and drag above top speed; the overflow beyond what a kart can carry fills the surf meter
   const acc = TC.vMax / R.accelTime * k.dr.accel;
   if (go && vf < tpG) vf = Math.min(tpG, vf + acc * dt); else if (!go) vf = Math.max(0, vf - acc * R.coastMul * dt);
-  if (vf > tp) vf -= (vf - tp) * G.overDrag * dt;
+  const holdV = k.flingT > 0 ? k.slingV * tp : tp;
+  if (k.flingT > 0 && vf < holdV) vf = Math.min(holdV, vf + G.slingPush * tp * dt);
+  if (vf > holdV) vf -= (vf - holdV) * G.overDrag * dt;
   if (gripping && vf > tpG) vf -= (vf - tpG) * G.gripBrake * dt;
-  if (k.surfIn && !k.prevSurf && k.surf > 0.1) k.surfT = k.surf;
+  if (k.surfIn && !k.prevSurf && k.surf > 0.1) k.surfT = Math.min(k.surf, G.surfBurst);
   k.prevSurf = k.surfIn;
   if (k.surfT > 0) { const use = Math.min(k.surfT, dt); k.surfT -= use; k.surf = Math.max(0, k.surf - use); vf += G.surfPush * tp * dt; }
-  const carry = tp * (k.surfT > 0 || k.flingT > 0 || k.boostT > 0 ? R.boostCap : G.carry);
+  const carry = tp * (k.flingT > 0 || k.boostT > 0 ? R.boostCap : k.surfT > 0 ? G.surfCap : G.carry);
   if (vf > carry) { if (k.surfT <= 0) k.surf = Math.min(G.surfMax, k.surf + (vf - carry) * G.surfGain * dt); vf = carry; }
   if (vf < -0.3 * tp) vf = -0.3 * tp;
   vl *= Math.exp(-(gripping ? G.gripHold : G.grip) * dt);
@@ -283,9 +289,10 @@ function stepKart(race, k, dt) {
   if (G.currentOn && race.phase === 'race' && sp >= G.curMin * tp) {
     const cs = race.route.currents;
     for (let c = 0; c < cs.length; c++) { const q = cs[c].pts; if (Math.hypot(k.p[0] - q[0], k.p[1] - q[1], k.p[2] - q[2]) < G.curEntryR) k.curReady = c; }
-    if (k.curReady >= 0 && press) { startRide(race, k, tp, sp); k.prevLeap = k.leapIn; return; }
+    // b62: with curAuto the ride starts by itself in the ring (no press, no late press)
+    if (k.curReady >= 0 && (press || (G.curAuto && !race.shake.phase))) { startRide(race, k, tp, sp); k.prevLeap = k.leapIn; return; }
     // b59: a press up to leapLate after the ring is passed still rides it; the kart glides onto the ribbon (rideBlendT)
-    if (k.curReady >= 0) { k.curLate = G.leapLate; k.curLateI = k.curReady; }
+    if (k.curReady >= 0 && !G.curAuto) { k.curLate = G.leapLate; k.curLateI = k.curReady; }
     else if (k.curLate > 0) {
       const q = cs[k.curLateI].pts, d = Math.hypot(k.p[0] - q[0], k.p[1] - q[1], k.p[2] - q[2]);
       if (d > G.curEntryR + G.leapLate * tp * 1.5 || race.shake.phase) k.curLate = 0;
@@ -294,7 +301,7 @@ function stepKart(race, k, dt) {
   } else k.curLate = 0;
   if (onGlass && race.phase === 'race') {
     const gAway = dot(g, k.n);
-    if (sp2 / TC.globeR + (gripping ? G.gripStick : G.stick) * G.gravity < gAway) { k.air = true; k.airT = 0; k.falls++; k.wind = 0; k.prevGrip = false; if (k.i === race.player) emit(race, 'fall', k.i, -1); return; }
+    if (sp2 / TC.globeR + (gripping ? G.gripStick : G.stick) * G.gravity < gAway) { k.air = true; k.airT = 0; k.falls++; k.wind = 0; k.flingT = 0; k.prevGrip = false; if (k.i === race.player) emit(race, 'fall', k.i, -1); return; }
     if (G.hopOn) {
       k.hopReady = sp > G.leapMin * tp && k.hopCool <= 0;
       if (k.hopReady) k.hopI = (k.ri + Math.round(G.hopAhead / race.route.step)) % race.route.n;
