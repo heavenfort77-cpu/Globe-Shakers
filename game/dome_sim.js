@@ -50,6 +50,7 @@ export function createDomeRace(opts) {
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, surf: 0, surfT: 0, vCap: 0,
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: i + 1,
       steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, worst: 8, worstT: 0, leaps: 0, falls: 0,
+      hop: false, hopReady: false, hopI: 0, hopFrom: 0, hopT: 0, hopCool: 0, hopSp: 0, hs: [0, 0, 0], ht: [0, 0, 0], hn0: [0, 0, 0], hn1: [0, 0, 0], hb: [0, 0, 0], hf0: [0, 0, 0], hf1: [0, 0, 0],
     });
     race.order.push(i);
   }
@@ -97,14 +98,16 @@ function kidStep(race, dt) {
 }
 
 // rival (and autopilot): aim at a point ahead along the route, surf on straights
-function drive(race, k) {
+// keep each kart's nearest route index: a short window around the last one, the whole route when far from it
+function findRi(race, k) {
   const rt = race.route, L = rt.n;
-  // keep a nearby route index: search a short window around the last one
   let best = k.ri, bd = 1e9;
   for (let j = -10; j <= 30; j++) { const i = (k.ri + j + L) % L, i3 = i * 3, d = (rt.pos[i3] - k.p[0]) ** 2 + (rt.pos[i3 + 1] - k.p[1]) ** 2 + (rt.pos[i3 + 2] - k.p[2]) ** 2; if (d < bd) { bd = d; best = i; } }
-  // far from the route (after a leap, a fall or a put-back): look along the whole route again
   if (bd > 0.03 * 0.03) for (let i = 0; i < L; i++) { const i3 = i * 3, d = (rt.pos[i3] - k.p[0]) ** 2 + (rt.pos[i3 + 1] - k.p[1]) ** 2 + (rt.pos[i3 + 2] - k.p[2]) ** 2; if (d < bd) { bd = d; best = i; } }
   k.ri = best;
+}
+function drive(race, k) {
+  const rt = race.route, L = rt.n, best = k.ri;
   const sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]), ahead = Math.floor((G.aiLook + sp * G.aiLookSpeed) / rt.step), t3 = ((best + ahead) % L) * 3;
   // each rival keeps its own line across the route; closing on a kart ahead in that line, it pulls out beside it
   let off = k.lineOff;
@@ -143,6 +146,9 @@ function stepKart(race, k, dt) {
   const g = race.g, tp = top(k);
   let steer = k.steer, go = k.go;
   if (race.phase === 'countdown') { steer = 0; go = 0; }
+  if (k.hopCool > 0) k.hopCool -= dt;
+  if (k.hop) { hopStep(race, k, dt); return; }
+  k.hopReady = false;
   if (k.air) {
     // flight: reduced gravity across the inside of the globe, land where the surface is met
     k.airT += dt;
@@ -189,22 +195,58 @@ function stepKart(race, k, dt) {
   if (onGlass && race.phase === 'race') {
     const gAway = dot(g, k.n);
     if (sp2 / TC.globeR + G.stick * G.gravity < gAway) { k.air = true; k.airT = 0; k.falls++; if (k.i === race.player) emit(race, 'fall', k.i, -1); return; }
-    if (k.leapIn && !k.prevLeap && Math.sqrt(sp2) > G.leapMin * tp) {
-      k.air = true; k.airT = 0; k.leaps++; k.vel[0] += k.n[0] * G.leapSpeed; k.vel[1] += k.n[1] * G.leapSpeed; k.vel[2] += k.n[2] * G.leapSpeed;
-      if (k.i === race.player) emit(race, 'leap', k.i, -1);
-    }
+    k.hopReady = Math.sqrt(sp2) > G.leapMin * tp && k.hopCool <= 0;
+    if (k.hopReady) k.hopI = (k.ri + Math.round(G.hopAhead / race.route.step)) % race.route.n;
+    if (k.hopReady && k.leapIn && !k.prevLeap) startHop(race, k, tp, Math.sqrt(sp2));
   }
   k.prevLeap = k.leapIn;
+}
+// glass leap: a short hop along a fixed arc to the landing ring on the route ahead, then back on the road facing along it
+function startHop(race, k, tp, sp) {
+  const rt = race.route, i3 = k.hopI * 3;
+  for (let a = 0; a < 3; a++) { k.hs[a] = k.p[a]; k.ht[a] = rt.pos[i3 + a]; k.hn0[a] = k.n[a]; k.hn1[a] = rt.nrm[i3 + a]; k.hb[a] = k.n[a] + rt.nrm[i3 + a]; k.hf0[a] = k.f[a]; k.hf1[a] = rt.tan[i3 + a]; }
+  norm(k.hb);
+  const ahead = Math.round(G.hopAhead / rt.step) * rt.step;
+  k.hopT = Math.max(G.hopTimeMin, Math.min(G.hopTimeMax, ahead / Math.max(sp, 0.5 * tp) * G.hopPace));
+  k.hopSp = Math.min(sp, tp * R.boostCap); k.hopFrom = k.ri;
+  k.hop = true; k.air = true; k.airT = 0; k.hopReady = false; k.leaps++;
+  if (k.i === race.player) emit(race, 'leap', k.i, -1);
+}
+function hopStep(race, k, dt) {
+  const rt = race.route;
+  k.airT += dt;
+  const u = Math.min(1, k.airT / k.hopT), b = 4 * G.hopHeight * u * (1 - u);
+  for (let a = 0; a < 3; a++) {
+    const q = k.hs[a] + (k.ht[a] - k.hs[a]) * u + k.hb[a] * b;
+    k.vel[a] = (q - k.p[a]) / dt; k.p[a] = q;
+    k.f[a] = k.hf0[a] + (k.hf1[a] - k.hf0[a]) * u; k.n[a] = k.hn0[a] + (k.hn1[a] - k.hn0[a]) * u;
+  }
+  norm(k.f); norm(k.n);
+  if (u < 1) return;
+  // landing: on the ring, facing along the route, with the take-off speed; gates under the arc count as passed
+  k.hop = false; k.air = false; k.warp = true; k.ri = k.hopI; k.hopCool = G.hopCool;
+  for (let a = 0; a < 3; a++) { k.p[a] = k.ht[a]; k.f[a] = k.hf1[a]; }
+  stickToSurface(k);
+  for (let a = 0; a < 3; a++) k.vel[a] = k.f[a] * k.hopSp;
+  const span = (k.hopI - k.hopFrom + rt.n) % rt.n;
+  for (let c = 0; c < rt.gates.length && !k.finished; c++) {
+    const fwd = (rt.gates[k.gate] - k.hopFrom + rt.n) % rt.n;
+    if (fwd > 0 && fwd <= span) passGate(race, k); else break;
+  }
 }
 
 // gates: passed when a kart crosses the gate's plane close enough to its centre, in order
 function gateCheck(race, k) {
-  if (k.putT > 0 || k.finished) return;
+  if (k.putT > 0 || k.finished || k.hop) return;
   const rt = race.route, gi = rt.gates[k.gate], i3 = gi * 3;
   const cx = rt.pos[i3], cy = rt.pos[i3 + 1], cz = rt.pos[i3 + 2], tx = rt.tan[i3], ty = rt.tan[i3 + 1], tz = rt.tan[i3 + 2];
   const a = (k.p0[0] - cx) * tx + (k.p0[1] - cy) * ty + (k.p0[2] - cz) * tz, b = (k.p[0] - cx) * tx + (k.p[1] - cy) * ty + (k.p[2] - cz) * tz;
   const near = Math.hypot(k.p[0] - cx, k.p[1] - cy, k.p[2] - cz) < G.gateR * 1.15;
   if (!(a < 0 && b >= 0 && near)) return;
+  passGate(race, k);
+}
+function passGate(race, k) {
+  const rt = race.route;
   k.lastGateT = race.t;
   if (k.gate === 0) {
     k.lap++;
@@ -222,7 +264,7 @@ function shakeStep(race, dt) {
   else {
     // back down: the route swaps layout; each kart's next gate keeps its share of the lap
     sh.phase = 0; const from = race.route; race.layout = race.layout === 'A' ? 'B' : 'A'; race.route = race.routes[race.layout];
-    for (let j = 0; j < race.karts.length; j++) { const k = race.karts[j]; k.gate = Math.min(race.route.gates.length - 1, Math.round(k.gate / from.gates.length * race.route.gates.length)); k.ri = race.route.gates[(k.gate - 1 + race.route.gates.length) % race.route.gates.length]; k.lastGateT = race.t; }
+    for (let j = 0; j < race.karts.length; j++) { const k = race.karts[j]; k.gate = Math.min(race.route.gates.length - 1, Math.round(k.gate / from.gates.length * race.route.gates.length)); k.ri = race.route.gates[(k.gate - 1 + race.route.gates.length) % race.route.gates.length]; k.lastGateT = race.t; if (k.hop) { k.hopI = k.ri; k.hopFrom = k.ri; } }
   }
 }
 function prog(race, k) {
@@ -257,8 +299,8 @@ export function stepDome(race, playerInput) {
   const ks = race.karts;
   for (let j = 0; j < ks.length; j++) {
     const k = ks[j];
-    if (k.isPlayer && playerInput && !playerInput.auto) { k.steer = playerInput.steer; k.go = playerInput.go; k.surfIn = playerInput.surf; k.leapIn = playerInput.leap; }
-    else drive(race, k);
+    if (k.isPlayer && playerInput && !playerInput.auto) { findRi(race, k); k.steer = playerInput.steer; k.go = playerInput.go; k.surfIn = playerInput.surf; k.leapIn = playerInput.leap; }
+    else { findRi(race, k); drive(race, k); }
   }
   for (let j = 0; j < ks.length; j++) stepKart(race, ks[j], dt);
   if (race.phys) race.phys.resolve(race, dt);

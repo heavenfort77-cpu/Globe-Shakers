@@ -83,22 +83,41 @@ try { BOXES = await (await fetch('assets/colliders.json')).json(); } catch (e) {
 function newRace() { const r = createDomeRace({ track: TRACK, seed: (Date.now() & 0xffff) + 1, roster: roster() }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK]); return r; }
 let race = newRace();
 hud0('');
-const ringGeo = new THREE.TorusGeometry(G.gateR, 0.0016, 8, 28);
-const gateInst = new THREE.InstancedMesh(ringGeo, new THREE.MeshStandardMaterial({ color: '#ffd54a', emissive: '#ffb020', emissiveIntensity: 0.5, roughness: 0.4 }), 64);
-const nextGate = new THREE.Mesh(new THREE.TorusGeometry(G.gateR, 0.0028, 10, 32), new THREE.MeshBasicMaterial({ color: '#7fff9a' }));
-ringGeo.computeBoundingSphere(); ringGeo.boundingSphere.center.set(0, TC.domeLift, 0); ringGeo.boundingSphere.radius = TC.globeR * 1.2;
-nextGate.matrixAutoUpdate = false; gateInst.matrixAutoUpdate = false; scene.add(gateInst, nextGate);
+// the route: a faint painted line on the surface, one per layout, built once
+const LIFT = 0.0004, lineMat = new THREE.MeshBasicMaterial({ color: G.lineColour, transparent: true, opacity: G.lineOpacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+function routeLine(rt) {
+  const n = rt.n, v = new Float32Array((n + 1) * 6), idx = [];
+  for (let i = 0; i <= n; i++) {
+    const j = (i % n) * 3, nx = rt.nrm[j], ny = rt.nrm[j + 1], nz = rt.nrm[j + 2], tx = rt.tan[j], ty = rt.tan[j + 1], tz = rt.tan[j + 2];
+    const lx = (ny * tz - nz * ty) * G.lineWidth / 2, ly = (nz * tx - nx * tz) * G.lineWidth / 2, lz = (nx * ty - ny * tx) * G.lineWidth / 2;
+    v.set([rt.pos[j] + lx + nx * LIFT, rt.pos[j + 1] + ly + ny * LIFT, rt.pos[j + 2] + lz + nz * LIFT, rt.pos[j] - lx + nx * LIFT, rt.pos[j + 1] - ly + ny * LIFT, rt.pos[j + 2] - lz + nz * LIFT], i * 6);
+    if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(v, 3)); g.setIndex(idx); g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, lineMat); m.matrixAutoUpdate = false; m.renderOrder = 1; return m;
+}
+const lines = { A: routeLine(race.routes.A), B: routeLine(race.routes.B) };
+scene.add(lines.A, lines.B);
+// gates: flat marks across the line, as wide as the gate; the next gate in a brighter colour
+const markGeo = new THREE.BoxGeometry(G.gateR * 2, 0.0003, G.gateMarkLen);
+markGeo.computeBoundingSphere(); markGeo.boundingSphere.center.set(0, TC.domeLift, 0); markGeo.boundingSphere.radius = TC.globeR * 1.2;
+const gateInst = new THREE.InstancedMesh(markGeo, new THREE.MeshBasicMaterial({ color: G.gateMarkColour, polygonOffset: true, polygonOffsetFactor: -3 }), 64);
+const nextGate = new THREE.Mesh(new THREE.BoxGeometry(G.gateR * 2, 0.0005, G.gateMarkLen * 1.6), new THREE.MeshBasicMaterial({ color: G.nextGateColour, polygonOffset: true, polygonOffsetFactor: -4 }));
+// the hop's landing spot: a flat dot on the line
+const hopDot = new THREE.Mesh(new THREE.CircleGeometry(G.hopRingR, 20), new THREE.MeshBasicMaterial({ color: G.hopRingColour, polygonOffset: true, polygonOffsetFactor: -4 }));
+for (const o of [gateInst, nextGate, hopDot]) { o.matrixAutoUpdate = false; scene.add(o); }
 const M4 = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), Lf = new THREE.Vector3(), Up = new THREE.Vector3();
 let gatesFor = null;
-function gateMatrix(rt, gi, out) {
-  const i3 = rt.gates[gi] * 3; P.set(rt.pos[i3], rt.pos[i3 + 1], rt.pos[i3 + 2]); N.set(rt.nrm[i3], rt.nrm[i3 + 1], rt.nrm[i3 + 2]); T.set(rt.tan[i3], rt.tan[i3 + 1], rt.tan[i3 + 2]);
-  // the ring stands on the surface across the route: its hole faces along the route
-  B.crossVectors(N, T); P.addScaledVector(N, G.gateR * 0.9); out.makeBasis(B, N, T); out.setPosition(P);
+// a flat mark lying on the surface at route point i: x across the route, y the surface normal, z along the route
+function flatMatrix(rt, i, out) {
+  const i3 = i * 3; P.set(rt.pos[i3], rt.pos[i3 + 1], rt.pos[i3 + 2]); N.set(rt.nrm[i3], rt.nrm[i3 + 1], rt.nrm[i3 + 2]); T.set(rt.tan[i3], rt.tan[i3 + 1], rt.tan[i3 + 2]);
+  B.crossVectors(N, T); P.addScaledVector(N, LIFT); out.makeBasis(B, N, T); out.setPosition(P);
 }
 function buildGates() {
   const rt = race.route; gatesFor = rt;
-  for (let g = 0; g < rt.gates.length; g++) { gateMatrix(rt, g, M4); gateInst.setMatrixAt(g, M4); }
+  for (let g = 0; g < rt.gates.length; g++) { flatMatrix(rt, rt.gates[g], M4); gateInst.setMatrixAt(g, M4); }
   gateInst.count = rt.gates.length; gateInst.instanceMatrix.needsUpdate = true;
+  lines.A.visible = race.layout === 'A'; lines.B.visible = race.layout === 'B';
 }
 buildGates();
 
@@ -206,7 +225,7 @@ function drawKarts(a) {
     Fi.set(k.f[0], k.f[1], k.f[2]); Fi.lerpVectors(o.pf, Fi, a).normalize();
     N.set(k.n[0], k.n[1], k.n[2]);
     // in flight the kart points along its velocity
-    if (k.air) Fi.set(k.vel[0], k.vel[1], k.vel[2]).normalize();
+    if (k.air && !k.hop) Fi.set(k.vel[0], k.vel[1], k.vel[2]).normalize();
     Lf.crossVectors(N, Fi).normalize(); F.crossVectors(Lf, N);
     o.g.matrix.makeBasis(Lf, N, F); o.g.matrix.setPosition(Pi); o.g.matrixWorldNeedsUpdate = true;
     if (i === race.player) {
@@ -220,8 +239,11 @@ function drawKarts(a) {
 }
 function drawGates() {
   if (race.route !== gatesFor) buildGates();
-  const p = race.karts[race.player];
-  gateMatrix(race.route, p.gate, nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished;
+  const p = race.karts[race.player], rt = race.route;
+  flatMatrix(rt, rt.gates[p.gate], nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished;
+  // the dot lies flat (circle faces +z: turn it so it faces the surface normal)
+  hopDot.visible = (p.hopReady || p.hop) && !p.finished;
+  if (hopDot.visible && !p.hop) { flatMatrix(rt, p.hopI, M4); hopDot.matrix.makeRotationX(-Math.PI / 2).premultiply(M4); hopDot.matrixWorldNeedsUpdate = true; }
 }
 function handleEvents() {
   for (let e = 0; e < race.evN; e++) {
@@ -260,7 +282,7 @@ function drawHud(now) {
   setText('lap', 'Lap ' + Math.min(R.laps, Math.max(1, p.lap + 1)) + '/' + R.laps);
   setText('gate', 'Gate ' + (p.gate === 0 ? race.route.gates.length : p.gate) + '/' + race.route.gates.length);
   setText('clock', clockText(Math.max(0, p.finished ? p.finishT : race.t)));
-  setText('item', p.air ? 'LEAP!' : p.surfT > 0 ? 'SURFING' : p.surf > 0.1 ? 'Surf ready' : '-');
+  setText('item', p.hop ? 'LEAP!' : p.air ? 'Falling!' : p.surfT > 0 ? 'SURFING' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Surf ready' : '-');
   const sw = Math.round(p.surf / G.surfMax * 100);
   if (sw !== shown.surf) setSurf(sw);
   setText('call', nextLine); setOpacity('call', now < callUntil);

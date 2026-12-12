@@ -59,7 +59,7 @@ export function createDomePhysics(J, race, boxes) {
     resolve(race, dt) {
       for (let i = 0; i < n; i++) {
         const k = race.karts[i], id = ids[i];
-        if (k.putT > 0) { pos.Set(1e4 + i * 50, 0, 0); rot.Set(0, 0, 0, 1); bi.SetPositionAndRotation(id, pos, rot, J.EActivation_Activate); vel.Set(0, 0, 0); bi.SetLinearVelocity(id, vel); bi.SetAngularVelocity(id, zero); continue; }
+        if (k.putT > 0 || k.hop) { pos.Set(1e4 + i * 50, 0, 0); rot.Set(0, 0, 0, 1); bi.SetPositionAndRotation(id, pos, rot, J.EActivation_Activate); vel.Set(0, 0, 0); bi.SetLinearVelocity(id, vel); bi.SetAngularVelocity(id, zero); continue; }
         // a kart just set down by the Kid starts where it now is: never feed a jump in place to Jolt as a velocity
         if (k.warp) { k.p0[0] = k.p[0] - k.vel[0] * dt; k.p0[1] = k.p[1] - k.vel[1] * dt; k.p0[2] = k.p[2] - k.vel[2] * dt; k.warp = false; }
         const h = k.air ? 0 : R.kartHalfH;
@@ -71,7 +71,7 @@ export function createDomePhysics(J, race, boxes) {
       }
       jolt.Step(dt, 1);
       for (let i = 0; i < n; i++) {
-        const k = race.karts[i]; if (k.putT > 0) continue;
+        const k = race.karts[i]; if (k.putT > 0 || k.hop) continue;
         const v = bi.GetLinearVelocity(ids[i]), p = bi.GetPosition(ids[i]), vx = v.GetX(), vy = v.GetY(), vz = v.GetZ();
         const ex = vx - want[i * 3], ey = vy - want[i * 3 + 1], ez = vz - want[i * 3 + 2];
         const qx = p.GetX() - aim[i * 3], qy = p.GetY() - aim[i * 3 + 1], qz = p.GetZ() - aim[i * 3 + 2];

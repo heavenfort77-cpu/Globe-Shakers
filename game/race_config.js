@@ -172,10 +172,32 @@ export const DOME = {
   surfGain: 40,
   surfMax: 2.0,
   surfPush: 0.9,
-  // glass leap: speed off the glass (world units / s), lowest kart speed to leap (share of top), gravity share in flight
-  leapSpeed: 0.05,
+  // lowest kart speed to leap off the glass (share of top); gravity share in a fall off the glass
   leapMin: 0.45,
   airGravity: 0.35,
+  // glass leap = a short hop ahead (owner 2026-12-12: "Short hop ahead"; the b46 leap flew 6.9 s on average and lost his
+  // sense of place). Route distance ahead where it lands (world units; gates are 0.13 apart)
+  hopAhead: 0.06,
+  // air time = route distance / speed x this (under 1: the hop is a little quicker than driving it)
+  hopPace: 0.9,
+  // shortest and longest air time (s)
+  hopTimeMin: 0.6,
+  hopTimeMax: 1.4,
+  // peak height of the hop above the straight line to the landing spot (world units)
+  hopHeight: 0.012,
+  // seconds after landing before the next hop
+  hopCool: 2.5,
+  // landing dot shown flat on the route while a hop is ready and during the hop: radius (world units) and colour
+  hopRingR: 0.005,
+  hopRingColour: '#9fe8ff',
+  // route drawn as a faint painted line (owner 2026-12-12: "faint line of track, ring is distracting"): width, colour, opacity
+  lineWidth: 0.0022,
+  lineColour: '#fff6e0',
+  lineOpacity: 0.45,
+  // gates drawn as flat marks across the line, as wide as the gate: length along the route, colour; the next gate's colour
+  gateMarkLen: 0.0016,
+  gateMarkColour: '#e8d9a8',
+  nextGateColour: '#9dffb0',
   // the Kid's tilt: seconds between tilts, largest tilt (degrees), time to tip, share of tilts that go back to level
   tiltEvery: [6, 10],
   tiltMax: 25,

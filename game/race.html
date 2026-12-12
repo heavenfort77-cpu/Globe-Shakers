@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Globe Shakers GP: race prototype</title>
-<meta name="claude:search" content="A playable racing prototype inside a festive snow globe. Eight plain box karts race through glowing gates anywhere on the floor and the curved glass of a Christmas village globe while a giant child tilts the globe, sliding everyone downhill. Surf the slopes for speed, leap off the glass across the globe, and survive the Globe Shake. Keyboard and touch controls.">
+<meta name="claude:search" content="A playable racing prototype inside a festive snow globe. Eight plain box karts race along a faint painted line through gate marks anywhere on the floor and the curved glass of a Christmas village globe while a giant child tilts the globe, sliding everyone downhill. Surf the slopes for speed, hop off the glass to a spot just ahead, and survive the Globe Shake. Keyboard and touch controls.">
 <link rel="icon" href="data:,">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1d18; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -58,7 +58,7 @@
 <div class="btn" id="btnItem">SURF</div>
 <div class="btn" id="btnDrift">LEAP</div>
 <button id="btnPause" aria-label="Pause">II</button>
-<div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Shift surf, Space leap off the glass, P pause.<br>Phone: left thumb steers, it drives itself.<br>Fly through the gates in order. Watch the Kid's eyes: they turn before he tilts the globe.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button></div></div>
+<div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Shift surf, Space leap off the glass, P pause.<br>Phone: left thumb steers, it drives itself.<br>Follow the faint line; cross each gate mark in order (the green one is next). Space on the glass hops you to the blue dot ahead. Watch the Kid's eyes: they turn before he tilts the globe.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button></div></div>
 <div id="results"><div class="card"><h2 id="resTitle">Results</h2><ol id="resList"></ol><button id="btnAgain">Race again</button><a id="toSelect" href="index.html" style="display:none"><button>Pick globes</button></a></div></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module" src="race.js"></script>
