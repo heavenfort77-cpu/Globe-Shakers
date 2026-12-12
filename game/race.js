@@ -6,6 +6,8 @@ import { RACE as R, ITEM_LABELS, RACE_CALLS, RAMPS } from './race_config.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createRace, step, frame } from './race_sim.js';
+import { createPhysics } from './physics.js';
+import initJolt from './vendor/jolt/jolt-physics.wasm.js';
 
 const Q = new URLSearchParams(location.search);
 const TRACK = Q.get('track') || 'village', AUTO = Q.get('auto') === '1', FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
@@ -49,6 +51,7 @@ async function loadGltfJson(path) {
   }
 }
 const globe = new THREE.Group(); scene.add(globe);
+function hud0(t) { document.getElementById('big').textContent = t; document.getElementById('big').style.fontSize = t ? '28px' : ''; }
 const IN_MAT = { matte: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), gloss: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true }) };
 const PI = await loadGltfJson('assets/interiors.json');
 if (PI) {
@@ -74,8 +77,12 @@ for (const sx of [-1, 1]) {
 }
 for (const o of [globe, room]) o.traverse((c) => { c.updateMatrix(); c.matrixAutoUpdate = c === room || c === eyes; });
 
-// ---------- race and its roads (built once; a restart reuses them) ----------
+// ---------- race and its roads (built once; a restart reuses them); Jolt solves the collisions ----------
+hud0('Loading physics...');
+const JOLT = await initJolt();
 let race = createRace({ track: TRACK, seed: (Date.now() & 0xffff) + 1, roster: roster() });
+race.phys = createPhysics(JOLT, race);
+hud0('');
 const P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), Lf = new THREE.Vector3();
 function roadMesh(tr, ceiling) {
   const n = tr.n, kw = 0.0016, lift = 0.0004, pos = [], col = [], ind = [], c = new THREE.Color();
@@ -206,7 +213,9 @@ let camReady = false, resultsOpen = false;
 // a frame error stops the race and says so, the loop keeps running (owner rule)
 function showError(e) { console.error(e); hud.big.textContent = 'Error: ' + e.message; paused = true; }
 function restart() {
+  race.phys.destroy();
   race = createRace({ track: TRACK, seed: (Date.now() & 0xffff) + 1, roster: roster() });
+  race.phys = createPhysics(JOLT, race);
   makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; input.auto = AUTO; lastCall = -99; callUntil = 0;
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; lastTr = race.tr; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
@@ -345,6 +354,7 @@ requestAnimationFrame(loop);
 // small read-only test hooks
 window.__race = {
   state: () => ({ phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
+  contacts: () => ({ jolt: race.phys.contacts, railCatch: race.railCatch }),
   counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length }),
   camera: () => ({ cam: camera.position.toArray(), kart: kartObjs[race.player].g.matrix.elements.slice(12, 15), visible: kartObjs[race.player].g.visible, driver: race.karts[race.player].driver }),
   restart,

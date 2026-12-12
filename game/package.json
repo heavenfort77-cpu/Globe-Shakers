@@ -14,6 +14,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "jolt-physics": "1.1.2",
     "three": "^0.187.0"
   }
 }

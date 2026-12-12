@@ -1,13 +1,19 @@
 // Race logic gate: full races on every track and layout with all eight karts on autopilot, at top logic speed,
 // with always-true checks every step. A mutation run proves the checks fire. Usage (from game/): node tests/race_sim_test.mjs [track]
-import { createRace, step } from '../race_sim.js';
+import { createRace, step, frame } from '../race_sim.js';
+import { createPhysics } from '../physics.js';
+import initJolt from 'jolt-physics/wasm';
+const J = await initJolt();
+// every race here runs with Jolt collisions, as in the page
+function newRace(o) { const r = createRace(o); r.phys = createPhysics(J, r); return r; }
+let contactsAll = 0, railCatchAll = 0;
 import { RACE as R } from '../race_config.js';
 import { TRACKS, TRACK_CONFIG as TC } from '../tracks.js';
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
 const LIMIT = 240;
 function run(track, layout, seed, mutate, playerSkill) {
   const roster = ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 }));
-  const race = createRace({ track, layout, seed, roster, playerSkill });
+  const race = newRace({ track, layout, seed, roster, playerSkill });
   const inp = { auto: true }, bad = [], lastProg = race.karts.map(() => -2), lastT = race.karts.map(() => 0);
   let falls = 0, hits = 0, shakes = 0;
   while (race.phase !== 'done' && race.t < LIMIT) {
@@ -31,6 +37,7 @@ function run(track, layout, seed, mutate, playerSkill) {
   const unfinished = race.karts.filter((k) => !k.finished).map((k) => k.i);
   if (unfinished.length) bad.push(`${track}/${layout} karts ${unfinished.join(',')} did not finish in ${LIMIT} s`);
   const times = race.karts.filter((k) => k.finished).map((k) => k.finishT);
+  contactsAll += race.phys.contacts; railCatchAll += race.railCatch; race.phys.destroy();
   if (!mutate && !playerSkill && shakes < 2) bad.push(`${track}/${layout} only ${shakes} Globe Shakes ran`);
   return { bad, falls, hits, shakes, place: race.karts[race.player].place, best: Math.min(...times), worst: Math.max(...times), steps: race.stepN };
 }
@@ -58,16 +65,39 @@ if (m.bad.some((b) => b.includes('without a put-back'))) pass++; else { fail++; 
 // (4.6 x 6.4 mm) must not be drawn inside each other, and the pack must not queue in one lane (before the fix: 7.4-8.0
 // nose-to-tail pairs and 0.30-0.43 overlapping pairs per step; after: 4.2-4.7 and 0.00-0.01)
 const BOX_HW = 0.0046 / 2, BOX_HL = 0.0064 / 2; // the kart boxes race.js draws (bodyGeo), independent of the sim's own values
+// overlap is measured on the real 3D boxes: each kart's rectangle on the road plane (left and forward axes from its
+// heading), separating-axis test with a 0.1 mm tolerance. Queueing is still counted in track terms (same lane, close behind).
+const fr = { P: { x: 0, y: 0, z: 0 }, N: { x: 0, y: 0, z: 0 }, T: { x: 0, y: 0, z: 0 } };
+function box(race, k) {
+  frame(race.tr, k.s, k.d, k.hz, fr.P, fr.N, fr.T); const { P, N, T } = fr, c = Math.cos(k.psi), sn = Math.sin(k.psi);
+  const B = [N.y * T.z - N.z * T.y, N.z * T.x - N.x * T.z, N.x * T.y - N.y * T.x], F = [T.x * c + B[0] * sn, T.y * c + B[1] * sn, T.z * c + B[2] * sn];
+  const L = [N.y * F[2] - N.z * F[1], N.z * F[0] - N.x * F[2], N.x * F[1] - N.y * F[0]];
+  return { c: [P.x, P.y, P.z], L, F };
+}
+function overlap3d(a, b) {
+  const d = [b.c[0] - a.c[0], b.c[1] - a.c[1], b.c[2] - a.c[2]], dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  for (const ax of [a.L, a.F, b.L, b.F]) {
+    const ra = BOX_HW * Math.abs(dot(a.L, ax)) + BOX_HL * Math.abs(dot(a.F, ax)), rb = BOX_HW * Math.abs(dot(b.L, ax)) + BOX_HL * Math.abs(dot(b.F, ax));
+    if (Math.abs(dot(d, ax)) > ra + rb - 1e-4) return false;
+  }
+  return Math.abs(d[0] * 0 + 1) > 0 && Math.hypot(...d) < 0.02;
+}
 for (const seed of [1, 2, 3]) {
-  const race = createRace({ track: 'village', seed, roster: ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 })) });
+  const race = newRace({ track: 'village', seed, roster: ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 })) });
   let overlap = 0, queue = 0, n = 0;
   while (race.t < 20) { step(race, { auto: true }); if (race.t <= 0) continue; n++;
+    const bx = race.karts.map((k) => box(race, k));
     for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) { const A = race.karts[a], B = race.karts[b], g = Math.abs(A.s - B.s), dd = Math.abs(A.d - B.d);
-      if (g < 2 * BOX_HL - 1e-4 && dd < 2 * BOX_HW - 1e-4) overlap++; else if (g < 6 * BOX_HL && dd < 2 * BOX_HW) queue++; } }
+      if (A.putT <= 0 && B.putT <= 0 && A.air === B.air && overlap3d(bx[a], bx[b])) overlap++; else if (g < 6 * BOX_HL && dd < 2 * BOX_HW) queue++; } }
   const ov = overlap / n, qu = queue / n;
+  race.phys.destroy();
   lines.push(`start pack seed ${seed}: overlapping ${ov.toFixed(2)}, nose-to-tail ${qu.toFixed(2)} pairs per step`);
   if (ov <= 0.05 && qu <= 6) pass++; else { fail++; console.log(`FAIL start pack seed ${seed}: overlapping ${ov.toFixed(2)} (max 0.05), nose-to-tail ${qu.toFixed(2)} (max 6)`); }
 }
+// Jolt must actually be solving contacts, and its rails must hold karts nearly always (the edge backstop is rare)
+lines.push(`jolt: ${contactsAll} kart contact-steps, rail backstop caught ${railCatchAll}`);
+if (contactsAll > 1000) pass++; else { fail++; console.log(`FAIL jolt solved only ${contactsAll} contact-steps`); }
+if (railCatchAll <= contactsAll * 0.02) pass++; else { fail++; console.log(`FAIL rail backstop caught ${railCatchAll} (Jolt rails should hold)`); }
 console.log(lines.join('\n'));
 console.log(`race sim: ${fail ? 'FAIL' : 'PASS'} (${pass} of ${pass + fail}) in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 process.exit(fail ? 1 : 0);

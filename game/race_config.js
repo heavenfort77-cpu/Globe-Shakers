@@ -25,13 +25,33 @@ export const RACE = {
   scrub: 0.035,
   // half the width and the length of a kart, for hits and item pickups
   kartR: 0.0028,
-  // bump box: half width and half length of a kart as drawn (race.js boxes 4.6 x 6.4 mm)
+  // kart collision box: half width, half height and half length as drawn (race.js body plus rider, 4.6 x 5 x 6.4 mm)
   kartHalfW: 0.0023,
+  kartHalfH: 0.0025,
   kartHalfL: 0.0032,
-  // a kart that runs into the one ahead keeps this share of the speed difference (the rest is lost in the bump)
-  bumpKeep: 0.3,
-  // bump passes per step (several karts touching at once)
-  bumpPasses: 3,
+  // ---- collisions: Jolt Physics (owner 2026-12-12: "use jolt for collisions") ----
+  // Jolt works in metres: the world is scaled up by this, so a kart is a 4.6 m box Jolt is tuned for
+  physScale: 1000,
+  // bounciness and rub of a bump between karts or against a rail [start]
+  bumpRestitution: 0.25,
+  bumpFriction: 0.2,
+  // mass of a weight-1.0 kart in the scaled world (kg); heavy drivers weigh more and shove harder
+  kartMass: 400,
+  // rail wall height above the road (world units)
+  railHeight: 0.008,
+  // seconds for a sideways shove from a bump to fade
+  pushDecay: 0.18,
+  // fastest sideways shove a bump can give (world units per second)
+  maxShove: 0.03,
+  // velocity change (world units per second) below which a kart counts as untouched by Jolt this step
+  physQuiet: 0.0002,
+  // and position change (world units) below which it counts as untouched
+  physQuietPos: 0.000002,
+  // Jolt solver: share of overlap removed per position step, and position steps per step (Jolt defaults 0.2 and 2)
+  physBaumgarte: 0.5,
+  physPositionSteps: 6,
+  // share of speed lost per step of a side bump (a side bump shoves sideways; it does not stop the kart)
+  sideRub: 0.01,
   // off the tarmac (snow): top speed share
   offroadCap: 0.55,
   // how far past the road edge a kart can go before a rail bounces it or it falls

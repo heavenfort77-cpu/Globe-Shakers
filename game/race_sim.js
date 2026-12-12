@@ -74,7 +74,7 @@ export function createRace(opts) {
     def, tracks, layout: opts.layout || 'A', tr: tracks[opts.layout || 'A'], t: -R.countdown, phase: 'countdown', rand, ramps,
     karts: [], order: [], boxes: [], shots: [], traps: [], bangs: [],
     shake: { phase: 0, t: 0, by: -1, used: 0, from: 'A' },
-    events: [], evN: 0, finishedN: 0, player: 0, stepN: 0,
+    events: [], evN: 0, finishedN: 0, player: 0, stepN: 0, phys: null, railCatch: 0,
   };
   for (let i = 0; i < EVENTS; i++) race.events.push({ type: '', kart: 0, other: 0 });
   // grid: two karts per row behind the line, player at the back as in GDD (the rivals start ahead)
@@ -88,6 +88,7 @@ export function createRace(opts) {
       spinT: 0, spinA: 0, boostMul: 1, boostT: 0, drifting: false, driftDir: 0, driftT: 0, slipT: 0,
       item: ve.startItem ? 'cocoa' : '', item2: '', shield: 0, shieldT: 0, putT: 0, finished: false, finishT: 0,
       place: i + 1, rocket: 0, trick: false, trickT: 0, warnT: 0, threat: false, frac0: 0, ceil: 0, lastS: 0,
+      s0: 0, d0: 0, hz0: 0, psi0: 0, dv: 0, vCap: 0, warp: false,
       skill: R.skills[roster[i].player ? opts.playerSkill || 'pro' : R.rivalSkill], wob: 0,
       prevItem: false, prevDrift: false, goSeen: false, worst: 8, worstT: 0, steer: 0, go: 0, driftIn: false, itemIn: false,
     });
@@ -213,7 +214,7 @@ function stepKart(race, k, dt) {
   if (k.finished && race.phase !== 'done') { k.go = 1; }
   if (k.putT > 0) {
     k.putT -= dt;
-    if (k.putT <= 0) { k.s -= R.putBackBack; if (k.s < 0) { k.s += tr.L; k.lap--; } k.d = 0; k.psi = 0; k.v = 0.3 * topSpeed(k); k.hz = 0; k.air = false; }
+    if (k.putT <= 0) { k.s -= R.putBackBack; if (k.s < 0) { k.s += tr.L; k.lap--; } k.d = 0; k.psi = 0; k.v = 0.3 * topSpeed(k); k.hz = 0; k.air = false; k.dv = 0; k.warp = true; }
     return;
   }
   if (k.boostT > 0) { k.boostT -= dt; if (k.boostT <= 0) k.boostMul = 1; }
@@ -251,7 +252,10 @@ function stepKart(race, k, dt) {
   const ds = k.v * Math.cos(k.psi) / Math.max(0.2, 1 - kap * k.d) * dt;
   k.psi += w * dt - kap * ds;
   if (k.psi > 1.2) k.psi = 1.2; if (k.psi < -1.2) k.psi = -1.2;
-  k.lastS = k.s; k.s += ds; k.d += k.v * Math.sin(k.psi) * dt;
+  k.lastS = k.s; k.s += ds; k.d += (k.v * Math.sin(k.psi) + k.dv) * dt;
+  // a sideways shove from a bump (Jolt) fades out
+  k.dv *= Math.max(0, 1 - dt / R.pushDecay);
+  k.vCap = topSpeed(k) * R.boostCap;
   // jumps
   if (k.air) {
     k.hz += k.vz * dt; k.vz -= R.gravity * dt;
@@ -259,15 +263,20 @@ function stepKart(race, k, dt) {
   } else if (race.shake.phase !== 2) {
     for (let r = 0; r < race.ramps.length; r++) { const rs = race.ramps[r] * tr.L; if (k.lastS < rs && k.s >= rs && k.v > 0.5 * topSpeed(k)) { k.air = true; k.vz = R.rampKick * k.v * (k.ve.trick || 1); k.hz = 0.0001; } }
   }
-  // laps
+}
+
+// after collisions: laps, then the road edge (a rail stops the kart, no rail means the Kid puts it back)
+function settle(race, k) {
+  const tr = race.tr;
+  if (k.putT > 0) return;
   if (race.shake.phase === 2) { if (k.s >= tr.L) { k.s -= tr.L; k.ceil += tr.L; } else if (k.s < 0) { k.s += tr.L; k.ceil -= tr.L; } }
   else if (k.s >= tr.L) { k.s -= tr.L; k.lap++; onLap(race, k); }
   else if (k.s < 0) { k.s += tr.L; k.lap--; }
-  // edges: a rail bounces the kart, no rail means the Kid puts it back
   const lim = tr.H + R.edgeMargin;
   if (Math.abs(k.d) > lim && !k.air) {
-    if (tr.rail[idx(tr, k.s)]) { k.d = Math.sign(k.d) * lim; k.psi *= -0.3; k.v *= k.ve.wallKeep ? 0.9 : R.railBounce; }
-    else { k.putT = R.putBackTime; k.drifting = false; k.v = 0; if (k.i === race.player) emit(race, 'fall', k.i, -1); }
+    // Jolt's rails hold the kart at the rail line; this only catches a kart that got past them in one step
+    if (tr.rail[idx(tr, k.s)]) { k.d = Math.sign(k.d) * lim; k.psi *= -0.3; k.v *= k.ve.wallKeep ? 0.9 : R.railBounce; k.dv = 0; race.railCatch++; }
+    else { k.putT = R.putBackTime; k.drifting = false; k.v = 0; k.dv = 0; if (k.i === race.player) emit(race, 'fall', k.i, -1); }
   }
 }
 
@@ -293,29 +302,6 @@ function rank(race) {
     pl.worstT += R.step;
     if (pl.place > pl.worst || pl.worstT > 10) { pl.worst = pl.place; pl.worstT = 0; }
     if (pl.worst - pl.place >= 3) { emit(race, 'comeback', race.player, -1); pl.worst = pl.place; pl.worstT = 0; }
-  }
-}
-
-// bumps: two kart boxes that overlap are pushed apart along the shallower overlap. Side by side they shove sideways
-// (heavier karts shove harder); nose to tail the one behind is set back and loses most of its extra speed.
-function bumps(race) {
-  const ks = race.karts, tr = race.tr, w2 = R.kartHalfW * 2, l2 = R.kartHalfL * 2, lim = tr.H + R.edgeMargin;
-  // a few passes, so a kart pushed out of one bump into a third kart is sorted out in the same step
-  for (let pass = 0; pass < R.bumpPasses; pass++) for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++) {
-    const A = ks[a], B = ks[b]; if (A.putT > 0 || B.putT > 0 || A.air !== B.air) continue;
-    const g = gapAhead(tr, A.s, B.s), dd = B.d - A.d, os = l2 - Math.abs(g), od = w2 - Math.abs(dd);
-    if (os <= 0 || od <= 0) continue;
-    const wa = A.dr.weight * (A.dr.shove || 1), wb = B.dr.weight * (B.dr.shove || 1), sa = wb / (wa + wb), sb = wa / (wa + wb);
-    if (od / w2 < os / l2) {
-      const sg = dd >= 0 ? 1 : -1;
-      A.d -= sg * od * sa; B.d += sg * od * sb;
-      // a bump never pushes a kart through a rail or past the edge: the edge check of the next step decides
-      if (A.d > lim) A.d = lim; if (A.d < -lim) A.d = -lim; if (B.d > lim) B.d = lim; if (B.d < -lim) B.d = -lim;
-    } else {
-      const front = g >= 0 ? B : A, back = g >= 0 ? A : B;
-      back.s -= os; if (back.s < 0) { back.s += tr.L; back.lap--; }
-      if (back.v > front.v) back.v = front.v + (back.v - front.v) * R.bumpKeep;
-    }
   }
 }
 
@@ -390,7 +376,7 @@ function shakeStep(race, dt) {
     sh.phase = 2; sh.t = R.shakeCeiling; sh.from = race.layout;
     const L0 = race.tr.L, C = race.tracks.C;
     for (let j = 0; j < ks.length; j++) { const k = ks[j]; k.frac0 = k.s / L0; k.ceil = 0; k.s = k.frac0 * C.L; k.lastS = k.s; k.d = Math.max(-C.H, Math.min(C.H, k.d * C.H / race.tr.H)); k.air = false; k.hz = 0; k.drifting = false; }
-    race.tr = C;
+    race.tr = C; if (race.phys) race.phys.setLayout('C');
   } else {
     sh.phase = 0;
     const C = race.tracks.C; race.layout = sh.from === 'A' ? 'B' : 'A'; const T = race.tracks[race.layout];
@@ -400,7 +386,7 @@ function shakeStep(race, dt) {
       if (k.putT > 0) k.putT = 0.01;
       if (k.lap >= R.laps && !k.finished) { k.lap = R.laps - 1; k.s = T.L * 0.999; }
     }
-    race.tr = T;
+    race.tr = T; if (race.phys) race.phys.setLayout(race.layout);
     for (let b = 0; b < race.boxes.length; b++) race.boxes[b].s = R.boxRows[Math.floor(b / R.boxPerRow)] * T.L;
     if (sh.by >= 0) boost(ks[sh.by], R.shakeBoost[0], R.shakeBoost[1]);
   }
@@ -427,8 +413,10 @@ export function step(race, playerInput) {
     if (k.itemIn && !k.prevItem && canUse) useItem(race, k);
     k.prevItem = k.itemIn && canUse;
   }
-  for (let j = 0; j < ks.length; j++) stepKart(race, ks[j], dt);
-  bumps(race); slipstream(race, dt); itemsStep(race, dt); shakeStep(race, dt); rank(race);
+  for (let j = 0; j < ks.length; j++) { const k = ks[j]; k.s0 = k.s; k.d0 = k.d; k.hz0 = k.hz; k.psi0 = k.psi; stepKart(race, k, dt); }
+  if (race.phys) race.phys.resolve(race, dt);
+  for (let j = 0; j < ks.length; j++) settle(race, ks[j]);
+  slipstream(race, dt); itemsStep(race, dt); shakeStep(race, dt); rank(race);
   if (race.phase === 'race' && race.finishedN === ks.length) race.phase = 'done';
 }
 // FRAME-END
