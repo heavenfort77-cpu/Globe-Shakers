@@ -1,0 +1,104 @@
+// b59 "can a player learn every control?" (owner 2026-12-13). A learner bot drives the player kart by hand (no autopilot
+// moves) and uses a control only when the screen cues it, after a reaction time, the way the first-race card says:
+//   LEAP  : when "Loop ready" / "Ride ready" shows (phone: LEAP lights blue)            -> a loop or ride must start
+//   SURF  : when "Surf ready" shows (phone: SURF lights)                                 -> SURFING must start
+//   GRIP  : when the Kid's mittens show (the globe is about to tip): hold until the GRIP fill shows 3 tenths, let go -> SLINGSHOT!
+// Reaction profiles: fast 0.25 s, comfortable 0.4 s, slow 0.6 s (assumptions, not humans). Per control: cues seen,
+// successes, success rate, first success in the race (s), uses per race. Gate [team]: for the comfortable profile every
+// control succeeds >= 80% of its tries and first works within the first 45 s of a race, on every track.
+// Usage (from game/): node tests/learn_controls.mjs [tracks] [seeds] [out.json]
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createDomeRace, stepDome } from '../dome_sim.js';
+import { createDomePhysics } from '../dome_phys.js';
+import { RACE as R, DOME as G } from '../race_config.js';
+import initJolt from 'jolt-physics/wasm';
+const J = await initJolt(); const BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
+const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
+const TR = (process.argv[2] || 'village,workshop,easter,lny,valentine,nye,ice,halloween').split(','), SEEDS = +(process.argv[3] || 2), OUT = process.argv[4];
+const PROFILES = { fast: 0.25, comfortable: 0.4, slow: 0.6 }, CONTROLS = ['loop', 'ride', 'surf', 'slingshot'];
+
+// hand steering: the same look-ahead as the rivals' autopilot, on the route's centre line
+// a player lines up on a blue ring (a snow current's start; rings sit on the route) once it is just ahead along the
+// route (within AIM_STEPS route points) and within AIM_R; aiming at a ring further off drove the bot into the houses
+const AIM_R = 0.05, AIM_COS = 0.5, AIM_STEPS = 40;
+function steer(race, k) {
+  const rt = race.route, sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]), t3 = ((k.ri + Math.floor((G.aiLook + sp * G.aiLookSpeed) / rt.step)) % rt.n) * 3;
+  let dx = rt.pos[t3] - k.p[0], dy = rt.pos[t3 + 1] - k.p[1], dz = rt.pos[t3 + 2] - k.p[2];
+  for (const c of rt.currents || []) {
+    const q = c.pts, ax = q[0] - k.p[0], ay = q[1] - k.p[1], az = q[2] - k.p[2], d = Math.hypot(ax, ay, az);
+    if (d < AIM_R && d > 1e-4 && (c.i - k.ri + rt.n) % rt.n < AIM_STEPS && (ax * k.f[0] + ay * k.f[1] + az * k.f[2]) / d > AIM_COS) { dx = ax; dy = ay; dz = az; break; }
+  }
+  const dn = dx * k.n[0] + dy * k.n[1] + dz * k.n[2]; dx -= dn * k.n[0]; dy -= dn * k.n[1]; dz -= dn * k.n[2];
+  const lx = k.n[1] * k.f[2] - k.n[2] * k.f[1], ly = k.n[2] * k.f[0] - k.n[0] * k.f[2], lz = k.n[0] * k.f[1] - k.n[1] * k.f[0];
+  return Math.max(-1, Math.min(1, Math.atan2(dx * lx + dy * ly + dz * lz, dx * k.f[0] + dy * k.f[1] + dz * k.f[2]) * 2.5));
+}
+
+function run(track, seed, rt) {
+  const race = createDomeRace({ track, layout: 'A', seed, roster: ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 })) });
+  race.phys = createDomePhysics(J, race, BOXES[track]);
+  const p = race.karts[race.player], inp = { auto: false, steer: 0, go: 1, leap: false, surf: false, grip: false };
+  const st = Object.fromEntries(CONTROLS.map((c) => [c, { cues: 0, tries: 0, ok: 0, first: -1 }]));
+  let leapCue = false, surfCue = false, pend = [], holdUntil = -1, gripFrom = -1, prevFl = 0, seenFill = -1;
+  const step = R.step;
+  while (race.phase !== 'done' && race.t < 300) {
+    const t = race.t;
+    // cues as the screen shows them (race.js: item text, blue dot, button lights)
+    const lc = race.phase === 'race' && !p.hop && (p.loopReady || p.loopLate > 0 || p.curReady >= 0 || p.curLate > 0), sc = race.phase === 'race' && !p.hop && p.surf > 0.1 && p.surfT <= 0;
+    if (lc && !leapCue) { const kind = p.curReady >= 0 || p.curLate > 0 ? 'ride' : 'loop'; st[kind].cues++; pend.push({ at: t + rt, what: 'leap', kind }); }
+    if (sc && !surfCue) { st.surf.cues++; pend.push({ at: t + rt, what: 'surf' }); }
+    leapCue = lc; surfCue = sc;
+    for (let e = 0; e < race.evN; e++) if (race.events[e].type === 'tilt') { /* tilt starts; mittens came handLead before */ }
+    if (race.tilt.phase === 'hand' && gripFrom < 0 && holdUntil < 0 && !p.hop && race.phase === 'race') { st.slingshot.cues++; gripFrom = t + rt; }
+    // act
+    inp.leap = false; inp.surf = false;
+    for (let i = pend.length - 1; i >= 0; i--) {
+      const a = pend[i]; if (t < a.at) continue; pend.splice(i, 1);
+      // a player winding a slingshot does not press LEAP or SURF until he lets go (the cue is not counted as a try)
+      if (holdUntil > 0) { if (a.what === 'leap') st[a.kind].cues--; else st.surf.cues--; continue; }
+      if (a.what === 'leap') { st[a.kind].tries++; inp.leap = true; a.done = t; a.watch = true; watchLeap = { kind: a.kind, until: t + 0.15 }; }
+      else { st.surf.tries++; inp.surf = true; watchSurf = t + 0.15; }
+    }
+    // GRIP: hold from the mittens (+ reaction); the fill (wind / windMax, tenths) is watched: let go a reaction time after
+    // it shows 3 tenths, or after 3 s
+    if (gripFrom >= 0 && t >= gripFrom) { holdUntil = t + 3; gripFrom = -1; st.slingshot.tries++; watchSling = t + 3.5; seenFill = -1; }
+    if (holdUntil > 0 && seenFill < 0 && Math.round(p.wind / G.windMax * 10) >= 3) { seenFill = t; holdUntil = Math.min(holdUntil, t + rt); }
+    if (inp.grip) relW = p.wind;
+    inp.grip = holdUntil > 0 && t < holdUntil; if (holdUntil > 0 && t >= holdUntil) holdUntil = -1;
+    inp.steer = p.hop ? 0 : steer(race, p);
+    const wasHop = p.hop, wasSurf = p.surfT > 0;
+    stepDome(race, inp);
+    if (watchLeap && !wasHop && p.hop) { const c = p.hopKind === 2 ? 'ride' : 'loop'; st[c].ok++; if (st[c].first < 0) st[c].first = race.t; watchLeap = null; }
+    if (watchLeap && race.t > watchLeap.until) watchLeap = null;
+    if (watchSurf > 0 && !wasSurf && p.surfT > 0) { st.surf.ok++; if (st.surf.first < 0) st.surf.first = race.t; watchSurf = -1; }
+    if (watchSurf > 0 && race.t > watchSurf) watchSurf = -1;
+    if (p.flings > prevFl) { if (watchSling > 0 && race.t <= watchSling) { st.slingshot.ok++; if (st.slingshot.first < 0) st.slingshot.first = race.t; watchSling = -1; } prevFl = p.flings; }
+    if (watchSling > 0 && race.t > watchSling) { watchSling = -1; if (DIAG) DIAG.push({ track, wind: +relW.toFixed(3), tilt: +Math.hypot(race.tilt.x, race.tilt.z).toFixed(1), fx: +Math.hypot(race.tilt.fx, race.tilt.fz).toFixed(1), hop: p.hop, air: p.air, glass: p.n[1] < 0.9, phase: race.tilt.phase }); }
+  }
+  race.phys.destroy();
+  return { track, seed, finished: p.finished, place: p.place, time: +race.t.toFixed(1), st };
+}
+let watchLeap = null, watchSurf = -1, watchSling = -1, relW = 0; const DIAG = process.env.DIAG ? [] : null;
+
+const res = {}, fails = [];
+for (const [prof, rt] of Object.entries(PROFILES)) {
+  const runs = []; for (const t of TR) for (let s = 1; s <= SEEDS; s++) { watchLeap = null; watchSurf = -1; watchSling = -1; runs.push(run(t, s * 7919, rt)); }
+  res[prof] = runs;
+  console.log(`\n${prof} (reaction ${rt} s): ${runs.filter((r) => r.finished).length} of ${runs.length} finished, mean place ${(runs.reduce((a, r) => a + r.place, 0) / runs.length).toFixed(1)}`);
+  console.log('control     cues/race  tries  works   rate  first works (median s)  never in a race');
+  for (const c of CONTROLS) {
+    const tot = runs.reduce((a, r) => ({ cues: a.cues + r.st[c].cues, tries: a.tries + r.st[c].tries, ok: a.ok + r.st[c].ok }), { cues: 0, tries: 0, ok: 0 });
+    const firsts = runs.map((r) => r.st[c].first).filter((x) => x >= 0).sort((a, b) => a - b), never = runs.filter((r) => r.st[c].ok === 0).length;
+    const rate = tot.tries ? tot.ok / tot.tries : 0, med = firsts.length ? firsts[Math.floor(firsts.length / 2)] : -1;
+    console.log(`${c.padEnd(11)} ${(tot.cues / runs.length).toFixed(1).padStart(9)} ${String(tot.tries).padStart(6)} ${String(tot.ok).padStart(6)} ${(100 * rate).toFixed(0).padStart(5)}% ${med.toFixed(1).padStart(23)} ${String(never).padStart(16)}`);
+    if (prof === 'comfortable') {
+      if (rate < 0.8) fails.push(`${c}: works on ${(100 * rate).toFixed(0)}% of tries at a 0.4 s reaction (need 80%)`);
+      for (const t of TR) { const rr = runs.filter((r) => r.track === t), f = rr.map((r) => r.st[c].first); if (f.some((x) => x < 0 || x > 45)) fails.push(`${c} on ${t}: first works at ${f.map((x) => x < 0 ? 'never' : x.toFixed(0) + ' s').join(', ')} (need within 45 s)`); }
+    }
+  }
+}
+if (OUT) writeFileSync(OUT, JSON.stringify(res, null, 1));
+if (DIAG) { console.log('slingshot misses', DIAG.length); for (const d of DIAG.slice(0, 14)) console.log(JSON.stringify(d)); }
+console.log('');
+for (const f of fails) console.log('FAIL ' + f);
+console.log(`learn controls gate: ${fails.length ? 'FAIL' : 'PASS'} (${fails.length} failing)`);
+process.exit(fails.length ? 1 : 0);
