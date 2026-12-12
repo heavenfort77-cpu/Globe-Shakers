@@ -14,6 +14,7 @@ CALLS = """async () => { const m = await import('./race_config.js'); const el = 
   for (const [k, lines] of Object.entries(m.RACE_CALLS)) for (const l of lines) { el.textContent = l; const r = el.getBoundingClientRect(); out.push([k, l, Math.round(r.left), Math.round(r.right)]); }
   el.textContent = keep; return out; }"""
 fails, res = [], {}
+R_COUNT = 3  # race_config RACE.countdown
 def check(name, ok, detail):
     res.setdefault('checks', []).append({'check': name, 'pass': bool(ok), 'detail': detail})
     if not ok: fails.append(name)
@@ -23,7 +24,23 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     for name, w, h, touch in SIZES:
         ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch, device_scale_factor=1)
-        pg = ctx.new_page(); pg.goto(URL); pg.wait_for_function("window.__race && window.__race.state().phase === 'race' && window.__race.state().t > 1", timeout=300000)
+        pg = ctx.new_page(); pg.goto(URL); pg.wait_for_function("window.__race && window.__race.state().hints !== undefined", timeout=300000)
+        # b56 (owner): the controls card before the first race sets off; the clock waits; Start visible without scrolling
+        pg.wait_for_timeout(1500); st = pg.evaluate('window.__race.state()')
+        hc = pg.evaluate("""(() => { const h = document.getElementById('hints'), b = document.getElementById('btnGo'), r = b.getBoundingClientRect(), c = h.querySelector('.card');
+          const lis = Array.from(h.querySelectorAll('li')).filter(e => e.getBoundingClientRect().height > 0).map(e => e.textContent);
+          return { all: h.querySelector('.card').innerText, shown: getComputedStyle(h).display !== 'none', startBottom: r.bottom, startH: r.height, vh: innerHeight, cardH: c.clientHeight, scrollH: c.scrollHeight, lines: lis }; })()""")
+        res[name + ' hints'] = hc
+        check(f'{name}: controls card shown before set off, clock waiting', hc['shown'] and st['hints'] and st['phase'] == 'countdown' and st['t'] <= -R_COUNT + 0.05, f"shown {hc['shown']}, state {st}")
+        want = ('left thumb', 'leap', 'grip', 'surf') if touch else ('space', 'leap', 'grip', 'shift', 'esc')
+        txt = ' '.join(hc['lines']).lower(); miss = [w for w in want if w not in txt]
+        wrong = [w for w in (('space', 'enter', 'shift', 'esc') if touch else ('left thumb', 'it lights blue')) if w in hc['all'].lower()]
+        check(f'{name}: card names this device\'s controls and no other device\'s', not miss and not wrong and len(hc['lines']) >= 5, f"missing {miss}; wrong device {wrong}; lines {len(hc['lines'])}")
+        check(f'{name}: card fits, Start visible without scrolling, >= 44 px', hc['startBottom'] <= hc['vh'] and hc['scrollH'] <= hc['cardH'] + 2 and hc['startH'] >= 44, json.dumps({k: hc[k] for k in ('startBottom', 'startH', 'vh', 'cardH', 'scrollH')}))
+        if touch: pg.tap('#btnGo')
+        else: pg.keyboard.press('Space')
+        pg.wait_for_function("window.__race.state().phase === 'race' && window.__race.state().t > 1", timeout=300000)
+        check(f'{name}: race starts after the card', not pg.evaluate('window.__race.state().hints') and pg.evaluate("getComputedStyle(document.getElementById('hints')).display") == 'none', '')
         # fill the HUD as in play: item text at its longest, a caption, the Kid panel (layout only)
         txt = pg.evaluate("Array.from(document.querySelectorAll('.hud, .btn')).filter(e => { const r = e.getBoundingClientRect(), st = getComputedStyle(e); return r.width > 0 && st.display !== 'none' && st.opacity !== '0'; }).map(e => e.textContent.trim()).filter(Boolean).join(' | ')")
         pg.evaluate("document.getElementById('item').textContent = 'Loop ready: SPACE'; document.getElementById('call').style.opacity = 1")
@@ -44,8 +61,6 @@ with sync_playwright() as p:
         check(f'{name}: every Kid caption fits ({len(calls)} lines)', not wide, f'{len(wide)} too wide: ' + '; '.join(wide[:3]))
         # help on screen before pausing: any visible text naming a key or a button's job
         res[name + ' visible text'] = txt
-        helpful = any(k in txt.lower() for k in ('space', 'arrow', 'steer', 'hold', 'press', 'tap'))
-        check(f'{name}: controls explained on screen without pausing', helpful, 'visible: ' + txt[:160])
         # pause card: Resume reachable without scrolling the card
         pg.keyboard.press('KeyP') if not touch else pg.tap('#btnPause'); pg.wait_for_timeout(300)
         pc = pg.evaluate("(() => { const c = document.querySelector('#pausecard .card'), b = document.getElementById('btnResume'), r = b.getBoundingClientRect(); return { cardH: c.clientHeight, scrollH: c.scrollHeight, resumeBottom: r.bottom, vh: innerHeight }; })()")

@@ -13,7 +13,7 @@ with sync_playwright() as p:
     for track, song in SONGS.items():
         pg = b.new_page(viewport={'width': 960, 'height': 540}); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
-        pg.goto(f'http://127.0.0.1:8765/race.html?track={track}&tier=lock'); pg.wait_for_function('window.__race', timeout=120000)
+        pg.goto(f'http://127.0.0.1:8765/race.html?track={track}&tier=lock&hints=0'); pg.wait_for_function('window.__race', timeout=120000)
         pg.keyboard.press('ArrowUp'); pg.wait_for_function('window.__race.sound().ready', timeout=60000)
         pg.wait_for_function('window.__race.sound().time > 1.0', timeout=60000)
         s = pg.evaluate('window.__race.sound()')
