@@ -1,0 +1,49 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 16:19:26.938480278 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  8.57it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.18s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.18s/it]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_howGlobes", "seed": 1, "ok": true, "heard": " pick three globes, one race in each!", "secs": 3.36, "median_hz": 571.4, "movement_st": 4.18, "lufs": -16.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_howGlobes", "seed": 2, "ok": true, "heard": " pick three globes, one race in each.", "secs": 3.36, "median_hz": 480.0, "movement_st": 5.46, "lufs": -17.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_howGlobes", "seed": 3, "ok": true, "heard": " pick three globes, one race in each.", "secs": 3.36, "median_hz": 452.8, "movement_st": 4.69, "lufs": -16.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_howGlobes", "seed": 4, "ok": true, "heard": " pick three globes, one race in each.", "secs": 3.36, "median_hz": 571.4, "movement_st": 5.06, "lufs": -15.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_halloween", "seed": 1, "ok": true, "heard": " spooky globe! ooh! pumpkins!", "secs": 3.04, "median_hz": 545.5, "movement_st": 6.48, "lufs": -16.9}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_halloween", "seed": 2, "ok": true, "heard": " spooky globe!  ooh, pumpkins!", "secs": 4.08, "median_hz": 558.1, "movement_st": 6.04, "lufs": -16.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_halloween", "seed": 3, "ok": true, "heard": " spooky globe!  ooh! pumpkins!", "secs": 3.84, "median_hz": 600.0, "movement_st": 5.21, "lufs": -15.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_halloween", "seed": 4, "ok": true, "heard": " spooky globe!  ooh, pumpkins!", "secs": 3.52, "median_hz": 545.5, "movement_st": 5.74, "lufs": -16.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_bunny", "seed": 1, "ok": false, "heard": " buddy, quick turns, boy and boy!", "secs": 3.04, "median_hz": 500.0, "movement_st": 6.55, "lufs": -17.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_bunny", "seed": 2, "ok": true, "heard": " funny quick turns, boing boing!", "secs": 2.32, "median_hz": 615.4, "movement_st": 3.55, "lufs": -16.9}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_bunny", "seed": 3, "ok": false, "heard": " bunny, quick turns, boy and boy!", "secs": 3.04, "median_hz": 533.3, "movement_st": 4.96, "lufs": -16.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_bunny", "seed": 4, "ok": true, "heard": " bunny, quick turns, boing, boing!", "secs": 2.48, "median_hz": 571.4, "movement_st": 2.12, "lufs": -20.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_choco", "seed": 1, "ok": true, "heard": " chocolate box! don't eat it!", "secs": 2.64, "median_hz": 648.6, "movement_st": 3.08, "lufs": -19.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_choco", "seed": 2, "ok": true, "heard": " chocolate box, don't eat it!", "secs": 2.24, "median_hz": 657.7, "movement_st": 3.13, "lufs": -19.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_choco", "seed": 3, "ok": true, "heard": " chocolate box? don't eat it!", "secs": 2.4, "median_hz": 648.6, "movement_st": 2.89, "lufs": -17.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_choco", "seed": 4, "ok": true, "heard": " chocolate box, don't eat it!", "secs": 2.32, "median_hz": 640.1, "movement_st": 2.25, "lufs": -17.8}
+best {'sel_howGlobes': 2, 'sel_halloween': 1, 'sel_bunny': 2, 'sel_choco': 2}
