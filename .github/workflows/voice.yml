@@ -8,11 +8,11 @@ permissions:
 jobs:
   voice:
     runs-on: ubuntu-latest
-    # b66 redo round: only the lines Whisper half-heard, every word required, more seeds
+    # b67: the race narrator's new lines and four select lines
     env:
-      VOICE_LINES: select_redo.json
-      VOICE_HEARD: '1.0'
-      VOICE_SEEDS: '8'
+      VOICE_LINES: b67_lines.json
+      VOICE_HEARD: '0.8'
+      VOICE_SEEDS: '4'
     timeout-minutes: 120
     strategy:
       fail-fast: false

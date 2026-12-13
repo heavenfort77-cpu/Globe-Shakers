@@ -10,8 +10,8 @@ from faster_whisper import WhisperModel
 
 CONFIG = {
     # his clips used as the voice reference, with the words he gave each (race_config.js RACE_CALLS)
-    'refs': [('assets/voice/start_2.mp3', 'Three, two, one... go go go!'), ('assets/voice/win_1.mp3', 'Winner! Top of the tree!'),
-             ('assets/voice/lastLap_1.mp3', 'Last lap! Go go go!')],
+    'refs': [('tools/voice/ref/start_2.mp3', 'Three, two, one... go go go!'), ('tools/voice/ref/win_1.mp3', 'Winner! Top of the tree!'),
+             ('tools/voice/ref/lastLap_1.mp3', 'Last lap! Go go go!')],
     # key -> (spoken text, words Whisper must hear)
     'lines': {'play_1': ('Can I play now? Pleeease? Race time!', ['can', 'i', 'play', 'now', 'race', 'time'])},
     'seeds': list(range(1, 1 + int(os.environ.get('VOICE_SEEDS', '4')))),
