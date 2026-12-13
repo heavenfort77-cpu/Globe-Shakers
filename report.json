@@ -1,0 +1,336 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "start_village_1",
+   "seed": 1,
+   "ok": false,
+   "heard": " christmas village engine for my toys!",
+   "secs": 2.8,
+   "median_hz": 631.6,
+   "movement_st": 3.56,
+   "lufs": -19.0
+  },
+  {
+   "key": "start_village_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " christmas village engines on my toys!",
+   "secs": 3.04,
+   "median_hz": 592.7,
+   "movement_st": 2.87,
+   "lufs": -15.9
+  },
+  {
+   "key": "start_village_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " christmas village engines are my toys!",
+   "secs": 2.96,
+   "median_hz": 585.4,
+   "movement_st": 3.25,
+   "lufs": -16.5
+  },
+  {
+   "key": "start_village_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " christmas village, engines on my toys!",
+   "secs": 3.12,
+   "median_hz": 466.1,
+   "movement_st": 4.67,
+   "lufs": -16.4
+  },
+  {
+   "key": "overtake_4",
+   "seed": 1,
+   "ok": true,
+   "heard": " excuse me, coming through!",
+   "secs": 2.32,
+   "median_hz": 592.7,
+   "movement_st": 6.99,
+   "lufs": -19.9
+  },
+  {
+   "key": "overtake_4",
+   "seed": 2,
+   "ok": true,
+   "heard": " excuse me, coming through!",
+   "secs": 2.4,
+   "median_hz": 585.4,
+   "movement_st": 5.41,
+   "lufs": -18.4
+  },
+  {
+   "key": "overtake_4",
+   "seed": 3,
+   "ok": true,
+   "heard": " excuse me, coming through!",
+   "secs": 2.8,
+   "median_hz": 533.3,
+   "movement_st": 5.15,
+   "lufs": -16.5
+  },
+  {
+   "key": "overtake_4",
+   "seed": 4,
+   "ok": true,
+   "heard": " excuse me, coming through!",
+   "secs": 2.32,
+   "median_hz": 648.6,
+   "movement_st": 5.38,
+   "lufs": -18.6
+  },
+  {
+   "key": "passed_jack_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " bye! pumpkin roll on home!",
+   "secs": 2.88,
+   "median_hz": 585.4,
+   "movement_st": 6.81,
+   "lufs": -17.5
+  },
+  {
+   "key": "passed_jack_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " bye pumpkin! roll on home!",
+   "secs": 3.04,
+   "median_hz": 585.4,
+   "movement_st": 5.37,
+   "lufs": -16.1
+  },
+  {
+   "key": "passed_jack_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " bye, pumpkin roll on home!",
+   "secs": 3.28,
+   "median_hz": 607.7,
+   "movement_st": 5.79,
+   "lufs": -16.1
+  },
+  {
+   "key": "passed_jack_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " bye, pumpkin! roll on home!",
+   "secs": 2.88,
+   "median_hz": 533.3,
+   "movement_st": 5.35,
+   "lufs": -16.5
+  },
+  {
+   "key": "passedBy_cupid_1",
+   "seed": 1,
+   "ok": false,
+   "heard": " cupid shot passed, ouch!",
+   "secs": 2.32,
+   "median_hz": 600.4,
+   "movement_st": 5.07,
+   "lufs": -17.8
+  },
+  {
+   "key": "passedBy_cupid_1",
+   "seed": 2,
+   "ok": false,
+   "heard": " cupid shot passed ouch!",
+   "secs": 2.32,
+   "median_hz": 333.3,
+   "movement_st": 4.98,
+   "lufs": -18.8
+  },
+  {
+   "key": "passedBy_cupid_1",
+   "seed": 3,
+   "ok": false,
+   "heard": " cupid shot passed!  ouch!",
+   "secs": 2.96,
+   "median_hz": 521.7,
+   "movement_st": 5.08,
+   "lufs": -19.0
+  },
+  {
+   "key": "passedBy_cupid_1",
+   "seed": 4,
+   "ok": false,
+   "heard": " cupid shot passed ouch!",
+   "secs": 2.16,
+   "median_hz": 631.6,
+   "movement_st": 3.23,
+   "lufs": -18.6
+  },
+  {
+   "key": "missGate_4",
+   "seed": 1,
+   "ok": true,
+   "heard": " gates are for driving through!",
+   "secs": 2.08,
+   "median_hz": 461.5,
+   "movement_st": 4.96,
+   "lufs": -18.2
+  },
+  {
+   "key": "missGate_4",
+   "seed": 2,
+   "ok": true,
+   "heard": " gates are for driving through!",
+   "secs": 2.16,
+   "median_hz": 585.4,
+   "movement_st": 7.2,
+   "lufs": -19.2
+  },
+  {
+   "key": "missGate_4",
+   "seed": 3,
+   "ok": true,
+   "heard": " gates are for driving through!",
+   "secs": 2.24,
+   "median_hz": 424.8,
+   "movement_st": 5.91,
+   "lufs": -21.6
+  },
+  {
+   "key": "missGate_4",
+   "seed": 4,
+   "ok": true,
+   "heard": " gates are for driving through!",
+   "secs": 2.0,
+   "median_hz": 452.8,
+   "movement_st": 5.58,
+   "lufs": -18.9
+  },
+  {
+   "key": "knock_4",
+   "seed": 1,
+   "ok": true,
+   "heard": " whoa! bumpy globe!",
+   "secs": 2.96,
+   "median_hz": 480.0,
+   "movement_st": 6.02,
+   "lufs": -17.2
+  },
+  {
+   "key": "knock_4",
+   "seed": 2,
+   "ok": false,
+   "heard": " whoa! puppy globe!",
+   "secs": 2.8,
+   "median_hz": 533.3,
+   "movement_st": 5.07,
+   "lufs": -16.5
+  },
+  {
+   "key": "knock_4",
+   "seed": 3,
+   "ok": true,
+   "heard": " whoa, bumpy globe!",
+   "secs": 2.32,
+   "median_hz": 533.3,
+   "movement_st": 6.02,
+   "lufs": -16.5
+  },
+  {
+   "key": "knock_4",
+   "seed": 4,
+   "ok": false,
+   "heard": " whoa! puppy globe!",
+   "secs": 2.48,
+   "median_hz": 600.0,
+   "movement_st": 5.69,
+   "lufs": -16.5
+  },
+  {
+   "key": "boost_3",
+   "seed": 1,
+   "ok": false,
+   "heard": " room, room, extra room!",
+   "secs": 2.32,
+   "median_hz": 558.1,
+   "movement_st": 4.53,
+   "lufs": -20.4
+  },
+  {
+   "key": "boost_3",
+   "seed": 2,
+   "ok": false,
+   "heard": " room, room, extra room!",
+   "secs": 2.32,
+   "median_hz": 428.6,
+   "movement_st": 3.9,
+   "lufs": -16.8
+  },
+  {
+   "key": "boost_3",
+   "seed": 3,
+   "ok": false,
+   "heard": " room, room, extra room!",
+   "secs": 2.32,
+   "median_hz": 452.8,
+   "movement_st": 4.26,
+   "lufs": -22.4
+  },
+  {
+   "key": "boost_3",
+   "seed": 4,
+   "ok": false,
+   "heard": " room, room, extra room!",
+   "secs": 2.48,
+   "median_hz": 615.4,
+   "movement_st": 5.72,
+   "lufs": -16.6
+  },
+  {
+   "key": "win_4",
+   "seed": 1,
+   "ok": true,
+   "heard": " crowd goes wild! i am the crowd!",
+   "secs": 3.44,
+   "median_hz": 545.5,
+   "movement_st": 4.98,
+   "lufs": -16.2
+  },
+  {
+   "key": "win_4",
+   "seed": 2,
+   "ok": true,
+   "heard": " crowd goes wild, i am the crowd!",
+   "secs": 3.36,
+   "median_hz": 521.7,
+   "movement_st": 5.08,
+   "lufs": -16.2
+  },
+  {
+   "key": "win_4",
+   "seed": 3,
+   "ok": false,
+   "heard": " crowd goes wild! i'm the crowd!",
+   "secs": 2.88,
+   "median_hz": 623.5,
+   "movement_st": 4.9,
+   "lufs": -16.5
+  },
+  {
+   "key": "win_4",
+   "seed": 4,
+   "ok": false,
+   "heard": " crowd goes wild! i'm the crowd!",
+   "secs": 2.88,
+   "median_hz": 545.5,
+   "movement_st": 3.95,
+   "lufs": -17.1
+  }
+ ],
+ "best": {
+  "start_village_1": 4,
+  "overtake_4": 1,
+  "passed_jack_1": 1,
+  "passedBy_cupid_1": null,
+  "missGate_4": 2,
+  "knock_4": 1,
+  "boost_3": null,
+  "win_4": 2
+ }
+}
