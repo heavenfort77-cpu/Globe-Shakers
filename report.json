@@ -1,0 +1,89 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "sel_sleigh",
+   "seed": 1,
+   "ok": false,
+   "heard": " the sleeze zoom! zoom! go!",
+   "secs": 2.88,
+   "median_hz": 571.4,
+   "movement_st": 5.14,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_sleigh",
+   "seed": 2,
+   "ok": false,
+   "heard": " the sleeze zoom zoom jingle!",
+   "secs": 2.72,
+   "median_hz": 489.8,
+   "movement_st": 4.32,
+   "lufs": -18.5
+  },
+  {
+   "key": "sel_sleigh",
+   "seed": 3,
+   "ok": false,
+   "heard": " the sleeze zoom, zoom, jingle?",
+   "secs": 2.8,
+   "median_hz": 615.4,
+   "movement_st": 2.67,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_sleigh",
+   "seed": 4,
+   "ok": true,
+   "heard": " the sleigh-zoom-zoom-jingle!",
+   "secs": 2.32,
+   "median_hz": 444.4,
+   "movement_st": 3.11,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_sleigh",
+   "seed": 5,
+   "ok": false,
+   "heard": " the sleeze zoom zoom chingle!",
+   "secs": 2.56,
+   "median_hz": 631.6,
+   "movement_st": 6.1,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_sleigh",
+   "seed": 6,
+   "ok": true,
+   "heard": " the sleigh zoom zoom jingle!",
+   "secs": 2.48,
+   "median_hz": 521.7,
+   "movement_st": 5.46,
+   "lufs": -16.7
+  },
+  {
+   "key": "sel_sleigh",
+   "seed": 7,
+   "ok": true,
+   "heard": " the sleigh, zoom, zoom, jingle!",
+   "secs": 3.68,
+   "median_hz": 585.4,
+   "movement_st": 5.49,
+   "lufs": -15.9
+  },
+  {
+   "key": "sel_sleigh",
+   "seed": 8,
+   "ok": false,
+   "heard": " the sleigh-zoom-zoom-chingle!",
+   "secs": 2.96,
+   "median_hz": 533.3,
+   "movement_st": 3.66,
+   "lufs": -16.5
+  }
+ ],
+ "best": {
+  "sel_sleigh": 7
+ }
+}
