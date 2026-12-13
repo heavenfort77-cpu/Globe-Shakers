@@ -114,7 +114,7 @@ export function createDomeRace(opts) {
       skill: R.skills[roster[i].player ? opts.playerSkill || 'pro' : R.rivalSkill], wob: 0,
       p: [S.x, S.y, S.z], n: [S.nx, S.ny, S.nz], f, vel: [0, 0, 0], s: S.s, air: false, airT: 0,
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
-      lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: gp + 1, hm: 1,
+      lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, leapBuf: 0, loopLate: 0, loopLateI: 0, curLate: 0, curLateI: 0, rbT: 0, rb: [0, 0, 0], ringNear: false, worst: 8, worstT: 0, leaps: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, boostT: 0, slingT: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
       flakeMask: 0, loops: 0, rides: 0, lp: new Float32Array(8), lcum: new Float32Array(33),
@@ -331,9 +331,11 @@ function stepKart(race, k, dt) {
       else if (press) { k.curReady = k.curLateI; k.rbT = G.rideBlendT; k.rb[0] = k.p[0]; k.rb[1] = k.p[1]; k.rb[2] = k.p[2]; startRide(race, k, tp, sp); k.prevLeap = k.leapIn; return; }
     }
   } else k.curLate = 0;
+  // b64 (owner 2026-12-13 16:29 "how come there a off you pop?"): a Globe Shake's lift to the ceiling is not a fall, so
+  // the player's 'fall' event (the Kid's "Off you pop" line and the fall sound) is not sent then; falls are still counted
   if (onGlass && race.phase === 'race') {
     const gAway = dot(g, k.n);
-    if (sp2 / TC.globeR + (gripping ? G.gripStick : G.stick) * G.gravity < gAway) { k.air = true; k.airT = 0; k.falls++; k.wind = 0; k.flingT = 0; k.prevGrip = false; if (k.i === race.player) emit(race, 'fall', k.i, -1); return; }
+    if (sp2 / TC.globeR + (gripping ? G.gripStick : G.stick) * G.gravity < gAway) { k.air = true; k.airT = 0; k.falls++; k.wind = 0; k.flingT = 0; k.prevGrip = false; if (k.i === race.player && race.shake.phase !== 2) emit(race, 'fall', k.i, -1); return; }
     if (G.hopOn) {
       k.hopReady = sp > G.leapMin * tp && k.hopCool <= 0;
       if (k.hopReady) k.hopI = (k.ri + Math.round(G.hopAhead / race.route.step)) % race.route.n;
@@ -542,10 +544,15 @@ function prog(race, k) {
 function rank(race) {
   const o = race.order;
   for (let a = 1; a < o.length; a++) { const x = o[a], px = prog(race, race.karts[x]); let b = a - 1; while (b >= 0 && prog(race, race.karts[o[b]]) < px) { o[b + 1] = o[b]; b--; } o[b + 1] = x; }
-  const pl = race.karts[race.player], before = pl.place;
+  const pl = race.karts[race.player];
   for (let a = 0; a < o.length; a++) race.karts[o[a]].place = a + 1;
   if (race.phase === 'race' && !pl.finished) {
-    if (pl.place < before) emit(race, 'overtake', race.player, -1); else if (pl.place > before) emit(race, 'overtaken', race.player, -1);
+    // b64 (owner 2026-12-13 16:30 "how i was over take when i see no one"): the Kid calls an overtake only once the new place
+    // has held callHold s and not while the player rides, flies or a Globe Shake runs (34% of calls were places swapped
+    // back within 1 s by karts side by side; 32% came while the player or the passer was in the air or in a Shake)
+    if (pl.place === pl.saidPlace) pl.placeHoldT = 0;
+    else if (race.shake.phase || pl.hop || pl.air) pl.placeHoldT = 0;
+    else if ((pl.placeHoldT += R.step) >= R.callHold) { emit(race, pl.place < pl.saidPlace ? 'overtake' : 'overtaken', race.player, -1); pl.saidPlace = pl.place; pl.placeHoldT = 0; }
     pl.worstT += R.step; if (pl.place > pl.worst || pl.worstT > 10) { pl.worst = pl.place; pl.worstT = 0; }
     if (pl.worst - pl.place >= 3) { emit(race, 'comeback', race.player, -1); pl.worst = pl.place; pl.worstT = 0; }
   }

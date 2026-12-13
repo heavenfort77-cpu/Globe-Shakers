@@ -68,6 +68,8 @@ export const RACE = {
   railBounce: 0.7,
   // put-back by the Kid: seconds lost, and how far back along the road the kart is set down
   putBackTime: 2.0,
+  // b64 (owner 2026-12-13 16:30): seconds a new place must hold before the Kid calls an overtake either way [team]
+  callHold: 1.0,
   putBackBack: 0.02,
   // all boosts together never exceed this multiple of base top speed (GDD 3)
   boostCap: 1.4,
