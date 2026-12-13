@@ -1,0 +1,49 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 16:19:42.991270300 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  6.87it/s]Fetching 4 files: 100%|██████████| 4/4 [00:05<00:00,  1.27s/it]Fetching 4 files: 100%|██████████| 4/4 [00:05<00:00,  1.27s/it]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lny", "seed": 1, "ok": true, "heard": " lantern street, red and gold, so pretty!", "secs": 3.6, "median_hz": 533.3, "movement_st": 4.4, "lufs": -16.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lny", "seed": 2, "ok": true, "heard": " lantern street, red and gold, so pretty!", "secs": 4.08, "median_hz": 571.4, "movement_st": 5.15, "lufs": -17.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lny", "seed": 3, "ok": true, "heard": " lantern street, red and gold, so pretty!", "secs": 3.52, "median_hz": 500.0, "movement_st": 5.19, "lufs": -17.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lny", "seed": 4, "ok": true, "heard": " lantern street, red, and gold, so pretty.", "secs": 3.36, "median_hz": 347.8, "movement_st": 3.93, "lufs": -18.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 1, "ok": true, "heard": " father time old beard fast wheels?", "secs": 2.8, "median_hz": 500.0, "movement_st": 3.46, "lufs": -18.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 2, "ok": true, "heard": " father time, old beard, fast wheels!", "secs": 3.2, "median_hz": 413.8, "movement_st": 4.85, "lufs": -17.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 3, "ok": true, "heard": " father time, old beard fast wheels!", "secs": 3.36, "median_hz": 521.7, "movement_st": 3.99, "lufs": -17.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 4, "ok": true, "heard": " father time old beard fast wheels!", "secs": 2.88, "median_hz": 533.3, "movement_st": 4.05, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_skate", "seed": 1, "ok": false, "heard": " escape bold! very bold!", "secs": 3.04, "median_hz": 500.0, "movement_st": 6.4, "lufs": -15.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_skate", "seed": 2, "ok": true, "heard": " a skate bold! very bold!", "secs": 3.36, "median_hz": 510.6, "movement_st": 5.9, "lufs": -15.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_skate", "seed": 3, "ok": false, "heard": " escape bold! very bold!", "secs": 3.36, "median_hz": 375.0, "movement_st": 5.45, "lufs": -16.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_skate", "seed": 4, "ok": false, "heard": " escape bold.  very bold.", "secs": 3.44, "median_hz": 510.6, "movement_st": 6.51, "lufs": -15.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_backLine", "seed": 1, "ok": true, "heard": " wait, wait, i changed my mind!", "secs": 2.64, "median_hz": 444.4, "movement_st": 4.23, "lufs": -16.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_backLine", "seed": 2, "ok": true, "heard": " wait, wait, i changed my mind.", "secs": 2.56, "median_hz": 521.7, "movement_st": 4.59, "lufs": -18.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_backLine", "seed": 3, "ok": true, "heard": " wait! wait! i changed my mind!", "secs": 2.96, "median_hz": 545.5, "movement_st": 4.47, "lufs": -16.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_backLine", "seed": 4, "ok": true, "heard": " wait, wait, i changed my mind!", "secs": 2.4, "median_hz": 631.6, "movement_st": 4.4, "lufs": -16.5}
+best {'sel_lny': 3, 'sel_time': 2, 'sel_skate': 2, 'sel_backLine': 2}
