@@ -1,0 +1,89 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "sel_bunny",
+   "seed": 1,
+   "ok": true,
+   "heard": " bunny, quick turns, boing boing!",
+   "secs": 3.04,
+   "median_hz": 500.0,
+   "movement_st": 6.55,
+   "lufs": -17.5
+  },
+  {
+   "key": "sel_bunny",
+   "seed": 2,
+   "ok": false,
+   "heard": " funny quick turns, boing boing!",
+   "secs": 2.32,
+   "median_hz": 615.4,
+   "movement_st": 3.55,
+   "lufs": -16.9
+  },
+  {
+   "key": "sel_bunny",
+   "seed": 3,
+   "ok": false,
+   "heard": " bunny, quick turns, boy and boy!",
+   "secs": 3.04,
+   "median_hz": 533.3,
+   "movement_st": 4.96,
+   "lufs": -16.4
+  },
+  {
+   "key": "sel_bunny",
+   "seed": 4,
+   "ok": true,
+   "heard": " bunny, quick turns, boing boing!",
+   "secs": 2.48,
+   "median_hz": 571.4,
+   "movement_st": 2.12,
+   "lufs": -20.6
+  },
+  {
+   "key": "sel_bunny",
+   "seed": 5,
+   "ok": false,
+   "heard": " bummy! quick turns, bling bling!",
+   "secs": 3.04,
+   "median_hz": 585.4,
+   "movement_st": 6.08,
+   "lufs": -15.9
+  },
+  {
+   "key": "sel_bunny",
+   "seed": 6,
+   "ok": true,
+   "heard": " bunny, quick turns, boing, boing!",
+   "secs": 3.04,
+   "median_hz": 600.0,
+   "movement_st": 4.64,
+   "lufs": -16.1
+  },
+  {
+   "key": "sel_bunny",
+   "seed": 7,
+   "ok": false,
+   "heard": " bunny!  quick turns!  boy, boy!",
+   "secs": 3.28,
+   "median_hz": 571.4,
+   "movement_st": 5.14,
+   "lufs": -16.9
+  },
+  {
+   "key": "sel_bunny",
+   "seed": 8,
+   "ok": false,
+   "heard": " buddy, quick turns, boing, boing!",
+   "secs": 3.04,
+   "median_hz": 615.4,
+   "movement_st": 6.16,
+   "lufs": -16.2
+  }
+ ],
+ "best": {
+  "sel_bunny": 1
+ }
+}
