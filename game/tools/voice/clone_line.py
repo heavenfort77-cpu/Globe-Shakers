@@ -47,7 +47,8 @@ for key, (text, must) in CONFIG['lines'].items():
         torch.manual_seed(s)
         wavs, sr = tts.generate_voice_clone(text=text, language='English', voice_clone_prompt=prompt, max_new_tokens=CONFIG['maxTokens'], do_sample=True)
         w = wavs[0]; raw = f'{out}/{key}_s{s}.wav'; sf.write(raw, w, sr)
-        heard = ' '.join(x.text for x in asr.transcribe(raw, language='en')[0]).lower()
+        a16 = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', raw, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout, dtype=np.float32)
+        heard = ' '.join(x.text for x in asr.transcribe(a16, language='en')[0]).lower()
         hw = re.findall(r"[a-z']+", heard); ok = sum(m in hw for m in must) >= CONFIG['heard'] * len(must)
         # pitch movement in semitones (yin over voiced frames), the more the livelier
         f0 = []
