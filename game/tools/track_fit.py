@@ -51,7 +51,7 @@ def sample(P):
 def measure(t, P, lay):
     Q, Pw, N, ds, L = sample(P); n = len(Q)
     Tg = np.roll(Pw, -1, 0) - np.roll(Pw, 1, 0); Tg /= np.linalg.norm(Tg, axis=1)[:, None]
-    kw = 2; K = (np.roll(Tg, -kw, 0) - np.roll(Tg, kw, 0)) / (2 * kw * ds); K -= (K * N).sum(1)[:, None] * N
+    kw = C['curvWin']; K = (np.roll(Tg, -kw, 0) - np.roll(Tg, kw, 0)) / (2 * kw * ds); K -= (K * N).sum(1)[:, None] * N
     kg = np.linalg.norm(K, axis=1)
     vmax = C['vMax']; alat = vmax ** 2 / C['fullSpeedR'] * t['grip']; acc = vmax / C['accelTime']; brk = acc * C['brakeMul']
     cap = np.minimum(vmax, np.sqrt(alat / np.maximum(kg, 1e-6))); v = cap.copy()
@@ -69,19 +69,30 @@ def blocked_dist(t, lay):
         else: cv2.rectangle(b, (cell(z['x0']), cell(z['z0'])), (cell(z['x1']), cell(z['z1'])), 0, -1)
     return cv2.distanceTransform(1 - b, cv2.DIST_L2, 5) * 0.001, top
 
+def pinch_list(t, lay): return [p for p in t.get('pinches', []) if p.get('lay', lay) == lay]
+
 def penalty(t, P, P0, lay, dist, top, lapA=None, verbose=False):
     Q, Pw, N, Tg, kg, lap, ds = measure(t, P, lay)
     w = C['laneW'] * U; need = w / 2 + C['propMargin'] + 0.003
-    floor = np.hypot(Q[:, 0], Q[:, 1]) * U < sF
+    floor = np.hypot(Q[:, 0], Q[:, 1]) * U < sFi + 0.01  # b63: fillet included (props at the floor's edge)
     cx = np.clip((Pw[:, 0] / 0.001 + 230).astype(int), 0, 459); cz = np.clip((Pw[:, 2] / 0.001 + 230).astype(int), 0, 459)
     over = Q[:, 2] * U > top[cz, cx] + 0.002
-    dd = dist[cz, cx]; pp = np.where(floor & ~over, np.maximum(0, need - dd) / need, 0)
+    dd = dist[cz, cx]
+    # b63 pinches: inside one the centre line may come to pinchClear (+1.5 mm) of the prop, and must come inside the
+    # lane edge plus margin somewhere (the gate's "real"), so the prop stands in the lane
+    needv = np.full(len(Q), need); preal = 0.0
+    for p in pinch_list(t, lay):
+        zn = floor & (np.hypot(Q[:, 0] - p['x'], Q[:, 1] - p['z']) < C['pinchR'])
+        needv[zn] = C['pinchClear'] + 0.0015
+        if zn.any(): preal += (max(0, dd[zn].min() - (w / 2 + C['propMargin'] - 0.0015)) / need) ** 2
+        else: preal += 1.0
+    pp = np.where(floor & ~over, np.maximum(0, needv - dd) / need, 0)
     kmax = 1 / (C['minR'] * 1.25); pb = np.maximum(0, kg - kmax) / kmax
     m = int(C['gridLen'] / ds) + 2; ks = np.concatenate([kg[-m:], kg[:m]]); ps = np.maximum(0, ks - 1 / (C['startR'] * 1.4)) * C['startR']
-    lo, hi = C['lapRange'][0] + 1.5, C['lapRange'][1] - 1.5; pl = max(0, lo - lap) + max(0, lap - hi)
+    lo, hi = C['lapRange'][0] + float(os.environ.get('FITLO', 1.5)), C['lapRange'][1] - 1.5; pl = max(0, lo - lap) + max(0, lap - hi)
     pg = 0 if lapA is None else max(0, abs(lap / lapA - 1) - C['layoutLapGap'] * 0.7) * 20
     keep = np.sum((np.asarray(P)[:, :2] - np.asarray(P0)[:, :2]) ** 2)
-    terms = dict(props=40 * np.sum(pp ** 2), bends=8 * np.sum(pb ** 2), start=30 * np.sum(ps ** 2), lap=4 * pl ** 2, gap=pg ** 2, keep=0.5 * keep)
+    terms = dict(props=40 * np.sum(pp ** 2), pinch=40 * preal, bends=8 * np.sum(pb ** 2), start=30 * np.sum(ps ** 2), lap=4 * pl ** 2, gap=pg ** 2, keep=0.5 * keep)
     if verbose: return terms, lap
     return sum(terms.values())
 
@@ -102,12 +113,26 @@ for t in D['tracks']:
     freeA = [i for i in range(len(A0)) if i not in fixed]
     def unpackA(x): P = A0.copy(); P[freeA, :2] = x.reshape(-1, 2); return P
     fA = lambda x: penalty(t, unpackA(x), A0, 'A', distA, top)
-    r = minimize(fA, A0[freeA, :2].ravel(), method='Powell', options={'maxfev': 6000, 'xtol': 1e-3, 'ftol': 1e-6})
-    A = unpackA(r.x); termsA, lapA = penalty(t, A, A0, 'A', distA, top, verbose=True)
+    def descend(f, x0, steps=(0.016, 0.008, 0.004, 0.002), rounds=6):  # b63: coordinate descent, sturdier than Powell here
+        x = x0.copy(); fx = f(x)
+        for st in steps:
+            for _ in range(rounds):
+                better = False
+                for i in range(len(x)):
+                    for d in (st, -st):
+                        x[i] += d; fn = f(x)
+                        if fn < fx - 1e-9: fx = fn; better = True; break
+                        x[i] -= d
+                if not better: break
+        return x
+    CD = '--cd' in sys.argv
+    if CD: rx = descend(fA, A0[freeA, :2].ravel())
+    else: rx = minimize(fA, A0[freeA, :2].ravel(), method='Powell', options={'maxfev': 6000, 'xtol': 1e-3, 'ftol': 1e-6}).x
+    A = unpackA(rx); termsA, lapA = penalty(t, A, A0, 'A', distA, top, verbose=True)
     def unpackB(x): Bp = B0.copy(); Bp[:, :2] = x.reshape(-1, 2); return np.concatenate([A[:b['from'] + 1], Bp, A[b['to']:]]), Bp
     fB = lambda x: penalty(t, unpackB(x)[0], np.concatenate([A[:b['from'] + 1], B0, A[b['to']:]]), 'B', distB, top, lapA)
-    rb = minimize(fB, B0[:, :2].ravel(), method='Powell', options={'maxfev': 4000, 'xtol': 1e-3, 'ftol': 1e-6})
-    PB, Bp = unpackB(rb.x); termsB, lapB = penalty(t, PB, PB, 'B', distB, top, lapA, verbose=True)
+    rbx = descend(fB, B0[:, :2].ravel()) if CD else minimize(fB, B0[:, :2].ravel(), method='Powell', options={'maxfev': 4000, 'xtol': 1e-3, 'ftol': 1e-6}).x
+    PB, Bp = unpackB(rbx); termsB, lapB = penalty(t, PB, PB, 'B', distB, top, lapA, verbose=True)
     show = lambda d: ' '.join(f'{k} {v:.3f}' for k, v in d.items() if v > 1e-4)
     print(f"{t['id']}: A lap {lapA:.1f} [{show(termsA)}] | B lap {lapB:.1f} [{show(termsB)}]")
     if WRITE: put(t['id'], 'A', fmt(A)); put(t['id'], 'B', fmt(Bp))

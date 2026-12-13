@@ -22,11 +22,17 @@ G = 0.01; R = 1.6; N = int(2 * R / G) + 1
 xs = np.linspace(-R, R, N)
 X, Z = np.meshgrid(xs, xs); RU = np.hypot(X, Z)
 cx = np.clip((X * U * 1000 + 230).round().astype(int), 0, 459); cz = np.clip((Z * U * 1000 + 230).round().astype(int), 0, 459)
-cl = np.where(RU < FLOOR_U, clear_mm[cz, cx], 99.0)
-for z in T['zones']:
+FILLET_U = (W['sFillet'] + 0.01) / U  # b63: props at the floor's edge reach the fillet (the gate checks there too)
+cl = np.where(RU < FILLET_U, clear_mm[cz, cx], 99.0)
+for z in ([] if os.environ.get('NOZONE') else T['zones']):
     if 'r' in z: cl[np.hypot(X - z['x'], Z - z['z']) < z['r']] = 99.0
     else: cl[(X >= z['x0']) & (X <= z['x1']) & (Z >= z['z0']) & (Z <= z['z1'])] = 99.0
-block = (cl < NEED) | (RU > 1.45)
+# b63: zones are skipped with NOZONE=1 (a new route that does not ride a zone); pinches (the track's, for layout LAY)
+# narrow the need to the pinch clearance within pinchR, so the road may brush an approved prop there
+NEEDMAP = np.full(cl.shape, NEED)
+for p in [p for p in T.get('pinches', []) if p.get('lay', os.environ.get('LAY', 'A')) == os.environ.get('LAY', 'A')]:
+    NEEDMAP[np.hypot(X - p['x'], Z - p['z']) < C['pinchR']] = C['pinchClear'] * 1000 + 4.5
+block = (cl < NEEDMAP) | (RU > 1.45)
 def idx(p): return int(round((p[1] + R) / G)), int(round((p[0] + R) / G))
 if os.environ.get('PLANPNG'):  # design view: lane-feasible area green, blocked red, floor edge, waypoints, 0.1 u grid
     im = np.zeros((N, N, 3), np.uint8); im[~block] = (60, 140, 60); im[block & (RU < 1.45)] = (40, 40, 170); im[(RU >= FLOOR_U) & ~block] = (110, 90, 60)
@@ -38,7 +44,10 @@ if os.environ.get('PLANPNG'):  # design view: lane-feasible area green, blocked 
     for k, w in enumerate(WP): i, j = idx(w); cv2.circle(im, (j * 3, i * 3), 5, (0, 255, 255), -1); cv2.putText(im, str(k), (j * 3 + 6, i * 3), 0, 0.45, (0, 255, 255), 1)
     PLANIM = im
     cv2.imwrite(os.environ['PLANPNG'], im[int((R - 1.25) / G * 3):int((R + 1.25) / G * 3), int((R - 1.25) / G * 3):int((R + 1.25) / G * 3)])
-cost = np.where(RU < FLOOR_U, 1.0, GLASS) + np.clip((NEED + 6 - cl) / 6, 0, 1) * 1.5  # a little extra for hugging props
+cost = np.where(RU < FLOOR_U, 1.0, GLASS) + np.clip((NEEDMAP + 6 - cl) / 6, 0, 1) * 1.5  # a little extra for hugging props
+# inside a pinch the search is drawn to the prop: cheapest just outside the pinch clearance
+PZ = NEEDMAP < NEED
+cost[PZ] = np.where(cl[PZ] < NEEDMAP[PZ] + 2.5, 0.3, 1.0)
 def snap(w):  # a blocked waypoint moves to the nearest lane-feasible cell within 0.1 u (reported)
     i, j = idx(w)
     if not block[i, j]: return w
@@ -84,6 +93,8 @@ if lock.any() and not lock.all():  # the locked stretch (it wraps round index 0)
     n = len(P); idxs = [i % n for i in range(-n // 2, n // 2) if lock[i % n]]
     a, b = (idxs[0] - 1) % n, (idxs[-1] + 1) % n
     for k, i in enumerate(idxs): f = (k + 1) / (len(idxs) + 1); P[i] = P[a] * (1 - f) + P[b] * f
+# a waypoint at a pinch is held where the search put it (smoothing would pull the road off the prop it brushes)
+PINS = [p for p in T.get('pinches', []) if p.get('lay', os.environ.get('LAY', 'A')) == os.environ.get('LAY', 'A')]
 for _ in range(SMOOTH):
     Pn = (np.roll(P, 1, 0) + 2 * P + np.roll(P, -1, 0)) / 4; m = ok(Pn) & ~lock; P[m] = Pn[m]
 seg = np.hypot(*np.diff(np.vstack([P, P[:1]]), axis=0).T); s = np.concatenate([[0], np.cumsum(seg)])
