@@ -27,7 +27,9 @@ def words(t): return [w for w in re.findall(r"[a-z']+", t.lower().replace('’',
 if len(sys.argv) > 2:
     L = json.load(open(sys.argv[2])); sh, n = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (0, 1)
     # spoken text: capitals only for 'I' (Whisper misreads, and the TTS spells, words in capitals)
-    CONFIG['lines'] = {k: (re.sub(r"\b([A-Z]{2,})\b", lambda m: m.group(1).lower(), v), words(v)) for i, (k, v) in enumerate(L.items()) if i % n == sh}
+    # a line given as [caption, spoken] is said with a respelling (names Whisper and the voice trip on) but checked by its caption words
+    sp = lambda v: v[1] if isinstance(v, list) else re.sub(r"\b([A-Z]{2,})\b", lambda m: m.group(1).lower(), v)
+    CONFIG['lines'] = {k: (sp(v), words(v[0] if isinstance(v, list) else v)) for i, (k, v) in enumerate(L.items()) if i % n == sh}
 def run(*a): return subprocess.run(a, capture_output=True, text=True)
 def load(p):
     return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', '24000', '-f', 'f32le', '-'], capture_output=True).stdout, dtype=np.float32)

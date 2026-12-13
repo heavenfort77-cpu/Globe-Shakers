@@ -1,10 +1,10 @@
 {
- "sel_lion": "Lion Dancer! Rawr! Here we go!",
- "sel_easter": "Easter meadow! Eggs everywhere! Hop hop!",
- "sel_sleigh": "The sleigh! Zoom zoom, jingle!",
- "sel_cauldron": "Cauldron car! Bubble bubble, vroom!",
- "sel_frost": "Jack Frost! Brrr, cold hands!",
- "sel_bunny": "Bunny! Quick turns! Boing boing!",
- "sel_rocket": "Rocket! Please don't pop early.",
- "sel_elf": "Elf! Tiny, but so cheeky!"
+ "sel_lion": [
+  "Lion Dancer! Rawr! Here we go!",
+  "Lie-on Dancer! Rawr! Here we go!"
+ ],
+ "sel_cauldron": [
+  "Cauldron car! Bubble bubble, vroom!",
+  "Call-dron car! Bubble bubble, vroom!"
+ ]
 }
