@@ -1,0 +1,336 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "start_ice_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " ice palace slippy socks on",
+   "secs": 2.0,
+   "median_hz": 480.0,
+   "movement_st": 2.86,
+   "lufs": -22.5
+  },
+  {
+   "key": "start_ice_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " ice palace, slippy socks on!",
+   "secs": 3.04,
+   "median_hz": 461.5,
+   "movement_st": 4.43,
+   "lufs": -16.2
+  },
+  {
+   "key": "start_ice_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " ice palace, slippy socks on!",
+   "secs": 2.96,
+   "median_hz": 527.5,
+   "movement_st": 4.23,
+   "lufs": -18.5
+  },
+  {
+   "key": "start_ice_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " ice palace! slippy socks on!",
+   "secs": 2.88,
+   "median_hz": 527.5,
+   "movement_st": 5.58,
+   "lufs": -18.8
+  },
+  {
+   "key": "passed_elf_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " bye, little elf! back to work!",
+   "secs": 3.2,
+   "median_hz": 640.1,
+   "movement_st": 4.3,
+   "lufs": -16.2
+  },
+  {
+   "key": "passed_elf_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " bye! little elf back to work!",
+   "secs": 2.56,
+   "median_hz": 489.8,
+   "movement_st": 5.86,
+   "lufs": -16.5
+  },
+  {
+   "key": "passed_elf_1",
+   "seed": 3,
+   "ok": false,
+   "heard": " bye, little elf! that's a work!",
+   "secs": 3.28,
+   "median_hz": 571.4,
+   "movement_st": 4.31,
+   "lufs": -16.7
+  },
+  {
+   "key": "passed_elf_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " bye, little elf, back to work!",
+   "secs": 2.64,
+   "median_hz": 585.4,
+   "movement_st": 4.67,
+   "lufs": -20.0
+  },
+  {
+   "key": "overtaken_4",
+   "seed": 1,
+   "ok": true,
+   "heard": " don't let them win!",
+   "secs": 1.92,
+   "median_hz": 615.4,
+   "movement_st": 6.5,
+   "lufs": -19.7
+  },
+  {
+   "key": "overtaken_4",
+   "seed": 2,
+   "ok": true,
+   "heard": " don't let them win!",
+   "secs": 2.16,
+   "median_hz": 585.4,
+   "movement_st": 5.44,
+   "lufs": -16.9
+  },
+  {
+   "key": "overtaken_4",
+   "seed": 3,
+   "ok": true,
+   "heard": " don't let them win!",
+   "secs": 1.84,
+   "median_hz": 558.1,
+   "movement_st": 5.22,
+   "lufs": -17.0
+  },
+  {
+   "key": "overtaken_4",
+   "seed": 4,
+   "ok": true,
+   "heard": " don't let them win!",
+   "secs": 1.76,
+   "median_hz": 666.7,
+   "movement_st": 5.58,
+   "lufs": -16.7
+  },
+  {
+   "key": "passedBy_jack_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " pumpkin got you! spooky!",
+   "secs": 2.64,
+   "median_hz": 600.0,
+   "movement_st": 5.83,
+   "lufs": -18.5
+  },
+  {
+   "key": "passedBy_jack_1",
+   "seed": 2,
+   "ok": false,
+   "heard": " pumping that you spooky!",
+   "secs": 2.32,
+   "median_hz": 607.7,
+   "movement_st": 4.89,
+   "lufs": -19.0
+  },
+  {
+   "key": "passedBy_jack_1",
+   "seed": 3,
+   "ok": false,
+   "heard": " puckin' got you, spooky!",
+   "secs": 2.4,
+   "median_hz": 510.6,
+   "movement_st": 5.49,
+   "lufs": -19.0
+  },
+  {
+   "key": "passedBy_jack_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " pumpkin got you. spooky!",
+   "secs": 2.24,
+   "median_hz": 457.2,
+   "movement_st": 4.79,
+   "lufs": -17.2
+  },
+  {
+   "key": "shake_4",
+   "seed": 1,
+   "ok": true,
+   "heard": " upside down time!",
+   "secs": 2.0,
+   "median_hz": 500.0,
+   "movement_st": 5.41,
+   "lufs": -16.5
+  },
+  {
+   "key": "shake_4",
+   "seed": 2,
+   "ok": true,
+   "heard": " upside-down time?",
+   "secs": 1.6,
+   "median_hz": 585.4,
+   "movement_st": 4.01,
+   "lufs": -16.5
+  },
+  {
+   "key": "shake_4",
+   "seed": 3,
+   "ok": false,
+   "heard": " upside downtime?",
+   "secs": 1.52,
+   "median_hz": 444.4,
+   "movement_st": 3.39,
+   "lufs": -17.9
+  },
+  {
+   "key": "shake_4",
+   "seed": 4,
+   "ok": true,
+   "heard": " upside-down time!",
+   "secs": 1.52,
+   "median_hz": 521.7,
+   "movement_st": 3.39,
+   "lufs": -16.8
+  },
+  {
+   "key": "slingshot_2",
+   "seed": 1,
+   "ok": true,
+   "heard": " go, boy! look at it go!",
+   "secs": 2.48,
+   "median_hz": 571.4,
+   "movement_st": 6.04,
+   "lufs": -20.4
+  },
+  {
+   "key": "slingshot_2",
+   "seed": 2,
+   "ok": true,
+   "heard": " go, go, boring, look at it, go!",
+   "secs": 3.52,
+   "median_hz": 585.4,
+   "movement_st": 5.95,
+   "lufs": -16.0
+  },
+  {
+   "key": "slingshot_2",
+   "seed": 3,
+   "ok": true,
+   "heard": " go, go, boing! look at it go!",
+   "secs": 3.36,
+   "median_hz": 585.4,
+   "movement_st": 5.47,
+   "lufs": -17.2
+  },
+  {
+   "key": "slingshot_2",
+   "seed": 4,
+   "ok": true,
+   "heard": " go, boy-ing! look at it go!",
+   "secs": 2.8,
+   "median_hz": 521.7,
+   "movement_st": 7.38,
+   "lufs": -17.5
+  },
+  {
+   "key": "ride_2",
+   "seed": 1,
+   "ok": true,
+   "heard": " snow ride, catch the flakes!",
+   "secs": 2.56,
+   "median_hz": 571.4,
+   "movement_st": 1.95,
+   "lufs": -17.6
+  },
+  {
+   "key": "ride_2",
+   "seed": 2,
+   "ok": true,
+   "heard": " snow ride! catch the flakes!",
+   "secs": 3.12,
+   "median_hz": 533.3,
+   "movement_st": 2.92,
+   "lufs": -15.6
+  },
+  {
+   "key": "ride_2",
+   "seed": 3,
+   "ok": true,
+   "heard": " snow ride, catch the flakes!",
+   "secs": 2.8,
+   "median_hz": 521.7,
+   "movement_st": 4.91,
+   "lufs": -18.2
+  },
+  {
+   "key": "ride_2",
+   "seed": 4,
+   "ok": true,
+   "heard": " snow ride! catch the flakes!",
+   "secs": 2.64,
+   "median_hz": 516.2,
+   "movement_st": 3.87,
+   "lufs": -17.6
+  },
+  {
+   "key": "sel_santa",
+   "seed": 1,
+   "ok": true,
+   "heard": " santa, hard to push big shelves!",
+   "secs": 2.8,
+   "median_hz": 551.8,
+   "movement_st": 5.85,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_santa",
+   "seed": 2,
+   "ok": true,
+   "heard": " santa, hard to push big shoves!",
+   "secs": 2.48,
+   "median_hz": 449.0,
+   "movement_st": 5.9,
+   "lufs": -18.0
+  },
+  {
+   "key": "sel_santa",
+   "seed": 3,
+   "ok": true,
+   "heard": " santa hard to push, big chefs.",
+   "secs": 2.4,
+   "median_hz": 461.5,
+   "movement_st": 4.39,
+   "lufs": -18.7
+  },
+  {
+   "key": "sel_santa",
+   "seed": 4,
+   "ok": true,
+   "heard": " santa hard to push big shoes!",
+   "secs": 2.24,
+   "median_hz": 533.3,
+   "movement_st": 4.62,
+   "lufs": -16.5
+  }
+ ],
+ "best": {
+  "start_ice_1": 4,
+  "passed_elf_1": 2,
+  "overtaken_4": 1,
+  "passedBy_jack_1": 1,
+  "shake_4": 1,
+  "slingshot_2": 4,
+  "ride_2": 3,
+  "sel_santa": 2
+ }
+}
