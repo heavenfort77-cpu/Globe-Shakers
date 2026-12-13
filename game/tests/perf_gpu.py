@@ -86,7 +86,7 @@ with sync_playwright() as p:
     pg.wait_for_function('window.__ready', timeout=120000); log('ref ready'); pg.evaluate(RECORDER); pg.wait_for_timeout(SETTLE)
     pg.evaluate('window.__rec.start()'); pg.wait_for_timeout(TIMED); res['ref'] = pg.evaluate('window.__rec.stop()'); log('ref measured: ' + json.dumps(res['ref']))
 
-    pg.goto(BASE + '/index.html?tier=medium', wait_until='domcontentloaded'); pg.wait_for_function('window.__game && window.__game.ready', timeout=180000); log('select scene ready')
+    pg.goto(BASE + '/index.html?skipintro=1&norace=1&tier=medium', wait_until='domcontentloaded'); pg.wait_for_function('window.__game && window.__game.ready', timeout=180000); log('select scene ready')
     pg.evaluate(RECORDER)
     for scene in ('shelf', 'play'):
         m0 = pg.evaluate('window.__game.info()')
@@ -147,7 +147,7 @@ with sync_playwright() as p:
         if r: res['hide_' + part] = r
     if LADDER:
         # control 1: the select page open and idle in another window during a village race (the old arrangement)
-        sp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); sp.goto(BASE + '/index.html?tier=medium', wait_until='domcontentloaded')
+        sp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); sp.goto(BASE + '/index.html?skipintro=1&norace=1&tier=medium', wait_until='domcontentloaded')
         sp.wait_for_function('window.__game && window.__game.ready', timeout=180000); log('ladder: select page open')
         r = race_bench('village', 'with-select-open')
         if r: res['ladder_village_select_open'] = r
