@@ -603,7 +603,7 @@ function setSurf(sw) { shown.surf = sw; surfBar.style.width = sw + '%'; }
 // ---------- per-frame drawing ----------
 let last = performance.now(), acc = 0, slowT = 0, frames = 0, evBest = '', evPr = 0, shakeT = 0, dtDraw = 0, camReady = false;
 // b65a: tilt knock camera jolt (seconds left, strength) and its scratch vector
-let knockT = 0, knockA = 0; const KJ = new THREE.Vector3();
+let knockT = 0, knockA = 0, knockN = 0, knockMax = 0; const KJ = new THREE.Vector3();
 const camPos = new THREE.Vector3(), camUp = new THREE.Vector3(0, 1, 0), camLook = new THREE.Vector3(), Pi = new THREE.Vector3(), Fi = new THREE.Vector3();
 // FRAME-START
 function drawKarts(a) {
@@ -650,7 +650,7 @@ function handleEvents() {
     if (pr > evPr && RACE_CALLS[ev.type]) { evPr = pr; evBest = ev.type; }
     if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
     // b65a: the tilt knock hits the player: bump sound and a camera jolt scaled by how square-on the shove came (0-150)
-    else if (ev.type === 'knock' && ev.other >= 20) { play('bump'); knockT = G.knockCamTime; knockA = ev.other / 100; }
+    else if (ev.type === 'knock' && ev.other >= 20) { play('bump'); knockT = G.knockCamTime; knockA = ev.other / 100; knockN++; }
     else if (ev.kart === race.player && (ev.type === 'fall' || ev.type === 'leap')) play(ev.type === 'fall' ? 'fall' : 'hop');
     else if (ev.kart === race.player && ev.type === 'fling') play('surf');
     else if (ev.kart === race.player && ev.type === 'flake') play('gate');
@@ -862,7 +862,7 @@ function loop(now) {
     // b65a: knock jolt: a quick sideways shake that settles in knockCamTime (no allocation: KJ is reused)
     if (knockT > 0) {
       knockT = Math.max(0, knockT - dtDraw); const u = 1 - knockT / G.knockCamTime, a = G.knockCam * knockA * (1 - u) * (1 - u) * Math.sin(u * 28);
-      KJ.subVectors(camLook, camPos).cross(camUp).normalize(); camera.position.addScaledVector(KJ, a);
+      KJ.subVectors(camLook, camPos).cross(camUp).normalize(); camera.position.addScaledVector(KJ, a); knockMax = Math.max(knockMax, Math.abs(a));
     }
     camera.up.copy(camUp); camera.lookAt(camLook);
     drawBoost(p, dtDraw);
@@ -936,6 +936,8 @@ window.__race = {
   contacts: () => ({ jolt: race.phys.contacts, props: race.phys.props, putBacks: race.putBacks }),
   restart,
   // b49: sound state, and the loudest sample of each effect (proves none rendered silent)
+  // b65a: tilt knocks the player felt on this page, and the largest camera jolt drawn (m)
+  knock: () => ({ n: knockN, jolt: knockMax }),
   sound: () => ({ voices: Object.values(VOICE).reduce((n, l) => n + l.filter(Boolean).length, 0), voicePeakMin: +Math.min(...Object.values(VOICE).flatMap((l) => l.map((b) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return m; }))).toFixed(3), voiceCount, ready: soundReady, ctx: actx ? actx.state : 'none', song: music ? music.src.split('/').pop() : '', playing: !!music && !music.paused, time: music ? music.currentTime : 0, musicOn,
     peaks: Object.fromEntries(Object.entries(SND).map(([n, b]) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return [n, +m.toFixed(3)]; })) }),
   // b50: hit counts per kart (prop hits and kart bumps, as episodes)
