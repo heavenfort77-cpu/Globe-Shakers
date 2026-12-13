@@ -10,9 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     # b67: the race narrator's new lines and four select lines
     env:
-      VOICE_LINES: b67_lines.json
+      VOICE_LINES: b67_redo.json
       VOICE_HEARD: '0.8'
-      VOICE_SEEDS: '4'
+      VOICE_SEEDS: '8'
     timeout-minutes: 120
     strategy:
       fail-fast: false
