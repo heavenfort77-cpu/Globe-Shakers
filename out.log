@@ -1,0 +1,81 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 18:45:08.271282328 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  75%|███████▌  | 3/4 [00:00<00:00, 21.30it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.03s/it]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_workshop_1", "seed": 1, "ok": true, "heard": " toy workshop, back to work racers!", "secs": 3.36, "median_hz": 607.7, "movement_st": 5.5, "lufs": -16.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_workshop_1", "seed": 2, "ok": true, "heard": " toy workshop, back to work racers!", "secs": 3.12, "median_hz": 578.4, "movement_st": 3.7, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_workshop_1", "seed": 3, "ok": true, "heard": " toy workshop, back to work racers.", "secs": 3.12, "median_hz": 533.3, "movement_st": 5.19, "lufs": -17.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_workshop_1", "seed": 4, "ok": true, "heard": " toy workshop, back to work racers!", "secs": 2.64, "median_hz": 480.0, "movement_st": 4.96, "lufs": -19.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passed_santa_1", "seed": 1, "ok": true, "heard": " sorry santa, too slow for presents!", "secs": 2.8, "median_hz": 500.0, "movement_st": 3.81, "lufs": -21.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passed_santa_1", "seed": 2, "ok": true, "heard": " sorry santa, too slow for presents!", "secs": 3.36, "median_hz": 494.9, "movement_st": 4.68, "lufs": -16.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passed_santa_1", "seed": 3, "ok": true, "heard": " sorry santa! too slow for presents!", "secs": 2.88, "median_hz": 470.6, "movement_st": 5.1, "lufs": -17.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passed_santa_1", "seed": 4, "ok": true, "heard": " sorry santa, too slow for presents!", "secs": 3.36, "median_hz": 545.5, "movement_st": 3.73, "lufs": -16.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "overtaken_3", "seed": 1, "ok": true, "heard": " rude! totally rude!", "secs": 2.56, "median_hz": 452.8, "movement_st": 4.26, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "overtaken_3", "seed": 2, "ok": true, "heard": " rude! totally rude!", "secs": 2.0, "median_hz": 648.6, "movement_st": 3.96, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "overtaken_3", "seed": 3, "ok": true, "heard": " rude! totally rude!", "secs": 2.56, "median_hz": 545.5, "movement_st": 6.21, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "overtaken_3", "seed": 4, "ok": true, "heard": " rude! totally rude!", "secs": 2.8, "median_hz": 521.7, "movement_st": 6.59, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passedBy_bunny_1", "seed": 1, "ok": true, "heard": " the bunny hopped right over you.", "secs": 2.32, "median_hz": 360.9, "movement_st": 5.18, "lufs": -18.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passedBy_bunny_1", "seed": 2, "ok": true, "heard": " the buddy hopped right over you!", "secs": 2.64, "median_hz": 527.5, "movement_st": 4.63, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passedBy_bunny_1", "seed": 3, "ok": true, "heard": " the bunny hopped right over you!", "secs": 2.4, "median_hz": 444.4, "movement_st": 5.58, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passedBy_bunny_1", "seed": 4, "ok": true, "heard": " the bunny hopped right over you!", "secs": 2.24, "median_hz": 417.4, "movement_st": 5.94, "lufs": -17.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "shake_3", "seed": 1, "ok": false, "heard": " snowstorm everybody up!", "secs": 2.64, "median_hz": 600.0, "movement_st": 2.91, "lufs": -17.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "shake_3", "seed": 2, "ok": false, "heard": " snowstorm everybody up!", "secs": 2.8, "median_hz": 631.6, "movement_st": 2.36, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "shake_3", "seed": 3, "ok": false, "heard": " snowstorm! everybody up!", "secs": 3.04, "median_hz": 551.8, "movement_st": 4.75, "lufs": -15.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "shake_3", "seed": 4, "ok": false, "heard": " snowstorm! everybody up!", "secs": 2.48, "median_hz": 500.0, "movement_st": 4.68, "lufs": -18.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "slingshot_1", "seed": 1, "ok": true, "heard": " slingshot! bye-bye!", "secs": 2.08, "median_hz": 545.5, "movement_st": 5.57, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "slingshot_1", "seed": 2, "ok": false, "heard": " flingshot! bye-bye!", "secs": 2.32, "median_hz": 648.6, "movement_st": 4.52, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "slingshot_1", "seed": 3, "ok": true, "heard": " slingshot! bye-bye!", "secs": 2.32, "median_hz": 533.3, "movement_st": 2.71, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "slingshot_1", "seed": 4, "ok": true, "heard": " slingshot! bye-bye!", "secs": 2.24, "median_hz": 685.7, "movement_st": 5.23, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_4", "seed": 1, "ok": false, "heard": " bluebird, go, go, go!", "secs": 2.64, "median_hz": 685.7, "movement_st": 5.8, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_4", "seed": 2, "ok": true, "heard": " blue bar, go, go, go!", "secs": 2.56, "median_hz": 578.4, "movement_st": 5.41, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_4", "seed": 3, "ok": true, "heard": " blue bar, go, go, go!", "secs": 2.16, "median_hz": 571.4, "movement_st": 5.04, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_4", "seed": 4, "ok": true, "heard": " blue bar, go, go, go!", "secs": 2.32, "median_hz": 545.5, "movement_st": 5.19, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "lose_3", "seed": 1, "ok": true, "heard": " it's okay. you still get a hug.", "secs": 3.04, "median_hz": 480.0, "movement_st": 5.38, "lufs": -15.9}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "lose_3", "seed": 2, "ok": true, "heard": " it's okay! you still get a hug!", "secs": 2.72, "median_hz": 600.0, "movement_st": 4.7, "lufs": -16.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "lose_3", "seed": 3, "ok": true, "heard": " it's okay. you still get a hug.", "secs": 3.2, "median_hz": 510.6, "movement_st": 6.09, "lufs": -14.9}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "lose_3", "seed": 4, "ok": true, "heard": " it's okay, you still get a hug?", "secs": 2.48, "median_hz": 521.7, "movement_st": 3.59, "lufs": -21.6}
+best {'start_workshop_1': 1, 'passed_santa_1': 3, 'overtaken_3': 4, 'passedBy_bunny_1': 4, 'shake_3': None, 'slingshot_1': 1, 'boost_4': 2, 'lose_3': 3}
