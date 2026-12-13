@@ -35,5 +35,5 @@ for (const track of TR) for (let s = 1; s <= SEEDS; s++) {
   race.phys.destroy();
 }
 const q = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length * p)] || 0; };
-console.log(`knock ${G.knockOn ? 'on x' + G.tiltKnock : 'off'}: ${pushes.length} kart tilts; sideways push median ${q(pushes, 0.5).toFixed(1)} mm, p90 ${q(pushes, 0.9).toFixed(1)} mm (kart 4.6 mm wide); sideways speed median ${(100 * q(vls, 0.5)).toFixed(1)}% of top, p90 ${(100 * q(vls, 0.9)).toFixed(1)}%`);
+console.log(`knock ${G.knockOn ? 'on ' + G.knockSpeed + ' x top' : 'off'}: ${pushes.length} kart tilts; sideways push median ${q(pushes, 0.5).toFixed(1)} mm, p90 ${q(pushes, 0.9).toFixed(1)} mm (kart 4.6 mm wide); sideways speed median ${(100 * q(vls, 0.5)).toFixed(1)}% of top, p90 ${(100 * q(vls, 0.9)).toFixed(1)}%`);
 console.log(`falls a race (all karts): while the globe tips ${(tiltFalls / races).toFixed(2)}, within 3 s after ${(afterFalls / races).toFixed(2)}, in Globe Shakes ${(shakeFalls / races).toFixed(1)}, other ${((allFalls - tiltFalls - afterFalls - shakeFalls) / races).toFixed(1)}; pro bot places ${places.pro.join(' ')}; Globe Shakes ${(shakes / races).toFixed(1)} a race`);
