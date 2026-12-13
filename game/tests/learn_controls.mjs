@@ -3,6 +3,9 @@
 //   LEAP  : when "Loop ready" / "Ride ready" shows (phone: LEAP lights blue)            -> a loop or ride must start
 //   b62 (LEAP off, rides automatic): RIDE: a blue ring comes into view ahead; after the reaction time the player steers
 //   through it -> the ride must start by itself. A ride started on the line without aiming counts as a try that worked.
+//   b64 (ring timer): the player also paces for the ring: a ring within SEE_D along the route ahead is read as it looked a
+//   reaction time ago (shut, countdown glow, open); seen shut with no glow and under LIFT_T s away -> lift off the
+//   throttle; glow or open -> full throttle. A try's window runs until 3 s plus one shut spell after it was aimed.
 //   SURF  : when "Surf ready" shows (phone: SURF lights)                                 -> SURFING must start
 //   GRIP  : when the Kid's mittens show (the globe is about to tip): hold until the GRIP fill shows 3 tenths, let go -> SLINGSHOT!
 // Reaction profiles: fast 0.25 s, comfortable 0.4 s, slow 0.6 s (assumptions, not humans). Per control: cues seen,
@@ -24,6 +27,23 @@ const PROFILES = { fast: 0.25, comfortable: 0.4, slow: 0.6 }, CONTROLS = AUTO_RI
 // a player lines up on a blue ring (a snow current's start; rings sit on the route) once it is just ahead along the
 // route (within AIM_STEPS route points) and within AIM_R; aiming at a ring further off drove the bot into the houses
 const AIM_R = 0.05, AIM_COS = 0.5, AIM_STEPS = 40;
+// b64: how far along the route ahead a ring's look is read (world units), and the arrival time under which a shut ring makes the player lift
+const SEE_D = 0.15, LIFT_T = 1.2;
+// b64: ring c's look at race time t, as the page draws it: 'open', 'glow' (countdown) or 'shut'
+function ringLook(t, c) {
+  if (!G.ringTimerOn) return 'open';
+  const P = G.ringOpenT + G.ringShutT, u = (((t + c * G.ringStagger) % P) + P) % P;
+  return u < G.ringOpenT ? 'open' : P - u <= G.ringTell ? 'glow' : 'shut';
+}
+function pace(race, k, react) {
+  const rt = race.route, sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]);
+  for (let c = 0; c < (rt.currents || []).length; c++) {
+    const ahead = ((rt.currents[c].i - k.ri + rt.n) % rt.n) * rt.step;
+    if (ahead > SEE_D) continue;
+    if (ringLook(race.t - react, c) === 'shut' && ahead / Math.max(sp, 1e-4) < LIFT_T) return 0;
+  }
+  return 1;
+}
 // b62: ring seen (index, race time); the bot aims only a reaction time after it came into view
 let ringSeen = -1, ringSeenT = 0, ringAimed = -1, REACT = 0;
 function steer(race, k) {
@@ -77,16 +97,22 @@ function run(track, seed, rt) {
     if (inp.grip) relW = p.wind;
     inp.grip = holdUntil > 0 && t < holdUntil; if (holdUntil > 0 && t >= holdUntil) holdUntil = -1;
     inp.steer = p.hop ? 0 : steer(race, p);
+    inp.go = p.hop ? 1 : pace(race, p, rt);
     // b62: a ring first aimed at is one ride try; it works if the ride starts before the ring is 3 s behind
-    if (AUTO_RIDE && ringAimed < 0 && !watchRide) lastAim = -1;
-    if (AUTO_RIDE && ringAimed >= 0 && ringAimed !== lastAim) { st.ride.cues++; st.ride.tries++; watchRide = { c: ringAimed, until: t + 3 }; lastAim = ringAimed; }
+    if (AUTO_RIDE && ringAimed >= 0 && !watchRide && (ringAimed !== lastAim || t > lastEnd + 4)) { st.ride.cues++; st.ride.tries++; watchRide = { c: ringAimed, until: t + 3 + (G.ringTimerOn ? G.ringShutT : 0) }; lastAim = ringAimed; }
     const wasHop = p.hop, wasSurf = p.surfT > 0;
     stepDome(race, inp);
     if (AUTO_RIDE && !wasHop && p.hop && p.hopKind === 2) {
       if (!(watchRide && watchRide.c === p.hopCur)) { st.ride.cues++; st.ride.tries++; }
-      st.ride.ok++; if (st.ride.first < 0) st.ride.first = race.t; watchRide = null; lastAim = p.hopCur;
+      st.ride.ok++; if (st.ride.first < 0) st.ride.first = race.t; watchRide = null; lastAim = p.hopCur; lastEnd = race.t;
     }
-    if (watchRide && race.t > watchRide.until) { watchRide = null; ringAimed = -1; lastAim = -1; }
+    if (watchRide) { const q = race.route.currents[watchRide.c].pts, d = Math.hypot(q[0] - p.p[0], q[1] - p.p[1], q[2] - p.p[2]); if (watchRide.dmin === undefined || d < watchRide.dmin) { watchRide.dmin = d; watchRide.look = ringLook(race.t, watchRide.c); watchRide.sp = Math.hypot(...p.vel) / (R.vMaxRef * p.cl.top); } }
+    // b64: a try ends at its timeout or once the kart has passed its ring (came within 0.02, now beyond 0.03) with no ride;
+    // the same ring starts a new try only 4 s later (one try per pass; pacing made the aim flicker and count extra tries)
+    if (watchRide && (race.t > watchRide.until || (watchRide.dmin < 0.02 && Math.hypot(race.route.currents[watchRide.c].pts[0] - p.p[0], race.route.currents[watchRide.c].pts[1] - p.p[1], race.route.currents[watchRide.c].pts[2] - p.p[2]) > 0.03))) {
+      if (process.env.RDIAG && rt === 0.4) console.log('ride miss', track, 'nearest', watchRide.dmin.toFixed(4), watchRide.look, 'speed', watchRide.sp.toFixed(2));
+      watchRide = null; ringAimed = -1; lastEnd = race.t;
+    }
     if (watchLeap && !wasHop && p.hop) { const c = p.hopKind === 2 ? 'ride' : 'loop'; st[c].ok++; if (st[c].first < 0) st[c].first = race.t; watchLeap = null; }
     if (watchLeap && race.t > watchLeap.until) watchLeap = null;
     if (watchSurf > 0 && !wasSurf && p.surfT > 0) { st.surf.ok++; if (st.surf.first < 0) st.surf.first = race.t; watchSurf = -1; }
@@ -97,11 +123,11 @@ function run(track, seed, rt) {
   race.phys.destroy();
   return { track, seed, finished: p.finished, place: p.place, time: +race.t.toFixed(1), st };
 }
-let watchLeap = null, watchSurf = -1, watchSling = -1, relW = 0, watchRide = null, lastAim = -1; const DIAG = process.env.DIAG ? [] : null;
+let watchLeap = null, watchSurf = -1, watchSling = -1, relW = 0, watchRide = null, lastAim = -1, lastEnd = -9; const DIAG = process.env.DIAG ? [] : null;
 
 const res = {}, fails = [];
 for (const [prof, rt] of Object.entries(PROFILES)) {
-  const runs = []; for (const t of TR) for (let s = 1; s <= SEEDS; s++) { watchLeap = null; watchSurf = -1; watchSling = -1; watchRide = null; lastAim = -1; ringSeen = -1; ringAimed = -1; REACT = rt; runs.push(run(t, s * 7919, rt)); }
+  const runs = []; for (const t of TR) for (let s = 1; s <= SEEDS; s++) { watchLeap = null; watchSurf = -1; watchSling = -1; watchRide = null; lastAim = -1; lastEnd = -9; ringSeen = -1; ringAimed = -1; REACT = rt; runs.push(run(t, s * 7919, rt)); }
   res[prof] = runs;
   console.log(`\n${prof} (reaction ${rt} s): ${runs.filter((r) => r.finished).length} of ${runs.length} finished, mean place ${(runs.reduce((a, r) => a + r.place, 0) / runs.length).toFixed(1)}`);
   console.log('control     cues/race  tries  works   rate  first works (median s)  never in a race');
