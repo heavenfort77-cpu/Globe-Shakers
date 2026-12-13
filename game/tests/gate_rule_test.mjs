@@ -1,0 +1,41 @@
+// b65b gate rule check (owner 2026-12-13 20:47: 8th at 2:44.0, winner 1:22.6; cause: a gate missed by a few mm cost
+// ~27 s with no tell, and after a Globe Shake the gate could lie behind the kart). Full races, Jolt, all 8 karts.
+// Gates: (1) bot races (6 globes x 3 seeds), all karts: no 25 s gate-timeout put-backs; (2) no missed-gate pick-up of a
+// kart within 30 mm of the route line (pick-ups of karts off the route, e.g. landing far off after a Shake, are reported);
+// (3) hand-steering player (0.4 s reaction, tests/hand_steer_probe model) over the same 18 races: no 25 s gate-timeout
+// put-backs. --mutate runs with the old rule (gatePassR 0.03, no pick-up, proportional gate after a Shake) and must fail.
+// Usage (from game/): node tests/gate_rule_test.mjs [--mutate]
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createDomeRace, stepDome } from '../dome_sim.js';
+import { createDomePhysics } from '../dome_phys.js';
+import { RACE as R, DOME as G } from '../race_config.js';
+import initJolt from 'jolt-physics/wasm';
+const MUT = process.argv.includes('--mutate');
+if (MUT) { G.gatePassR = 0.03; G.gateMissPast = 1e9; G.gateShakeFix = false; }
+const J = await initJolt(); const BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
+const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
+const TR = ['village', 'workshop', 'lny', 'nye', 'ice', 'halloween'], fails = [];
+let timeouts = 0, picks = 0, onLine = 0;
+for (const track of TR) for (let s = 1; s <= 3; s++) {
+  const race = createDomeRace({ track, layout: 'A', seed: s * 7919, roster: ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 })), playerSkill: 'pro' });
+  race.phys = createDomePhysics(J, race, BOXES[track]);
+  while (race.phase !== 'done' && race.t < 300) {
+    const lg = race.karts.map((k) => race.t - k.lastGateT), pb = race.putBacks, pm = race.karts.map((k) => k.putMiss), g0 = race.karts.map((k) => k.gate), rg = race.karts.map((k) => k.riG), hop = race.karts.map((k) => k.hop);
+    stepDome(race, { auto: true });
+    for (const k of race.karts) if (k.putMiss && !pm[k.i]) { const rt = race.route, gi = rt.gates[g0[k.i]] * 3, r3 = k.ri * 3; if (Math.hypot(k.p[0] - rt.pos[r3], k.p[1] - rt.pos[r3 + 1], k.p[2] - rt.pos[r3 + 2]) < 0.03) onLine++; if (process.env.V) console.log(`  pick-up ${track} s${s} kart ${k.i} t ${race.t.toFixed(1)} gate ${g0[k.i]}@${rt.gates[g0[k.i]]} riG ${rg[k.i]} ri ${k.ri} gate dist ${(Math.hypot(k.p[0] - rt.pos[gi], k.p[1] - rt.pos[gi + 1], k.p[2] - rt.pos[gi + 2]) * 1000).toFixed(0)} mm, from route ${(Math.hypot(k.p[0] - rt.pos[r3], k.p[1] - rt.pos[r3 + 1], k.p[2] - rt.pos[r3 + 2]) * 1000).toFixed(0)} mm, hop before ${hop[k.i]} n ${rt.n}`); }
+    if (race.putBacks > pb) for (const k of race.karts) if (k.putT >= R.putBackTime - 1e-9 && lg[k.i] + R.step > G.gateTimeout) timeouts++;
+  }
+  picks += race.gateMisses; race.phys.destroy();
+}
+console.log(`bots: gate-timeout put-backs ${timeouts}, missed-gate pick-ups ${picks} (of them within 30 mm of the route line: ${onLine}) (18 races, all karts)`);
+if (timeouts) fails.push(`bots had ${timeouts} gate-timeout put-backs`);
+if (onLine) fails.push(`${onLine} pick-ups of karts on the route line`);
+// the hand-steering player, run in its own process so its config matches this one
+const env = { ...process.env, DELAY: '0.4' }; if (MUT) env.MUTATE_GATES = '1';
+const out = execFileSync('node', [new URL('./hand_steer_probe.mjs', import.meta.url).pathname], { env, encoding: 'utf8' });
+const last = out.trim().split('\n').at(-1); console.log('hand steer:', last);
+const m = /25 s timeout put-backs (\d+)/.exec(last); const hto = m ? +m[1] : -1;
+if (hto !== 0) fails.push(`hand-steering player had ${hto} gate-timeout put-backs`);
+for (const f of fails) console.log('FAIL', f);
+console.log(`gate rule${MUT ? ' mutation (old rule)' : ''}: ${fails.length ? (MUT ? 'CAUGHT' : 'FAIL') : (MUT ? 'NOT CAUGHT' : 'PASS')} (${3 - fails.length} of 3 pass)`);

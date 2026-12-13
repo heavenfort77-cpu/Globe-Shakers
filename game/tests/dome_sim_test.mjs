@@ -76,12 +76,14 @@ for (const t of TRACKS) {
 const m = run(only || 'village', 'A', 3, { mutate: true });
 ok(m.bad.some((b) => b.includes('off the surface')), 'mutation: the on-surface check did not fire on a planted fault');
 for (const sk of ['novice', 'pro']) {
-  const places = []; for (let sd = 1; sd <= 20; sd++) places.push(run('village', 'A', 100 + sd, { skill: sk }).place);
+  // b65b: 80 races, same 50% bar (20 races put a ~60% rate under 10 of 20 about one run in eight: b65b seeds 8 of 20,
+  // 80 village races 61% new gate rule / 59% old)
+  const NR = 80, places = []; for (let sd = 1; sd <= NR; sd++) places.push(run('village', 'A', 100 + sd, { skill: sk }).place);
   const top4 = places.filter((x) => x <= 4).length;
   // b64: the player starts from a random grid slot (DOME.gridRandom, owner 2026-12-13), so the stand-in starts as players
   // do; from the last slot (gridRandom false) b64 measured novice top 4 in 8 of 20 (b63: 10 of 20)
-  lines.push(`village ${sk} bot from ${G.gridRandom ? 'a random grid slot' : 'last on the grid'}: places ${places.join(' ')} (top 4 in ${top4} of 20)`);
-  if (sk === 'novice') ok(top4 >= 10, `fresh-player stand-in: top 4 in only ${top4} of 20 village races`);
+  lines.push(`village ${sk} bot from ${G.gridRandom ? 'a random grid slot' : 'last on the grid'}: places ${places.join(' ')} (top 4 in ${top4} of ${NR})`);
+  if (sk === 'novice') ok(top4 >= NR / 2, `fresh-player stand-in: top 4 in only ${top4} of ${NR} village races`);
 }
 console.log(lines.join('\n'));
 console.log(`landings moved by a bump in the same step (reported, not failed): ${bumpedLandings.length}${bumpedLandings.length ? " (" + bumpedLandings.join("; ") + ")" : ""}`);
