@@ -78,7 +78,9 @@ ok(m.bad.some((b) => b.includes('off the surface')), 'mutation: the on-surface c
 for (const sk of ['novice', 'pro']) {
   const places = []; for (let sd = 1; sd <= 20; sd++) places.push(run('village', 'A', 100 + sd, { skill: sk }).place);
   const top4 = places.filter((x) => x <= 4).length;
-  lines.push(`village ${sk} bot from last on the grid: places ${places.join(' ')} (top 4 in ${top4} of 20)`);
+  // b64: the player starts from a random grid slot (DOME.gridRandom, owner 2026-12-13), so the stand-in starts as players
+  // do; from the last slot (gridRandom false) b64 measured novice top 4 in 8 of 20 (b63: 10 of 20)
+  lines.push(`village ${sk} bot from ${G.gridRandom ? 'a random grid slot' : 'last on the grid'}: places ${places.join(' ')} (top 4 in ${top4} of 20)`);
   if (sk === 'novice') ok(top4 >= 10, `fresh-player stand-in: top 4 in only ${top4} of 20 village races`);
 }
 console.log(lines.join('\n'));
