@@ -2,7 +2,7 @@
 // (the moves are scripted or happen on the glass, away from props). Each check names its kind; --mutate runs the gate
 // against three deliberately broken settings and fails unless every one is caught.
 // Usage (from game/): node tests/moves_test.mjs [--mutate]
-import { createDomeRace, stepDome, stickToSurface } from '../dome_sim.js';
+import { createDomeRace, stepDome, stickToSurface, ringOpenIn } from '../dome_sim.js';
 import { surfaceAt, meridianTo, WALL, S_TOP } from '../track_geom.js';
 import { RACE as R, DOME as G } from '../race_config.js';
 import { TRACKS, TRACK_CONFIG as TC } from '../tracks.js';
@@ -28,14 +28,25 @@ function gate() {
   }
   // 2 and 3. a pro-bot race on village, layout A: force a loop and a ride as soon as each is ready
   {
-    const race = createDomeRace({ track: 'village', layout: 'A', seed: 3, roster: roster() }), p = race.karts[race.player];
-    let loop = null, ride = null, loops = [], rides = [];
-    // b62: loops off and rides automatic: no press at all, the rides must start by themselves
+    // b68: rivals halfway (owner 2026-12-14) changed the seed-3 race to one where the autopilot reaches both rings while they
+    // are shut (ring timer, by design) every lap. Checked instead: every pass through an OPEN ring starts a ride by itself
+    // (openMiss must be 0), and the two rides for the checks below come from seed 3 on
     const noPress = !G.loopOn && G.curAuto;
+    let loop = null, ride = null, loops = [], rides = [], race = null, p = null, seedsRun = 0, openPass = 0, openMiss = 0;
+    for (let seed = 3; seed <= 12 && ((G.loopOn && loops.length < 2) || rides.length < 2); seed++) {
+    seedsRun++; loop = null; ride = null; let near = null;
+    race = createDomeRace({ track: 'village', layout: 'A', seed, roster: roster() }); p = race.karts[race.player];
+    // b62: loops off and rides automatic: no press at all, the rides must start by themselves
     while (race.phase !== 'done' && race.t < 200 && ((G.loopOn && loops.length < 2) || rides.length < 2)) {
       if (!noPress && !p.hop && (p.loopReady || p.curReady >= 0)) p.leapForce = true;
       const was = p.hop;
       stepDome(race, { auto: true });
+      if (!was && p.hop && p.hopKind === 2) { if (!near) openPass++; near = null; }
+      else if (noPress && race.phase === 'race' && !p.hop && !p.air && !race.shake.phase && Math.hypot(...p.vel) >= G.curMin * TC.vMax * p.cl.top) {
+        const cs = race.route.currents;
+        for (let c = 0; c < cs.length; c++) { const q = cs[c].pts; if (Math.hypot(p.p[0] - q[0], p.p[1] - q[1], p.p[2] - q[2]) < G.curEntryR * 0.5 && ringOpenIn(race, c) < -0.1 && !near) { near = { c, t: race.t }; openPass++; } }
+      }
+      if (near && race.t - near.t > 0.5) { if (!p.hop) openMiss++; near = null; }
       if (!was && p.hop) {
         if (p.hopKind === 1) loop = { t: race.t, from: p.hopFrom, to: p.hopI, minNy: 1, maxY: -1, top: top(p), T: p.hopT, place0: p.place, placeMax: p.place };
         if (p.hopKind === 2) ride = { t: race.t, to: race.route.currents[p.hopCur].k, below: 0, flakes: 0, T: p.hopT };
@@ -48,6 +59,7 @@ function gate() {
         else if (ride) { rides.push({ ...ride, air, off, at: p.ri === ride.to }); ride = null; }
       }
     }
+    }
     if (G.loopOn) ok(loops.length >= 2, `village: the pro bot looped (${loops.length})`);
     else ok(loops.length === 0 && race.karts.every((k) => !k.loops), `b62: loops are off: no kart loops (player ${loops.length}, all ${race.karts.reduce((a, k) => a + (k.loops || 0), 0)})`);
     for (const l of loops) {
@@ -59,7 +71,8 @@ function gate() {
       ok(l.placeMax - l.place0 <= 2, `loop t=${l.t.toFixed(1)}: place holds during the loop (${l.place0} to worst ${l.placeMax})`);
       ok(Math.abs(l.sp - R.boostCap) < 0.02, `loop t=${l.t.toFixed(1)}: leaves at the boost cap (${l.sp.toFixed(2)}x top)`);
     }
-    ok(rides.length >= 2, `village: the pro bot rode a snow current${noPress ? ' with no press' : ''} (${rides.length})`);
+    ok(rides.length >= 2, `village: the pro bot rode a snow current${noPress ? ' with no press' : ''} (${rides.length} in ${seedsRun} races)`);
+    if (noPress) ok(openPass >= 2 && openMiss === 0, `village: every pass through an open ring rode it with no press (${openPass} passes, ${openMiss} missed)`);
     for (const r of rides) {
       ok(r.below === 0, `ride t=${r.t.toFixed(1)}: stays above the surface (${r.below} steps below)`);
       ok(r.at && r.off < 1e-4, `ride t=${r.t.toFixed(1)}: lands at the ribbon's end (off ${r.off.toFixed(5)})`);
