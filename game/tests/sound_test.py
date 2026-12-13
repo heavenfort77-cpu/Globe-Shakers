@@ -7,7 +7,8 @@ def check(name, cond, detail=''):
     global ok, fail
     if cond: ok += 1
     else: fail += 1; print(f'FAIL {name} {detail}')
-SONGS = {'village': 'sleigh_sleigh_overdrive.mp3', 'easter': 'glass_top_pole_position.mp3', 'lny': 'gemini_music.mp3'}
+# b66b: Easter has its own song now (owner 2026-12-14); the title song is no longer anyone's fallback in play
+SONGS = {'village': 'sleigh_sleigh_overdrive.mp3', 'easter': 'hop_hop_redline.mp3', 'valentine': 'candy_heart_drift.mp3', 'lny': 'gemini_music.mp3'}
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
     for track, song in SONGS.items():
