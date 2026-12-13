@@ -112,6 +112,8 @@ function run(track, seed, rt) {
       if (!(watchRide && watchRide.c === p.hopCur)) { st.ride.cues++; st.ride.tries++; }
       st.ride.ok++; if (st.ride.first < 0) st.ride.first = race.t; watchRide = null; lastAim = p.hopCur; lastEnd = race.t;
     }
+    // b64: a Globe Shake swaps the layout, so the ring may be gone: that try ends with no ride
+    if (watchRide && !race.route.currents[watchRide.c]) { watchRide = null; ringAimed = -1; lastEnd = race.t; }
     if (watchRide) { const q = race.route.currents[watchRide.c].pts, d = Math.hypot(q[0] - p.p[0], q[1] - p.p[1], q[2] - p.p[2]); if (watchRide.dmin === undefined || d < watchRide.dmin) { watchRide.dmin = d; watchRide.look = ringLook(race.t, watchRide.c); watchRide.sp = Math.hypot(...p.vel) / (R.vMaxRef * p.cl.top); } }
     // b64: a try ends at its timeout or once the kart has passed its ring (came within 0.02, now beyond 0.03) with no ride;
     // the same ring starts a new try only 4 s later (one try per pass; pacing made the aim flicker and count extra tries)
