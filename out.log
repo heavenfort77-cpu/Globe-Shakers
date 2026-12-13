@@ -1,0 +1,49 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 16:19:46.117182608 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:01<00:00,  2.11it/s]Fetching 4 files: 100%|██████████| 4/4 [00:01<00:00,  2.11it/s]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_ice", "seed": 1, "ok": true, "heard": " ice palace slippy socks on!", "secs": 2.0, "median_hz": 480.0, "movement_st": 2.86, "lufs": -22.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_ice", "seed": 2, "ok": true, "heard": " ice palace, slippy socks on!", "secs": 3.04, "median_hz": 461.5, "movement_st": 4.43, "lufs": -16.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_ice", "seed": 3, "ok": true, "heard": " ice palace, slippy socks on!", "secs": 2.96, "median_hz": 527.5, "movement_st": 4.23, "lufs": -18.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_ice", "seed": 4, "ok": true, "heard": " ice palace! slippy socks on!", "secs": 2.88, "median_hz": 527.5, "movement_st": 5.58, "lufs": -18.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 1, "ok": true, "heard": " elf timey, but so cheeky!", "secs": 2.96, "median_hz": 571.4, "movement_st": 6.81, "lufs": -18.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 2, "ok": true, "heard": " elf tiny, but so cheeky!", "secs": 2.88, "median_hz": 432.5, "movement_st": 5.15, "lufs": -19.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 3, "ok": true, "heard": " elf tiny, but so cheeky!", "secs": 2.72, "median_hz": 406.8, "movement_st": 6.3, "lufs": -20.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 4, "ok": true, "heard": " elf tiny but so cheeky", "secs": 2.24, "median_hz": 452.8, "movement_st": 3.57, "lufs": -18.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_sleigh", "seed": 1, "ok": false, "heard": " the sleeze zoom! zoom! go!", "secs": 2.88, "median_hz": 571.4, "movement_st": 5.14, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_sleigh", "seed": 2, "ok": true, "heard": " the sleeze zoom zoom jingle!", "secs": 2.72, "median_hz": 489.8, "movement_st": 4.32, "lufs": -18.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_sleigh", "seed": 3, "ok": true, "heard": " the sleeze zoom, zoom, jingle?", "secs": 2.8, "median_hz": 615.4, "movement_st": 2.67, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_sleigh", "seed": 4, "ok": true, "heard": " the sleigh-zoom-zoom-jingle!", "secs": 2.32, "median_hz": 444.4, "movement_st": 3.11, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_snap", "seed": 1, "ok": false, "heard": " and therein, crowd goes wild!", "secs": 2.48, "median_hz": 484.9, "movement_st": 4.47, "lufs": -17.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_snap", "seed": 2, "ok": true, "heard": " and they're in!  crowd goes wild!", "secs": 3.36, "median_hz": 585.4, "movement_st": 5.25, "lufs": -15.9}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_snap", "seed": 3, "ok": true, "heard": " and they're in!  crab goes wild!", "secs": 2.96, "median_hz": 545.5, "movement_st": 5.68, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_snap", "seed": 4, "ok": true, "heard": " and they're in crowd goes wild.", "secs": 3.04, "median_hz": 480.0, "movement_st": 6.54, "lufs": -15.8}
+best {'sel_ice': 4, 'sel_elf': 1, 'sel_sleigh': 2, 'sel_snap': 4}
