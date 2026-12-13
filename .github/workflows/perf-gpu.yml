@@ -23,8 +23,9 @@ jobs:
         # b51: two clean race benches per track, one profiled, and the controls (see perf_gpu.py)
         env:
           PERF_REPEAT: '2'
+          PERF_TRACKS: ice,halloween,nye
           PERF_PROFILE: '1'
-          PERF_LADDER: '1'
+          PERF_LADDER: '0'
           PERF_HIDE_LADDER: boost,karts
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &

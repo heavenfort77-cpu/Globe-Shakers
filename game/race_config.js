@@ -536,7 +536,7 @@ export const DOME = {
   // b64 (owner 2026-12-13 11:25 "blue-ring ride on a timer"): on/off for the ring opening on a beat (off = always open).
   // Owner 2026-12-13 16:42 "on and accept the misses": on at his 3 s open / 3 s shut; a learner with a 0.4 s reaction
   // rides about half the ring passes (b64: 45-60%; timer off 89%); 2 s open / 1 s shut measured best (65-76%)
-  ringTimerOn: true,
+  ringTimerOn: false,
   // b64 [team start, offered to owner 11:25]: seconds the ring stays open, then closed
   ringOpenT: 3,
   ringShutT: 3,
