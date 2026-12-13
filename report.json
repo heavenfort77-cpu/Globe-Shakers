@@ -1,0 +1,89 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "shake_3",
+   "seed": 1,
+   "ok": false,
+   "heard": " snowstorm everybody up!",
+   "secs": 2.64,
+   "median_hz": 600.0,
+   "movement_st": 2.91,
+   "lufs": -17.2
+  },
+  {
+   "key": "shake_3",
+   "seed": 2,
+   "ok": false,
+   "heard": " snowstorm everybody up!",
+   "secs": 2.8,
+   "median_hz": 631.6,
+   "movement_st": 2.36,
+   "lufs": -16.5
+  },
+  {
+   "key": "shake_3",
+   "seed": 3,
+   "ok": false,
+   "heard": " snowstorm! everybody up!",
+   "secs": 3.04,
+   "median_hz": 551.8,
+   "movement_st": 4.75,
+   "lufs": -15.7
+  },
+  {
+   "key": "shake_3",
+   "seed": 4,
+   "ok": false,
+   "heard": " snowstorm! everybody up!",
+   "secs": 2.48,
+   "median_hz": 500.0,
+   "movement_st": 4.68,
+   "lufs": -18.0
+  },
+  {
+   "key": "shake_3",
+   "seed": 5,
+   "ok": false,
+   "heard": " snowstorm, everybody up!",
+   "secs": 2.56,
+   "median_hz": 571.4,
+   "movement_st": 3.59,
+   "lufs": -16.5
+  },
+  {
+   "key": "shake_3",
+   "seed": 6,
+   "ok": false,
+   "heard": " snowstorm, everybody up!",
+   "secs": 2.48,
+   "median_hz": 461.5,
+   "movement_st": 3.99,
+   "lufs": -19.2
+  },
+  {
+   "key": "shake_3",
+   "seed": 7,
+   "ok": false,
+   "heard": " snowstorm everybody up!",
+   "secs": 2.32,
+   "median_hz": 615.4,
+   "movement_st": 2.3,
+   "lufs": -16.8
+  },
+  {
+   "key": "shake_3",
+   "seed": 8,
+   "ok": false,
+   "heard": " snowstorm, everybody up!",
+   "secs": 2.64,
+   "median_hz": 387.1,
+   "movement_st": 3.14,
+   "lufs": -19.4
+  }
+ ],
+ "best": {
+  "shake_3": null
+ }
+}
