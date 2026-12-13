@@ -25,6 +25,9 @@
   #warn { left: 50%; bottom: 22%; transform: translateX(-50%); font-size: 22px; font-weight: 900; color: #ff3b30; background: #fff; border-radius: 10px; padding: 2px 12px; opacity: 0; }
   #debug { left: 16px; bottom: 10px; font-size: 12px; opacity: .8; }
   #gate { left: 16px; top: 84px; font-size: 15px; font-weight: 600; }
+  /* b64 option 3: downhill arrow by the player's kart (size, place, look in DOWNHILL_VIEW comments) */
+  #hillmark { display: none; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.45); border: 2px solid currentColor; font-size: 24px; line-height: 40px; text-align: center; pointer-events: none; }
+  #hillmark div { transition: transform 0.12s linear; }
   #surf { left: 16px; top: 108px; width: 120px; height: 10px; border-radius: 5px; background: #0006; overflow: hidden; }
   #surf i { display: block; height: 100%; width: 0; background: #7fe0ff; }
   /* b48: the Kid's warning panel shows the approved Kid (art/kid, owner 2026-12-12 "the grab by kid must show like this"):
@@ -78,6 +81,7 @@
 <div class="hud" id="warn">! INCOMING</div>
 <div class="hud" id="debug"></div>
 <div class="hud" id="gate"></div>
+<div class="hud" id="hillmark"><div>&#x25B2;</div></div>
 <div class="hud" id="surf"><i></i></div>
 <div class="hud" id="kid"></div>
 <div class="pad" id="steerPad"><div id="steerKnob"></div></div>

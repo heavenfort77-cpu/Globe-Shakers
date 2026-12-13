@@ -82,6 +82,8 @@ function makeCurrent(rt, c) {
 }
 
 const EVENTS = 64;
+// b64: sine of the largest tilt: a kart heading straight down a full tilt gets the whole hill share
+const HILL_SIN = Math.sin(G.tiltMax * Math.PI / 180);
 export function createDomeRace(opts) {
   const def = TRACKS.find((t) => t.id === opts.track), rand = rng(opts.seed || 1);
   const routes = { A: prepRoute(def, 'A'), B: prepRoute(def, 'B') };
@@ -93,10 +95,16 @@ export function createDomeRace(opts) {
   };
   for (let i = 0; i < EVENTS; i++) race.events.push({ type: '', kart: 0, other: 0 });
   const roster = opts.roster, rt = race.route, S = {};
+  // b64 (owner 2026-12-13 11:25): the player takes a random grid slot each race, rivals fill the rest in roster order.
+  // Its own random stream (from the seed) so the race's other draws are unchanged
+  const order = []; for (let i = 0; i < roster.length; i++) if (!roster[i].player) order.push(i);
+  const pi = roster.findIndex((r) => r.player);
+  if (pi >= 0) { const gr = rng((opts.seed || 1) * 31 + 17); order.splice(G.gridRandom ? Math.floor(gr() * roster.length) : order.length, 0, pi); }
+  const slot = new Array(roster.length); for (let j = 0; j < order.length; j++) slot[order[j]] = j;
   for (let i = 0; i < roster.length; i++) {
     const dr = RACE_DRIVERS[roster[i].driver], ve = RACE_VEHICLES[roster[i].vehicle], cl = RACE_CLASSES[ve.cls];
-    // grid: two abreast behind the start gate, along the route
-    const row = Math.floor(i / 2), side = i % 2 ? -1 : 1, back = 6 + row * 7;
+    // grid: two abreast behind the start gate, along the route (slot from the b64 grid order)
+    const gp = slot[i], row = Math.floor(gp / 2), side = gp % 2 ? -1 : 1, back = 6 + row * 7;
     const ri = (rt.n - back) % rt.n, i3 = ri * 3;
     const n = [rt.nrm[i3], rt.nrm[i3 + 1], rt.nrm[i3 + 2]], f = [rt.tan[i3], rt.tan[i3 + 1], rt.tan[i3 + 2]];
     const l = [n[1] * f[2] - n[2] * f[1], n[2] * f[0] - n[0] * f[2], n[0] * f[1] - n[1] * f[0]];
@@ -106,7 +114,7 @@ export function createDomeRace(opts) {
       skill: R.skills[roster[i].player ? opts.playerSkill || 'pro' : R.rivalSkill], wob: 0,
       p: [S.x, S.y, S.z], n: [S.nx, S.ny, S.nz], f, vel: [0, 0, 0], s: S.s, air: false, airT: 0,
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
-      lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: i + 1,
+      lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: gp + 1, hm: 1,
       steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, leapBuf: 0, loopLate: 0, loopLateI: 0, curLate: 0, curLateI: 0, rbT: 0, rb: [0, 0, 0], ringNear: false, worst: 8, worstT: 0, leaps: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, boostT: 0, slingT: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
       flakeMask: 0, loops: 0, rides: 0, lp: new Float32Array(8), lcum: new Float32Array(33),
@@ -248,6 +256,8 @@ function stepKart(race, k, dt) {
   const n = k.n, f = k.f;
   const lx = n[1] * f[2] - n[2] * f[1], ly = n[2] * f[0] - n[0] * f[2], lz = n[0] * f[1] - n[1] * f[0];
   let vf = dot(k.vel, f), vl = k.vel[0] * lx + k.vel[1] * ly + k.vel[2] * lz;
+  // b64: the drive below works on the base speed; the hill share (k.hm) is put back on after it
+  vf /= k.hm;
   // gravity along the surface: downhill speeds up, uphill slows (gravity surfing)
   const gf = dot(g, f), gl = g[0] * lx + g[1] * ly + g[2] * lz;
   vf += gf * dt; vl += gl * dt;
@@ -283,6 +293,13 @@ function stepKart(race, k, dt) {
   const c = Math.cos(w), s = Math.sin(w);
   f[0] = f[0] * c + lx * s; f[1] = f[1] * c + ly * s; f[2] = f[2] * c + lz * s; norm(f);
   const nlx = n[1] * f[2] - n[2] * f[1], nly = n[2] * f[0] - n[0] * f[2], nlz = n[0] * f[1] - n[1] * f[0];
+  // b64 (owner 2026-12-13 11:25 "Downhill is fast"): on the floor, a tilt makes heading downhill faster and uphill slower,
+  // as a share of the kart's own speed (no roll-back when stopped); SURF and the slingshot are worked out before it, unchanged
+  if (G.hillOn) {
+    const q = k.s <= WALL.sFloor && !race.shake.phase ? Math.max(-1, Math.min(1, gf / (G.gravity * HILL_SIN))) : 0;
+    k.hm += (1 + (q > 0 ? G.hillDown : G.hillUp) * q - k.hm) * Math.min(1, G.hillRate * dt);
+    vf *= k.hm;
+  }
   // all speed together (sideways slides from a tilt included) stays under the cap
   const vt = Math.hypot(vf, vl), cap = tp * R.boostCap; if (vt > cap) { vf *= cap / vt; vl *= cap / vt; }
   k.vel[0] = f[0] * vf + nlx * vl; k.vel[1] = f[1] * vf + nly * vl; k.vel[2] = f[2] * vf + nlz * vl;
@@ -300,7 +317,7 @@ function stepKart(race, k, dt) {
   // snow current: Leap at a ribbon's start rides it
   if (G.currentOn && race.phase === 'race' && sp >= G.curMin * tp) {
     const cs = race.route.currents;
-    for (let c = 0; c < cs.length; c++) { const q = cs[c].pts; if (Math.hypot(k.p[0] - q[0], k.p[1] - q[1], k.p[2] - q[2]) < G.curEntryR) k.curReady = c; }
+    for (let c = 0; c < cs.length; c++) { const q = cs[c].pts; if (Math.hypot(k.p[0] - q[0], k.p[1] - q[1], k.p[2] - q[2]) < G.curEntryR && ringOpenIn(race, c) <= 0) k.curReady = c; }
     // b62: with curAuto the ride starts by itself in the ring (no press, no late press)
     if (k.curReady >= 0 && (press || (G.curAuto && !race.shake.phase))) { startRide(race, k, tp, sp); k.prevLeap = k.leapIn; return; }
     // b59: a press up to leapLate after the ring is passed still rides it; the kart glides onto the ribbon (rideBlendT)
@@ -333,6 +350,13 @@ function stepKart(race, k, dt) {
     else if (press) { k.loopI = k.loopLateI; startLoop(race, k, tp, Math.max(sp, G.loopMin * tp)); }
   }
   k.prevLeap = k.leapIn;
+}
+// b64 (owner 2026-12-13 11:25): the blue ring opens on a beat and closes (same timer for everyone). Seconds until ring c
+// opens (0 or less while open: minus the seconds it stays open). Rings are staggered by ringStagger
+export function ringOpenIn(race, c) {
+  if (!G.ringTimerOn) return -1;
+  const P = G.ringOpenT + G.ringShutT, u = (((race.t + c * G.ringStagger) % P) + P) % P;
+  return u < G.ringOpenT ? u - G.ringOpenT : P - u;
 }
 // b59: a snow current's ring within curPriorityR in front of the kart (loops are not offered there)
 function ringAhead(race, k) {

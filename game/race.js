@@ -4,17 +4,20 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
+import { WALL } from './track_geom.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
-import { createDomeRace, stepDome, startShake } from './dome_sim.js';
+import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
 import { createDomePhysics } from './dome_phys.js';
 import { loadKartArt } from './kart_art.js';
 import initJolt from './vendor/jolt/jolt-physics.wasm.js';
 
 const Q = new URLSearchParams(location.search);
+// b64: ?view=0 turns the three downhill views off, ?view=1,3 turns on only those (stills for the owner's choice)
+if (Q.get('view') !== null) { const v = Q.get('view').split(','); DV.roll = v.includes('1'); DV.slide = v.includes('2'); DV.mark = v.includes('3'); }
 // test only: kideye=<units> tries another eye height for the Kid (tests/kid_visibility.py)
 if (Q.has('kideye')) KS.eyeH = +Q.get('kideye');
 // b58 test-only: kidturn=0|1 picks how he is placed when the view is not upright
@@ -24,6 +27,7 @@ const KID_HOLD = Q.get('kidhold') === '1';
 if (Q.has('kidover')) KS.overProps = Q.get('kidover') === '1';
 const BENCH = Q.get('bench') === '1';
 const TRACK = Q.get('track') || 'village', AUTO = Q.get('auto') === '1' || BENCH, FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
+let STOP_AT = Q.has('stopat') ? +Q.get('stopat') : -1;
 const SHAKE_AT = Q.has('shake') ? +Q.get('shake') : -1, LOCK_TIER = Q.get('tier') === 'lock' || BENCH;
 const HOME = { santa: 'sleigh', elf: 'tincar', frost: 'skate', time: 'rocket', lion: 'dragon', cupid: 'choco', bunny: 'egg', jack: 'cauldron' };
 const GLOBE = GLOBES.find((g) => g.id === TRACK) || GLOBES[0];
@@ -48,7 +52,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(R.colours.ro
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, R.near, R.far);
 scene.add(new THREE.HemisphereLight('#fff4e6', '#6a5a7a', 1.6));
 const sun = new THREE.DirectionalLight('#fff2dd', 1.6); sun.position.set(0.3, 1, 0.5); scene.add(sun);
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; if (slideSnow) slideSnow.uniforms.vh.value = innerHeight * pixelRatio; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 let contextLost = false;
 renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); contextLost = true; });
 renderer.domElement.addEventListener('webglcontextrestored', () => { contextLost = false; });
@@ -94,16 +98,36 @@ const snow = RA.snowOn ? (() => {
   for (let i = 0; i < n; i++) { const a = r1() * Math.PI * 2, rr = Math.sqrt(r1()) * TC.globeR; pos.set([Math.cos(a) * rr, r1(), Math.sin(a) * rr], i * 3); rnd[i] = r1(); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('rnd', new THREE.BufferAttribute(rnd, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, TC.domeLift, 0), TC.globeR * 1.2);
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { vh: { value: innerHeight * pixelRatio }, t: { value: 0 }, R: { value: TC.globeR }, lift: { value: TC.domeLift }, size: { value: RA.snowSize }, col: { value: new THREE.Color(RA.snowColour) }, op: { value: RA.snowOpacity } },
-    vertexShader: `attribute float rnd; uniform float t, R, lift, size, vh; varying float vIn;
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { vh: { value: innerHeight * pixelRatio }, t: { value: 0 }, off: { value: new THREE.Vector2() }, R: { value: TC.globeR }, lift: { value: TC.domeLift }, size: { value: RA.snowSize }, col: { value: new THREE.Color(RA.snowColour) }, op: { value: RA.snowOpacity } },
+    vertexShader: `attribute float rnd; uniform float t, R, lift, size, vh; uniform vec2 off; varying float vIn;
       void main() { float h = 2.0 * R; float y = lift - R + mod(position.y * h - t * (0.4 + rnd) * ${RA.snowFall.toFixed(4)}, h);
-        vec3 p = vec3(position.x + sin(t * 0.7 + rnd * 40.0) * R * 0.04, y, position.z + cos(t * 0.6 + rnd * 30.0) * R * 0.04);
+        vec2 xz = mod(position.xz + off * (0.7 + 0.6 * rnd) + R, 2.0 * R) - R;
+        vec3 p = vec3(xz.x + sin(t * 0.7 + rnd * 40.0) * R * 0.04, y, xz.y + cos(t * 0.6 + rnd * 30.0) * R * 0.04);
         vIn = step(length(p - vec3(0.0, lift, 0.0)), R * 0.985) * step(-0.002, p.y);
         vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = min(size * (0.6 + rnd * 0.8) * projectionMatrix[1][1] * vh * 0.5 / max(-mv.z, 0.002), 24.0); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform vec3 col; uniform float op; varying float vIn;
       void main() { if (vIn < 0.5) discard; float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(col, op * smoothstep(0.5, 0.15, d)); }` });
   const pts = new THREE.Points(g, m); pts.matrixAutoUpdate = false; pts.renderOrder = 3; globe.add(pts); return m;
 })() : null;
+// b64 option 2: snow slides downhill. The globe's snow is too sparse to read from the chase camera, so a box of flakes
+// around the camera (wrapped on the GPU, one draw) streams toward downhill while the globe is tilted; it fades out when
+// level. Only uniforms change per frame
+const slidePts = DV.slide ? (() => {
+  const n = DV.slideCount, pos = new Float32Array(n * 3), rnd = new Float32Array(n); let sd = 23;
+  const r1 = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let i = 0; i < n; i++) { pos.set([r1(), r1(), r1()], i * 3); rnd[i] = r1(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('rnd', new THREE.BufferAttribute(rnd, 1));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, TC.domeLift, 0), TC.globeR * 1.2);
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { vh: { value: innerHeight * pixelRatio }, c: { value: new THREE.Vector3() }, off: { value: new THREE.Vector3() }, S: { value: DV.slideBox }, R: { value: TC.globeR }, lift: { value: TC.domeLift }, size: { value: DV.slideSize }, col: { value: new THREE.Color(RA.snowColour) }, op: { value: 0 } },
+    vertexShader: `attribute float rnd; uniform vec3 c, off; uniform float S, R, lift, size, vh; varying float vIn;
+      void main() { vec3 lo = c - 0.5 * S; vec3 p = lo + mod(position * S + off * (0.75 + 0.5 * rnd) - lo, S);
+        vIn = step(length(p - vec3(0.0, lift, 0.0)), R * 0.985) * step(0.0005, p.y);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = min(size * (0.6 + rnd * 0.8) * projectionMatrix[1][1] * vh * 0.5 / max(-mv.z, 0.002), 18.0); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 col; uniform float op; varying float vIn;
+      void main() { if (vIn < 0.5) discard; float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(col, op * smoothstep(0.5, 0.15, d)); }` });
+  const pts = new THREE.Points(g, m); pts.matrixAutoUpdate = false; pts.visible = false; scene.add(pts); return pts;
+})() : null;
+const slideSnow = slidePts ? slidePts.material : null;
 for (const o of [globe, room]) o.traverse((c) => { c.updateMatrix(); c.matrixAutoUpdate = c === room; });
 // b54: the approved Kid model for his full-screen tells (KID_SHOT); without it the small b48 panel is used
 let KID = null;
@@ -180,7 +204,7 @@ const kidQPose = { gx: 0, gy: 0, lid: 0, low: 0, reach: 0, grip: 0, roll: 0, sx:
 const JOLT = await initJolt().catch((e) => { hud0('Physics could not load: ' + e.message); throw e; });
 let BOXES = {};
 try { BOXES = await (await fetch('assets/colliders.json')).json(); } catch (e) { console.error('prop colliders failed: ' + e.message); }
-function newRace() { const r = createDomeRace({ track: TRACK, seed: (Date.now() & 0xffff) + 1, roster: roster() }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK]); return r; }
+function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster() }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK]); return r; }
 let race = newRace();
 // the route: a faint painted line on the surface, one per layout, built once
 const LIFT = 0.0004, lineMat = new THREE.MeshBasicMaterial({ color: G.lineColour, transparent: true, opacity: G.lineOpacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
@@ -226,7 +250,7 @@ buildGates();
 // Built once for both layouts; the shown layout's set is visible; the player's taken flakes hide during the ride
 const curMat = new THREE.MeshBasicMaterial({ color: G.curColour, transparent: true, opacity: G.curOpacity, depthWrite: false, side: THREE.DoubleSide });
 const curRingMat = new THREE.MeshBasicMaterial({ color: G.curRingColour, polygonOffset: true, polygonOffsetFactor: -4 });
-const curSets = { A: [], B: [] }, flakeMats = { A: [], B: [] };
+const curSets = { A: [], B: [] }, flakeMats = { A: [], B: [] }, ringObjs = { A: [], B: [] };
 const flakeGeo = new THREE.OctahedronGeometry(0.0018);
 flakeGeo.computeBoundingSphere(); flakeGeo.boundingSphere.center.set(0, TC.domeLift, 0); flakeGeo.boundingSphere.radius = TC.globeR * 1.2;
 const flakeInst = new THREE.InstancedMesh(flakeGeo, new THREE.MeshBasicMaterial({ color: '#ffffff' }), 2 * G.curFlakes);
@@ -235,8 +259,10 @@ for (const lay of ['A', 'B']) {
   const rt = race.routes[lay];
   for (const c of rt.currents) {
     const pts = []; for (let q = 0; q <= G.curSamples; q++) pts.push(new THREE.Vector3(c.pts[q * 3], c.pts[q * 3 + 1], c.pts[q * 3 + 2]));
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), G.curSamples, G.curHalfW * 0.6, 8, false), curMat);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(G.curEntryR * 0.8, 0.0008, 6, 24), curRingMat);
+    // b64: each ring and ribbon has its own material (shut, countdown, open), written only when its state changes
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), G.curSamples, G.curHalfW * 0.6, 8, false), G.ringTimerOn ? curMat.clone() : curMat);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(G.curEntryR * 0.8, 0.0008, 6, 24), G.ringTimerOn ? curRingMat.clone() : curRingMat);
+    ringObjs[lay].push({ c: ringObjs[lay].length, ring, tube, st: -1 });
     flatMatrix(rt, c.i, M4); ring.matrix.makeRotationX(-Math.PI / 2).premultiply(M4);
     for (const o of [tube, ring]) { o.matrixAutoUpdate = false; o.visible = false; scene.add(o); }
     curSets[lay].push(tube, ring);
@@ -251,6 +277,44 @@ for (const lay of ['A', 'B']) {
   }
 }
 const ZERO4 = new THREE.Matrix4().makeScale(0, 0, 0);
+// b64 option 3: a round arrow by the player's kart (HUD) points downhill on screen during a tilt; green while the kart
+// heads down (faster), amber while it heads up (slower), white across. (A floor arrow was tried first: from the chase
+// camera it lay edge-on and hid behind the kart.) Written only on change: shown, colour, angle in 10-degree steps
+const HILL_SIN = Math.sin(G.tiltMax * Math.PI / 180), MARK_COL = [DV.markAcross, DV.markDown, DV.markUp];
+const markEl = document.getElementById('hillmark'), mark = { visible: false }, mkP = new THREE.Vector3(), mkQ = new THREE.Vector3();
+let markCol = -1, markAng = 999, markX = -1, markY = -1;
+function drawMark() {
+  const p = race.karts[race.player], g = race.g;
+  let on = DV.mark && race.phase === 'race' && !p.finished && !p.air && !p.hop && p.s <= WALL.sFloor && !race.shake.phase, sl = 0;
+  if (on) {
+    N.set(p.n[0], p.n[1], p.n[2]); B.set(g[0], g[1], g[2]).addScaledVector(N, -(g[0] * p.n[0] + g[1] * p.n[1] + g[2] * p.n[2]));
+    sl = B.length() / (G.gravity * HILL_SIN); on = sl >= DV.markMin;
+  }
+  if (mark.visible !== on) { mark.visible = on; markEl.style.display = on ? 'block' : 'none'; }
+  if (!on) return;
+  B.normalize(); mkP.set(p.p[0], p.p[1], p.p[2]).project(camera); mkQ.set(p.p[0] + B.x * 0.02, p.p[1] + B.y * 0.02, p.p[2] + B.z * 0.02).project(camera);
+  const ang = Math.round(Math.atan2((mkQ.x - mkP.x) * innerWidth, (mkQ.y - mkP.y) * innerHeight) * 18 / Math.PI) * 10;
+  const qf = (g[0] * p.f[0] + g[1] * p.f[1] + g[2] * p.f[2]) / (G.gravity * HILL_SIN), col = qf > 0.25 ? 1 : qf < -0.25 ? 2 : 0;
+  if (col !== markCol) { markCol = col; markEl.style.color = MARK_COL[col]; }
+  if (ang !== markAng) { markAng = ang; markEl.firstChild.style.transform = 'rotate(' + ang + 'deg)'; }
+  // beside the kart on screen (left of it), in 6 px steps so the DOM is written only when it moves that far
+  const x = Math.round(((mkP.x + 1) / 2 * innerWidth + DV.markDx) / 6) * 6, y = Math.round(((1 - mkP.y) / 2 * innerHeight + DV.markDy) / 6) * 6;
+  if (x !== markX || y !== markY) { markX = x; markY = y; markEl.style.transform = 'translate(' + Math.max(4, Math.min(innerWidth - 48, x)) + 'px,' + Math.max(4, Math.min(innerHeight - 48, y)) + 'px)'; }
+}
+// b64 ring timer look: 0 shut (dim), 1 countdown lit, 2 countdown dark (blinks ringBlink a second), 3 open (bright)
+const RING_OPEN = new THREE.Color(G.curRingColour), RING_SHUT = new THREE.Color(G.ringShutColour);
+function drawRings() {
+  if (!G.ringTimerOn) return;
+  const os = ringObjs[race.layout];
+  for (let j = 0; j < os.length; j++) {
+    const o = os[j], u = ringOpenIn(race, o.c);
+    const st = u <= 0 ? 3 : u > G.ringTell ? 0 : Math.floor(u * G.ringBlink * 2) % 2 ? 2 : 1;
+    if (st === o.st) continue; o.st = st;
+    const lit = st === 3 || st === 1, rm = o.ring.material, tm = o.tube.material;
+    rm.color.copy(lit ? RING_OPEN : RING_SHUT); rm.transparent = !lit; rm.opacity = lit ? 1 : G.ringShutOpacity; rm.needsUpdate = true;
+    tm.opacity = st === 3 ? G.curOpacity : st === 1 ? G.curOpacity * 0.6 : G.curShutOpacity;
+  }
+}
 // b53 move texts, made once: the move under way, and grip with how wound up the tyres are (tenths)
 const HOP_TXT = ['LEAP!', 'LOOP!', 'SNOW RIDE!'], GRIP_TXT = [];
 for (let i = 0; i <= 10; i++) GRIP_TXT.push(i ? 'GRIP ' + '|'.repeat(i) : 'GRIP');
@@ -558,6 +622,8 @@ function drawKarts(a) {
       if (k.hop && k.hopKind === 2) { const c = race.route.currents[k.hopCur], q = c.pts, e = q.length - 3; F.set(q[e] - q[0], q[e + 1] - q[1], q[e + 2] - q[2]).normalize(); N.set(c.n0[0] + c.n1[0], c.n0[1] + c.n1[1], c.n0[2] + c.n1[2]); N.addScaledVector(F, -N.dot(F)).normalize(); }
       Up.copy(Pi).addScaledVector(F, -R.camBack).addScaledVector(N, R.camUp);
       const f = camReady ? 1 - Math.exp(-(k.hop && k.hopKind ? R.camFollowMove : R.camFollow) * dtDraw) : 1;
+      // b64 option 1: on the floor the camera's up turns part of the way toward real up, so a tilted floor looks tilted
+      if (DV.roll && !k.air && !k.hop && k.s <= WALL.sFloor && !race.shake.phase) { const gl = Math.hypot(race.g[0], race.g[1], race.g[2]); N.multiplyScalar(1 - DV.rollShare).addScaledVector(B.set(-race.g[0], -race.g[1], -race.g[2]), DV.rollShare / gl).normalize(); }
       camPos.lerp(Up, f); camUp.lerp(N, f).normalize();
       Up.copy(Pi).addScaledVector(F, R.camAhead); camLook.lerp(Up, f); camReady = true;
     }
@@ -730,8 +796,10 @@ function loop(now) {
   try {
     const dt = (now - last) / 1000; last = now; dtDraw = Math.min(dt, R.maxFrame);
     if (paused || contextLost || portraitBlock) return;
+    // b64 test-only: ?stopat=T holds the race at race time T (same-moment stills across views)
+    if (STOP_AT >= 0 && race.t >= STOP_AT) return;
     // tier: step the pixel ratio down if frames stay slow (owner rule 31)
-    if (!LOCK_TIER) { slowT = dt > 0.02 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2 && pixelRatio > 0.8) { pixelRatio = Math.max(0.8, pixelRatio - 0.2); renderer.setPixelRatio(pixelRatio); if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; slowT = 0; } }
+    if (!LOCK_TIER) { slowT = dt > 0.02 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2 && pixelRatio > 0.8) { pixelRatio = Math.max(0.8, pixelRatio - 0.2); renderer.setPixelRatio(pixelRatio); if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; if (slideSnow) slideSnow.uniforms.vh.value = innerHeight * pixelRatio; slowT = 0; } }
     // b56: while the controls card is up the grid is drawn but the race clock does not run
     // b60: a skill prompt slows the race (and the Kid, the snow and the camera ease with it)
     const ts = teach.skill ? TCH.slow : 1; dtDraw *= ts;
@@ -765,13 +833,20 @@ function loop(now) {
       const vol = race.phase === 'race' && !p.finished && !inAir ? SOUND.engine : race.phase === 'race' && !p.finished ? SOUND.engine * 0.5 : 0;
       if (Math.abs(rate - engineRate) > 0.03 || vol !== engineVol) { engineVol = vol; setEngine(rate, vol); }
     }
-    drawKarts(FAST ? 1 : acc / R.step); drawGates(); drawCurrents();
+    drawKarts(FAST ? 1 : acc / R.step); drawGates(); drawCurrents(); drawRings(); drawMark();
     // the Kid's tilt: the room outside leans the other way; a Globe Shake swings it wildly (GDD 4 and 8)
     shakeT = race.shake.phase ? shakeT + dtDraw : 0;
     room.rotation.z = race.tilt.x * Math.PI / 180 + (race.shake.phase ? Math.sin(shakeT * 14) * 0.15 : 0);
     room.rotation.x = -race.tilt.z * Math.PI / 180 + (race.shake.phase ? Math.sin(shakeT * 9) * 0.1 : 0);
     scene.backgroundRotation.set(room.rotation.x, RA.roomYaw, room.rotation.z);
     if (snow) snow.uniforms.t.value += dtDraw * (race.shake.phase ? RA.snowShake : 1);
+    // b64 option 2: the snow drifts toward downhill (the sideways part of gravity), not during a Globe Shake
+    if (snow && DV.slide && !race.shake.phase) snow.uniforms.off.value.x += race.g[0] / G.gravity / HILL_SIN * DV.slideSpeed * dtDraw, snow.uniforms.off.value.y += race.g[2] / G.gravity / HILL_SIN * DV.slideSpeed * dtDraw;
+    if (slidePts) {
+      const tl = race.shake.phase ? 0 : Math.min(1, Math.hypot(race.tilt.x, race.tilt.z) / G.tiltMax), u = slideSnow.uniforms, on = tl > 0.05;
+      if (slidePts.visible !== on) slidePts.visible = on;
+      if (on) { u.op.value = DV.slideOpacity * tl; u.c.value.copy(camPos); u.off.value.x += race.g[0] / G.gravity / HILL_SIN * DV.slideSpeedNear * dtDraw; u.off.value.z += race.g[2] / G.gravity / HILL_SIN * DV.slideSpeedNear * dtDraw; u.off.value.y -= DV.slideFall * dtDraw; }
+    }
     camera.position.copy(camPos); camera.up.copy(camUp); camera.lookAt(camLook);
     drawBoost(p, dtDraw);
     // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
@@ -824,6 +899,7 @@ if (KID) {
   camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
 }
 buildGates(); hopDot.visible = false; nextGate.visible = false; curKey = -1; drawCurrents();
+  for (const lay of ['A', 'B']) for (const o of ringObjs[lay]) o.st = -1; if (snow) snow.uniforms.off.value.set(0, 0);
 hud0('');
 if (hintOpen) $('hints').style.display = 'flex';
 checkPortrait(); addEventListener('resize', checkPortrait); addEventListener('orientationchange', checkPortrait);
@@ -831,6 +907,10 @@ requestAnimationFrame(loop);
 
 // small read-only test hooks
 window.__race = {
+  // b64 test-only control: move the ?stopat hold to race time t (clips stepped frame by frame)
+  stopAt: (t) => { STOP_AT = t; },
+  // b64: downhill views and ring timer (read-only): tilt, the player's hill share, floor, arrow, ring looks
+  hill: () => { const p = race.karts[race.player]; return { tx: race.tilt.x, tz: race.tilt.z, hm: p.hm, floor: p.s <= WALL.sFloor, mark: mark.visible, markCol, markAng, rollDeg: Math.acos(Math.min(1, camUp.x * p.n[0] + camUp.y * p.n[1] + camUp.z * p.n[2])) * 180 / Math.PI, rings: ringObjs[race.layout].map((o) => o.st), ringD: race.route.currents.map((c) => Math.hypot(c.pts[0] - p.p[0], c.pts[1] - p.p[1], c.pts[2] - p.p[2])), place: p.place }; },
   state: () => ({ teach: teach.skill, taught: Object.keys(taught).join(','), teachCount: teach.count, teachDone: teach.doneN, hints: hintOpen, portrait: portraitBlock, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
   counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length }),
   contacts: () => ({ jolt: race.phys.contacts, props: race.phys.props, putBacks: race.putBacks }),

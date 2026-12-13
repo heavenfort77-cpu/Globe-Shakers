@@ -297,6 +297,38 @@ export const ROOM_ART = {
   snowShake: 6,
 };
 
+// b64 (owner 2026-12-13 11:59 "test all"): three ways to show which way is downhill during a tilt, each on its own
+// switch; the owner picks after before/after stills. race.html?view=0 shows none, view=1,2,3 picks (overrides these)
+export const DOWNHILL_VIEW = {
+  // option 1, horizon tips with gravity: on/off
+  roll: true,
+  // option 1 [team start 0.5]: share of the way the chase camera's up turns from the floor normal toward real "up" (floor only)
+  rollShare: 0.5,
+  // option 2, snow slides downhill: on/off
+  slide: true,
+  // option 2 [team]: sideways drift of the snow at a full tilt (world units per second; snow falls at about 0.03)
+  slideSpeed: 0.07,
+  // option 2 [team]: flakes in a box round the camera that stream downhill while tilted: count, box size and flake
+  // size (world units), opacity at a full tilt, sideways speed at a full tilt and fall speed (world units per second)
+  slideCount: 160,
+  slideBox: 0.09,
+  slideSize: 0.0011,
+  slideOpacity: 0.9,
+  slideSpeedNear: 0.05,
+  slideFall: 0.006,
+  // option 3, speed cue: on/off for the round arrow by the player's kart (race.html #hillmark) pointing downhill on screen
+  mark: true,
+  // option 3 [team]: where the arrow's corner sits from the kart on screen (px; left and up)
+  markDx: -88,
+  markDy: -34,
+  // option 3 [team]: smallest slope share (of a full tilt) that shows the arrow
+  markMin: 0.15,
+  // option 3 [team]: arrow colours when the kart heads downhill (faster), uphill (slower), across the slope
+  markDown: '#7dff8a',
+  markUp: '#ffb347',
+  markAcross: '#ffffff',
+};
+
 // b49: sound. Songs are the owner's (Gemini, claude/SOUNDTRACK.md), loudness-matched copies in assets/music/.
 export const SOUND = {
   // mix: master, music, effects, engine loudness (0..1)
@@ -460,6 +492,32 @@ export const DOME = {
   tiltMax: 25,
   tiltTime: 1.2,
   tiltLevel: 0.3,
+  // b64 (owner 2026-12-13 11:25 "Downhill is fast"): on/off for tilt hill speed on the floor
+  hillOn: true,
+  // b64 [team start]: extra speed heading straight down a full tilt (share of the kart's speed; 0.3 = 1.3x, the total stays under boostCap 1.4)
+  hillDown: 0.3,
+  // b64 [team start]: speed lost heading straight up a full tilt (share; 0.2 = 0.8x)
+  hillUp: 0.2,
+  // b64 [team start]: how fast the hill share follows the slope (per second)
+  hillRate: 2,
+  // b64 (owner 2026-12-13 11:25): the player starts from a random grid slot each race (off = last, as before)
+  gridRandom: true,
+  // b64 (owner 2026-12-13 11:25 "blue-ring ride on a timer"): on/off for the ring opening on a beat (off = always open).
+  // Off until the owner picks the timing: at 3 s open / 3 s shut a learner with a 0.4 s reaction makes 53-60% of ring
+  // passes (gate 80%; timer off 89%); best measured 2 s open / 1 s shut 76% (learn_controls, b64, HANDOFF.md)
+  ringTimerOn: false,
+  // b64 [team start, offered to owner 11:25]: seconds the ring stays open, then closed
+  ringOpenT: 3,
+  ringShutT: 3,
+  // b64 [team]: seconds between neighbouring rings' beats, so they are not all open at once
+  ringStagger: 1.3,
+  // b64 [team]: seconds of countdown glow before a ring opens (a tell: at least 0.4 by the fairness rule)
+  ringTell: 1.0,
+  // b64 [team]: shut ring colour and opacity; its ribbon's opacity while shut; countdown blinks per second
+  ringShutColour: '#7088a0',
+  ringShutOpacity: 0.7,
+  curShutOpacity: 0.08,
+  ringBlink: 4,
   // warnings before a tilt: the Kid's eyes turn first, then his mitten shows (s each; at least 0.4 by the fairness rule)
   eyesLead: 0.6,
   handLead: 0.6,
