@@ -1,0 +1,81 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 18:45:43.512950103 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  9.64it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.96it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.96it/s]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 1, "ok": false, "heard": " new year globe, 10-9, just go!", "secs": 3.2, "median_hz": 521.7, "movement_st": 4.79, "lufs": -16.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 2, "ok": false, "heard": " new year globe, 10-9, just go!", "secs": 3.12, "median_hz": 500.0, "movement_st": 6.04, "lufs": -15.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 3, "ok": false, "heard": " new year globe 10 9 just go!", "secs": 3.28, "median_hz": 640.1, "movement_st": 4.87, "lufs": -16.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 4, "ok": false, "heard": " new year globe, 10-9 just go!", "secs": 3.76, "median_hz": 571.4, "movement_st": 5.75, "lufs": -16.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passed_frost_1", "seed": 1, "ok": true, "heard": " jack frost, you got cold feet?", "secs": 2.8, "median_hz": 452.8, "movement_st": 5.31, "lufs": -20.9}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passed_frost_1", "seed": 2, "ok": true, "heard": " jack frost, you got cold feet!", "secs": 3.12, "median_hz": 600.0, "movement_st": 3.88, "lufs": -17.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passed_frost_1", "seed": 3, "ok": true, "heard": " jack first! you got cold feet!", "secs": 2.8, "median_hz": 705.9, "movement_st": 3.17, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passed_frost_1", "seed": 4, "ok": true, "heard": " jack frost, you got cold feet!", "secs": 2.64, "median_hz": 558.1, "movement_st": 3.28, "lufs": -22.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passedBy_santa_1", "seed": 1, "ok": true, "heard": " santa sneak past naughty list.", "secs": 2.32, "median_hz": 369.2, "movement_st": 4.17, "lufs": -20.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passedBy_santa_1", "seed": 2, "ok": true, "heard": " santa sneaked past naughty liz!", "secs": 2.64, "median_hz": 521.7, "movement_st": 4.38, "lufs": -19.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passedBy_santa_1", "seed": 3, "ok": true, "heard": " santa sneaked past naughty list.", "secs": 2.48, "median_hz": 328.8, "movement_st": 4.75, "lufs": -21.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "passedBy_santa_1", "seed": 4, "ok": true, "heard": " santa sneaked past naughty list.", "secs": 2.24, "median_hz": 338.0, "movement_st": 3.84, "lufs": -19.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "fall_3", "seed": 1, "ok": true, "heard": " you fell off my globe? mom?", "secs": 2.64, "median_hz": 413.8, "movement_st": 5.49, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "fall_3", "seed": 2, "ok": true, "heard": " you fell off my globe, mom!", "secs": 2.96, "median_hz": 406.8, "movement_st": 5.18, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "fall_3", "seed": 3, "ok": true, "heard": " you fell off my globe. mom?", "secs": 2.88, "median_hz": 428.6, "movement_st": 4.97, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "fall_3", "seed": 4, "ok": true, "heard": " you fell off my globe, mom?", "secs": 2.24, "median_hz": 510.6, "movement_st": 2.91, "lufs": -17.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "tilt_3", "seed": 1, "ok": true, "heard": " whoa! hold on tight!", "secs": 2.72, "median_hz": 615.4, "movement_st": 5.54, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "tilt_3", "seed": 2, "ok": true, "heard": " whoa! hold on tight!", "secs": 2.32, "median_hz": 623.5, "movement_st": 4.31, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "tilt_3", "seed": 3, "ok": true, "heard": " whoa! hold on tight!", "secs": 2.4, "median_hz": 539.4, "movement_st": 4.32, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "tilt_3", "seed": 4, "ok": true, "heard": " whoa! hold on tight!", "secs": 2.56, "median_hz": 571.4, "movement_st": 5.24, "lufs": -16.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "slingshot_3", "seed": 1, "ok": true, "heard": " zoom fastest toy ever!", "secs": 2.64, "median_hz": 585.4, "movement_st": 4.56, "lufs": -19.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "slingshot_3", "seed": 2, "ok": true, "heard": " zoom! fastest toy ever!", "secs": 3.36, "median_hz": 585.4, "movement_st": 5.66, "lufs": -16.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "slingshot_3", "seed": 3, "ok": true, "heard": " zoom! fastest toy ever!", "secs": 2.88, "median_hz": 592.7, "movement_st": 5.43, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "slingshot_3", "seed": 4, "ok": true, "heard": " zoom! fastest toy ever!", "secs": 3.28, "median_hz": 558.1, "movement_st": 6.05, "lufs": -17.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "ride_3", "seed": 1, "ok": true, "heard": " flying on snow, so cool!", "secs": 2.88, "median_hz": 600.0, "movement_st": 5.49, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "ride_3", "seed": 2, "ok": true, "heard": " flying on snow! so cool!", "secs": 3.04, "median_hz": 585.4, "movement_st": 5.13, "lufs": -16.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "ride_3", "seed": 3, "ok": true, "heard": " flying on snow! so cool!", "secs": 3.04, "median_hz": 533.3, "movement_st": 5.06, "lufs": -15.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "ride_3", "seed": 4, "ok": true, "heard": " flying on snow? so cool!", "secs": 2.88, "median_hz": 545.5, "movement_st": 5.31, "lufs": -18.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 1, "ok": true, "heard": " elf thumbs up! let's go!", "secs": 2.32, "median_hz": 623.5, "movement_st": 5.43, "lufs": -16.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 2, "ok": true, "heard": " elf thumbs up! let's go!", "secs": 2.24, "median_hz": 727.3, "movement_st": 5.09, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 3, "ok": true, "heard": " else thumbs up, let's go!", "secs": 2.16, "median_hz": 489.8, "movement_st": 5.62, "lufs": -18.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 4, "ok": true, "heard": " elf thumbs up! let's go!", "secs": 2.88, "median_hz": 640.1, "movement_st": 5.42, "lufs": -16.7}
+best {'start_nye_1': None, 'passed_frost_1': 1, 'passedBy_santa_1': 3, 'fall_3': 1, 'tilt_3': 1, 'slingshot_3': 4, 'ride_3': 1, 'sel_elf': 3}
