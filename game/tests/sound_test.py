@@ -23,8 +23,10 @@ with sync_playwright() as p:
         if track == 'village':
             silent = [n for n, v in s['peaks'].items() if v < 0.02]
             check('14 effects rendered, none silent', len(s['peaks']) == 14 and not silent, str(s['peaks']))
-            # b55: the Kid's 31 voice lines decoded, none silent, and he speaks during the race
-            check('31 Kid voice lines decoded, none silent', s['voices'] == 31 and s['voicePeakMin'] > 0.05, f"{s['voices']} lines, quietest peak {s['voicePeakMin']}")
+            # b55: every Kid voice line decoded, none silent, and he speaks during the race. b67: the number comes from
+            # RACE_CALLS (every line but the other seven globes' start lines: 71 in b67), not a fixed count
+            want = pg.evaluate("import('./race_config.js').then((m) => Object.entries(m.RACE_CALLS).filter(([k]) => !k.startsWith('start_') || k === 'start_village').reduce((n, [, l]) => n + l.length, 0))")
+            check(f'{want} Kid voice lines decoded, none silent', s['voices'] == want and want >= 70 and s['voicePeakMin'] > 0.05, f"{s['voices']} lines, quietest peak {s['voicePeakMin']}")
             pg.wait_for_function('window.__race.sound().voiceCount > 0', timeout=120000); check('the Kid speaks in the race', pg.evaluate('window.__race.sound().voiceCount') > 0, str(pg.evaluate('window.__race.sound().voiceCount')))
             pg.keyboard.press('KeyP'); time.sleep(0.5); s2 = pg.evaluate('window.__race.sound()')
             check('pause stops the song', not s2['playing'] and s2['ctx'] == 'suspended', json.dumps(s2)[:160])
