@@ -1,0 +1,172 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "sel_village",
+   "seed": 1,
+   "ok": true,
+   "heard": " christmas village, snowy roofs, tiny houses!",
+   "secs": 3.84,
+   "median_hz": 510.6,
+   "movement_st": 4.3,
+   "lufs": -16.9
+  },
+  {
+   "key": "sel_village",
+   "seed": 2,
+   "ok": true,
+   "heard": " christmas village, snowy roof's tiny houses.",
+   "secs": 3.44,
+   "median_hz": 448.6,
+   "movement_st": 4.06,
+   "lufs": -16.6
+  },
+  {
+   "key": "sel_village",
+   "seed": 3,
+   "ok": true,
+   "heard": " christmas village, snowy roofs, tiny houses.",
+   "secs": 3.68,
+   "median_hz": 436.4,
+   "movement_st": 4.15,
+   "lufs": -16.3
+  },
+  {
+   "key": "sel_village",
+   "seed": 4,
+   "ok": true,
+   "heard": " christmas village, snowy roofs, tiny houses.",
+   "secs": 3.68,
+   "median_hz": 489.8,
+   "movement_st": 4.51,
+   "lufs": -17.1
+  },
+  {
+   "key": "sel_howRider",
+   "seed": 1,
+   "ok": true,
+   "heard": " now who races? pick my best toy!",
+   "secs": 3.68,
+   "median_hz": 640.1,
+   "movement_st": 5.03,
+   "lufs": -16.4
+  },
+  {
+   "key": "sel_howRider",
+   "seed": 2,
+   "ok": true,
+   "heard": " now who races? pick my best toy!",
+   "secs": 3.52,
+   "median_hz": 500.0,
+   "movement_st": 5.89,
+   "lufs": -17.1
+  },
+  {
+   "key": "sel_howRider",
+   "seed": 3,
+   "ok": true,
+   "heard": " now, who races? pick my best toy!",
+   "secs": 3.52,
+   "median_hz": 545.5,
+   "movement_st": 6.44,
+   "lufs": -16.8
+  },
+  {
+   "key": "sel_howRider",
+   "seed": 4,
+   "ok": true,
+   "heard": " now who races pick my best toy?",
+   "secs": 2.88,
+   "median_hz": 533.3,
+   "movement_st": 4.01,
+   "lufs": -19.9
+  },
+  {
+   "key": "sel_jack",
+   "seed": 1,
+   "ok": true,
+   "heard": " pumpkin head big and heavy!",
+   "secs": 2.56,
+   "median_hz": 615.4,
+   "movement_st": 4.84,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_jack",
+   "seed": 2,
+   "ok": true,
+   "heard": " pumpkin head big and heavy",
+   "secs": 2.32,
+   "median_hz": 425.6,
+   "movement_st": 6.43,
+   "lufs": -19.4
+  },
+  {
+   "key": "sel_jack",
+   "seed": 3,
+   "ok": true,
+   "heard": " pumpkin head big and heavy",
+   "secs": 2.56,
+   "median_hz": 406.8,
+   "movement_st": 5.38,
+   "lufs": -19.9
+  },
+  {
+   "key": "sel_jack",
+   "seed": 4,
+   "ok": true,
+   "heard": " pumpkin head big and heavy!",
+   "secs": 2.08,
+   "median_hz": 444.4,
+   "movement_st": 5.25,
+   "lufs": -17.1
+  },
+  {
+   "key": "sel_egg",
+   "seed": 1,
+   "ok": true,
+   "heard": " egg car, do not crack!",
+   "secs": 2.72,
+   "median_hz": 666.7,
+   "movement_st": 3.52,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_egg",
+   "seed": 2,
+   "ok": true,
+   "heard": " egg car? do not crack!",
+   "secs": 3.04,
+   "median_hz": 527.5,
+   "movement_st": 4.78,
+   "lufs": -15.2
+  },
+  {
+   "key": "sel_egg",
+   "seed": 3,
+   "ok": true,
+   "heard": " egg car, do not crack!",
+   "secs": 2.56,
+   "median_hz": 551.8,
+   "movement_st": 4.55,
+   "lufs": -19.2
+  },
+  {
+   "key": "sel_egg",
+   "seed": 4,
+   "ok": true,
+   "heard": " egg car? do not crack!",
+   "secs": 2.24,
+   "median_hz": 648.6,
+   "movement_st": 3.17,
+   "lufs": -16.5
+  }
+ ],
+ "best": {
+  "sel_village": 4,
+  "sel_howRider": 3,
+  "sel_jack": 2,
+  "sel_egg": 2
+ }
+}
