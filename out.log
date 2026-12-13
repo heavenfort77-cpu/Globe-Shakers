@@ -1,0 +1,33 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 16:36:24.785555228 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  7.13it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.12s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.12s/it]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_cauldron", "seed": 1, "ok": false, "heard": " cauldron, car, bubble, bubble, room!", "secs": 2.72, "median_hz": 600.0, "movement_st": 3.97, "lufs": -16.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_cauldron", "seed": 2, "ok": false, "heard": " cloud run car bubble bubble room!", "secs": 3.2, "median_hz": 615.4, "movement_st": 5.33, "lufs": -16.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_cauldron", "seed": 3, "ok": false, "heard": " call drine car bubble bubble room.", "secs": 2.8, "median_hz": 521.7, "movement_st": 3.74, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_cauldron", "seed": 4, "ok": false, "heard": " cauldron car, bubble bubble, room.", "secs": 3.84, "median_hz": 461.5, "movement_st": 5.06, "lufs": -16.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_cauldron", "seed": 5, "ok": false, "heard": " cauldron, car, bubble, bubble, room.", "secs": 2.8, "median_hz": 600.0, "movement_st": 5.21, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_cauldron", "seed": 6, "ok": false, "heard": " college on car bubble bubble room.", "secs": 2.8, "median_hz": 444.4, "movement_st": 5.67, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_cauldron", "seed": 7, "ok": false, "heard": " cauldron car!  bubble, bubble, room?", "secs": 3.44, "median_hz": 571.4, "movement_st": 5.35, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_cauldron", "seed": 8, "ok": false, "heard": " coach on car, bubble bubble room.", "secs": 2.64, "median_hz": 500.0, "movement_st": 5.26, "lufs": -16.5}
+best {'sel_cauldron': None}
