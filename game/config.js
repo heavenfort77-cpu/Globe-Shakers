@@ -317,6 +317,7 @@ export const TEXT = {
 // the select scene is a short story the Kid tells out loud, in this order. Every line is voiced (assets/voice/sel_<key>.mp3,
 // his Kid voice cloned from his own clips, tools/voice/clone_line.py) and shown as a caption of 8 words or fewer.
 // No line names a feature the race does not have yet (hazards, items, perks).
+// Owner 2026-12-14 01:19: "it is a kid. more endearing if mispronounced": takes that slur a word (Lion Dancer, cauldron) stay.
 export const CAPTIONS = {
   // WHY: the shelf appears; a school-free day, he asks Mom, she says yes
   why: 'No school today! Mom, can I play?',

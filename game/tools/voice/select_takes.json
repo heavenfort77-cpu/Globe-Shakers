@@ -17,7 +17,7 @@
    "run": "voice-b66d (respelled Lie-on)",
    "seed": 1,
    "heard": "leon dancer, ruhr, here we go!",
-   "note": "Whisper hears Leon: check by ear"
+   "note": "kept: owner 2026-12-14 \"more endearing if mispronounced\""
   },
   "sel_rocket": {
    "run": "voice-b66c (every word)",
@@ -119,7 +119,7 @@
    "run": "voice-b66d (respelled Call-dron)",
    "seed": 4,
    "heard": "cauldron car, bubble bubble, room.",
-   "note": "every word but vroom; check by ear"
+   "note": "kept: owner 2026-12-14 \"more endearing if mispronounced\""
   },
   "sel_ice": {
    "run": "voice-b66b",
