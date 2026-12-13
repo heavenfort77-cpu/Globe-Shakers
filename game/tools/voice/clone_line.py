@@ -20,7 +20,6 @@ CONFIG = {
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 def run(*a): return subprocess.run(a, capture_output=True, text=True)
 def load(p):
-    r = run('ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', '24000', '-f', 'f32le', '-')
     return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', '24000', '-f', 'f32le', '-'], capture_output=True).stdout, dtype=np.float32)
 gap = np.zeros(int(0.35 * 24000), np.float32)
 ref = np.concatenate(sum([[load(p), gap] for p, _ in CONFIG['refs']], [])); ref_text = ' '.join(t for _, t in CONFIG['refs'])
