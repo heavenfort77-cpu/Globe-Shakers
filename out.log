@@ -1,0 +1,49 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 16:19:49.109010518 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  9.54it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.39it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.39it/s]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_nye", "seed": 1, "ok": true, "heard": " new year globe, big clock, big party!", "secs": 3.12, "median_hz": 585.4, "movement_st": 5.01, "lufs": -16.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_nye", "seed": 2, "ok": true, "heard": " new year globe, big clock, big party!", "secs": 3.44, "median_hz": 480.0, "movement_st": 5.6, "lufs": -16.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_nye", "seed": 3, "ok": true, "heard": " new year globe, big clock, big party!", "secs": 3.36, "median_hz": 558.1, "movement_st": 6.05, "lufs": -16.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_nye", "seed": 4, "ok": true, "heard": " new year globe, big clock, big party!", "secs": 3.36, "median_hz": 510.6, "movement_st": 6.01, "lufs": -16.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 1, "ok": false, "heard": " jack frost burr called hands.", "secs": 2.4, "median_hz": 585.4, "movement_st": 5.83, "lufs": -18.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 2, "ok": true, "heard": " jack frost, brower cold hands.", "secs": 2.64, "median_hz": 480.0, "movement_st": 6.13, "lufs": -17.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 3, "ok": false, "heard": " check for us, burn cold hands.", "secs": 3.28, "median_hz": 648.6, "movement_st": 5.26, "lufs": -15.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 4, "ok": false, "heard": " check for us, bird cold hands.", "secs": 2.72, "median_hz": 521.7, "movement_st": 6.43, "lufs": -19.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_tincar", "seed": 1, "ok": true, "heard": " wind up car! keep it wound!", "secs": 3.2, "median_hz": 571.4, "movement_st": 4.99, "lufs": -15.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_tincar", "seed": 2, "ok": true, "heard": " wind up car! keep it wound!", "secs": 2.8, "median_hz": 685.7, "movement_st": 5.75, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_tincar", "seed": 3, "ok": true, "heard": " wind up car! keep it wound!", "secs": 2.88, "median_hz": 500.2, "movement_st": 4.86, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_tincar", "seed": 4, "ok": true, "heard": " wind up car! keep it wound!", "secs": 2.88, "median_hz": 600.0, "movement_st": 6.43, "lufs": -17.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_push", "seed": 1, "ok": true, "heard": " shrinking you down a race time!", "secs": 2.96, "median_hz": 381.0, "movement_st": 6.25, "lufs": -20.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_push", "seed": 2, "ok": true, "heard": " shrinking you down, race time!", "secs": 2.4, "median_hz": 623.5, "movement_st": 2.47, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_push", "seed": 3, "ok": true, "heard": " shrinking you down, race time!", "secs": 2.16, "median_hz": 466.1, "movement_st": 2.8, "lufs": -18.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_push", "seed": 4, "ok": true, "heard": " shrinking you down, waste time!", "secs": 2.88, "median_hz": 436.4, "movement_st": 5.58, "lufs": -18.1}
+best {'sel_nye': 3, 'sel_frost': 2, 'sel_tincar': 4, 'sel_push': 1}
