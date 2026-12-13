@@ -55,7 +55,10 @@ function run(track, seed, skill) {
       let w = 0; const P = pl.p;
       for (let b = 1; b < Math.min(hn, HIST); b++) { const j = (hn - 1 - b) % HIST, d = [P[0] - hp[j * 3], P[1] - hp[j * 3 + 1], P[2] - hp[j * 3 + 2]], dl = Math.hypot(...d), v = [hv[j * 3], hv[j * 3 + 1], hv[j * 3 + 2]], vl = Math.hypot(...v);
         if (dl < 1e-4) { w = race.t - ht[j]; continue; } if (vl < 1e-4 || dot(d, v) / (dl * vl) < CONE) break; w = race.t - ht[j]; }
-      ev.push({ cause: name, t: race.t, warn: +w.toFixed(3) });
+      // b63: where on the route (route sample and unrolled uv), and the nearest declared pinch of this layout (units)
+      const rt = race.route, u = [rt.s[pl.ri] / TC.unit * Math.cos(rt.th[pl.ri]), rt.s[pl.ri] / TC.unit * Math.sin(rt.th[pl.ri])];
+      const pin = Math.min(9, ...(race.def.pinches || []).filter((q) => (q.lay || race.layout) === race.layout).map((q) => Math.hypot(u[0] - q.x, u[1] - q.z)));
+      ev.push({ cause: name, t: race.t, warn: +w.toFixed(3), ri: pl.ri, u: [+u[0].toFixed(2), +u[1].toFixed(2)], pin: +pin.toFixed(2) });
     }
     prop = pl.propHits; kart = pl.kartHits;
     if (race.putBacks > puts) { puts = race.putBacks; }

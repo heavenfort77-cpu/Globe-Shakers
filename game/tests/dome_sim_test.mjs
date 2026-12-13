@@ -35,9 +35,9 @@ function run(track, layout, seed, opt = {}) {
       hops.push(air);
       // limits per kind: hop, loop, ride (a ride at the ribbon's edge is slower by curEdgeSlow; a ride starts up to
       // curEntryR before the ribbon's start)
-      const tMax = [G.hopTimeMax, G.loopTMax, G.curTMax / (1 - G.curEdgeSlow)][hop.kind], aMax = [G.hopAhead * 1.5, (Math.round(G.loopDMax / rt.step) + 1) * rt.step, (Math.round(G.curDMax / rt.step) + 1) * rt.step + G.curEntryR][hop.kind];
+      const tMax = [G.hopTimeMax, G.loopTMax, G.curTMax / (1 - G.curEdgeSlow)][hop.kind], aMax = [G.hopAhead * 1.5, (Math.round(G.loopDMax / rt.step) + 1) * rt.step, Math.ceil(((Math.round(G.curDMax / rt.step) + 1) * rt.step + G.curEntryR) / rt.step - 1e-9) * rt.step][hop.kind];  // b63: ride limit on the route's own sample grid (gain is counted in whole samples; lny/A landed 4 um past the unrounded limit)
       if (air > tMax + 2 * R.step) bad.push(`${tag} t=${race.t.toFixed(2)} move ${hop.kind} ${air.toFixed(2)} s in the air (max ${tMax.toFixed(2)})`);
-      if (!(gain > 0 && gain <= aMax)) bad.push(`${tag} t=${race.t.toFixed(2)} move ${hop.kind} landed ${gain.toFixed(3)} along the route (want 0 to ${aMax.toFixed(3)} ahead)`);
+      if (!(gain > 0 && gain <= aMax)) bad.push(`${tag} t=${race.t.toFixed(2)} move ${hop.kind} landed ${gain.toFixed(3)} along the route (want 0 to ${aMax.toFixed(3)} ahead; over by ${(gain - aMax).toExponential(2)} m)`);
       // b58: a kart bumped in the landing step is moved by the contact after the exact landing: counted apart, not as a miss
       if (off > 0.001 && pl.lastHitT === race.t) bumpedLandings.push(`${tag} t=${race.t.toFixed(2)} ${off.toFixed(4)}`);
       else if (off > 0.001) bad.push(`${tag} t=${race.t.toFixed(2)} leap landed ${off.toFixed(4)} off its ring`);

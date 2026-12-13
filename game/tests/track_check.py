@@ -75,21 +75,36 @@ def in_zone(z, x, y, lay):
     if 'r' in z: return math.hypot(x - z['x'], y - z['z']) < z['r']
     return z['x0'] <= x <= z['x1'] and z['z0'] <= y <= z['z1']
 
-def prop_hits(t, a, w, lay):
-    top, low = MAPS[t['id']]; hits = []
-    B = np.cross(a['N'], a['Tg'])
+def pinches_of(t, lay): return [p for p in t.get('pinches', []) if p.get('lay', lay) == lay]
+
+MOUND = np.array(C['mound'])
+def prop_at(t, a, i, o):  # True when a prop a kart cannot pass under stands at sideways offset o (world units) of sample i
+    top, low = MAPS[t['id']]; B = np.cross(a['N'][i], a['Tg'][i]); q = a['P'][i] + B * o
+    cx, cz = int(q[0] / 0.001 + 230), int(q[2] / 0.001 + 230)
+    if not (0 <= cx < 460 and 0 <= cz < 460): return False
+    tp, lw = top[cz, cx], low[cz, cx]
+    # b63: the kart's height above the floor at that spot (a road lift on the floor; on the fillet and glass the wall
+    # itself lifts it), so props at the floor's edge count for roads on the fillet too (they were skipped before)
+    hgt = max(a['UV'][i, 2] * U, q[1] - C['baseTop'] - float(np.interp(math.hypot(q[0], q[2]), MOUND[:, 0], MOUND[:, 1])))
+    return not (tp <= C['propMinH'] or hgt > tp + 0.002 or hgt + C['kartClear'] < lw)
+
+def prop_hits(t, a, w, lay):  # lane samples that touch a prop, except inside a declared pinch (checked by pinch_report)
+    hits = []; pins = pinches_of(t, lay)
     for i in range(a['n']):
-        if a['glass'][i]: continue
-        hgt = a['UV'][i, 2] * U
+        if a['s'][i] > WALL['sFillet'] + 0.01: continue   # b63: fillet and the glass foot included (props at the floor edge)
         if any(in_zone(z, a['UV'][i, 0], a['UV'][i, 1], lay) for z in t['zones']): continue
-        for o in np.linspace(-w / 2 - C['propMargin'], w / 2 + C['propMargin'], 9):
-            q = a['P'][i] + B[i] * o
-            cx, cz = int(q[0] / 0.001 + 230), int(q[2] / 0.001 + 230)
-            if not (0 <= cx < 460 and 0 <= cz < 460): continue
-            tp, lw = top[cz, cx], low[cz, cx]
-            if tp <= C['propMinH'] or hgt > tp + 0.002 or hgt + C['kartClear'] < lw: continue
-            hits.append(i); break
+        if any(math.hypot(a['UV'][i, 0] - p['x'], a['UV'][i, 1] - p['z']) < C['pinchR'] for p in pins): continue
+        if any(prop_at(t, a, i, o) for o in np.linspace(-w / 2 - C['propMargin'], w / 2 + C['propMargin'], 9)): hits.append(i)
     return hits
+
+def pinch_report(t, a, w, lay):  # per pinch: a prop really stands in the lane (real) and the centre line passes it (open)
+    out = []
+    for p in pinches_of(t, lay):
+        near = [i for i in range(a['n']) if a['s'][i] <= WALL['sFillet'] + 0.01 and math.hypot(a['UV'][i, 0] - p['x'], a['UV'][i, 1] - p['z']) < C['pinchR']]
+        real = any(prop_at(t, a, i, o) for i in near for o in np.linspace(-w / 2 - C['propMargin'], w / 2 + C['propMargin'], 17))  # the lane check would flag it
+        shut = [i for i in near if any(prop_at(t, a, i, o) for o in np.linspace(-C['pinchClear'], C['pinchClear'], 7))]
+        out.append((p, bool(near), real, shut))
+    return out
 
 def overlaps(a, w):
     P = a['P']; n = a['n']; gap = int(3 * w / a['ds']) + 5; bad = []
@@ -111,10 +126,16 @@ for t in D['tracks']:
         near = lambda i: int(np.argmin([math.hypot(c[0] - a['UV'][i, 0], c[1] - a['UV'][i, 1]) for c in ctrl]))
         check(f'{tag} smooth', a['turn'].max() < C['maxTurnPerStep'], f"kink {a['turn'].max():.1f} deg near point {near(int(a['turn'].argmax()))}")
         check(f'{tag} lap time', C['lapRange'][0] <= a['lap'] <= C['lapRange'][1], f"{a['lap']:.1f} s")
-        check(f'{tag} tightest bend', a['R'].min() >= C['minR'], f"R {a['R'].min() / U:.3f} u near point {near(int(a['R'].argmin()))}")
+        check(f'{tag} tightest bend', a['R'].min() >= C['minR'], f"R {a['R'].min() / U:.4f} u near point {near(int(a['R'].argmin()))}")
         h = prop_hits(t, a, w, lay); a['hits'] = h
         runs = [i for k, i in enumerate(h) if k == 0 or i - h[k - 1] > 3]
         check(f'{tag} props clear', not h, f"{len(h)} samples hit, runs start at uv " + ' '.join(str(a['UV'][i, :2].round(2).tolist()) for i in runs[:6]))
+        pr = pinch_report(t, a, w, lay)
+        check(f'{tag} pinches', len(pr) >= C['pinchMin'], f"{len(pr)} declared, need {C['pinchMin']}")
+        for p, onr, real, shut in pr:
+            check(f"{tag} pinch {p['x']},{p['z']} on route", onr, 'no floor sample within pinchR')
+            check(f"{tag} pinch {p['x']},{p['z']} real", real, 'no prop stands in the lane there')
+            check(f"{tag} pinch {p['x']},{p['z']} open", not shut, f"{len(shut)} samples: centre line closer than pinchClear")
         o = overlaps(a, w); a['over'] = o
         check(f'{tag} no overlap', not o, f"{len(o)} samples, at uv " + ' '.join(str(a['UV'][i, :2].round(2).tolist()) for k, i in enumerate(o) if k == 0 or i - o[k - 1] > 6))
         gf = a['glass'].mean(); check(f'{tag} glass run', gf >= C['glassMin'], f'{gf:.0%}')
