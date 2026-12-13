@@ -1,0 +1,20 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  7.78it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.30it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.29it/s]
+Traceback (most recent call last):
+  File "/home/runner/work/Globe-Shakers/Globe-Shakers/game/tools/voice/clone_line.py", line 70, in <module>
+    print('best', report['best'])
+                  ~~~~~~^^^^^^^^
+KeyError: 'best'
