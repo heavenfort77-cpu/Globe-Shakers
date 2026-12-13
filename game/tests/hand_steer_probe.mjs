@@ -2,7 +2,9 @@
 // LOOK m (+ speed x aiLookSpeed, as the rivals) ahead, steers from what it saw DELAY s ago, no GRIP or BOOST. Logs missed gates (crossed the gate's plane more
 // than the gate radius away), put-backs from the 25 s no-gate timeout, and time behind the winner.
 // Usage (from game/): [KNOCK=0] [SIGN=-1] DELAY=0.25 LOOK=0.05 node tests/hand_steer_probe.mjs [tracks] [seeds]
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+const HITLOG = [];
+process.on('exit', () => { if (process.env.HITS) writeFileSync(process.env.HITS, JSON.stringify(HITLOG)); });
 import { createDomeRace, stepDome } from '../dome_sim.js';
 import { createDomePhysics } from '../dome_phys.js';
 import { RACE as R, DOME as G } from '../race_config.js';
@@ -31,7 +33,10 @@ for (const track of TR) for (let s = 1; s <= SEEDS; s++) {
     const miss0 = p.putMiss, g0 = p.gate, hop0 = p.hop, put0 = p.putT, gi = rt.gates[p.gate] * 3, pb = race.putBacks, since = race.t - p.lastGateT;
     const a = (p.p[0] - rt.pos[gi]) * rt.tan[gi] + (p.p[1] - rt.pos[gi + 1]) * rt.tan[gi + 1] + (p.p[2] - rt.pos[gi + 2]) * rt.tan[gi + 2];
     if (process.env.V === '2') { trace.push(`${race.t.toFixed(2)} ri ${p.ri} riG ${p.riG} gate ${p.gate}@${rt.gates[p.gate]} hop ${p.hop} air ${p.air} put ${p.putT.toFixed(2)} d ${(Math.hypot(p.p[0] - rt.pos[rt.gates[p.gate] * 3], p.p[1] - rt.pos[rt.gates[p.gate] * 3 + 1], p.p[2] - rt.pos[rt.gates[p.gate] * 3 + 2]) * 1000).toFixed(0)} n ${rt.n} lay ${race.layout} sh ${race.shake.phase}`); if (trace.length > +(process.env.TL || 14)) trace.shift(); }
+    const ph0 = p.propHits;
     stepDome(race, { auto: false, steer, go: 1, surf: false, leap: false, grip: false });
+    // b68: HITS=file writes every prop hit of the player (track, layout, route point, x, z) for hit maps
+    if (process.env.HITS && p.propHits > ph0) HITLOG.push([track, race.layout, p.propHitRi, +p.propHitX.toFixed(4), +p.propHitZ.toFixed(4)]);
     const b = (p.p[0] - rt.pos[gi]) * rt.tan[gi] + (p.p[1] - rt.pos[gi + 1]) * rt.tan[gi + 1] + (p.p[2] - rt.pos[gi + 2]) * rt.tan[gi + 2];
     const d = Math.hypot(p.p[0] - rt.pos[gi], p.p[1] - rt.pos[gi + 1], p.p[2] - rt.pos[gi + 2]);
     if (p.gate === g0 && !p.finished && !p.hop && p.putT <= 0 && a < 0 && b >= 0 && d < 0.15) { myMiss++; missDist.push(d * 1000); if (process.env.V) console.log(`  miss t ${race.t.toFixed(1)} gate ${g0} d ${(d * 1000).toFixed(0)} mm hop0 ${hop0} put0 ${put0.toFixed(2)} shake ${race.shake.phase} layout ${race.layout} air ${p.air}`); }
@@ -42,7 +47,7 @@ for (const track of TR) for (let s = 1; s <= SEEDS; s++) {
   misses += myMiss;
   const win = Math.min(...race.karts.filter((k) => k.finished).map((k) => k.finishT));
   behind.push((p.finished ? p.finishT : race.t) - win);
-  console.log(`${track} s${s}: place ${p.place}${p.finished ? '' : ' (not finished)'}, behind winner ${behind.at(-1).toFixed(1)} s, gate misses ${myMiss}, falls ${p.falls}`);
+  console.log(`${track} s${s}: place ${p.place}${p.finished ? '' : ' (not finished)'}, behind winner ${behind.at(-1).toFixed(1)} s, gate misses ${myMiss}, falls ${p.falls}, prop hits ${p.propHits}`);
   race.phys.destroy();
 }
 const q = (a, x) => [...a].sort((u, v) => u - v)[Math.floor(a.length * x)] ?? 0;

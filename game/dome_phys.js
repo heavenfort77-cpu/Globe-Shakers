@@ -81,7 +81,8 @@ export function createDomePhysics(J, race, boxes) {
         if (race.t - k.lastHitT > R.hitGap) {
           let near = false;
           for (let j = 0; j < n; j++) { if (j === i) continue; const o = race.karts[j], dx = o.p[0] - k.p[0], dy = o.p[1] - k.p[1], dz = o.p[2] - k.p[2]; if (dx * dx + dy * dy + dz * dz < R.kartHitNear * R.kartHitNear) { near = true; break; } }
-          if (near) k.kartHits++; else k.propHits++;
+          // b68: where the last prop hit was (route point and position), for tests/hand_steer_probe.mjs hit maps
+          if (near) k.kartHits++; else { k.propHits++; k.propHitRi = k.ri; k.propHitX = k.p[0]; k.propHitZ = k.p[2]; }
         }
         k.lastHitT = race.t;
         k.p[0] += qx / K; k.p[1] += qy / K; k.p[2] += qz / K;

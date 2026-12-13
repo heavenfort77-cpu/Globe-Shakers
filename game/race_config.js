@@ -537,7 +537,9 @@ export const DOME = {
   // slower than a person [team start, per driver]
   // owner 2026-12-14 01:28 "lower reaction of the other racer", picked "slower, only some": the four front-runners about 0.1 s slower
   // (was bunny 0.25, elf 0.28, frost 0.3, lion 0.32). 80 village races: novice stand-in top 4 in 48 (was 22), pro 71; +0.2 s gave 78 and 78
-  rivalReact: { bunny: 0.35, elf: 0.38, frost: 0.4, lion: 0.42, cupid: 0.36, santa: 0.4, jack: 0.5, time: 0.6 },
+  // owner 2026-12-14 04:06 picked halfway (+0.05 s): 80 village races novice top 4 in 49, pro 75; dome sim 18/18 (at +0.1 s the
+  // autopilot missed both Halloween rings all race); learn controls 9 lines of the accepted ring-timer family (+0.1 s: 10)
+  rivalReact: { bunny: 0.3, elf: 0.33, frost: 0.35, lion: 0.37, cupid: 0.36, santa: 0.4, jack: 0.5, time: 0.6 },
   // b65c: on/off for the rival reaction time (off = they steer on the same step, as before)
   reactOn: true,
   // b65a: the player's camera jolts sideways when the knock hits (metres at a full shove; 0 = off)
