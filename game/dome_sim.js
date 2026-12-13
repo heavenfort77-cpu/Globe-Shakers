@@ -23,7 +23,13 @@ function prepRoute(def, layout) {
   // arc length from the centre (s) and angle round the globe (th) of every point: the dome loop plans with them
   const sArr = new Float32Array(n), th = new Float32Array(n);
   for (let i = 0; i < n; i++) { const i3 = i * 3; surfaceAt(b.pos[i3], b.pos[i3 + 1], b.pos[i3 + 2], S); sArr[i] = S.s; th[i] = Math.atan2(b.pos[i3 + 2], b.pos[i3]); }
-  const rt = { n, step: b.step, L: b.length, pos: b.pos, nrm: b.nrm, tan, gates, s: sArr, th, currents: [] };
+  // b63: how much of its own line a rival may keep at each point (0 at a declared pinch, 1 away from it)
+  const room = new Float32Array(n).fill(1), pins = (def.pinches || []).filter((p) => (p.lay || layout) === layout);
+  if (G.aiPinchLine) for (let i = 0; i < n; i++) for (const p of pins) {
+    const d = Math.hypot(b.uv[i * 3] - p.x, b.uv[i * 3 + 1] - p.z);
+    room[i] = Math.min(room[i], Math.max(0, Math.min(1, (d - TC.pinchR) / G.aiPinchRamp)));
+  }
+  const rt = { n, step: b.step, L: b.length, pos: b.pos, nrm: b.nrm, tan, gates, s: sArr, th, currents: [], room };
   rt.currents = buildCurrents(rt);
   return rt;
 }
@@ -38,12 +44,17 @@ function buildCurrents(rt) {
   }
   cands.sort((a, b) => a.r - b.r);
   const gap = Math.round(0.3 / rt.step), gapStart = Math.round(0.15 / rt.step);
-  for (const c of cands) {
-    if (out.length >= 2) break;
-    if (out.some((o) => { const d = Math.abs(((c.i + c.j / 2) - (o.i + o.j / 2) + 1.5 * n) % n - n / 2); return d < (c.j + o.j) / 2 + gap; })) continue;
-    // b59: the two rings must not start at the same place either (b53 put both rings of a layout at one spot on every track)
-    if (out.some((o) => Math.abs((c.i - o.i + 1.5 * n) % n - n / 2) < gapStart)) continue;
-    const cur = makeCurrent(rt, c); if (cur) out.push(cur);
+  // b63: ring centres sit at least curSpread of a lap apart when the route allows (Halloween's floor route put both in
+  // the last third: a player who missed them waited a lap, first ride at 55 s in learn_controls); else as before.
+  // (Open: the overlap test reads o.j, which built rings do not carry, so it never applies; left as before.)
+  for (const spread of [G.curSpread, 0]) {
+    for (const c of cands) {
+      if (out.length >= 2) break;
+      if (out.some((o) => { const d = Math.abs(((c.i + c.j / 2) - (o.i + o.j / 2) + 1.5 * n) % n - n / 2); return d < (c.j + o.j) / 2 + gap; }) || out.some((o) => n / 2 - Math.abs(Math.abs((c.i + c.j / 2) - (o.i + ((o.k - o.i + n) % n) / 2)) % n - n / 2) < spread * n)) continue;
+      // b59: the two rings must not start at the same place either (b53 put both rings of a layout at one spot on every track)
+      if (out.some((o) => Math.abs((c.i - o.i + 1.5 * n) % n - n / 2) < gapStart)) continue;
+      const cur = makeCurrent(rt, c); if (cur) out.push(cur);
+    }
   }
   return out;
 }
@@ -174,6 +185,7 @@ function drive(race, k) {
     const side = ox * (k.n[1] * k.f[2] - k.n[2] * k.f[1]) + oy * (k.n[2] * k.f[0] - k.n[0] * k.f[2]) + oz * (k.n[0] * k.f[1] - k.n[1] * k.f[0]);
     if (fwd > 0 && fwd < G.aiPassLook && Math.abs(side) < R.kartHalfW * 2 + 0.002) off = side > 0 ? -G.aiPassSide : G.aiPassSide;
   }
+  off *= Math.min(rt.room[best], rt.room[(best + ahead) % L]);
   const rn3 = t3, rlx = rt.nrm[rn3 + 1] * rt.tan[rn3 + 2] - rt.nrm[rn3 + 2] * rt.tan[rn3 + 1], rly = rt.nrm[rn3 + 2] * rt.tan[rn3] - rt.nrm[rn3] * rt.tan[rn3 + 2], rlz = rt.nrm[rn3] * rt.tan[rn3 + 1] - rt.nrm[rn3 + 1] * rt.tan[rn3];
   let dx = rt.pos[t3] + rlx * off - k.p[0], dy = rt.pos[t3 + 1] + rly * off - k.p[1], dz = rt.pos[t3 + 2] + rlz * off - k.p[2];
   const dn = dx * k.n[0] + dy * k.n[1] + dz * k.n[2]; dx -= dn * k.n[0]; dy -= dn * k.n[1]; dz -= dn * k.n[2];

@@ -485,6 +485,14 @@ export const DOME = {
   aiLineSpread: 0.004,
   aiPassLook: 0.025,
   aiPassSide: 0.0045,
+  // b63 pinches (tracks.js `pinches`): near a prop that stands in the lane, rivals close their own line and their
+  // passing step onto the route's centre line, which clears the prop by TRACK_CONFIG.pinchClear (owner 2026-12-13:
+  // "some prop must disturb the player"). On/off, then the ramp (units of floor radius) from full squeeze at pinchR
+  // to the normal line
+  aiPinchLine: true,
+  aiPinchRamp: 0.08,
+  // b63: least distance between the two snow-current rings of a layout, as a share of the lap (centre to centre) [team]
+  curSpread: 0.3,
 };
 
 // Driver styles and vehicle classes and quirks (GDD 6). Numbers are [start].
