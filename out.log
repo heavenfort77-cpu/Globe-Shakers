@@ -1,0 +1,32 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  7.99it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.54it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.54it/s]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_3", "seed": 1, "ok": false, "heard": " room, room, extra room!", "secs": 2.32, "median_hz": 558.1, "movement_st": 4.53, "lufs": -20.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_3", "seed": 2, "ok": false, "heard": " room, room, extra room!", "secs": 2.32, "median_hz": 428.6, "movement_st": 3.9, "lufs": -16.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_3", "seed": 3, "ok": false, "heard": " room, room, extra room!", "secs": 2.32, "median_hz": 452.8, "movement_st": 4.26, "lufs": -22.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_3", "seed": 4, "ok": false, "heard": " room, room, extra room!", "secs": 2.48, "median_hz": 615.4, "movement_st": 5.72, "lufs": -16.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_3", "seed": 5, "ok": false, "heard": " room, room, extra room!", "secs": 2.16, "median_hz": 600.0, "movement_st": 5.6, "lufs": -19.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_3", "seed": 6, "ok": false, "heard": " room! room! extra room!", "secs": 2.48, "median_hz": 406.8, "movement_st": 5.28, "lufs": -19.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_3", "seed": 7, "ok": false, "heard": " room, room, extra room!", "secs": 2.0, "median_hz": 413.8, "movement_st": 3.85, "lufs": -20.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "boost_3", "seed": 8, "ok": false, "heard": " room, room, extra room.", "secs": 2.48, "median_hz": 480.2, "movement_st": 6.54, "lufs": -19.7}
+best {'boost_3': None}

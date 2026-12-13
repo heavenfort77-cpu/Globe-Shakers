@@ -1,0 +1,89 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "boost_3",
+   "seed": 1,
+   "ok": false,
+   "heard": " room, room, extra room!",
+   "secs": 2.32,
+   "median_hz": 558.1,
+   "movement_st": 4.53,
+   "lufs": -20.4
+  },
+  {
+   "key": "boost_3",
+   "seed": 2,
+   "ok": false,
+   "heard": " room, room, extra room!",
+   "secs": 2.32,
+   "median_hz": 428.6,
+   "movement_st": 3.9,
+   "lufs": -16.8
+  },
+  {
+   "key": "boost_3",
+   "seed": 3,
+   "ok": false,
+   "heard": " room, room, extra room!",
+   "secs": 2.32,
+   "median_hz": 452.8,
+   "movement_st": 4.26,
+   "lufs": -22.4
+  },
+  {
+   "key": "boost_3",
+   "seed": 4,
+   "ok": false,
+   "heard": " room, room, extra room!",
+   "secs": 2.48,
+   "median_hz": 615.4,
+   "movement_st": 5.72,
+   "lufs": -16.6
+  },
+  {
+   "key": "boost_3",
+   "seed": 5,
+   "ok": false,
+   "heard": " room, room, extra room!",
+   "secs": 2.16,
+   "median_hz": 600.0,
+   "movement_st": 5.6,
+   "lufs": -19.0
+  },
+  {
+   "key": "boost_3",
+   "seed": 6,
+   "ok": false,
+   "heard": " room! room! extra room!",
+   "secs": 2.48,
+   "median_hz": 406.8,
+   "movement_st": 5.28,
+   "lufs": -19.0
+  },
+  {
+   "key": "boost_3",
+   "seed": 7,
+   "ok": false,
+   "heard": " room, room, extra room!",
+   "secs": 2.0,
+   "median_hz": 413.8,
+   "movement_st": 3.85,
+   "lufs": -20.8
+  },
+  {
+   "key": "boost_3",
+   "seed": 8,
+   "ok": false,
+   "heard": " room, room, extra room.",
+   "secs": 2.48,
+   "median_hz": 480.2,
+   "movement_st": 6.54,
+   "lufs": -19.7
+  }
+ ],
+ "best": {
+  "boost_3": null
+ }
+}
