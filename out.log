@@ -1,0 +1,21 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 16:36:15.878484090 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  5.18it/s]Fetching 4 files: 100%|██████████| 4/4 [00:05<00:00,  1.29s/it]Fetching 4 files: 100%|██████████| 4/4 [00:05<00:00,  1.29s/it]
+Traceback (most recent call last):
+  File "/home/runner/work/Globe-Shakers/Globe-Shakers/game/tools/voice/clone_line.py", line 70, in <module>
+    print('best', report['best'])
+                  ~~~~~~^^^^^^^^
+KeyError: 'best'
