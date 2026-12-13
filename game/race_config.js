@@ -142,7 +142,8 @@ export const RACE = {
   // bot skill profiles: grip share used, steering wobble, drifts, items. Rivals drive as 'rival' (all drive to win, GDD 9,
   // but a fresh player must be able to finish top 4 in the village, GDD 14); the others are for test sweeps
   rivalSkill: 'rival',
-  skills: { rival: { grip: 0.76, wobble: 0.16, drift: true, items: true }, pro: { grip: 0.93, wobble: 0, drift: true, items: true }, novice: { grip: 0.8, wobble: 0.35, drift: false, items: false }, fair: { grip: 0.87, wobble: 0.15, drift: true, items: true } },
+  // b65c: react = seconds of steering lag for the test bots that stand in for the player (rivals use DOME.rivalReact)
+  skills: { rival: { grip: 0.76, wobble: 0.16, drift: true, items: true, react: 0.35 }, pro: { grip: 0.93, wobble: 0, drift: true, items: true, react: 0.25 }, novice: { grip: 0.8, wobble: 0.35, drift: false, items: false, react: 0.4 }, fair: { grip: 0.87, wobble: 0.15, drift: true, items: true, react: 0.32 } },
 
   // ---- narrator placeholder captions (GDD 8): shortest gap between lines (s), caption time on screen ----
   callGap: 3.0,
@@ -525,8 +526,13 @@ export const DOME = {
   knockSpeed: 1.2,
   // b65a: largest lean change counted, in full tilts (swinging from one side to the other is up to 2)
   knockMaxScale: 1.5,
-  // b65a [team start]: seconds before a rival can grip away a knock slide (about a player's reaction; 0 = same step)
-  aiKnockReact: 0.35,
+  // b65c (owner 2026-12-13 21:54 "yes they should and at least two weaker than human reaction ... all of them still work
+  // with intent to win"): each rival steers from what it saw this many seconds ago (it still feels its own turning, so it
+  // does not weave) and catches a knock slide after the same time. Human range 0.25-0.4; Father Time and Jack-o'-Lantern
+  // slower than a person [team start, per driver]
+  rivalReact: { bunny: 0.25, elf: 0.28, frost: 0.3, lion: 0.32, cupid: 0.36, santa: 0.4, jack: 0.5, time: 0.6 },
+  // b65c: on/off for the rival reaction time (off = they steer on the same step, as before)
+  reactOn: true,
   // b65a: the player's camera jolts sideways when the knock hits (metres at a full shove; 0 = off)
   knockCam: 0.004,
   // b65a: seconds the camera jolt takes to settle
@@ -564,6 +570,13 @@ export const DOME = {
   // b65b: a kart this far past a gate along the route without it counting is picked up at once and set down just before
   // that gate (the normal put-back), not left 25 s for the timeout
   gateMissPast: 0.03,
+  // b65c: a gate counts only while the kart's nearest route point is within this many points of it (gates are about 65
+  // apart; workshop B's track passes within 60 mm of itself, where a kart counted gate 12 from half a lap away)
+  gateIdxNear: 40,
+  // b65c: off the line, a kart's place on the route is looked for between its last and next gate plus this many points
+  // each side, and over the whole route only when farther than riFar (m) from that stretch
+  riSpan: 60,
+  riFar: 0.1,
   // b65b: how far before the missed gate it is set down
   gateMissBack: 0.012,
   // b65b: after a Globe Shake, a kart's next gate is taken from where it lands (off = proportional, as before)

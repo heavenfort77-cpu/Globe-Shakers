@@ -84,6 +84,8 @@ function makeCurrent(rt, c) {
 const EVENTS = 64;
 // b64: sine of the largest tilt: a kart heading straight down a full tilt gets the whole hill share
 const HILL_SIN = Math.sin(G.tiltMax * Math.PI / 180);
+// b65c: steps of steering memory per kart (longest reaction + 1)
+const REACT_N = Math.ceil(Math.max(0.6, ...Object.values(G.rivalReact)) / R.step) + 2;
 export function createDomeRace(opts) {
   const def = TRACKS.find((t) => t.id === opts.track), rand = rng(opts.seed || 1);
   const routes = { A: prepRoute(def, 'A'), B: prepRoute(def, 'B') };
@@ -112,6 +114,9 @@ export function createDomeRace(opts) {
     race.karts.push({
       i, driver: roster[i].driver, vehicle: roster[i].vehicle, isPlayer: !!roster[i].player, dr, ve, cl,
       skill: R.skills[roster[i].player ? opts.playerSkill || 'pro' : R.rivalSkill], wob: 0,
+      // b65c: steering lag: what the kart saw (angle to its aim point) and how far it had turned, REACT_N steps kept
+      react: G.reactOn ? (roster[i].player ? R.skills[opts.playerSkill || 'pro'].react ?? 0 : G.rivalReact[roster[i].driver] ?? R.skills[R.rivalSkill].react ?? 0) : 0,
+      angBuf: new Float32Array(REACT_N), yawBuf: new Float32Array(REACT_N), bufI: 0, bufN: 0, yaw: 0, fd: [...f],
       p: [S.x, S.y, S.z], n: [S.nx, S.ny, S.nz], f, vel: [0, 0, 0], s: S.s, air: false, airT: 0,
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
@@ -175,7 +180,13 @@ function findRi(race, k) {
   const rt = race.route, L = rt.n;
   let best = k.ri, bd = 1e9;
   for (let j = -10; j <= 30; j++) { const i = (k.ri + j + L) % L, i3 = i * 3, d = (rt.pos[i3] - k.p[0]) ** 2 + (rt.pos[i3 + 1] - k.p[1]) ** 2 + (rt.pos[i3 + 2] - k.p[2]) ** 2; if (d < bd) { bd = d; best = i; } }
-  if (bd > 0.03 * 0.03) for (let i = 0; i < L; i++) { const i3 = i * 3, d = (rt.pos[i3] - k.p[0]) ** 2 + (rt.pos[i3 + 1] - k.p[1]) ** 2 + (rt.pos[i3 + 2] - k.p[2]) ** 2; if (d < bd) { bd = d; best = i; } }
+  // b65c: off the line, look first along its own stretch (last gate to next gate, plus riSpan points each side): where the
+  // track crosses itself (workshop B) the nearest point of the whole route can be the other strand, half a lap away
+  if (bd > 0.03 * 0.03) {
+    const gs = rt.gates, ng = gs.length, from = gs[(k.gate - 1 + ng) % ng] - G.riSpan, span = (gs[k.gate] - gs[(k.gate - 1 + ng) % ng] + L) % L + 2 * G.riSpan;
+    for (let j = 0; j <= span; j++) { const i = ((from + j) % L + L) % L, i3 = i * 3, d = (rt.pos[i3] - k.p[0]) ** 2 + (rt.pos[i3 + 1] - k.p[1]) ** 2 + (rt.pos[i3 + 2] - k.p[2]) ** 2; if (d < bd) { bd = d; best = i; } }
+  }
+  if (bd > G.riFar * G.riFar) for (let i = 0; i < L; i++) { const i3 = i * 3, d = (rt.pos[i3] - k.p[0]) ** 2 + (rt.pos[i3 + 1] - k.p[1]) ** 2 + (rt.pos[i3 + 2] - k.p[2]) ** 2; if (d < bd) { bd = d; best = i; } }
   k.ri = best;
 }
 function drive(race, k) {
@@ -184,7 +195,7 @@ function drive(race, k) {
   if (k.hop && k.hopKind === 2) {
     const c = rt.currents[k.hopCur]; let tgt = 0;
     if (k.skill.items) for (let f = 0; f < c.fu.length; f++) if (!(k.flakeMask & (1 << f)) && c.fu[f] * c.P > k.rideD) { tgt = c.fo[f]; break; }
-    k.steer = Math.max(-1, Math.min(1, (tgt - k.rideO) / (0.3 * G.curHalfW))); k.leapIn = false; k.gripIn = false; return;
+    k.bufN = 0; k.steer = Math.max(-1, Math.min(1, (tgt - k.rideO) / (0.3 * G.curHalfW))); k.leapIn = false; k.gripIn = false; return;
   }
   const sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]), ahead = Math.floor((G.aiLook + sp * G.aiLookSpeed) / rt.step), t3 = ((best + ahead) % L) * 3;
   // each rival keeps its own line across the route; closing on a kart ahead in that line, it pulls out beside it
@@ -200,7 +211,16 @@ function drive(race, k) {
   let dx = rt.pos[t3] + rlx * off - k.p[0], dy = rt.pos[t3 + 1] + rly * off - k.p[1], dz = rt.pos[t3 + 2] + rlz * off - k.p[2];
   const dn = dx * k.n[0] + dy * k.n[1] + dz * k.n[2]; dx -= dn * k.n[0]; dy -= dn * k.n[1]; dz -= dn * k.n[2];
   const lx = k.n[1] * k.f[2] - k.n[2] * k.f[1], ly = k.n[2] * k.f[0] - k.n[0] * k.f[2], lz = k.n[0] * k.f[1] - k.n[1] * k.f[0];
-  const ang = Math.atan2(dx * lx + dy * ly + dz * lz, dx * k.f[0] + dy * k.f[1] + dz * k.f[2]);
+  const angNow = Math.atan2(dx * lx + dy * ly + dz * lz, dx * k.f[0] + dy * k.f[1] + dz * k.f[2]);
+  // b65c: the kart's own turning since last step (signed about its normal, toward +l is positive)
+  const fd = k.fd, cr = (fd[1] * k.f[2] - fd[2] * k.f[1]) * k.n[0] + (fd[2] * k.f[0] - fd[0] * k.f[2]) * k.n[1] + (fd[0] * k.f[1] - fd[1] * k.f[0]) * k.n[2];
+  const dYaw = Math.atan2(cr, fd[0] * k.f[0] + fd[1] * k.f[1] + fd[2] * k.f[2]); k.yaw += dYaw; fd[0] = k.f[0]; fd[1] = k.f[1]; fd[2] = k.f[2];
+  // held by the Kid or set down somewhere new (a turn no kart makes in one step): what it saw before no longer holds
+  if (k.putT > 0 || Math.abs(dYaw) > 0.5) k.bufN = 0;
+  // b65c: steer from what it saw k.react s ago, less how far it has turned since (a driver feels their own turning)
+  const bi = k.bufI; k.angBuf[bi] = angNow; k.yawBuf[bi] = k.yaw; k.bufI = (bi + 1) % REACT_N; if (k.bufN < REACT_N) k.bufN++;
+  const back = Math.min(k.bufN - 1, Math.round(k.react / R.step)), oj = (bi - back + REACT_N) % REACT_N;
+  const ang = k.angBuf[oj] - (k.yaw - k.yawBuf[oj]);
   if (k.skill.wobble) { k.wob += (race.rand() - 0.5) * 0.3 - k.wob * 0.05; }
   k.steer = Math.max(-1, Math.min(1, ang * 2.5 + k.wob * k.skill.wobble));
   k.go = Math.abs(ang) < 1.3 || sp < 0.3 * top(k) ? 1 : 0;
@@ -215,7 +235,7 @@ function drive(race, k) {
   // b58: now and then a rival on a tilted floor and a straight winds a slingshot on purpose (held until wound)
   if (k.slingT > 0) k.slingT -= R.step;
   else if (k.skill.items && !k.air && k.s <= WALL.sFloor && Math.abs(ang) < 0.2 && (race.tilt.x || race.tilt.z) && race.rand() < G.aiSlingChance) k.slingT = 2;
-  // b65a: a slide from a tilt knock is caught only after aiKnockReact s (rivals had caught it on the same step)
+  // b65a/b65c: a slide from a tilt knock is caught only after the kart's reaction time (rivals had caught it on the same step)
   if (k.knockT > 0) k.knockT -= R.step;
   k.gripIn = G.gripOn && k.skill.items && !k.air && (risk || k.slingT > 0 || (k.knockT <= 0 && Math.abs(vlat) > G.aiGripSlide * top(k))) && !(k.wind >= 0.9 * G.windMax && Math.abs(ang) < 0.25 && !risk);
   if (k.slingT > 0 && !k.gripIn) k.slingT = 0;
@@ -275,7 +295,7 @@ function stepKart(race, k, dt) {
   if (G.knockOn && tk.phase === 'tilt' && tk.e >= 0.5 && tk.e - tk.de < 0.5 && k.s <= WALL.sFloor && !race.shake.phase && !(G.gripOn && k.gripIn)) {
     const side = tk.lookX * lx + tk.lookZ * lz;
     vl += G.knockSpeed * tp * tk.knockS * side;
-    k.knockT = G.aiKnockReact;
+    k.knockT = k.react;
     if (k.i === race.player) emit(race, 'knock', k.i, Math.round(100 * Math.abs(side) * tk.knockS));
   }
   // grip (b53): held, the felt tyres plant: sideways slide stops and top speed drops; a downhill pull winds them up,
@@ -466,9 +486,10 @@ function land(race, k, idx, sp, cool) {
   stickToSurface(k);
   for (let a = 0; a < 3; a++) k.vel[a] = k.f[a] * sp;
   const span = (idx - k.hopFrom + rt.n) % rt.n;
+  // b65c: a gate right at the take-off point counts too (fwd 0: it had not been counted, or k.gate would be past it)
   for (let c = 0; c < rt.gates.length && !k.finished; c++) {
     const fwd = (rt.gates[k.gate] - k.hopFrom + rt.n) % rt.n;
-    if (fwd > 0 && fwd <= span) passGate(race, k); else break;
+    if (fwd >= 0 && fwd <= span) passGate(race, k); else break;
   }
 }
 // glass leap: a short hop along a fixed arc to the landing ring on the route ahead, then back on the road facing along it
@@ -502,9 +523,10 @@ function hopStep(race, k, dt) {
   stickToSurface(k);
   for (let a = 0; a < 3; a++) k.vel[a] = k.f[a] * k.hopSp;
   const span = (k.hopI - k.hopFrom + rt.n) % rt.n;
+  // b65c: a gate right at the take-off point counts too (fwd 0: it had not been counted, or k.gate would be past it)
   for (let c = 0; c < rt.gates.length && !k.finished; c++) {
     const fwd = (rt.gates[k.gate] - k.hopFrom + rt.n) % rt.n;
-    if (fwd > 0 && fwd <= span) passGate(race, k); else break;
+    if (fwd >= 0 && fwd <= span) passGate(race, k); else break;
   }
 }
 
@@ -521,7 +543,9 @@ function gateCheck(race, k) {
   // b65b: passed along the route: the gate's route point lies between last step's nearest point and this one (a step of
   // at most 30 points, findRi's window; a jump is not a pass)
   const moved = (k.ri - riG + L) % L, toGate = (gi - riG + L) % L, along = moved > 0 && moved <= 30 && toGate > 0 && toGate <= moved;
-  if ((a < 0 && b >= 0 || along) && near) { passGate(race, k); return; }
+  // b65c: and the kart's own place on the route is beside the gate (a section of track passing close by is not this gate)
+  const dI = Math.min((k.ri - gi + L) % L, (gi - k.ri + L) % L);
+  if ((a < 0 && b >= 0 || along) && near && dI <= G.gateIdxNear) { passGate(race, k); return; }
   // b65b: past the gate along the route without it counting: the Kid sets the kart down just before it (normal put-back)
   const past = (k.ri - gi + L) % L;
   if (race.phase === 'race' && !k.air && !race.shake.phase && past > 0 && past < L / 2 && past * rt.step >= G.gateMissPast) {
