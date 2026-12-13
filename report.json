@@ -1,0 +1,89 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "sel_cauldron",
+   "seed": 1,
+   "ok": false,
+   "heard": " culture and cart bubble bubble room!",
+   "secs": 2.64,
+   "median_hz": 533.3,
+   "movement_st": 5.66,
+   "lufs": -17.3
+  },
+  {
+   "key": "sel_cauldron",
+   "seed": 2,
+   "ok": false,
+   "heard": " cauldron, car, but car, bubble, bulb, room!",
+   "secs": 2.96,
+   "median_hz": 571.4,
+   "movement_st": 5.18,
+   "lufs": -17.3
+  },
+  {
+   "key": "sel_cauldron",
+   "seed": 3,
+   "ok": false,
+   "heard": " cauldron car! bubble bubble room!",
+   "secs": 2.96,
+   "median_hz": 600.0,
+   "movement_st": 4.8,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_cauldron",
+   "seed": 4,
+   "ok": false,
+   "heard": " cauldron carbon! car bubble room!",
+   "secs": 3.76,
+   "median_hz": 571.4,
+   "movement_st": 5.52,
+   "lufs": -16.4
+  },
+  {
+   "key": "sel_cauldron",
+   "seed": 5,
+   "ok": false,
+   "heard": " cauldron carpaville, bubble room!",
+   "secs": 3.12,
+   "median_hz": 558.1,
+   "movement_st": 4.91,
+   "lufs": -15.9
+  },
+  {
+   "key": "sel_cauldron",
+   "seed": 6,
+   "ok": false,
+   "heard": " cauldron, cauldron, car, bubble, bubble, room!",
+   "secs": 3.76,
+   "median_hz": 648.6,
+   "movement_st": 4.72,
+   "lufs": -16.7
+  },
+  {
+   "key": "sel_cauldron",
+   "seed": 7,
+   "ok": false,
+   "heard": " quadrant car, bubble, bubble room.",
+   "secs": 3.44,
+   "median_hz": 494.9,
+   "movement_st": 4.47,
+   "lufs": -16.9
+  },
+  {
+   "key": "sel_cauldron",
+   "seed": 8,
+   "ok": false,
+   "heard": " cauldron car, bubble bubble, room!",
+   "secs": 3.2,
+   "median_hz": 585.4,
+   "movement_st": 3.85,
+   "lufs": -16.5
+  }
+ ],
+ "best": {
+  "sel_cauldron": null
+ }
+}
