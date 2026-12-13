@@ -557,7 +557,14 @@ addEventListener('gs:start', async () => {
   prefetchRace();
 });
 // one file at a time, low priority, so the picks never wait on it; a failed file is only fetched again by the race
-async function prefetchRace() { for (const u of FL.prefetch) { if (flow.line) return; try { await (await fetch(u, { priority: 'low' })).arrayBuffer(); } catch (e) { /* the race page fetches it itself */ } } }
+// b66b: the body is read in the stream's own small chunks and dropped: reading whole files (5 MB) into memory and throwing
+// them away cost a 106-109 ms garbage-collection frame on the shelf (real GPU runs perf-b66b, perf-b66b2; off: 86 ms)
+async function prefetchRace() {
+  for (const u of FL.prefetch) {
+    if (flow.line) return;
+    try { const rd = (await fetch(u, { priority: 'low' })).body.getReader(); while (!(await rd.read()).done) { /* cached by the browser */ } } catch (e) { /* the race page fetches it itself */ }
+  }
+}
 function soundReady() { return new Promise((res) => { const t0 = performance.now(), w = () => (voiceOut && Object.keys(VBUF).length) || performance.now() - t0 > 3000 ? res() : setTimeout(w, 50); w(); }); }
 // b66 (rule 27): hidden tab or app: the loop and the song stop, and pick up where they were
 addEventListener('visibilitychange', () => {

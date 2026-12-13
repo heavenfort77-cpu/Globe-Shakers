@@ -359,7 +359,12 @@ export const SOUND = {
   // engine pitch at standstill and at top speed (playback rate)
   engineRate: [0.6, 1.9],
   // song per globe; Valentine's and Easter have no song yet (owner makes them), so they play the title song
-  songs: { title: 'glass_top_pole_position', village: 'sleigh_sleigh_overdrive', workshop: 'elbows_on_the_wheel', ice: 'above_the_frostline', lny: 'gemini_music', halloween: 'globe_on_fire', nye: 'ticking_at_the_redline' },
+  songs: { title: 'glass_top_pole_position', village: 'sleigh_sleigh_overdrive', workshop: 'elbows_on_the_wheel', ice: 'above_the_frostline', lny: 'gemini_music', halloween: 'globe_on_fire', nye: 'ticking_at_the_redline',
+    // owner 2026-12-14 01:56: his Valentine's and Easter songs (Gemini, from the b66 prompts)
+    valentine: 'candy_heart_drift', easter: 'hop_hop_redline' },
+  // per-song level (0-1) so every globe sits at the others' loudness: his two new songs measure -10.8 / -10.9 LUFS, the
+  // other seven -14.1 to -16.4 (median -16.0): 5 dB down. The files stay his unedited originals.
+  songGain: { valentine: 0.55, easter: 0.55 },
 };
 
 // Race model 2 (b46, owner 2026-12-12, claude/RACE-MODEL.md): the whole dome is road, gates on the route, the Kid

@@ -4,7 +4,7 @@
 // kart within 30 mm of the route line (pick-ups of karts off the route, e.g. landing far off after a Shake, are reported);
 // (3) hand-steering player (0.4 s reaction, tests/hand_steer_probe model) over the same 18 races: no 25 s gate-timeout
 // put-backs; (4) no gate counted while the kart is more than gateIdxNear route points from it (b65c: a section passing
-// close by counted a gate half a lap away). --mutate runs with the old rule (gatePassR 0.03, no pick-up, proportional gate after a Shake; with MUT=near, no route-point nearness) and must fail.
+// close by counted a gate half a lap away). --mutate runs with the old rule (gatePassR 0.03, no pick-up, proportional gate after a Shake; with MUT=near, no route-point nearness; with MUT=passr, a 5 mm counting radius) and must fail.
 // Usage (from game/): node tests/gate_rule_test.mjs [--mutate]
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -13,19 +13,31 @@ import { createDomePhysics } from '../dome_phys.js';
 import { RACE as R, DOME as G } from '../race_config.js';
 import initJolt from 'jolt-physics/wasm';
 const MUT = process.argv.includes('--mutate');
-if (MUT && process.env.MUT === 'near') G.gateIdxNear = 1e9;
+// the shipped counting radius, taken before any mutation (the on-line pick-up check measures against it)
+const PASS_R0 = G.gatePassR;
+// b66b: MUT=passr: gates count only within 5 mm, pick-up on: karts that drive through a gate get picked up on the line
+if (MUT && process.env.MUT === 'passr') G.gatePassR = 0.005;
+else if (MUT && process.env.MUT === 'near') G.gateIdxNear = 1e9;
 else if (MUT) { G.gatePassR = 0.03; G.gateMissPast = 1e9; G.gateShakeFix = false; }
 const J = await initJolt(); const BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
 const TR = ['village', 'workshop', 'lny', 'nye', 'ice', 'halloween'], fails = [];
-let timeouts = 0, picks = 0, onLine = 0, far = 0;
+let timeouts = 0, picks = 0, onLine = 0, far = 0, offPass = 0;
+// b66b: where each kart was when its route point went past its next gate (distance to the gate's centre). A pick-up is the
+// rule's fault only if the kart went past the gate within gatePassR of its centre (it drove through it and was not
+// counted). A kart that went past it far off the route (after a Shake landing) and rejoined the line beyond it missed the
+// gate: reported, not failed. Seen in b66b: workshop s1, two karts landed 160 mm off, rejoined 36 mm past gate 7.
 for (const track of TR) for (let s = 1; s <= 3; s++) {
   const race = createDomeRace({ track, layout: 'A', seed: s * 7919, roster: ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 })), playerSkill: 'pro' });
   race.phys = createDomePhysics(J, race, BOXES[track]);
+  const passD = new Float64Array(8).fill(-1);
   while (race.phase !== 'done' && race.t < 300) {
     const lg = race.karts.map((k) => race.t - k.lastGateT), pb = race.putBacks, pm = race.karts.map((k) => k.putMiss), g0 = race.karts.map((k) => k.gate), rg = race.karts.map((k) => k.riG), hop = race.karts.map((k) => k.hop), fix = race.karts.map((k) => k.shakeFix), lay = race.layout;
+    const ri0 = race.karts.map((k) => k.ri);
     stepDome(race, { auto: true });
-    for (const k of race.karts) if (k.putMiss && !pm[k.i]) { const rt = race.route, gi = rt.gates[g0[k.i]] * 3, r3 = k.ri * 3; if (Math.hypot(k.p[0] - rt.pos[r3], k.p[1] - rt.pos[r3 + 1], k.p[2] - rt.pos[r3 + 2]) < 0.03) onLine++; if (process.env.V) console.log(`  pick-up ${track} s${s} kart ${k.i} t ${race.t.toFixed(1)} gate ${g0[k.i]}@${rt.gates[g0[k.i]]} riG ${rg[k.i]} ri ${k.ri} gate dist ${(Math.hypot(k.p[0] - rt.pos[gi], k.p[1] - rt.pos[gi + 1], k.p[2] - rt.pos[gi + 2]) * 1000).toFixed(0)} mm, from route ${(Math.hypot(k.p[0] - rt.pos[r3], k.p[1] - rt.pos[r3 + 1], k.p[2] - rt.pos[r3 + 2]) * 1000).toFixed(0)} mm, hop before ${hop[k.i]} n ${rt.n}`); }
+    for (const k of race.karts) { const rt = race.route, L = rt.n, gi = rt.gates[k.gate], mv = (k.ri - ri0[k.i] + L) % L, tg = (gi - ri0[k.i] + L) % L;
+      if (k.gate !== g0[k.i]) passD[k.i] = -1; else if (mv > 0 && mv <= 30 && tg > 0 && tg <= mv) passD[k.i] = Math.hypot(k.p[0] - rt.pos[gi * 3], k.p[1] - rt.pos[gi * 3 + 1], k.p[2] - rt.pos[gi * 3 + 2]); }
+    for (const k of race.karts) if (k.putMiss && !pm[k.i]) { const rt = race.route, gi = rt.gates[g0[k.i]] * 3, r3 = k.ri * 3; if (Math.hypot(k.p[0] - rt.pos[r3], k.p[1] - rt.pos[r3 + 1], k.p[2] - rt.pos[r3 + 2]) < 0.03) { if (passD[k.i] >= 0 && passD[k.i] <= PASS_R0) onLine++; else offPass++; } if (process.env.V) console.log(`  pick-up ${track} s${s} kart ${k.i} t ${race.t.toFixed(1)} gate ${g0[k.i]}@${rt.gates[g0[k.i]]} riG ${rg[k.i]} ri ${k.ri} gate dist ${(Math.hypot(k.p[0] - rt.pos[gi], k.p[1] - rt.pos[gi + 1], k.p[2] - rt.pos[gi + 2]) * 1000).toFixed(0)} mm, from route ${(Math.hypot(k.p[0] - rt.pos[r3], k.p[1] - rt.pos[r3 + 1], k.p[2] - rt.pos[r3 + 2]) * 1000).toFixed(0)} mm, hop before ${hop[k.i]} n ${rt.n}`); }
     // (4) a gate counted on the ground in this step (not a ride landing, a Shake switch or the gate set at its landing): the kart must be beside it
     if (race.layout === lay) for (const k of race.karts) if (k.gate !== g0[k.i] && !hop[k.i] && !fix[k.i] && !k.finished) { const rt = race.route, gi = rt.gates[g0[k.i]], L = rt.n, dI = Math.min((k.ri - gi + L) % L, (gi - k.ri + L) % L); if (dI > 40) { far++; if (process.env.V) console.log(`  far gate ${track} s${s} kart ${k.i} gate ${g0[k.i]}@${gi} ri ${k.ri}`); } }
     if (race.putBacks > pb) for (const k of race.karts) if (k.putT >= R.putBackTime - 1e-9 && lg[k.i] + R.step > G.gateTimeout) { timeouts++; if (process.env.V) { const rt = race.route, r3 = k.ri * 3, gi = rt.gates[k.gate]; console.log(`  timeout ${track} s${s} kart ${k.i} t ${race.t.toFixed(1)} gate ${k.gate}@${gi} ri ${k.ri} riG ${k.riG} from route ${(Math.hypot(k.p[0] - rt.pos[r3], k.p[1] - rt.pos[r3 + 1], k.p[2] - rt.pos[r3 + 2]) * 1000).toFixed(0)} mm air ${k.air} layout ${race.layout} shakeFix ${k.shakeFix} react ${k.react}`); } }
@@ -33,9 +45,9 @@ for (const track of TR) for (let s = 1; s <= 3; s++) {
   picks += race.gateMisses; race.phys.destroy();
 }
 console.log(`bots: gates counted from more than 40 route points away ${far}`);
-console.log(`bots: gate-timeout put-backs ${timeouts}, missed-gate pick-ups ${picks} (of them within 30 mm of the route line: ${onLine}) (18 races, all karts)`);
+console.log(`bots: gate-timeout put-backs ${timeouts}, missed-gate pick-ups ${picks} (on the route line after driving through the gate: ${onLine}; on the line after passing it off the route: ${offPass}) (18 races, all karts)`);
 if (timeouts) fails.push(`bots had ${timeouts} gate-timeout put-backs`);
-if (onLine) fails.push(`${onLine} pick-ups of karts on the route line`);
+if (onLine) fails.push(`${onLine} pick-ups of karts that drove through their gate on the route line`);
 if (far) fails.push(`${far} gates counted from another part of the track`);
 // the hand-steering player, run in its own process so its config matches this one
 const env = { ...process.env, DELAY: '0.4' }; if (MUT) env.MUTATE_GATES = '1';

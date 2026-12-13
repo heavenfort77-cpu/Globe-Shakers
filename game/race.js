@@ -385,7 +385,9 @@ async function initSound() {
   musicBus = actx.createGain(); musicBus.gain.value = musicOn ? SOUND.music : 0; musicBus.connect(master);
   // the owner's song for this globe (claude/SOUNDTRACK.md); globes without their own song yet play the title song
   music = new Audio('assets/music/' + (SOUND.songs[TRACK] || SOUND.songs.title) + '.mp3'); music.loop = true; music.preload = 'auto';
-  actx.createMediaElementSource(music).connect(musicBus);
+  // b66b: per-song level (race_config SOUND.songGain), one gain node made here once
+  const songLevel = actx.createGain(); songLevel.gain.value = SOUND.songGain[TRACK] || 1; songLevel.connect(musicBus);
+  actx.createMediaElementSource(music).connect(songLevel);
   audioRetry();
   const B = await Promise.all([
     renderSound(0.18, (oc) => { tone(oc, 880, 0, 0.16, 0.25); tone(oc, 1760, 0, 0.1, 0.1, 'sine'); }),

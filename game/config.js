@@ -242,9 +242,9 @@ export const GLOBES = [
     props: [['box', '#c9b68a', 0, 0.1, -0.03, 0.08, 0.2, 0.08], ['cyl', '#fff3e6', 0, 0.17, 0.015, 0.06, 0.012, 0.06], ['box', '#e06fd0', 0.1, 0.01, 0.06, 0.06, 0.02, 0.06]] },
   { id: 'lny', hazard: 'Dragon weaving over the road', layouts: ['Lantern street', "Dragon's back"], song: '油门到底', name: 'Lunar New Year', cup: 'World Festival Cup', driver: 'lion', base: '#a40d26', floor: '#e8c99a', flake: '#ff3b30',
     props: [['sphere', '#e0302a', -0.07, 0.14, 0, 0.06, 0.05, 0.06], ['sphere', '#e0302a', 0.07, 0.14, 0, 0.06, 0.05, 0.06], ['box', '#7f4a34', 0, 0.06, -0.06, 0.22, 0.12, 0.05]] },
-  { id: 'valentine', hazard: 'Candy hearts drop and bounce', layouts: ['Candy shop', 'Rose maze'], song: '', name: "Valentine's", cup: 'World Festival Cup', driver: 'cupid', base: '#e86c9a', floor: '#ffe0ea', flake: '#ff8fb5',
+  { id: 'valentine', hazard: 'Candy hearts drop and bounce', layouts: ['Candy shop', 'Rose maze'], song: 'Candy Heart Drift', name: "Valentine's", cup: 'World Festival Cup', driver: 'cupid', base: '#e86c9a', floor: '#ffe0ea', flake: '#ff8fb5',
     props: [['sphere', '#e0305a', -0.035, 0.13, 0, 0.05, 0.05, 0.05], ['sphere', '#e0305a', 0.035, 0.13, 0, 0.05, 0.05, 0.05], ['cone', '#e0305a', 0, 0.07, 0, 0.075, -0.09, 0.05]] },
-  { id: 'easter', hazard: 'Baskets tip rolling eggs across the road', layouts: ['Meadow', 'Egg-hunt garden'], song: '', name: 'Easter', cup: 'World Festival Cup', driver: 'bunny', base: '#9fd88a', floor: '#bfe8a0', flake: '#f6c6f0',
+  { id: 'easter', hazard: 'Baskets tip rolling eggs across the road', layouts: ['Meadow', 'Egg-hunt garden'], song: 'Hop Hop Redline', name: 'Easter', cup: 'World Festival Cup', driver: 'bunny', base: '#9fd88a', floor: '#bfe8a0', flake: '#f6c6f0',
     props: [['sphere', '#f6d36b', -0.06, 0.06, 0, 0.045, 0.06, 0.045], ['sphere', '#a6c8ff', 0.05, 0.05, 0.03, 0.04, 0.05, 0.04], ['sphere', '#f2a9c6', 0.01, 0.05, -0.07, 0.04, 0.05, 0.04]] },
   { id: 'halloween', hazard: 'Fog and fake paths', layouts: ['Graveyard', 'Haunted house'], song: 'Globe on Fire', name: 'Halloween', cup: 'World Festival Cup', driver: 'jack', base: '#3a2050', floor: '#4a4a3a', flake: '#ff8a1e',
     // low ground fog at the back only (owner 2026-12-11: the big front puffs read as blobs): soft particles in fog colours
