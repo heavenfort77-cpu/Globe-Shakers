@@ -1,0 +1,89 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "sel_frost",
+   "seed": 1,
+   "ok": false,
+   "heard": " jack frost burr called hands.",
+   "secs": 2.4,
+   "median_hz": 585.4,
+   "movement_st": 5.83,
+   "lufs": -18.5
+  },
+  {
+   "key": "sel_frost",
+   "seed": 2,
+   "ok": true,
+   "heard": " jack frost, brower cold hands.",
+   "secs": 2.64,
+   "median_hz": 480.0,
+   "movement_st": 6.13,
+   "lufs": -17.2
+  },
+  {
+   "key": "sel_frost",
+   "seed": 3,
+   "ok": false,
+   "heard": " check for us, burn cold hands.",
+   "secs": 3.28,
+   "median_hz": 648.6,
+   "movement_st": 5.26,
+   "lufs": -15.5
+  },
+  {
+   "key": "sel_frost",
+   "seed": 4,
+   "ok": false,
+   "heard": " check for us, bird cold hands.",
+   "secs": 2.72,
+   "median_hz": 521.7,
+   "movement_st": 6.43,
+   "lufs": -19.7
+  },
+  {
+   "key": "sel_frost",
+   "seed": 5,
+   "ok": false,
+   "heard": " jack frost, burke, hold hands.",
+   "secs": 2.64,
+   "median_hz": 510.6,
+   "movement_st": 4.8,
+   "lufs": -18.7
+  },
+  {
+   "key": "sel_frost",
+   "seed": 6,
+   "ok": true,
+   "heard": " jack frost, burn cold hands!",
+   "secs": 2.08,
+   "median_hz": 600.0,
+   "movement_st": 4.95,
+   "lufs": -18.9
+  },
+  {
+   "key": "sel_frost",
+   "seed": 7,
+   "ok": false,
+   "heard": " check for us to burn cold hands.",
+   "secs": 3.04,
+   "median_hz": 533.3,
+   "movement_st": 5.66,
+   "lufs": -16.6
+  },
+  {
+   "key": "sel_frost",
+   "seed": 8,
+   "ok": true,
+   "heard": " jack frost, burn cold hands.",
+   "secs": 2.48,
+   "median_hz": 585.7,
+   "movement_st": 4.92,
+   "lufs": -19.8
+  }
+ ],
+ "best": {
+  "sel_frost": 2
+ }
+}

@@ -1,0 +1,33 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 16:30:13.981647028 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  8.27it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.96it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.96it/s]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 1, "ok": false, "heard": " jack frost burr called hands.", "secs": 2.4, "median_hz": 585.4, "movement_st": 5.83, "lufs": -18.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 2, "ok": true, "heard": " jack frost, brower cold hands.", "secs": 2.64, "median_hz": 480.0, "movement_st": 6.13, "lufs": -17.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 3, "ok": false, "heard": " check for us, burn cold hands.", "secs": 3.28, "median_hz": 648.6, "movement_st": 5.26, "lufs": -15.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 4, "ok": false, "heard": " check for us, bird cold hands.", "secs": 2.72, "median_hz": 521.7, "movement_st": 6.43, "lufs": -19.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 5, "ok": false, "heard": " jack frost, burke, hold hands.", "secs": 2.64, "median_hz": 510.6, "movement_st": 4.8, "lufs": -18.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 6, "ok": true, "heard": " jack frost, burn cold hands!", "secs": 2.08, "median_hz": 600.0, "movement_st": 4.95, "lufs": -18.9}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 7, "ok": false, "heard": " check for us to burn cold hands.", "secs": 3.04, "median_hz": 533.3, "movement_st": 5.66, "lufs": -16.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_frost", "seed": 8, "ok": true, "heard": " jack frost, burn cold hands.", "secs": 2.48, "median_hz": 585.7, "movement_st": 4.92, "lufs": -19.8}
+best {'sel_frost': 2}
