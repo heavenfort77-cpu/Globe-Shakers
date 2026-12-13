@@ -250,11 +250,17 @@ export const TEACH = {
   leap: ['Press SPACE: LEAP!', 'Tap LEAP!'],
   leapLoop: 'Loop up over the ceiling to the blue dot',
   leapRide: 'Ride the snow current: steer to catch the snowflakes',
-  surf: ['Press SHIFT: SURF!', 'Tap SURF!'],
-  surfWhy: 'A short burst of speed from the blue bar (riding downhill fills it)',
+  // b64 (owner 2026-12-13 14:11 "suft can replace with boost as frank there no sufting"): the SURF button is named BOOST
+  // (name only: how it works is unchanged)
+  surf: ['Press SHIFT: BOOST!', 'Tap BOOST!'],
+  surfWhy: 'A short burst of speed from the blue bar (gates and riding downhill fill it)',
   grip: ['Hold S: GRIP!', 'Hold GRIP!'],
-  gripWhy: 'The Kid is about to tip the globe: hold to wind up',
+  // b64 (owner 2026-12-13 14:11 "player need to know grip when tilt release at down"): hold through the tilt, let go facing downhill
+  gripWhy: 'The Kid is about to tip the globe: hold to wind up, let go facing downhill',
   gripGo: ['Let go of S: SLINGSHOT!', 'Let go: SLINGSHOT!'],
+  // b64: wound up but not facing downhill yet
+  gripTurn: ['Keep holding S: turn downhill', 'Keep holding: turn downhill'],
+  gripTurnWhy: 'Let go when the floor runs downhill ahead: the slingshot flies fastest that way',
   // b62: why line under "let go": the slingshot is the fastest, longest boost
   gripGoWhy: 'The fuller it winds, the faster and longer you fly',
   done: 'Nice!',
@@ -302,8 +308,10 @@ export const ROOM_ART = {
 export const DOWNHILL_VIEW = {
   // option 1, horizon tips with gravity: on/off
   roll: true,
-  // option 1 [team start 0.5]: share of the way the chase camera's up turns from the floor normal toward real "up" (floor only)
-  rollShare: 0.5,
+  // option 1: share of the way the chase camera's up turns from the floor normal toward real "up" (floor only). Owner
+  // 2026-12-13 14:10: the downhill view "should be like look from a roller coaster": the camera keeps true level like a
+  // rider's eyes, so the floor drops away ahead downhill [team start 1.0; over 1 makes the slope look steeper than it is]
+  rollShare: 1.0,
   // option 2, snow slides downhill: on/off
   slide: true,
   // option 2 [team]: sideways drift of the snow at a full tilt (world units per second; snow falls at about 0.03)
@@ -316,11 +324,16 @@ export const DOWNHILL_VIEW = {
   slideOpacity: 0.9,
   slideSpeedNear: 0.05,
   slideFall: 0.006,
-  // option 3, speed cue: on/off for the round arrow by the player's kart (race.html #hillmark) pointing downhill on screen
-  mark: true,
+  // option 3, speed cue: on/off for the round arrow by the player's kart (race.html #hillmark) pointing downhill on screen.
+  // Off since the owner's roller-coaster choice (2026-12-13 14:10): a coaster has no arrow [team reading, owner to confirm]
+  mark: false,
   // option 3 [team]: where the arrow's corner sits from the kart on screen (px; left and up)
   markDx: -88,
   markDy: -34,
+  // b64 (owner 2026-12-13 14:11): while GRIP is held and wound up, the kart counts as facing downhill when the slope along
+  // its heading is at least this share of a full tilt; then the HUD says letGoText and the GRIP button turns green
+  letGoFace: 0.25,
+  letGoText: 'LET GO! downhill',
   // option 3 [team]: smallest slope share (of a full tilt) that shows the arrow
   markMin: 0.15,
   // option 3 [team]: arrow colours when the kart heads downhill (faster), uphill (slower), across the slope

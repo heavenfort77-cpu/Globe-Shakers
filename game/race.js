@@ -17,6 +17,8 @@ import initJolt from './vendor/jolt/jolt-physics.wasm.js';
 
 const Q = new URLSearchParams(location.search);
 // b64: ?view=0 turns the three downhill views off, ?view=1,3 turns on only those (stills for the owner's choice)
+// b64 test-only: ?roll=X sets the coaster share for stills
+if (Q.has('roll')) DV.rollShare = +Q.get('roll');
 if (Q.get('view') !== null) { const v = Q.get('view').split(','); DV.roll = v.includes('1'); DV.slide = v.includes('2'); DV.mark = v.includes('3'); }
 // test only: kideye=<units> tries another eye height for the Kid (tests/kid_visibility.py)
 if (Q.has('kideye')) KS.eyeH = +Q.get('kideye');
@@ -766,16 +768,19 @@ function drawTeach(p) {
   let key = '', why = '';
   if (k === 'leap') { key = TCH.leap[d]; why = p.curReady >= 0 || p.curLate > 0 ? TCH.leapRide : TCH.leapLoop; }
   else if (k === 'surf') { key = TCH.surf[d]; why = TCH.surfWhy; }
-  else if (k === 'grip') { const go = p.gripIn && p.wind >= TCH.letGo * G.windMax; key = go ? TCH.gripGo[d] : TCH.grip[d]; why = go ? TCH.gripGoWhy : TCH.gripWhy; }
+  // b64: "let go" only once wound up AND facing downhill; wound up but not facing downhill: keep holding, turn downhill
+  else if (k === 'grip') { const wound = p.gripIn && p.wind >= TCH.letGo * G.windMax, go = wound && facingDown(p); key = go ? TCH.gripGo[d] : wound ? TCH.gripTurn[d] : TCH.grip[d]; why = go ? TCH.gripGoWhy : wound ? TCH.gripTurnWhy : TCH.gripWhy; }
   setText('teachKey', key); setText('teachWhy', why); setOpacity('teach', !!k);
   if (k !== teach.shownSkill) { if (teach.shownSkill) btnEls[TEACH_BTN[teach.shownSkill]].classList.remove('teach'); if (k && touchMode) btnEls[TEACH_BTN[k]].classList.add('teach'); teach.shownSkill = k; }
 }
+// b64: the player on the floor with the slope along its heading at least letGoFace of a full tilt (not in a Globe Shake)
+function facingDown(p) { const g = race.g; return !race.shake.phase && p.s <= WALL.sFloor && (g[0] * p.f[0] + g[1] * p.f[1] + g[2] * p.f[2]) / (G.gravity * HILL_SIN) >= DV.letGoFace; }
 function drawHud(now) {
   const p = race.karts[race.player];
   // b54: phone buttons light when their move can happen now (Leap: loop or ride ready; Surf: meter; Grip: held), dim otherwise
   if (touchMode) {
-    const st = (p.loopReady || p.loopLate > 0 || p.curReady >= 0 || p.curLate > 0 || p.leapBuf > 0 ? 'r' : 'd') + (p.surf > 0.1 && !p.hop ? 'r' : 'd') + (p.gripIn ? 'r' : 'g');
-    if (st !== shown.btns) { shown.btns = st; for (let i = 0; i < 3; i++) btnEls[i].className = 'btn' + (st[i] === 'r' ? ' ready' : st[i] === 'd' ? ' dim' : ''); }
+    const st = (p.loopReady || p.loopLate > 0 || p.curReady >= 0 || p.curLate > 0 || p.leapBuf > 0 ? 'r' : 'd') + (p.surf > 0.1 && !p.hop ? 'r' : 'd') + (p.gripIn ? (p.wind >= G.windMin && facingDown(p) ? 'o' : 'r') : 'g');
+    if (st !== shown.btns) { shown.btns = st; for (let i = 0; i < 3; i++) btnEls[i].className = 'btn' + (st[i] === 'r' ? ' ready' : st[i] === 'o' ? ' go' : st[i] === 'd' ? ' dim' : ''); }
     // b58: the GRIP button fills round as the slingshot winds (tenths, written only on change)
     const wc = p.gripIn ? Math.round(p.wind / G.windMax * 10) : 0;
     if (wc !== shown.wind) { shown.wind = wc; btnEls[2].style.setProperty('--c', wc * 10 + '%'); }
@@ -784,7 +789,7 @@ function drawHud(now) {
   setText('lap', 'Lap ' + Math.min(R.laps, Math.max(1, p.lap + 1)) + '/' + R.laps);
   setText('gate', 'Gate ' + (p.gate === 0 ? race.route.gates.length : p.gate) + '/' + race.route.gates.length);
   setText('clock', clockText(Math.max(0, p.finished ? p.finishT : race.t)));
-  setText('item', p.hop ? HOP_TXT[p.hopKind] : p.air ? 'Falling!' : p.gripIn ? GRIP_TXT[Math.round(p.wind / G.windMax * 10)] : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'SURFING' : p.boostT > 0 ? 'BOOST!' : p.curReady >= 0 || p.curLate > 0 ? 'Ride ready' : p.loopReady || p.loopLate > 0 ? 'Loop ready' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Surf ready' : '-');
+  setText('item', p.hop ? HOP_TXT[p.hopKind] : p.air ? 'Falling!' : p.gripIn ? (p.wind >= G.windMin && facingDown(p) ? DV.letGoText : GRIP_TXT[Math.round(p.wind / G.windMax * 10)]) : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'BOOSTING' : p.boostT > 0 ? 'BOOST!' : p.curReady >= 0 || p.curLate > 0 ? 'Ride ready' : p.loopReady || p.loopLate > 0 ? 'Loop ready' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Boost ready' : '-');
   const sw = Math.round(p.surf / G.surfMax * 100);
   if (sw !== shown.surf) setSurf(sw);
   setText('call', nextLine); setOpacity('call', now < callUntil);
