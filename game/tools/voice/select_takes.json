@@ -1,0 +1,197 @@
+{
+ "about": "b66: the take kept for each select line (tools/voice/clone_line.py on CI, his clips start_2, win_1, lastLap_1 as the voice reference; Qwen3-TTS-12Hz-0.6B-Base, Apache 2.0; Whisper base.en word check); 64 kbps mono like his clips",
+ "takes": {
+  "sel_why": {
+   "run": "voice-b66b",
+   "seed": 3,
+   "heard": "no school today! mom, can i play?",
+   "secs": 3.36
+  },
+  "sel_valentine": {
+   "run": "voice-b66b",
+   "seed": 2,
+   "heard": "valentin' globe, candy shop and hearts!",
+   "secs": 3.44
+  },
+  "sel_lion": {
+   "run": "voice-b66d (respelled Lie-on)",
+   "seed": 1,
+   "heard": "leon dancer, ruhr, here we go!",
+   "note": "Whisper hears Leon: check by ear"
+  },
+  "sel_rocket": {
+   "run": "voice-b66c (every word)",
+   "seed": 6,
+   "heard": "rocket! please don't pop early!",
+   "secs": 2.56
+  },
+  "sel_why2": {
+   "run": "voice-b66b",
+   "seed": 4,
+   "heard": "yay! toy races in my snow globes!",
+   "secs": 3.52
+  },
+  "sel_easter": {
+   "run": "voice-b66c (every word)",
+   "seed": 2,
+   "heard": "easter meadow eggs everywhere, hop hop!",
+   "secs": 3.36
+  },
+  "sel_cupid": {
+   "run": "voice-b66b",
+   "seed": 1,
+   "heard": "cupid, light, and zippy!  oh!",
+   "secs": 2.88
+  },
+  "sel_dragon": {
+   "run": "voice-b66b",
+   "seed": 4,
+   "heard": "boat on a road! love it!",
+   "secs": 2.56
+  },
+  "sel_howGlobes": {
+   "run": "voice-b66b",
+   "seed": 2,
+   "heard": "pick three globes, one race in each.",
+   "secs": 3.36
+  },
+  "sel_halloween": {
+   "run": "voice-b66b",
+   "seed": 1,
+   "heard": "spooky globe! ooh! pumpkins!",
+   "secs": 3.04
+  },
+  "sel_bunny": {
+   "run": "voice-b66c (every word)",
+   "seed": 1,
+   "heard": "bunny, quick turns, boing boing!",
+   "secs": 3.04
+  },
+  "sel_choco": {
+   "run": "voice-b66b",
+   "seed": 2,
+   "heard": "chocolate box, don't eat it!",
+   "secs": 2.24
+  },
+  "sel_village": {
+   "run": "voice-b66b",
+   "seed": 4,
+   "heard": "christmas village, snowy roofs, tiny houses.",
+   "secs": 3.68
+  },
+  "sel_howRider": {
+   "run": "voice-b66b",
+   "seed": 3,
+   "heard": "now, who races? pick my best toy!",
+   "secs": 3.52
+  },
+  "sel_jack": {
+   "run": "voice-b66b",
+   "seed": 2,
+   "heard": "pumpkin head big and heavy",
+   "secs": 2.32
+  },
+  "sel_egg": {
+   "run": "voice-b66b",
+   "seed": 2,
+   "heard": "egg car? do not crack!",
+   "secs": 3.04
+  },
+  "sel_workshop": {
+   "run": "voice-b66b",
+   "seed": 4,
+   "heard": "the toy workshop where my toys are made!",
+   "secs": 3.44
+  },
+  "sel_santa": {
+   "run": "voice-b66b",
+   "seed": 1,
+   "heard": "santa! big belly, big shoves!",
+   "secs": 3.12
+  },
+  "sel_howRide": {
+   "run": "voice-b66b",
+   "seed": 4,
+   "heard": "every racer needs a ride, pick one.",
+   "secs": 2.96
+  },
+  "sel_cauldron": {
+   "run": "voice-b66d (respelled Call-dron)",
+   "seed": 4,
+   "heard": "cauldron car, bubble bubble, room.",
+   "note": "every word but vroom; check by ear"
+  },
+  "sel_ice": {
+   "run": "voice-b66b",
+   "seed": 4,
+   "heard": "ice palace! slippy socks on!",
+   "secs": 2.88
+  },
+  "sel_elf": {
+   "run": "voice-b66c (every word)",
+   "seed": 8,
+   "heard": "elf tiny, but so cheeky.",
+   "secs": 2.96
+  },
+  "sel_sleigh": {
+   "run": "voice-b66c (every word)",
+   "seed": 7,
+   "heard": "the sleigh, zoom, zoom, jingle!",
+   "secs": 3.68
+  },
+  "sel_snap": {
+   "run": "voice-b66b",
+   "seed": 4,
+   "heard": "and they're in crowd goes wild.",
+   "secs": 3.04
+  },
+  "sel_nye": {
+   "run": "voice-b66b",
+   "seed": 3,
+   "heard": "new year globe, big clock, big party!",
+   "secs": 3.36
+  },
+  "sel_frost": {
+   "run": "voice-b66c (every word)",
+   "seed": 2,
+   "heard": "jack frost, brower cold hands.",
+   "secs": 2.64
+  },
+  "sel_tincar": {
+   "run": "voice-b66b",
+   "seed": 4,
+   "heard": "wind up car! keep it wound!",
+   "secs": 2.88
+  },
+  "sel_push": {
+   "run": "voice-b66b",
+   "seed": 1,
+   "heard": "shrinking you down a race time!",
+   "secs": 2.96
+  },
+  "sel_lny": {
+   "run": "voice-b66b",
+   "seed": 3,
+   "heard": "lantern street, red and gold, so pretty!",
+   "secs": 3.52
+  },
+  "sel_time": {
+   "run": "voice-b66b",
+   "seed": 2,
+   "heard": "father time, old beard, fast wheels!",
+   "secs": 3.2
+  },
+  "sel_skate": {
+   "run": "voice-b66b",
+   "seed": 2,
+   "heard": "a skate bold! very bold!",
+   "secs": 3.36
+  },
+  "sel_backLine": {
+   "run": "voice-b66b",
+   "seed": 2,
+   "heard": "wait, wait, i changed my mind.",
+   "secs": 2.56
+  }
+ }
+}
