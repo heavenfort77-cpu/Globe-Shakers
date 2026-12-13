@@ -1,0 +1,172 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "sel_why2",
+   "seed": 1,
+   "ok": true,
+   "heard": " yay!  toy races in my snow globes!",
+   "secs": 3.76,
+   "median_hz": 358.2,
+   "movement_st": 5.53,
+   "lufs": -16.3
+  },
+  {
+   "key": "sel_why2",
+   "seed": 2,
+   "ok": false,
+   "heard": " yay! toy race is in my snow globe!",
+   "secs": 3.12,
+   "median_hz": 521.7,
+   "movement_st": 4.56,
+   "lufs": -16.9
+  },
+  {
+   "key": "sel_why2",
+   "seed": 3,
+   "ok": true,
+   "heard": " yay, toy races in my snow globes!",
+   "secs": 2.88,
+   "median_hz": 372.1,
+   "movement_st": 4.62,
+   "lufs": -20.0
+  },
+  {
+   "key": "sel_why2",
+   "seed": 4,
+   "ok": true,
+   "heard": " yay! toy races in my snow globes!",
+   "secs": 3.52,
+   "median_hz": 585.4,
+   "movement_st": 5.61,
+   "lufs": -16.2
+  },
+  {
+   "key": "sel_easter",
+   "seed": 1,
+   "ok": false,
+   "heard": " easter meadow! eggs everywhere! hah! pah!",
+   "secs": 3.52,
+   "median_hz": 448.6,
+   "movement_st": 5.65,
+   "lufs": -16.1
+  },
+  {
+   "key": "sel_easter",
+   "seed": 2,
+   "ok": true,
+   "heard": " easter meadow eggs everywhere, hop hop!",
+   "secs": 3.36,
+   "median_hz": 592.7,
+   "movement_st": 4.66,
+   "lufs": -16.6
+  },
+  {
+   "key": "sel_easter",
+   "seed": 3,
+   "ok": false,
+   "heard": " easter metal eggs everywhere!  hup hup!",
+   "secs": 3.68,
+   "median_hz": 489.8,
+   "movement_st": 5.23,
+   "lufs": -16.3
+  },
+  {
+   "key": "sel_easter",
+   "seed": 4,
+   "ok": true,
+   "heard": " easter mato eggs everywhere!  hop hop!",
+   "secs": 3.6,
+   "median_hz": 558.1,
+   "movement_st": 6.82,
+   "lufs": -15.8
+  },
+  {
+   "key": "sel_cupid",
+   "seed": 1,
+   "ok": true,
+   "heard": " cupid, light, and zippy!  oh!",
+   "secs": 2.88,
+   "median_hz": 600.0,
+   "movement_st": 7.57,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_cupid",
+   "seed": 2,
+   "ok": true,
+   "heard": " cupid light and zippy?  oh!",
+   "secs": 2.64,
+   "median_hz": 558.1,
+   "movement_st": 5.83,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_cupid",
+   "seed": 3,
+   "ok": true,
+   "heard": " cupid, light and zippy!  oh!",
+   "secs": 3.36,
+   "median_hz": 521.7,
+   "movement_st": 6.05,
+   "lufs": -15.6
+  },
+  {
+   "key": "sel_cupid",
+   "seed": 4,
+   "ok": true,
+   "heard": " cupid light and zippy!",
+   "secs": 2.8,
+   "median_hz": 571.4,
+   "movement_st": 5.27,
+   "lufs": -20.0
+  },
+  {
+   "key": "sel_dragon",
+   "seed": 1,
+   "ok": true,
+   "heard": " boat on a road, love it!",
+   "secs": 2.72,
+   "median_hz": 489.8,
+   "movement_st": 4.25,
+   "lufs": -17.3
+  },
+  {
+   "key": "sel_dragon",
+   "seed": 2,
+   "ok": true,
+   "heard": " boat on a road! love it!",
+   "secs": 2.16,
+   "median_hz": 666.7,
+   "movement_st": 3.58,
+   "lufs": -16.7
+  },
+  {
+   "key": "sel_dragon",
+   "seed": 3,
+   "ok": true,
+   "heard": " bolt on a road! love it!",
+   "secs": 2.96,
+   "median_hz": 585.4,
+   "movement_st": 4.15,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_dragon",
+   "seed": 4,
+   "ok": true,
+   "heard": " boat on a road! love it!",
+   "secs": 2.56,
+   "median_hz": 571.4,
+   "movement_st": 4.4,
+   "lufs": -16.5
+  }
+ ],
+ "best": {
+  "sel_why2": 4,
+  "sel_easter": 4,
+  "sel_cupid": 1,
+  "sel_dragon": 4
+ }
+}
