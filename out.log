@@ -1,0 +1,33 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 16:36:18.878555131 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:01<00:00,  2.29it/s]Fetching 4 files: 100%|██████████| 4/4 [00:01<00:00,  2.29it/s]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lion", "seed": 1, "ok": false, "heard": " leon dancer, ruhr, here we go!", "secs": 4.32, "median_hz": 457.2, "movement_st": 5.4, "lufs": -16.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lion", "seed": 2, "ok": false, "heard": " leon dancer, rarr, here we go!", "secs": 3.36, "median_hz": 452.8, "movement_st": 4.03, "lufs": -15.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lion", "seed": 3, "ok": false, "heard": " we on dancer rar! here we go!", "secs": 3.04, "median_hz": 600.0, "movement_st": 4.68, "lufs": -15.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lion", "seed": 4, "ok": false, "heard": " lee on dancer, ruhr, here we go!", "secs": 3.68, "median_hz": 545.5, "movement_st": 5.1, "lufs": -16.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lion", "seed": 5, "ok": false, "heard": " we on dancer rower! here we go!", "secs": 3.36, "median_hz": 648.6, "movement_st": 5.05, "lufs": -16.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lion", "seed": 6, "ok": false, "heard": " leon dancer-rarr, here we go!", "secs": 3.28, "median_hz": 393.4, "movement_st": 5.1, "lufs": -16.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lion", "seed": 7, "ok": false, "heard": " we on dance or roar! here we go!", "secs": 3.6, "median_hz": 585.4, "movement_st": 5.29, "lufs": -16.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_lion", "seed": 8, "ok": false, "heard": " lee on dancer rar! here we go!", "secs": 3.2, "median_hz": 428.7, "movement_st": 4.74, "lufs": -15.9}
+best {'sel_lion': None}

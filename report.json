@@ -1,0 +1,89 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "sel_lion",
+   "seed": 1,
+   "ok": false,
+   "heard": " leon dancer, ruhr, here we go!",
+   "secs": 4.32,
+   "median_hz": 457.2,
+   "movement_st": 5.4,
+   "lufs": -16.0
+  },
+  {
+   "key": "sel_lion",
+   "seed": 2,
+   "ok": false,
+   "heard": " leon dancer, rarr, here we go!",
+   "secs": 3.36,
+   "median_hz": 452.8,
+   "movement_st": 4.03,
+   "lufs": -15.8
+  },
+  {
+   "key": "sel_lion",
+   "seed": 3,
+   "ok": false,
+   "heard": " we on dancer rar! here we go!",
+   "secs": 3.04,
+   "median_hz": 600.0,
+   "movement_st": 4.68,
+   "lufs": -15.8
+  },
+  {
+   "key": "sel_lion",
+   "seed": 4,
+   "ok": false,
+   "heard": " lee on dancer, ruhr, here we go!",
+   "secs": 3.68,
+   "median_hz": 545.5,
+   "movement_st": 5.1,
+   "lufs": -16.2
+  },
+  {
+   "key": "sel_lion",
+   "seed": 5,
+   "ok": false,
+   "heard": " we on dancer rower! here we go!",
+   "secs": 3.36,
+   "median_hz": 648.6,
+   "movement_st": 5.05,
+   "lufs": -16.1
+  },
+  {
+   "key": "sel_lion",
+   "seed": 6,
+   "ok": false,
+   "heard": " leon dancer-rarr, here we go!",
+   "secs": 3.28,
+   "median_hz": 393.4,
+   "movement_st": 5.1,
+   "lufs": -16.0
+  },
+  {
+   "key": "sel_lion",
+   "seed": 7,
+   "ok": false,
+   "heard": " we on dance or roar! here we go!",
+   "secs": 3.6,
+   "median_hz": 585.4,
+   "movement_st": 5.29,
+   "lufs": -16.4
+  },
+  {
+   "key": "sel_lion",
+   "seed": 8,
+   "ok": false,
+   "heard": " lee on dancer rar! here we go!",
+   "secs": 3.2,
+   "median_hz": 428.7,
+   "movement_st": 4.74,
+   "lufs": -15.9
+  }
+ ],
+ "best": {
+  "sel_lion": null
+ }
+}
