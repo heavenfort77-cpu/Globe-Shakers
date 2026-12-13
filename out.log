@@ -1,0 +1,33 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 16:29:54.323842163 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.05s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.05s/it]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_easter", "seed": 1, "ok": false, "heard": " easter meadow! eggs everywhere! hah-pah!", "secs": 3.52, "median_hz": 448.6, "movement_st": 5.65, "lufs": -16.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_easter", "seed": 2, "ok": true, "heard": " easter meadow eggs everywhere, hop hop!", "secs": 3.36, "median_hz": 592.7, "movement_st": 4.66, "lufs": -16.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_easter", "seed": 3, "ok": false, "heard": " easter metal eggs everywhere!  hop hop!", "secs": 3.68, "median_hz": 489.8, "movement_st": 5.23, "lufs": -16.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_easter", "seed": 4, "ok": false, "heard": " easter metal eggs everywhere.  hop, hop!", "secs": 3.6, "median_hz": 558.1, "movement_st": 6.82, "lufs": -15.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_easter", "seed": 5, "ok": false, "heard": " easter metal eggs everywhere.  hup, hup!", "secs": 3.76, "median_hz": 564.8, "movement_st": 5.67, "lufs": -14.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_easter", "seed": 6, "ok": false, "heard": " easter metal! eggs everywhere, hop, hop!", "secs": 4.4, "median_hz": 533.3, "movement_st": 3.67, "lufs": -15.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_easter", "seed": 7, "ok": false, "heard": " easter metal eggs everywhere!  hop hop!", "secs": 3.84, "median_hz": 558.1, "movement_st": 5.06, "lufs": -15.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_easter", "seed": 8, "ok": false, "heard": " easter metal, eggs everywhere!  hop hop!", "secs": 3.84, "median_hz": 533.3, "movement_st": 6.31, "lufs": -16.0}
+best {'sel_easter': 2}

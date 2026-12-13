@@ -1,0 +1,89 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "sel_easter",
+   "seed": 1,
+   "ok": false,
+   "heard": " easter meadow! eggs everywhere! hah-pah!",
+   "secs": 3.52,
+   "median_hz": 448.6,
+   "movement_st": 5.65,
+   "lufs": -16.1
+  },
+  {
+   "key": "sel_easter",
+   "seed": 2,
+   "ok": true,
+   "heard": " easter meadow eggs everywhere, hop hop!",
+   "secs": 3.36,
+   "median_hz": 592.7,
+   "movement_st": 4.66,
+   "lufs": -16.6
+  },
+  {
+   "key": "sel_easter",
+   "seed": 3,
+   "ok": false,
+   "heard": " easter metal eggs everywhere!  hop hop!",
+   "secs": 3.68,
+   "median_hz": 489.8,
+   "movement_st": 5.23,
+   "lufs": -16.3
+  },
+  {
+   "key": "sel_easter",
+   "seed": 4,
+   "ok": false,
+   "heard": " easter metal eggs everywhere.  hop, hop!",
+   "secs": 3.6,
+   "median_hz": 558.1,
+   "movement_st": 6.82,
+   "lufs": -15.8
+  },
+  {
+   "key": "sel_easter",
+   "seed": 5,
+   "ok": false,
+   "heard": " easter metal eggs everywhere.  hup, hup!",
+   "secs": 3.76,
+   "median_hz": 564.8,
+   "movement_st": 5.67,
+   "lufs": -14.6
+  },
+  {
+   "key": "sel_easter",
+   "seed": 6,
+   "ok": false,
+   "heard": " easter metal! eggs everywhere, hop, hop!",
+   "secs": 4.4,
+   "median_hz": 533.3,
+   "movement_st": 3.67,
+   "lufs": -15.0
+  },
+  {
+   "key": "sel_easter",
+   "seed": 7,
+   "ok": false,
+   "heard": " easter metal eggs everywhere!  hop hop!",
+   "secs": 3.84,
+   "median_hz": 558.1,
+   "movement_st": 5.06,
+   "lufs": -15.8
+  },
+  {
+   "key": "sel_easter",
+   "seed": 8,
+   "ok": false,
+   "heard": " easter metal, eggs everywhere!  hop hop!",
+   "secs": 3.84,
+   "median_hz": 533.3,
+   "movement_st": 6.31,
+   "lufs": -16.0
+  }
+ ],
+ "best": {
+  "sel_easter": 2
+ }
+}
