@@ -1,0 +1,295 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "start_easter_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " egg hills, hop to it, racers!",
+   "secs": 2.8,
+   "median_hz": 558.1,
+   "movement_st": 4.75,
+   "lufs": -17.9
+  },
+  {
+   "key": "start_easter_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " egg hill's hop to it, racers?",
+   "secs": 2.64,
+   "median_hz": 406.8,
+   "movement_st": 3.3,
+   "lufs": -19.6
+  },
+  {
+   "key": "start_easter_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " egg hill's hop-to-it racers?",
+   "secs": 2.24,
+   "median_hz": 393.4,
+   "movement_st": 3.85,
+   "lufs": -22.8
+  },
+  {
+   "key": "start_easter_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " egg hills hop to it racers.",
+   "secs": 2.88,
+   "median_hz": 510.6,
+   "movement_st": 4.61,
+   "lufs": -19.5
+  },
+  {
+   "key": "passed_cupid_1",
+   "seed": 1,
+   "ok": false,
+   "heard": " cupid missed haha!",
+   "secs": 2.0,
+   "median_hz": 631.6,
+   "movement_st": 4.94,
+   "lufs": -16.5
+  },
+  {
+   "key": "passed_cupid_1",
+   "seed": 2,
+   "ok": false,
+   "heard": " cupid missed her!",
+   "secs": 2.24,
+   "median_hz": 685.7,
+   "movement_st": 4.05,
+   "lufs": -16.5
+  },
+  {
+   "key": "passed_cupid_1",
+   "seed": 3,
+   "ok": false,
+   "heard": " cupid missed, haha!",
+   "secs": 2.16,
+   "median_hz": 521.7,
+   "movement_st": 4.75,
+   "lufs": -16.5
+  },
+  {
+   "key": "passed_cupid_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " cupid missed, ha ha!",
+   "secs": 2.48,
+   "median_hz": 676.2,
+   "movement_st": 4.28,
+   "lufs": -16.5
+  },
+  {
+   "key": "passedBy_time_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " father time passed you? no, fair!",
+   "secs": 2.72,
+   "median_hz": 516.2,
+   "movement_st": 5.23,
+   "lufs": -19.1
+  },
+  {
+   "key": "passedBy_time_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " father time passed you no fair!",
+   "secs": 2.56,
+   "median_hz": 475.3,
+   "movement_st": 5.79,
+   "lufs": -16.5
+  },
+  {
+   "key": "passedBy_time_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " father time passed you no fair!",
+   "secs": 2.96,
+   "median_hz": 585.4,
+   "movement_st": 3.65,
+   "lufs": -17.7
+  },
+  {
+   "key": "passedBy_time_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " father time passed you, no fair!",
+   "secs": 3.44,
+   "median_hz": 470.6,
+   "movement_st": 5.71,
+   "lufs": -17.2
+  },
+  {
+   "key": "missGate_2",
+   "seed": 1,
+   "ok": true,
+   "heard": " wrong way, silly, i fix it!",
+   "secs": 2.32,
+   "median_hz": 470.6,
+   "movement_st": 3.39,
+   "lufs": -17.9
+  },
+  {
+   "key": "missGate_2",
+   "seed": 2,
+   "ok": true,
+   "heard": " wrong way silly! i fix it!",
+   "secs": 3.28,
+   "median_hz": 600.0,
+   "movement_st": 4.17,
+   "lufs": -17.1
+  },
+  {
+   "key": "missGate_2",
+   "seed": 3,
+   "ok": true,
+   "heard": " wrong way, silly! i fix it!",
+   "secs": 2.4,
+   "median_hz": 558.1,
+   "movement_st": 3.79,
+   "lufs": -18.1
+  },
+  {
+   "key": "missGate_2",
+   "seed": 4,
+   "ok": true,
+   "heard": " wrong way, silly! i fix it!",
+   "secs": 2.64,
+   "median_hz": 558.1,
+   "movement_st": 3.31,
+   "lufs": -19.1
+  },
+  {
+   "key": "knock_2",
+   "seed": 1,
+   "ok": true,
+   "heard": " wobble wobble, stay on!",
+   "secs": 2.32,
+   "median_hz": 631.6,
+   "movement_st": 5.7,
+   "lufs": -16.5
+  },
+  {
+   "key": "knock_2",
+   "seed": 2,
+   "ok": false,
+   "heard": " wubble, wubble, stay on!",
+   "secs": 2.32,
+   "median_hz": 428.6,
+   "movement_st": 4.51,
+   "lufs": -16.5
+  },
+  {
+   "key": "knock_2",
+   "seed": 3,
+   "ok": false,
+   "heard": " wubble wubble stay on!",
+   "secs": 1.92,
+   "median_hz": 685.7,
+   "movement_st": 5.41,
+   "lufs": -16.5
+  },
+  {
+   "key": "knock_2",
+   "seed": 4,
+   "ok": false,
+   "heard": " wubble wubble stay on!",
+   "secs": 2.4,
+   "median_hz": 631.6,
+   "movement_st": 5.19,
+   "lufs": -16.5
+  },
+  {
+   "key": "boost_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " boost, zippy zip!",
+   "secs": 1.68,
+   "median_hz": 585.4,
+   "movement_st": 3.15,
+   "lufs": -16.8
+  },
+  {
+   "key": "boost_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " boost zippy zip!",
+   "secs": 2.0,
+   "median_hz": 571.4,
+   "movement_st": 5.95,
+   "lufs": -18.2
+  },
+  {
+   "key": "boost_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " boost, zippy zip!",
+   "secs": 1.92,
+   "median_hz": 640.1,
+   "movement_st": 5.33,
+   "lufs": -18.8
+  },
+  {
+   "key": "boost_1",
+   "seed": 4,
+   "ok": false,
+   "heard": " boosts zippy zip.",
+   "secs": 1.76,
+   "median_hz": 466.1,
+   "movement_st": 4.21,
+   "lufs": -18.5
+  },
+  {
+   "key": "comeback_3",
+   "seed": 1,
+   "ok": false,
+   "heard": " zero to hero, whoa!",
+   "secs": 3.44,
+   "median_hz": 428.6,
+   "movement_st": 5.07,
+   "lufs": -15.8
+  },
+  {
+   "key": "comeback_3",
+   "seed": 2,
+   "ok": false,
+   "heard": " zero to hero well!",
+   "secs": 2.56,
+   "median_hz": 551.8,
+   "movement_st": 6.35,
+   "lufs": -16.9
+  },
+  {
+   "key": "comeback_3",
+   "seed": 3,
+   "ok": true,
+   "heard": " zero to hero wow",
+   "secs": 2.8,
+   "median_hz": 413.8,
+   "movement_st": 6.44,
+   "lufs": -19.1
+  },
+  {
+   "key": "comeback_3",
+   "seed": 4,
+   "ok": true,
+   "heard": " zero to hero! wow!",
+   "secs": 2.64,
+   "median_hz": 558.1,
+   "movement_st": 6.15,
+   "lufs": -16.5
+  }
+ ],
+ "best": {
+  "start_easter_1": 1,
+  "passed_cupid_1": 4,
+  "passedBy_time_1": 2,
+  "missGate_2": 2,
+  "knock_2": 1,
+  "boost_1": 2,
+  "comeback_3": 3
+ }
+}
