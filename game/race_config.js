@@ -557,6 +557,17 @@ export const DOME = {
   // gates: spacing along the route (world units), radius, a little extra reach so a gate is passed when brushed
   gateGap: 0.13,
   gateR: 0.026,
+  // b65b (owner 2026-12-13 20:47: 8th at 2:44.0, winner 1:22.6): a gate counts when the kart passes it along the route
+  // within this distance of its centre (was gateR x 1.15 = 30 mm; a 0.4 s hand-steering player missed 15 gates in 18
+  // races, most 31-40 mm out, each costing about 27 s) [team start]
+  gatePassR: 0.06,
+  // b65b: a kart this far past a gate along the route without it counting is picked up at once and set down just before
+  // that gate (the normal put-back), not left 25 s for the timeout
+  gateMissPast: 0.03,
+  // b65b: how far before the missed gate it is set down
+  gateMissBack: 0.012,
+  // b65b: after a Globe Shake, a kart's next gate is taken from where it lands (off = proportional, as before)
+  gateShakeFix: true,
   // put-back: the Kid sets a kart at its last gate if it passes no gate for this long, or barely moves for stuckTime
   gateTimeout: 25,
   stuckTime: 3,

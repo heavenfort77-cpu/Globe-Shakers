@@ -91,7 +91,7 @@ export function createDomeRace(opts) {
     def, routes, layout: opts.layout || 'A', route: routes[opts.layout || 'A'], t: -R.countdown, phase: 'countdown', rand, karts: [], order: [],
     // tilt as a vector in degrees (x and z lean); the eyes look at lookX/lookZ before the hand and the tilt come
     g: [0, -G.gravity, 0], tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0, e: 0, de: 0, knockS: 0 },
-    shake: { phase: 0, t: 0, by: -1, used: 0 }, events: [], evN: 0, finishedN: 0, player: 0, stepN: 0, phys: null, putBacks: 0,
+    shake: { phase: 0, t: 0, by: -1, used: 0 }, events: [], evN: 0, finishedN: 0, player: 0, stepN: 0, phys: null, putBacks: 0, gateMisses: 0,
   };
   for (let i = 0; i < EVENTS; i++) race.events.push({ type: '', kart: 0, other: 0 });
   const roster = opts.roster, rt = race.route, S = {};
@@ -114,7 +114,7 @@ export function createDomeRace(opts) {
       skill: R.skills[roster[i].player ? opts.playerSkill || 'pro' : R.rivalSkill], wob: 0,
       p: [S.x, S.y, S.z], n: [S.nx, S.ny, S.nz], f, vel: [0, 0, 0], s: S.s, air: false, airT: 0,
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
-      lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
+      lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, leapBuf: 0, loopLate: 0, loopLateI: 0, curLate: 0, curLateI: 0, rbT: 0, rb: [0, 0, 0], ringNear: false, worst: 8, worstT: 0, leaps: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, boostT: 0, slingT: 0, knockT: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
       flakeMask: 0, loops: 0, rides: 0, lp: new Float32Array(8), lcum: new Float32Array(33),
@@ -227,7 +227,9 @@ function stepKart(race, k, dt) {
     k.putT -= dt;
     if (k.putT <= 0) {
       // the Kid sets the kart down at its last gate, facing along the route
-      const rt = race.route, gi = rt.gates[(k.gate - 1 + rt.gates.length) % rt.gates.length], i3 = gi * 3;
+      // b65b: after a missed gate, just before that gate instead of the last gate passed
+      const rt = race.route, gi = k.putMiss ? (rt.gates[k.gate] - Math.round(G.gateMissBack / rt.step) + rt.n) % rt.n : rt.gates[(k.gate - 1 + rt.gates.length) % rt.gates.length], i3 = gi * 3;
+      k.putMiss = false; k.riG = gi;
       k.p[0] = rt.pos[i3]; k.p[1] = rt.pos[i3 + 1]; k.p[2] = rt.pos[i3 + 2]; k.f[0] = rt.tan[i3]; k.f[1] = rt.tan[i3 + 1]; k.f[2] = rt.tan[i3 + 2];
       k.vel[0] = k.f[0] * 0.3 * top(k); k.vel[1] = k.f[1] * 0.3 * top(k); k.vel[2] = k.f[2] * 0.3 * top(k); k.ri = gi;
       k.air = false; stickToSurface(k); k.lastGateT = race.t; k.slowT = 0; k.warp = true;
@@ -459,7 +461,7 @@ function rideStep(race, k, dt) {
 // end of a loop or ride: on the route point, facing along it, gates under the path count as passed
 function land(race, k, idx, sp, cool) {
   const rt = race.route, i3 = idx * 3;
-  k.hop = false; k.air = false; k.warp = true; k.ri = idx; k.hopCool = cool; k.hopKind = 0;
+  k.hop = false; k.air = false; k.warp = true; k.ri = idx; k.riG = idx; k.hopCool = cool; k.hopKind = 0;
   for (let a = 0; a < 3; a++) { k.p[a] = rt.pos[i3 + a]; k.f[a] = rt.tan[i3 + a]; }
   stickToSurface(k);
   for (let a = 0; a < 3; a++) k.vel[a] = k.f[a] * sp;
@@ -495,7 +497,7 @@ function hopStep(race, k, dt) {
   norm(k.f); norm(k.n);
   if (u < 1) return;
   // landing: on the ring, facing along the route, with the take-off speed; gates under the arc count as passed
-  k.hop = false; k.air = false; k.warp = true; k.ri = k.hopI; k.hopCool = G.hopCool;
+  k.hop = false; k.air = false; k.warp = true; k.ri = k.hopI; k.riG = k.hopI; k.hopCool = G.hopCool;
   for (let a = 0; a < 3; a++) { k.p[a] = k.ht[a]; k.f[a] = k.hf1[a]; }
   stickToSurface(k);
   for (let a = 0; a < 3; a++) k.vel[a] = k.f[a] * k.hopSp;
@@ -512,9 +514,19 @@ function gateCheck(race, k) {
   const rt = race.route, gi = rt.gates[k.gate], i3 = gi * 3;
   const cx = rt.pos[i3], cy = rt.pos[i3 + 1], cz = rt.pos[i3 + 2], tx = rt.tan[i3], ty = rt.tan[i3 + 1], tz = rt.tan[i3 + 2];
   const a = (k.p0[0] - cx) * tx + (k.p0[1] - cy) * ty + (k.p0[2] - cz) * tz, b = (k.p[0] - cx) * tx + (k.p[1] - cy) * ty + (k.p[2] - cz) * tz;
-  const near = Math.hypot(k.p[0] - cx, k.p[1] - cy, k.p[2] - cz) < G.gateR * 1.15;
-  if (!(a < 0 && b >= 0 && near)) return;
-  passGate(race, k);
+  // b65b: first time on the ground after a Globe Shake: take the gate from where the kart really is
+  if (k.shakeFix) { if (k.air) return; if (G.gateShakeFix) shakeGate(race, k); k.shakeFix = false; return; }
+  const L = rt.n, riG = k.riG; k.riG = k.ri;
+  const near = Math.hypot(k.p[0] - cx, k.p[1] - cy, k.p[2] - cz) < G.gatePassR;
+  // b65b: passed along the route: the gate's route point lies between last step's nearest point and this one (a step of
+  // at most 30 points, findRi's window; a jump is not a pass)
+  const moved = (k.ri - riG + L) % L, toGate = (gi - riG + L) % L, along = moved > 0 && moved <= 30 && toGate > 0 && toGate <= moved;
+  if ((a < 0 && b >= 0 || along) && near) { passGate(race, k); return; }
+  // b65b: past the gate along the route without it counting: the Kid sets the kart down just before it (normal put-back)
+  const past = (k.ri - gi + L) % L;
+  if (race.phase === 'race' && !k.air && !race.shake.phase && past > 0 && past < L / 2 && past * rt.step >= G.gateMissPast) {
+    k.putT = R.putBackTime; k.putMiss = true; k.slowT = 0; race.putBacks++; race.gateMisses++; if (k.i === race.player) emit(race, 'fall', k.i, -1);
+  }
 }
 function passGate(race, k) {
   const rt = race.route;
@@ -528,6 +540,17 @@ function passGate(race, k) {
   k.gate = (k.gate + 1) % rt.gates.length;
   if (race.phase === 'race' && race.shake.phase === 0 && race.shake.used < G.shakeMax && race.rand() < G.shakeChance) startShake(race, k.i);
 }
+// b65b: after a Globe Shake (run at the kart's first landing) the proportional gate can lie behind where the kart really is on the new layout (it then sat
+// 25 s for the timeout, or now would be picked up at once): take the first gate ahead of its nearest route point instead,
+// when that is within 2 gates of the proportional one without crossing the finish line; otherwise keep it
+function shakeGate(race, k) {
+  const rt = race.route, gs = rt.gates, ng = gs.length; let ri = 0, bd = 1e9;
+  for (let i = 0; i < rt.n; i++) { const i3 = i * 3, d = (rt.pos[i3] - k.p[0]) ** 2 + (rt.pos[i3 + 1] - k.p[1]) ** 2 + (rt.pos[i3 + 2] - k.p[2]) ** 2; if (d < bd) { bd = d; ri = i; } }
+  let g = 0; while (g < ng && gs[g] <= ri) g++; if (g === ng) g = 0;
+  // gate 0 (the finish) counts as coming after the last gate, so a move toward it is fine but never across it
+  const atG = g === 0 ? ng : g, atK = k.gate === 0 ? ng : k.gate;
+  if (Math.abs(atG - atK) <= 2) { k.gate = g; k.ri = ri; k.riG = ri; }
+}
 export function startShake(race, by) { race.shake.phase = 1; race.shake.t = G.shakeWarn; race.shake.by = by; race.shake.used++; emit(race, 'shake', by, -1); }
 function shakeStep(race, dt) {
   const sh = race.shake; if (!sh.phase) return;
@@ -536,7 +559,7 @@ function shakeStep(race, dt) {
   else {
     // back down: the route swaps layout; each kart's next gate keeps its share of the lap
     sh.phase = 0; const from = race.route; race.layout = race.layout === 'A' ? 'B' : 'A'; race.route = race.routes[race.layout];
-    for (let j = 0; j < race.karts.length; j++) { const k = race.karts[j]; k.gate = Math.min(race.route.gates.length - 1, Math.round(k.gate / from.gates.length * race.route.gates.length)); k.ri = race.route.gates[(k.gate - 1 + race.route.gates.length) % race.route.gates.length]; k.lastGateT = race.t; if (k.hop) { k.hopI = k.ri; k.hopFrom = k.ri; if (k.hopKind) land(race, k, k.ri, k.hopSp, 0); } }
+    for (let j = 0; j < race.karts.length; j++) { const k = race.karts[j]; k.gate = Math.min(race.route.gates.length - 1, Math.round(k.gate / from.gates.length * race.route.gates.length)); k.ri = race.route.gates[(k.gate - 1 + race.route.gates.length) % race.route.gates.length]; k.riG = k.ri; k.shakeFix = true; k.lastGateT = race.t; if (k.hop) { k.hopI = k.ri; k.hopFrom = k.ri; if (k.hopKind) land(race, k, k.ri, k.hopSp, 0); } }
   }
 }
 function prog(race, k) {
