@@ -95,9 +95,16 @@ async function loadGltfJson(path) {
     } catch (e) { if (attempt) { console.error(path + ' failed, using plain stand-in: ' + e.message); return null; } }
   }
 }
+// b66 (owner 01:28 "loading was slow", load_probe 12 Mbps: props, then kart art, then voices, one after another, 8.4 s to
+// 'Tap to play'): props and kart art start together; the Kid's clips (0.86 MB) are fetched only once the shelf is ready, so they
+// never share the line with it (decoded when sound unlocks)
+const VRAW = {}, VBUF = {};
+let startVoices = null;
+const voicesIn = new Promise((r) => { startVoices = r; }).then(() => Promise.all(Object.keys(CAPTIONS).map((k) => fetch('assets/voice/sel_' + k + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { VRAW[k] = b; }).catch((e) => console.error('voice sel_' + k + ' missing: ' + e.message)))));
+// the approved riders (standing, their select-screen pose) and vehicles, as in the race (kart_art.js); plain stand-ins if it fails
+const kartArtIn = loadKartArt(renderer, { stand: true }).catch((e) => { console.error('kart art failed, plain stand-ins: ' + e.message); return null; });
 const [MITTENS, PG, PS, PW, PI] = await Promise.all(['assets/mittens.json', 'assets/globe.json', 'assets/shelf.json', 'assets/wall.json', 'assets/interiors.json'].map(loadGltfJson));
-// b66: the approved riders (standing, their select-screen pose) and vehicles, as in the race (kart_art.js); plain stand-ins if it fails
-const KA = await loadKartArt(renderer, { stand: true }).catch((e) => { console.error('kart art failed, plain stand-ins: ' + e.message); return null; });
+const KA = await kartArtIn;
 // prop materials by the material name Forma wrote (colours measured from the approved reference, CONFIG.props)
 const propMats = new Map();
 function propMat(name) {
@@ -365,9 +372,6 @@ handInner.position.set(0, 0, -2.8); handPivot.rotation.y = Math.PI; handPivot.ad
 
 // ---------------- sound: two short buffers, rendered once ----------------
 let actx = null, master = null, voiceOut = null; const SND = {};
-// b66: the Kid's voiced select lines (assets/voice/sel_<caption key>.mp3); a missing file only loses the sound, the caption still shows
-const VRAW = {}, VBUF = {};
-await Promise.all(Object.keys(CAPTIONS).map((k) => fetch('assets/voice/sel_' + k + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { VRAW[k] = b; }).catch((e) => console.error('voice sel_' + k + ' missing: ' + e.message))));
 async function renderSound(dur, fn) { const oc = new OfflineAudioContext(1, Math.ceil(44100 * dur), 44100); fn(oc); return oc.startRendering(); }
 async function initSound() {
   if (actx) return; actx = new AudioContext(); master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination);
@@ -375,6 +379,7 @@ async function initSound() {
   SND.clink = await renderSound(0.4, (oc) => { for (const [f, v] of [[780, 0.5], [1500, 0.35], [2340, 0.12]]) { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, 0); g.gain.exponentialRampToValueAtTime(0.001, 0.38); o.connect(g).connect(oc.destination); o.start(); } });
   // b66: the Kid's select lines, decoded once here (fetched at load), played through one gain
   voiceOut = actx.createGain(); voiceOut.gain.value = C.flow.voiceVol; voiceOut.connect(actx.destination);
+  await voicesIn;
   await Promise.all(Object.keys(VRAW).map((k) => VRAW[k] && actx.decodeAudioData(VRAW[k].slice(0)).then((b) => { VBUF[k] = b; }).catch((e) => console.error('voice sel_' + k + ': ' + e.message))));
   // thump: soft 170 Hz knock with a 2 kHz tick on top
   SND.thump = await renderSound(0.25, (oc) => { for (const [f, v, d] of [[170, 0.7, 0.2], [2000, 0.12, 0.04]]) { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, 0); g.gain.exponentialRampToValueAtTime(0.001, d); o.connect(g).connect(oc.destination); o.start(); } });
@@ -524,7 +529,9 @@ function finish(kind) {
 // ---------------- b66 flow: title music, the Kid's play line, then the race page ----------------
 // ?norace=1 (tests): stop at the old done card instead of opening the race
 const NO_RACE = Q.get('norace') === '1', FL = C.flow;
-const music = new Audio('assets/music/glass_top_pole_position.mp3'); music.loop = true; music.volume = FL.musicVol; music.preload = 'auto';
+const music = new Audio('assets/music/glass_top_pole_position.mp3'); music.loop = true; music.volume = FL.musicVol;
+// b66: not fetched while the shelf loads; the song streams from the title tap
+music.preload = 'none';
 // the Kid never talks over himself: one line at a time, the next waits in a short queue; the song dips while he speaks
 const talk = { src: null, queue: [], line: '', endAt: 0, said: [], voiced: 0 };
 const flow = { started: false, line: 0, raceUrl: '' };
@@ -547,7 +554,10 @@ function lineDone() {
 addEventListener('gs:start', async () => {
   flow.started = true; unlock(); music.play().catch((e) => console.error('title music: ' + e.message));
   await soundReady(); if (Q.get('from') === 'race') say('howGlobes', false); else { say('why', false); say('why2', true); say('howGlobes', true); }
+  prefetchRace();
 });
+// one file at a time, low priority, so the picks never wait on it; a failed file is only fetched again by the race
+async function prefetchRace() { for (const u of FL.prefetch) { if (flow.line) return; try { await (await fetch(u, { priority: 'low' })).arrayBuffer(); } catch (e) { /* the race page fetches it itself */ } } }
 function soundReady() { return new Promise((res) => { const t0 = performance.now(), w = () => (voiceOut && Object.keys(VBUF).length) || performance.now() - t0 > 3000 ? res() : setTimeout(w, 50); w(); }); }
 // b66 (rule 27): hidden tab or app: the loop and the song stop, and pick up where they were
 addEventListener('visibilitychange', () => {
@@ -791,6 +801,7 @@ for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = false; h
 if (seated) for (const s of seated) s.removeFromParent();
 globeOn.length = 0; updateHud(); ui.load.style.display = 'none';
 // b66: the title (title.js) may now offer 'Tap to play'
+startVoices();
 dispatchEvent(new Event('gs:ready'));
 requestAnimationFrame(frame);
 

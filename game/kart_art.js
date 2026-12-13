@@ -61,12 +61,13 @@ void main() {
 // b66: opts.stand also loads assets/riders_stand.json (tools/build_karts.mjs stand): the riders in their approved
 // select-screen pose, for the select scene's makeStand/makeVehicle/makeSeated. The race calls it without opts.
 export async function loadKartArt(renderer, opts = {}) {
-  const data = await (await fetch('assets/karts.json')).json(), buf = await unpack(data.buffer);
-  const sd = opts.stand ? await (await fetch('assets/riders_stand.json')).json() : null, sbuf = sd ? await unpack(sd.buffer) : null;
+  // b66 (owner 01:28 "loading was slow"): every file of the kart art is fetched at once, not one after another
+  const TL = new THREE.TextureLoader(), tex = async (u) => { const t = await TL.loadAsync(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+  const json = async (u) => { const d = await (await fetch(u)).json(); return [d, await unpack(d.buffer)]; };
+  const [[data, buf], st, felt, knit] = await Promise.all([json('assets/karts.json'), opts.stand ? json('assets/riders_stand.json') : null, tex('assets/tex/felt.png'), tex('assets/tex/knit.png')]);
+  const [sd, sbuf] = st || [null, null];
   // one ramp table serves both files only if both list the felt materials in the same order
   if (sd && sd.matNames.join() !== data.matNames.join()) throw new Error('riders_stand.json felt materials differ from karts.json: rebuild both');
-  const TL = new THREE.TextureLoader(), tex = async (u) => { const t = await TL.loadAsync(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
-  const [felt, knit] = await Promise.all([tex('assets/tex/felt.png'), tex('assets/tex/knit.png')]);
   // ramp table: one row per felt material, columns highlight, base, shadow, deep (linear), then the knit flag
   const rows = data.matNames.length, rt = new Float32Array(rows * 5 * 4), col = new THREE.Color();
   data.ramps.forEach((r, i) => { for (let c = 0; c < 4; c++) { col.set(r.c[c]); rt.set([col.r, col.g, col.b, 1], (i * 5 + c) * 4); } rt.set([r.knit ? 1 : 0, 0, 0, 1], (i * 5 + 4) * 4); });
