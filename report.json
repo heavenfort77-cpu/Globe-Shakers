@@ -1,0 +1,89 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "start_nye_1",
+   "seed": 1,
+   "ok": false,
+   "heard": " new year globe, 109, just go!",
+   "secs": 3.2,
+   "median_hz": 521.7,
+   "movement_st": 4.79,
+   "lufs": -16.2
+  },
+  {
+   "key": "start_nye_1",
+   "seed": 2,
+   "ok": false,
+   "heard": " new year globe, 10-9, just go!",
+   "secs": 3.12,
+   "median_hz": 500.0,
+   "movement_st": 6.04,
+   "lufs": -15.8
+  },
+  {
+   "key": "start_nye_1",
+   "seed": 3,
+   "ok": false,
+   "heard": " new year globe 10 9 just go!",
+   "secs": 3.28,
+   "median_hz": 640.1,
+   "movement_st": 4.87,
+   "lufs": -16.3
+  },
+  {
+   "key": "start_nye_1",
+   "seed": 4,
+   "ok": false,
+   "heard": " new year globe, 10-9, just go!",
+   "secs": 3.76,
+   "median_hz": 571.4,
+   "movement_st": 5.75,
+   "lufs": -16.1
+  },
+  {
+   "key": "start_nye_1",
+   "seed": 5,
+   "ok": false,
+   "heard": " mute your globe, ted and i just go!",
+   "secs": 2.88,
+   "median_hz": 585.4,
+   "movement_st": 4.88,
+   "lufs": -17.2
+  },
+  {
+   "key": "start_nye_1",
+   "seed": 6,
+   "ok": false,
+   "heard": " new year globe, 10-9, just go!",
+   "secs": 3.2,
+   "median_hz": 440.4,
+   "movement_st": 3.55,
+   "lufs": -16.2
+  },
+  {
+   "key": "start_nye_1",
+   "seed": 7,
+   "ok": false,
+   "heard": " new year globe, 10-9, just go!",
+   "secs": 3.6,
+   "median_hz": 500.0,
+   "movement_st": 4.96,
+   "lufs": -16.7
+  },
+  {
+   "key": "start_nye_1",
+   "seed": 8,
+   "ok": false,
+   "heard": " new year globe 10 9 just go!",
+   "secs": 2.96,
+   "median_hz": 585.4,
+   "movement_st": 5.27,
+   "lufs": -17.5
+  }
+ ],
+ "best": {
+  "start_nye_1": null
+ }
+}

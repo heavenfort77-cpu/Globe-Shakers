@@ -1,0 +1,33 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 19:08:16.184661952 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  9.92it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.64it/s]Fetching 4 files: 100%|██████████| 4/4 [00:02<00:00,  1.64it/s]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 1, "ok": false, "heard": " new year globe, 109, just go!", "secs": 3.2, "median_hz": 521.7, "movement_st": 4.79, "lufs": -16.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 2, "ok": false, "heard": " new year globe, 10-9, just go!", "secs": 3.12, "median_hz": 500.0, "movement_st": 6.04, "lufs": -15.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 3, "ok": false, "heard": " new year globe 10 9 just go!", "secs": 3.28, "median_hz": 640.1, "movement_st": 4.87, "lufs": -16.3}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 4, "ok": false, "heard": " new year globe, 10-9, just go!", "secs": 3.76, "median_hz": 571.4, "movement_st": 5.75, "lufs": -16.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 5, "ok": false, "heard": " mute your globe, ted and i just go!", "secs": 2.88, "median_hz": 585.4, "movement_st": 4.88, "lufs": -17.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 6, "ok": false, "heard": " new year globe, 10-9, just go!", "secs": 3.2, "median_hz": 440.4, "movement_st": 3.55, "lufs": -16.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 7, "ok": false, "heard": " new year globe, 10-9, just go!", "secs": 3.6, "median_hz": 500.0, "movement_st": 4.96, "lufs": -16.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "start_nye_1", "seed": 8, "ok": false, "heard": " new year globe 10 9 just go!", "secs": 2.96, "median_hz": 585.4, "movement_st": 5.27, "lufs": -17.5}
+best {'start_nye_1': None}
