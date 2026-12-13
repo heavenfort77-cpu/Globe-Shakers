@@ -1,0 +1,33 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 16:29:52.572948941 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  6.67it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.07s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.07s/it]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 1, "ok": false, "heard": " elf timey, but so cheeky!", "secs": 2.96, "median_hz": 571.4, "movement_st": 6.81, "lufs": -18.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 2, "ok": true, "heard": " elf tiny, but so cheeky.", "secs": 2.88, "median_hz": 432.5, "movement_st": 5.15, "lufs": -19.7}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 3, "ok": true, "heard": " elf tiny, but so cheeky!", "secs": 2.72, "median_hz": 406.8, "movement_st": 6.3, "lufs": -20.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 4, "ok": true, "heard": " elf tiny but so cheeky!", "secs": 2.24, "median_hz": 452.8, "movement_st": 3.57, "lufs": -18.4}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 5, "ok": true, "heard": " elf tiny, but so cheeky!", "secs": 2.64, "median_hz": 545.5, "movement_st": 3.02, "lufs": -19.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 6, "ok": true, "heard": " elf tiny, but so cheeky!", "secs": 2.32, "median_hz": 600.0, "movement_st": 4.63, "lufs": -18.0}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 7, "ok": false, "heard": " elf tiny, but so chinky!", "secs": 2.72, "median_hz": 600.0, "movement_st": 6.6, "lufs": -21.6}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_elf", "seed": 8, "ok": true, "heard": " elf tiny, but so cheeky.", "secs": 2.96, "median_hz": 539.4, "movement_st": 7.27, "lufs": -20.3}
+best {'sel_elf': 8}
