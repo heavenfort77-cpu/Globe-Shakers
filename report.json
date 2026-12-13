@@ -1,0 +1,89 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "sel_time",
+   "seed": 1,
+   "ok": false,
+   "heard": " father time, tiktok, let's rock!",
+   "secs": 3.04,
+   "median_hz": 571.4,
+   "movement_st": 5.57,
+   "lufs": -16.2
+  },
+  {
+   "key": "sel_time",
+   "seed": 2,
+   "ok": false,
+   "heard": " father time tiktok, let's rock!",
+   "secs": 3.12,
+   "median_hz": 500.2,
+   "movement_st": 4.63,
+   "lufs": -16.8
+  },
+  {
+   "key": "sel_time",
+   "seed": 3,
+   "ok": false,
+   "heard": " father time, tiktok, let's rock!",
+   "secs": 2.88,
+   "median_hz": 539.4,
+   "movement_st": 5.31,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_time",
+   "seed": 4,
+   "ok": false,
+   "heard": " father time, tiktok, let's rock!",
+   "secs": 3.52,
+   "median_hz": 571.4,
+   "movement_st": 3.91,
+   "lufs": -16.1
+  },
+  {
+   "key": "sel_time",
+   "seed": 5,
+   "ok": false,
+   "heard": " father time, tiktok, let's rock!",
+   "secs": 3.6,
+   "median_hz": 615.4,
+   "movement_st": 4.09,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_time",
+   "seed": 6,
+   "ok": false,
+   "heard": " by the time tiktok, let's rock!",
+   "secs": 2.88,
+   "median_hz": 545.5,
+   "movement_st": 3.13,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_time",
+   "seed": 7,
+   "ok": false,
+   "heard": " father time tiktok! let's rock!",
+   "secs": 3.04,
+   "median_hz": 615.4,
+   "movement_st": 4.5,
+   "lufs": -15.9
+  },
+  {
+   "key": "sel_time",
+   "seed": 8,
+   "ok": false,
+   "heard": " father time, tiktok, let's rock.",
+   "secs": 2.64,
+   "median_hz": 400.0,
+   "movement_st": 4.45,
+   "lufs": -18.6
+  }
+ ],
+ "best": {
+  "sel_time": null
+ }
+}

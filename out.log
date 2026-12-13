@@ -1,0 +1,33 @@
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+[0;93m2026-12-13 19:08:05.706028188 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.08s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.08s/it]
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 1, "ok": false, "heard": " father time, tiktok, let's rock!", "secs": 3.04, "median_hz": 571.4, "movement_st": 5.57, "lufs": -16.2}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 2, "ok": false, "heard": " father time tiktok, let's rock!", "secs": 3.12, "median_hz": 500.2, "movement_st": 4.63, "lufs": -16.8}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 3, "ok": false, "heard": " father time, tiktok, let's rock!", "secs": 2.88, "median_hz": 539.4, "movement_st": 5.31, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 4, "ok": false, "heard": " father time, tiktok, let's rock!", "secs": 3.52, "median_hz": 571.4, "movement_st": 3.91, "lufs": -16.1}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 5, "ok": false, "heard": " father time, tiktok, let's rock!", "secs": 3.6, "median_hz": 615.4, "movement_st": 4.09, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 6, "ok": false, "heard": " by the time tiktok, let's rock!", "secs": 2.88, "median_hz": 545.5, "movement_st": 3.13, "lufs": -16.5}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 7, "ok": false, "heard": " father time tiktok! let's rock!", "secs": 3.04, "median_hz": 615.4, "movement_st": 4.5, "lufs": -15.9}
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+{"key": "sel_time", "seed": 8, "ok": false, "heard": " father time, tiktok, let's rock.", "secs": 2.64, "median_hz": 400.0, "movement_st": 4.45, "lufs": -18.6}
+best {'sel_time': None}
