@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG as C, GLOBES, DRIVERS, VEHICLES, TEXT, CAPTIONS } from './config.js';
+import { loadKartArt } from './kart_art.js';
 
 const Q = new URLSearchParams(location.search);
 // test speed multiplier (owner rule 12: logic tested once at the fastest speed)
@@ -95,6 +96,8 @@ async function loadGltfJson(path) {
   }
 }
 const [MITTENS, PG, PS, PW, PI] = await Promise.all(['assets/mittens.json', 'assets/globe.json', 'assets/shelf.json', 'assets/wall.json', 'assets/interiors.json'].map(loadGltfJson));
+// b66: the approved riders (standing, their select-screen pose) and vehicles, as in the race (kart_art.js); plain stand-ins if it fails
+const KA = await loadKartArt(renderer, { stand: true }).catch((e) => { console.error('kart art failed, plain stand-ins: ' + e.message); return null; });
 // prop materials by the material name Forma wrote (colours measured from the approved reference, CONFIG.props)
 const propMats = new Map();
 function propMat(name) {
@@ -254,7 +257,7 @@ const driverBody = new THREE.CapsuleGeometry(0.045, 0.06, 4, 10); driverBody.tra
 const driverHead = new THREE.SphereGeometry(0.042, 14, 10); driverHead.translate(0, 0.165, 0);
 const drivers = DRIVERS.map((d, i) => {
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(driverBody, mat(d.colour)), new THREE.Mesh(driverHead, mat(d.trim)));
+  if (KA) g.add(KA.makeStand(d.id, C.art.riderScale)); else g.add(new THREE.Mesh(driverBody, mat(d.colour)), new THREE.Mesh(driverHead, mat(d.trim)));
   const it = makeItem('driver', i, d, g, slotRow(i), 0.1, 0.12); g.visible = false; return it;
 });
 
@@ -267,9 +270,12 @@ for (const k in CLASS_DIM) {
   vehicleGeo[k] = mergeGeometries(parts); seatY[k] = wr + h; for (const p of parts) p.dispose();
 }
 const vehicles = VEHICLES.map((d, i) => {
-  const g = new THREE.Group(); const m = new THREE.Mesh(vehicleGeo[d.cls], mat(d.colour)); m.rotation.y = 0.5; g.add(m);
-  const it = makeItem('vehicle', i, d, g, slotRow(i), 0.05, 0.13); g.visible = false; return it;
+  const g = new THREE.Group(); const m = KA ? KA.makeVehicle(d.id, C.art.scale) : new THREE.Mesh(vehicleGeo[d.cls], mat(d.colour)); m.rotation.y = C.art.turn; g.add(m);
+  const it = makeItem('vehicle', i, d, g, slotRow(i), 0.05, 0.13); it.art = m; g.visible = false; return it;
 });
+// b66: each rider in his race seat, made once; on the snap it is put into the chosen vehicle (matrices copied, nothing made)
+const seated = KA ? DRIVERS.map((d) => { const s = KA.makeSeated(d.id, vehicles[0].art); s.matrixAutoUpdate = false; return s; }) : null;
+function seatIn(i, v) { const s = seated[i]; for (const c of s.children) { v.art.userData.at.decompose(c.position, c.quaternion, c.scale); c.updateMatrix(); } v.art.add(s); s.updateMatrixWorld(true); }
 const LISTS = { track: globes, driver: drivers, vehicle: vehicles };
 const ALL = [...globes, ...drivers, ...vehicles];
 // home driver of each globe and home vehicle of each driver, looked up once
@@ -358,12 +364,18 @@ const handPivot = new THREE.Group(), handInner = new THREE.Group(), grips = [], 
 handInner.position.set(0, 0, -2.8); handPivot.rotation.y = Math.PI; handPivot.add(handInner); handPivot.visible = false; scene.add(handPivot);
 
 // ---------------- sound: two short buffers, rendered once ----------------
-let actx = null, master = null; const SND = {};
+let actx = null, master = null, voiceOut = null; const SND = {};
+// b66: the Kid's voiced select lines (assets/voice/sel_<caption key>.mp3); a missing file only loses the sound, the caption still shows
+const VRAW = {}, VBUF = {};
+await Promise.all(Object.keys(CAPTIONS).map((k) => fetch('assets/voice/sel_' + k + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { VRAW[k] = b; }).catch((e) => console.error('voice sel_' + k + ' missing: ' + e.message))));
 async function renderSound(dur, fn) { const oc = new OfflineAudioContext(1, Math.ceil(44100 * dur), 44100); fn(oc); return oc.startRendering(); }
 async function initSound() {
   if (actx) return; actx = new AudioContext(); master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination);
   // clink: 780 Hz plus a 1.5 kHz layer so laptops hear it (owner audio rule)
   SND.clink = await renderSound(0.4, (oc) => { for (const [f, v] of [[780, 0.5], [1500, 0.35], [2340, 0.12]]) { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, 0); g.gain.exponentialRampToValueAtTime(0.001, 0.38); o.connect(g).connect(oc.destination); o.start(); } });
+  // b66: the Kid's select lines, decoded once here (fetched at load), played through one gain
+  voiceOut = actx.createGain(); voiceOut.gain.value = C.flow.voiceVol; voiceOut.connect(actx.destination);
+  await Promise.all(Object.keys(VRAW).map((k) => VRAW[k] && actx.decodeAudioData(VRAW[k].slice(0)).then((b) => { VBUF[k] = b; }).catch((e) => console.error('voice sel_' + k + ': ' + e.message))));
   // thump: soft 170 Hz knock with a 2 kHz tick on top
   SND.thump = await renderSound(0.25, (oc) => { for (const [f, v, d] of [[170, 0.7, 0.2], [2000, 0.12, 0.04]]) { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, 0); g.gain.exponentialRampToValueAtTime(0.001, d); o.connect(g).connect(oc.destination); o.start(); } });
 }
@@ -404,7 +416,9 @@ function startGrab(kind, it, to, camTo) {
   handPivot.scale.setScalar(act.hs); handPivot.visible = true; setGrip(0); play('thump');
 }
 function startBack(it, to) { act.kind = 'back'; act.t = 0; act.rate = 1; act.item = it; act.from.copy(it.g.position); act.to.copy(to); act.camFrom = S.cam; act.camTo = S.cam; }
-function caption(key) { setText(ui.cap, CAPTIONS[key]); setShow(ui.cap, true); S.capT = C.captionTime; }
+// b66: every caption is also said aloud (say(), below); queue = wait for the current line instead of cutting in
+function caption(key, queue) { say(key, queue); }
+function showCaption(key, secs) { setText(ui.cap, CAPTIONS[key]); setShow(ui.cap, true); S.capT = Math.max(C.captionTime, secs); }
 function showRow(arr, on) { for (const it of arr) { it.g.visible = on; it.g.position.copy(it.home); it.restY = it.home.y; it.scale = 1; it.g.scale.setScalar(1); place(it.g); } }
 
 // EVENT-START
@@ -429,7 +443,7 @@ function unpick(gi) {
 // all three on the table: on to driver and vehicle (race order = table spot order)
 function goCup() {
   if (act.kind || S.stage !== 'track' || S.cup.length < C.cupSize) return;
-  S.stage = 'driver'; S.picks.globe = S.cup[0]; showRow(drivers, true); S.focus = GLOBE_DRIVER[S.cup[0]]; updateHud();
+  S.stage = 'driver'; S.picks.globe = S.cup[0]; showRow(drivers, true); S.focus = GLOBE_DRIVER[S.cup[0]]; caption('howRider', true); updateHud();
 }
 function syncCup() { S.cup.length = 0; for (let k = 0; k < S.slots.length; k++) if (S.slots[k] >= 0) S.cup.push(S.slots[k]); markCup(); }
 // focus moves over the globes still on the shelf while picking, and over the three on the table once all are picked
@@ -441,7 +455,7 @@ function goBack() {
     // back to the table with the three globes still on it, so the Kid can swap one
     showRow(drivers, false); caption('backLine'); S.picks.globe = -1; S.stage = 'track'; S.focus = S.cup[0];
   }
-  else if (S.stage === 'vehicle') { const d = drivers[S.picks.driver]; S.picks.driver = -1; showRow(vehicles, false); for (const it of drivers) it.g.visible = true; caption('backLine'); startBack(d, d.home); S.stage = 'driver'; S.focus = d.i; }
+  else if (S.stage === 'vehicle') { const d = drivers[S.picks.driver]; S.picks.driver = -1; showRow(vehicles, false); for (const it of drivers) it.g.visible = true; caption('backLine'); caption('howRider', true); startBack(d, d.home); S.stage = 'driver'; S.focus = d.i; }
   updateHud();
 }
 function moveFocus(d) {
@@ -499,17 +513,66 @@ function finish(kind) {
     else S.focus = S.cup[0];
   }
   else if (kind === 'unpick') { S.slots[S.slots.indexOf(it.i)] = -1; S.order.splice(S.order.indexOf(it.i), 1); syncCup(); }
-  else if (kind === 'grabDriver') { S.stage = 'vehicle'; for (const d of drivers) if (d !== it) d.g.visible = false; showRow(vehicles, true); S.focus = DRIVER_VEHICLE[it.i]; }
-  else if (kind === 'grabVehicle') { for (const v of vehicles) if (v !== it) v.g.visible = false; act.kind = 'hop'; act.t = 0; act.item = drivers[S.picks.driver]; act.from.copy(act.item.g.position); act.to.copy(it.g.position); act.to.y += seatY[it.def.cls]; S.stage = 'snap'; }
-  else if (kind === 'hop') { const v = vehicles[S.picks.vehicle], d = act.item; v.g.add(d.g); d.g.position.set(0, seatY[v.def.cls], 0); place(d.g); act.popT = 0; act.popItem = v; play('clink'); caption('snap'); startGrab('enter', v, spot.top, 1); }
-  else if (kind === 'enter') { S.stage = 'done'; it.g.visible = false; setShow(ui.done, true); }
+  else if (kind === 'grabDriver') { S.stage = 'vehicle'; for (const d of drivers) if (d !== it) d.g.visible = false; showRow(vehicles, true); S.focus = DRIVER_VEHICLE[it.i]; caption('howRide', true); }
+  else if (kind === 'grabVehicle') { for (const v of vehicles) if (v !== it) v.g.visible = false; act.kind = 'hop'; act.t = 0; act.item = drivers[S.picks.driver]; act.from.copy(act.item.g.position); act.to.copy(it.g.position); act.to.y += KA ? C.art.hopSeat : seatY[it.def.cls]; S.stage = 'snap'; }
+  else if (kind === 'hop') { const v = vehicles[S.picks.vehicle], d = act.item;
+    if (KA) { d.g.visible = false; seatIn(d.i, v); } else { v.g.add(d.g); d.g.position.set(0, seatY[v.def.cls], 0); place(d.g); } act.popT = 0; act.popItem = v; play('clink'); caption('snap'); caption('push', true); startGrab('enter', v, spot.top, 1); }
+  else if (kind === 'enter') { S.stage = 'done'; it.g.visible = false; intoRace(); }
   updateHud();
+}
+
+// ---------------- b66 flow: title music, the Kid's play line, then the race page ----------------
+// ?norace=1 (tests): stop at the old done card instead of opening the race
+const NO_RACE = Q.get('norace') === '1', FL = C.flow;
+const music = new Audio('assets/music/glass_top_pole_position.mp3'); music.loop = true; music.volume = FL.musicVol; music.preload = 'auto';
+// the Kid never talks over himself: one line at a time, the next waits in a short queue; the song dips while he speaks
+const talk = { src: null, queue: [], line: '', endAt: 0, said: [], voiced: 0 };
+const flow = { started: false, line: 0, raceUrl: '' };
+function say(key, queue) {
+  if (queue && talk.src) { talk.queue.push(key); return; }
+  if (talk.src) { const o = talk.src; talk.src = null; o.onended = null; o.stop(); }
+  const b = actx && actx.state === 'running' ? VBUF[key] : null;
+  showCaption(key, b ? b.duration + 0.4 : 0); talk.line = key; talk.said.push(key);
+  if (!b) { talk.endAt = performance.now() + 1600; setTimeout(lineDone, 1600); return; }
+  const src = actx.createBufferSource(); src.buffer = b; src.connect(voiceOut); src.onended = lineDone; talk.src = src; src.start(); talk.voiced++;
+  if (flow.line === 0) music.volume = FL.musicVol * FL.duck;
+}
+function lineDone() {
+  talk.src = null;
+  if (talk.queue.length) { say(talk.queue.shift(), false); return; }
+  if (flow.line === 0) music.volume = FL.musicVol;
+  if (flow.line === 1) { flow.line = 2; setTimeout(openRace, FL.afterLine * 1000); }
+}
+// the title's tap (title.js) arrives inside the gesture: unlock sound, start the song, then the story: why, then how (step 1)
+addEventListener('gs:start', async () => {
+  flow.started = true; unlock(); music.play().catch((e) => console.error('title music: ' + e.message));
+  await soundReady(); if (Q.get('from') === 'race') say('howGlobes', false); else { say('why', false); say('why2', true); say('howGlobes', true); }
+});
+function soundReady() { return new Promise((res) => { const t0 = performance.now(), w = () => (voiceOut && Object.keys(VBUF).length) || performance.now() - t0 > 3000 ? res() : setTimeout(w, 50); w(); }); }
+// b66 (rule 27): hidden tab or app: the loop and the song stop, and pick up where they were
+addEventListener('visibilitychange', () => {
+  S.hidden = document.hidden; S.lastNow = 0;
+  if (document.hidden) { music.pause(); if (actx) actx.suspend(); }
+  else { if (actx) actx.resume(); if (flow.started && flow.line === 0) music.play().catch(() => {}); }
+});
+function raceUrl() {
+  const p = new URLSearchParams({ cup: S.cup.map((g) => GLOBES[g].id).join(','), n: '0', driver: DRIVERS[S.picks.driver].id, vehicle: VEHICLES[S.picks.vehicle].id });
+  for (const k of ['tier', 'fast', 'auto', 'teach', 'hints']) if (Q.has(k)) p.set(k, Q.get(k));
+  return 'race.html?' + p.toString();
+}
+function openRace() { if (flow.line === 3) return; flow.line = 3; if (NO_RACE) setShow(ui.done, true); else location.href = flow.raceUrl; }
+// last line ("Shrinking you down... RACE TIME!") as the kart goes into the globe; the race opens when he finishes
+function intoRace() {
+  flow.raceUrl = raceUrl(); flow.line = 1; music.volume = FL.musicVol * FL.duck;
+  if (!talk.src && !talk.queue.length) { flow.line = 2; setTimeout(openRace, FL.afterLine * 1000); }
+  setTimeout(openRace, FL.lineMax * 1000);
 }
 
 // full reset for a new run in the same page: every moved thing is put back explicitly
 function again() {
   if (act.kind) return;
   const d = drivers[S.picks.driver]; if (d && d.g.parent !== scene) scene.add(d.g);
+  if (seated) for (const s of seated) if (s.parent) s.removeFromParent();
   for (const L of [globes, drivers, vehicles]) for (const it of L) { it.g.position.copy(it.home); it.restY = it.home.y; it.g.scale.setScalar(1); it.scale = 1; place(it.g); }
   for (const it of globes) it.g.visible = true; globeOn.length = 0; leaving = -1; lastFocus = 0; for (const it of drivers) it.g.visible = false; for (const it of vehicles) it.g.visible = false;
   S.picks.globe = S.picks.driver = S.picks.vehicle = -1; S.slots.fill(-1); S.order.length = 0; syncCup(); S.stage = 'track'; S.focus = 0; S.cam = 0; S.push = 0; act.popT = -1; act.popItem = null;
@@ -548,8 +611,8 @@ function updateHud() {
   if (!it) { setText(ui.name, ''); setText(ui.detail, ''); setShow(ui.bars, false); return; }
   const d = it.def; setText(ui.name, d.name);
   if (st === 'track') { setText(ui.detail, d.cup + (picked ? ' · ' + TEXT.raceN + (S.slots.indexOf(it.i) + 1) : '')); setShow(ui.bars, false); }
-  else if (st === 'driver') { setText(ui.detail, d.weight + ' · ' + d.style); setShow(ui.bars, false); }
-  else { const dr = DRIVERS[S.picks.driver], cb = C.classBars[d.cls]; setText(ui.detail, d.cls + ' · ' + d.quirk + (dr && dr.home === d.id ? ' · ' + TEXT.homeRide : ''));
+  else if (st === 'driver') { setText(ui.detail, C.showUnbuilt ? d.weight + ' · ' + d.style : d.weight + TEXT.weightWord); setShow(ui.bars, false); }
+  else { const dr = DRIVERS[S.picks.driver], cb = C.classBars[d.cls]; setText(ui.detail, d.cls + (C.showUnbuilt ? ' · ' + d.quirk : '') + (dr && dr.home === d.id ? ' · ' + TEXT.homeRide : ''));
     setShow(ui.bars, true); setWidth(ui.b[0], bar(cb[0])); setWidth(ui.b[1], bar(cb[1])); setWidth(ui.b[2], bar(cb[2] + C.weightAccel[dr ? dr.weight : 'Medium'])); }
 }
 
@@ -661,7 +724,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   try {
     const raw = S.lastNow ? (now - S.lastNow) / 1000 : 0; S.lastNow = now;
-    if (S.paused || S.lost) return;
+    if (S.paused || S.lost || S.hidden) return;
     const dt = Math.min(raw, C.maxDt) * SPEED;
     S.t += dt;
     if (S.capT > 0) { S.capT -= dt; if (S.capT <= 0) setShow(ui.cap, false); }
@@ -691,6 +754,8 @@ ui.go.textContent = TEXT.go;
 ui.prev.textContent = TEXT.prevBtn; ui.next.textContent = TEXT.nextBtn;
 ui.prev.addEventListener('click', () => { unlock(); moveFocus(-1); }); ui.next.addEventListener('click', () => { unlock(); moveFocus(1); });
 [TEXT.cardDriver, TEXT.cardHazard, TEXT.cardTrack, TEXT.cardSong].forEach((t, k) => { ui.gk[k].textContent = t; });
+// b66: hazards and named layouts are not in the race yet: their rows stay hidden until built
+if (!C.showUnbuilt) for (const k of [1, 2]) ui.gk[k].parentNode.style.display = 'none';
 ui.again.addEventListener('click', () => again());
 
 // ---------------- load, warm up under the card, start ----------------
@@ -711,6 +776,7 @@ for (const o of [...gltf.scene.children]) if (o.isMesh && o.name.startsWith('han
 freeze(handInner); handPivot.matrixAutoUpdate = false;
 // draw every piece once so the first grab never compiles a shader mid-play
 for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = true; handPivot.visible = true;
+if (seated) for (let i = 0; i < seated.length; i++) seatIn(i, vehicles[i]);
 // warm-up must reach every piece: drawn from the table view (driver and vehicle rows, mitten held over the globe spot) and from the shelf view,
 // so nothing uploads on first use mid-play (perf dry run 2026-12-11: geometries 31 -> 36 during play before this)
 for (const b of badges) b.visible = true;
@@ -722,7 +788,10 @@ dofSetup(); DOF.dirty = true; renderer.info.reset(); renderScene();
 for (const b of badges) b.visible = false;
 const warmInfo = { geometries: renderer.info.memory.geometries, programs: renderer.info.programs ? renderer.info.programs.length : 0 };
 for (const L of [drivers, vehicles]) for (const it of L) it.g.visible = false; handPivot.visible = false;
+if (seated) for (const s of seated) s.removeFromParent();
 globeOn.length = 0; updateHud(); ui.load.style.display = 'none';
+// b66: the title (title.js) may now offer 'Tap to play'
+dispatchEvent(new Event('gs:ready'));
 requestAnimationFrame(frame);
 
 // small read-only test hooks (listed in README)
@@ -730,6 +799,8 @@ window.__game = {
   get stage() { return S.stage; }, get busy() { return !!act.kind; }, get focus() { return S.focus; }, get picks() { return { ...S.picks, cup: S.cup.slice(), slots: S.slots.slice() }; },
   globeAt(i) { const p = globes[i].g.position; return [p.x, p.y, p.z]; },
   get errors() { return errors.slice(); }, get baked() { return BAKED; }, get tier() { return tier; }, get camRow() { return S.rowB; }, get warm() { return { ...warmInfo }; }, get dof() { return DOF.on; },
+  // b66: the Kid's story so far (keys said in order, how many were voiced, sound state)
+  get talk() { return { said: talk.said.slice(), voiced: talk.voiced, ctx: actx ? actx.state : 'none', line: talk.line }; },
   dbg: Q.has('debug') ? { handPivot, setGrip, leftHand, globes, drivers, vehicles, place, camera, scene, renderer } : null,
   info() { const r = renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures, programs: r.programs ? r.programs.length : 0 }; },
   select(i) { if (!act.kind) { S.focus = i; updateHud(); } grabFocused(); }, back: goBack, again, go: goCup, chip(k) { if (S.slots[k] >= 0) unpick(S.slots[k]); },

@@ -50,7 +50,7 @@ with sync_playwright() as p:
     logs = []
     page.on('console', lambda m: logs.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: logs.append(str(e)))
-    page.goto(URL + '?speed=8&tier=medium')
+    page.goto(URL + '?skipintro=1&norace=1&speed=8&tier=medium')
     page.wait_for_function('window.__game && window.__game.ready', timeout=60000)
     page.wait_for_function('window.__game.info().calls > 0')
     shelf = page.evaluate('window.__game.info()')
@@ -154,7 +154,7 @@ with sync_playwright() as p:
     for w, h, nm in ((844, 390, 'phone sideways'), (390, 844, 'phone upright')):
         pg = b.new_page(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True)
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.goto(URL + '?speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
+        pg.goto(URL + '?skipintro=1&norace=1&speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
         pg.wait_for_function('window.__game.info().calls > 0')
         pg.wait_for_function('window.__game.camRow < 0.01'); settle(pg, 0); inside = centred(pg, 0)
         # the details card stays clear of the globe and the track loop above it (owner phone, upright: it touched the loop)
@@ -176,7 +176,7 @@ with sync_playwright() as p:
       out.push({ id: el.id || el.textContent.slice(0, 12), l: r.left, t: r.top, r: r.right, b: r.bottom }); } return out; }'''
     for w, h, nm in ((800, 305, 'Claude app sideways'), (844, 390, 'phone sideways'), (390, 844, 'phone upright')):
         pg = b.new_page(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True)
-        pg.goto(URL + '?speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
+        pg.goto(URL + '?skipintro=1&norace=1&speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
         pick3(pg, 0); pg.wait_for_function("!window.__game.busy", timeout=60000)
         boxes = pg.evaluate(HUD); bad = []
         for i, p1 in enumerate(boxes):
@@ -192,7 +192,7 @@ with sync_playwright() as p:
     # 7 the mitten file blocked: retry, then the plain stand-in; the game still plays, no error card
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     pg.context.route('**/assets/mittens.json', lambda r: r.abort())
-    pg.goto(URL + '?speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
+    pg.goto(URL + '?skipintro=1&norace=1&speed=8&tier=medium'); pg.wait_for_function('window.__game && window.__game.ready', timeout=60000)
     pick3(pg, 0); pg.evaluate('window.__game.go()'); pg.wait_for_function("window.__game.stage === 'driver' && !window.__game.busy", timeout=60000)
     check('mitten file blocked: stand-in used, game plays', not pg.evaluate('window.__game.errors') and pg.evaluate("getComputedStyle(document.getElementById('err')).display") == 'none')
     pg.close()

@@ -28,7 +28,9 @@ if (Q.has('kidturn')) KS.turnWithView = Q.get('kidturn') === '1';
 const KID_HOLD = Q.get('kidhold') === '1';
 if (Q.has('kidover')) KS.overProps = Q.get('kidover') === '1';
 const BENCH = Q.get('bench') === '1';
-const TRACK = Q.get('track') || 'village', AUTO = Q.get('auto') === '1' || BENCH, FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
+// b66: from the select scene, ?cup=a,b,c&n=i runs the three picked globes in order (race i of 3)
+const CUP = (Q.get('cup') || '').split(',').filter(Boolean), CUP_N = Math.max(0, Math.min(CUP.length - 1, +Q.get('n') || 0));
+const TRACK = Q.get('track') || CUP[CUP_N] || 'village', AUTO = Q.get('auto') === '1' || BENCH, FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
 let STOP_AT = Q.has('stopat') ? +Q.get('stopat') : -1;
 const SHAKE_AT = Q.has('shake') ? +Q.get('shake') : -1, LOCK_TIER = Q.get('tier') === 'lock' || BENCH;
 const HOME = { santa: 'sleigh', elf: 'tincar', frost: 'skate', time: 'rocket', lion: 'dragon', cupid: 'choco', bunny: 'egg', jack: 'cauldron' };
@@ -455,7 +457,15 @@ function checkPortrait() { const b = touchMode && innerHeight > innerWidth; if (
 const keys = {}, input = { steer: 0, go: 0, surf: false, leap: false, auto: AUTO };
 let touchMode = matchMedia('(pointer: coarse)').matches, paused = false, steerTouch = null, steerX0 = 0, steerVal = 0, btnLeap = false, btnSurf = false, btnGrip = false, tapLeap = false, tapSurf = false;
 if (touchMode) document.body.classList.add('touch');
-if (Q.get('from') === 'select') $('toSelect').style.display = '';
+if (Q.get('from') === 'select' || CUP.length) { $('toSelect').style.display = ''; $('toSelect').href = 'index.html?from=race'; }
+// b66: the next globe of the cup keeps the player's driver and vehicle
+if (CUP.length && CUP_N < CUP.length - 1) {
+  const nx = new URLSearchParams(location.search); nx.set('n', String(CUP_N + 1)); nx.delete('track');
+  const a = $('toNext'); a.href = 'race.html?' + nx.toString(); a.style.display = ''; $('toNextBtn').textContent = 'Next globe (' + (CUP_N + 2) + ' of ' + CUP.length + ')';
+}
+// b66: arriving from the select scene (or the previous globe) the player has already tapped this site, which Chrome
+// lets carry into this page: start the sound now so the countdown is heard; if the browser still says no, the first touch starts it
+if (CUP.length) initSound();
 addEventListener('keydown', (e) => {
   initSound();
   if (hintOpen) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); closeHints(); } return; }
@@ -931,6 +941,8 @@ window.__race = {
   stopAt: (t) => { STOP_AT = t; },
   // b64: downhill views and ring timer (read-only): tilt, the player's hill share, floor, arrow, ring looks
   hill: () => { const p = race.karts[race.player]; return { tx: race.tilt.x, tz: race.tilt.z, hm: p.hm, floor: p.s <= WALL.sFloor, mark: mark.visible, markCol, markAng, rollDeg: Math.acos(Math.min(1, camUp.x * p.n[0] + camUp.y * p.n[1] + camUp.z * p.n[2])) * 180 / Math.PI, rings: ringObjs[race.layout].map((o) => o.st), ringD: race.route.currents.map((c) => Math.hypot(c.pts[0] - p.p[0], c.pts[1] - p.p[1], c.pts[2] - p.p[2])), place: p.place }; },
+  // b66: which globe this page races (from ?track or the cup)
+  track: TRACK,
   state: () => ({ teach: teach.skill, taught: Object.keys(taught).join(','), teachCount: teach.count, teachDone: teach.doneN, hints: hintOpen, portrait: portraitBlock, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
   counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length }),
   contacts: () => ({ jolt: race.phys.contacts, props: race.phys.props, putBacks: race.putBacks }),

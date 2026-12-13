@@ -3,6 +3,8 @@
 // Per rider: one felt geometry (material index per vertex, AO in the vertex colour) and one "paint" part (beads, brass).
 // Per vehicle: one paint geometry (linear colour, roughness, metalness per vertex). Positions int16, normals int8, gzip.
 // Run from game/: node tools/build_karts.mjs
+// b66: node tools/build_karts.mjs stand  -> assets/riders_stand.json: the riders in their approved select-screen pose
+// (clip 'stand', art/riders/README.md batch 27), no vehicles, same format. karts.json is not touched in that mode.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import fs from 'fs';
@@ -16,6 +18,7 @@ const cfgSrc = html.slice(html.indexOf('const CONFIG={') + 'const CONFIG='.lengt
 const CONFIG = Function('return ' + cfgSrc.trim().replace(/;$/, ''))();
 // sleigh body: owner's choice 2026-12-12 ("red")
 const BODY = 'red';
+const STAND = process.argv[2] === 'stand', CLIP = STAND ? 'stand' : 'seat';
 
 const load = (p) => new Promise((res, rej) => { const b = fs.readFileSync(p); new GLTFLoader().parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '', res, rej); });
 const lin = (hex) => new THREE.Color(hex); // THREE.Color from hex is linear (colour management on)
@@ -68,7 +71,7 @@ function paintPart(meshes) {
 
 for (const r of RIDERS) {
   const g = await load(`../art/riders/out/${r}.glb`);
-  const mixer = new THREE.AnimationMixer(g.scene); mixer.clipAction(g.animations.find((a) => a.name === 'seat')).play(); mixer.update(0);
+  const mixer = new THREE.AnimationMixer(g.scene); mixer.clipAction(g.animations.find((a) => a.name === CLIP)).play(); mixer.update(0);
   g.scene.updateMatrixWorld(true);
   const felt = [], paint = [];
   g.scene.traverse((o) => { if (!o.isMesh) return; if (o.isSkinnedMesh) o.skeleton.update(); (CONFIG.ramps[o.material.name] ? felt : paint).push(o); });
@@ -77,14 +80,15 @@ for (const r of RIDERS) {
   for (let i = 0; i < n; i++) { mat[i] = fg.X[i][0]; ao[i] = Math.round(Math.min(1, fg.X[i][1]) * 255); }
   out.riders[r] = { felt: pack(fg, { mat, ao }), paint: paint.length ? paintPart(paint) : null };
 }
-for (const [id, file] of Object.entries(VEHICLES)) {
+for (const [id, file] of Object.entries(STAND ? {} : VEHICLES)) {
   const g = await load(`../art/vehicles/out/${file}.glb`); g.scene.updateMatrixWorld(true);
   const ms = []; g.scene.traverse((o) => { if (o.isMesh) ms.push(o); });
   out.vehicles[id] = paintPart(ms);
 }
 const blob = zlib.gzipSync(Buffer.concat(chunks), { level: 9 });
 out.buffer = 'data:application/gzip;base64,' + blob.toString('base64');
-fs.writeFileSync('assets/karts.json', JSON.stringify(out));
+const FILE = STAND ? 'assets/riders_stand.json' : 'assets/karts.json';
+fs.writeFileSync(FILE, JSON.stringify(out));
 let t = 0; for (const r of RIDERS) { const x = out.riders[r]; t += x.felt.tris + (x.paint ? x.paint.tris : 0); }
-console.log('karts.json', fs.statSync('assets/karts.json').size, 'bytes; materials', out.matNames.length, '; rider tris', t, '; vehicle tris', Object.values(out.vehicles).reduce((a, v) => a + v.tris, 0));
+console.log(FILE, fs.statSync(FILE).size, 'bytes; materials', out.matNames.length, '; rider tris', t, '; vehicle tris', Object.values(out.vehicles).reduce((a, v) => a + v.tris, 0));
 for (const [id, v] of Object.entries(out.vehicles)) console.log(' ', id, 'tris', v.tris, 'min', v.min.join(','), 'max', v.max.join(','));

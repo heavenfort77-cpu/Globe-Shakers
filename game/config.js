@@ -3,6 +3,29 @@
 export const CONFIG = {
   // quality tier: 'medium' is the default (owner rule 31); 'low' for phones that measure slow
   tier: 'medium',
+  // b66 (owner 2026-12-14 "merge all together"): the approved riders and vehicles in the select scene
+  // model metres to select-scene units: standing riders about 0.27 tall; vehicles (and the rider seated in one) 0.15,
+  // so the sleigh is about 0.3 long and the row of eight does not overlap at rowGap [start]
+  art: { riderScale: 0.19, scale: 0.15,
+    // vehicles turned toward the camera (radians)
+    turn: 0.5,
+    // height above the vehicle where the rider's hop ends before he is swapped for his seated pose
+    hopSeat: 0.03 },
+  // b66: driver perks, vehicle quirks, hazards and named layouts are not in the race yet; their text stays hidden until built
+  showUnbuilt: false,
+  // b66 flow: V logo, title, select, the Kid's play line, race (seconds unless marked)
+  flow: {
+    // logo: draw-in, stitches, shine, hold, fade
+    logoDraw: 0.7, logoStitch: 0.45, logoShine: 0.5, logoHold: 0.7, logoFade: 0.35,
+    // title song volume (0-1), and its share while the Kid speaks
+    musicVol: 0.55, duck: 0.35,
+    // the Kid's voice volume (0-1)
+    voiceVol: 1.0,
+    // pause after his last line ("RACE TIME!") before the race page opens
+    afterLine: 0.35,
+    // longest wait for that line once the kart is in the globe (a failed clip never blocks the race)
+    lineMax: 6,
+  },
   // pixel ratio cap on the medium tier (owner rule 31)
   maxPixelRatio: 1.25,
   // frame time (ms) that, held for stepDownFrames frames, drops the tier one step
@@ -283,34 +306,56 @@ export const TEXT = {
   home: 'Home globe',
   homeRide: 'Home ride',
   error: 'Something broke. Reload the page.',
+  weightWord: ' weight',
+  // b66 title screen
+  titleTap: 'Tap to play',
+  titleKey: 'Press Enter to play',
+  titleLoading: 'Setting up the shelf…',
 };
 
+// b66 (owner 2026-12-14: "a why, what and how the kid start taking the globe, rider and vehicle to play", "must make sense"):
+// the select scene is a short story the Kid tells out loud, in this order. Every line is voiced (assets/voice/sel_<key>.mp3,
+// his Kid voice cloned from his own clips, tools/voice/clone_line.py) and shown as a caption of 8 words or fewer.
+// No line names a feature the race does not have yet (hazards, items, perks).
 export const CAPTIONS = {
-  village: 'The village! Mind the choo-choo!',
-  workshop: "Workshop! Don't get boxed up!",
+  // WHY: the shelf appears; a school-free day, he asks Mom, she says yes
+  why: 'No school today! Mom, can I play?',
+  why2: 'YAY! Toy races in my snow globes!',
+  // HOW, step 1 (globes): a cup is three races, one per globe
+  howGlobes: 'Pick three globes. One race in each!',
+  // WHAT: said as the mitten takes that globe (what is inside it)
+  village: 'Christmas village! Snowy roofs, tiny houses!',
+  workshop: 'The toy workshop! Where my toys are made!',
   ice: 'Ice palace! Slippy socks on!',
-  nye: 'Countdown globe! Floors go BYE!',
-  lny: 'Dragon street! Duck, everybody!',
-  valentine: 'Candy hearts incoming! Bonk!',
-  easter: 'Egg meadow! Eggs roll. Toys roll.',
-  halloween: 'Spooky globe! Ooooh. Fake roads!',
+  nye: 'New Year globe! Big clock, big party!',
+  lny: 'Lantern street! Red and gold, so pretty!',
+  valentine: 'Valentine globe! Candy shop and hearts!',
+  easter: 'Easter meadow! Eggs everywhere! Hop hop!',
+  halloween: 'Spooky globe! Ooooh. Pumpkins!',
+  // HOW, step 2: who races
+  howRider: 'Now, who races? Pick my best toy!',
+  // WHAT: the rider he grabs (only what the race really does: weight, Bunny's quick turns)
   santa: 'Santa! Big belly, big shoves!',
-  elf: 'Elf! Tiny, but two items!',
-  frost: 'Jack Frost! Cold hands, colder drifts!',
-  time: 'Father Time! Slow beard, fast rocket!',
-  lion: 'Lion Dancer! Here come the bangs!',
-  cupid: 'Cupid! Love hurts. With hooks.',
-  bunny: 'Bunny! Boing over everything!',
-  jack: 'Pumpkin head! Traps everywhere. Rude!',
+  elf: 'Elf! Tiny, but so cheeky!',
+  frost: 'Jack Frost! Brrr, cold hands!',
+  time: 'Father Time! Old beard, fast wheels!',
+  lion: 'Lion Dancer! Rawr! Here we go!',
+  cupid: 'Cupid! Light and zippy! Aww!',
+  bunny: 'Bunny! Quick turns! Boing boing!',
+  jack: 'Pumpkin head! Big and heavy!',
+  // HOW, step 3: every racer needs a ride
+  howRide: 'Every racer needs a ride. Pick one!',
+  // WHAT: the ride he grabs
   sleigh: 'The sleigh! Zoom zoom, jingle!',
   tincar: 'Wind-up car! Keep it wound!',
-  skate: 'A SKATE? Bold. Very bold.',
+  skate: 'A skate? Bold. Very bold.',
   rocket: "Rocket! Please don't pop early.",
   dragon: 'Boat on a road? Love it.',
   choco: "Chocolate box! Don't eat it!",
-  egg: 'Egg car! Do NOT crack!',
+  egg: 'Egg car! Do not crack!',
   cauldron: 'Cauldron car! Bubble bubble, vroom!',
-  snap: "And they're IN! Crowd goes wild!",
+  // the racer jumps in; then the kart is shrunk into the first globe and the race opens
+  snap: "And they're in! Crowd goes wild!",
   push: 'Shrinking you down... RACE TIME!',
   backLine: 'Wait wait, I changed my mind!',
 };
