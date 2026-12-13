@@ -261,6 +261,9 @@ function stepKart(race, k, dt) {
   // gravity along the surface: downhill speeds up, uphill slows (gravity surfing)
   const gf = dot(g, f), gl = g[0] * lx + g[1] * ly + g[2] * lz;
   vf += gf * dt; vl += gl * dt;
+  // b64 (owner 2026-12-13 15:14: the tilt should knock players and rivals, not drop them): while the globe tips, karts on
+  // the floor are pushed sideways downhill tiltKnock x harder; holding GRIP keeps the line; never on the glass
+  if (G.knockOn && race.tilt.phase === 'tilt' && k.s <= WALL.sFloor && !race.shake.phase && !(G.gripOn && k.gripIn)) vl += gl * (G.tiltKnock - 1) * dt;
   // grip (b53): held, the felt tyres plant: sideways slide stops and top speed drops; a downhill pull winds them up,
   // and letting go flings the kart forward by the wind (slingshot)
   const gripping = G.gripOn && k.gripIn, tpG = gripping ? tp * G.gripTop : tp;
@@ -317,7 +320,7 @@ function stepKart(race, k, dt) {
   // snow current: Leap at a ribbon's start rides it
   if (G.currentOn && race.phase === 'race' && sp >= G.curMin * tp) {
     const cs = race.route.currents;
-    for (let c = 0; c < cs.length; c++) { const q = cs[c].pts; if (Math.hypot(k.p[0] - q[0], k.p[1] - q[1], k.p[2] - q[2]) < G.curEntryR && ringOpenIn(race, c) <= 0) k.curReady = c; }
+    for (let c = 0; c < cs.length; c++) { const q = cs[c].pts; if (Math.hypot(k.p[0] - q[0], k.p[1] - q[1], k.p[2] - q[2]) < G.curEntryR && ringOpenIn(race, c) <= 0 && !(G.gripSkipsRide && G.gripOn && k.gripIn)) k.curReady = c; }
     // b62: with curAuto the ride starts by itself in the ring (no press, no late press)
     if (k.curReady >= 0 && (press || (G.curAuto && !race.shake.phase))) { startRide(race, k, tp, sp); k.prevLeap = k.leapIn; return; }
     // b59: a press up to leapLate after the ring is passed still rides it; the kart glides onto the ribbon (rideBlendT)

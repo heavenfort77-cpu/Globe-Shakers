@@ -311,7 +311,8 @@ export const DOWNHILL_VIEW = {
   // option 1: share of the way the chase camera's up turns from the floor normal toward real "up" (floor only). Owner
   // 2026-12-13 14:10: the downhill view "should be like look from a roller coaster": the camera keeps true level like a
   // rider's eyes, so the floor drops away ahead downhill [team start 1.0; over 1 makes the slope look steeper than it is]
-  rollShare: 1.0,
+  // owner 2026-12-13 15:14: exaggerated, 1.5
+  rollShare: 1.5,
   // option 2, snow slides downhill: on/off
   slide: true,
   // option 2 [team]: sideways drift of the snow at a full tilt (world units per second; snow falls at about 0.03)
@@ -513,6 +514,12 @@ export const DOME = {
   hillUp: 0.2,
   // b64 [team start]: how fast the hill share follows the slope (per second)
   hillRate: 2,
+  // b64 (owner 2026-12-13 15:14 "yes"): holding GRIP stops a blue ring from starting a ride (wind up or ride, your choice)
+  gripSkipsRide: true,
+  // b64 (owner 2026-12-13 15:14 "it sort of knock player and com ... but it is not to drop them"): on/off for the tilt knock
+  knockOn: true,
+  // b64 [team start]: how many times harder the tilt pushes floor karts sideways while it tips (1 = only gravity, as before)
+  tiltKnock: 12,
   // b64 (owner 2026-12-13 11:25): the player starts from a random grid slot each race (off = last, as before)
   gridRandom: true,
   // b64 (owner 2026-12-13 11:25 "blue-ring ride on a timer"): on/off for the ring opening on a beat (off = always open).
