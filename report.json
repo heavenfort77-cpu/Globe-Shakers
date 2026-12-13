@@ -1,0 +1,172 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "sel_why",
+   "seed": 1,
+   "ok": true,
+   "heard": " no school today, mom. can i play?",
+   "secs": 3.2,
+   "median_hz": 551.8,
+   "movement_st": 3.92,
+   "lufs": -16.0
+  },
+  {
+   "key": "sel_why",
+   "seed": 2,
+   "ok": true,
+   "heard": " no school today! mom, can i play?",
+   "secs": 3.04,
+   "median_hz": 578.4,
+   "movement_st": 4.8,
+   "lufs": -15.7
+  },
+  {
+   "key": "sel_why",
+   "seed": 3,
+   "ok": true,
+   "heard": " no school today! mom, can i play?",
+   "secs": 3.36,
+   "median_hz": 615.4,
+   "movement_st": 5.64,
+   "lufs": -16.4
+  },
+  {
+   "key": "sel_why",
+   "seed": 4,
+   "ok": true,
+   "heard": " no school today, mom! can i play?",
+   "secs": 3.2,
+   "median_hz": 452.8,
+   "movement_st": 5.12,
+   "lufs": -17.4
+  },
+  {
+   "key": "sel_valentine",
+   "seed": 1,
+   "ok": false,
+   "heard": " valentin globe, candy shopping hearts.",
+   "secs": 2.8,
+   "median_hz": 338.0,
+   "movement_st": 4.9,
+   "lufs": -21.5
+  },
+  {
+   "key": "sel_valentine",
+   "seed": 2,
+   "ok": true,
+   "heard": " valentin' globe, candy shop and hearts!",
+   "secs": 3.44,
+   "median_hz": 533.3,
+   "movement_st": 4.7,
+   "lufs": -16.9
+  },
+  {
+   "key": "sel_valentine",
+   "seed": 3,
+   "ok": false,
+   "heard": " valentin' globe, handy shop and hearts",
+   "secs": 4.16,
+   "median_hz": 489.8,
+   "movement_st": 5.39,
+   "lufs": -15.4
+  },
+  {
+   "key": "sel_valentine",
+   "seed": 4,
+   "ok": true,
+   "heard": " valatine globe, candy shop and hearts.",
+   "secs": 3.68,
+   "median_hz": 500.0,
+   "movement_st": 4.46,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_lion",
+   "seed": 1,
+   "ok": false,
+   "heard": " lee and dancer are! here we go!",
+   "secs": 2.88,
+   "median_hz": 578.4,
+   "movement_st": 5.56,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_lion",
+   "seed": 2,
+   "ok": false,
+   "heard": " lee and dancer, rar. here we go.",
+   "secs": 3.04,
+   "median_hz": 406.8,
+   "movement_st": 5.4,
+   "lufs": -15.9
+  },
+  {
+   "key": "sel_lion",
+   "seed": 3,
+   "ok": true,
+   "heard": " lion dancer rarar! here we go!",
+   "secs": 3.36,
+   "median_hz": 571.4,
+   "movement_st": 4.29,
+   "lufs": -16.5
+  },
+  {
+   "key": "sel_lion",
+   "seed": 4,
+   "ok": true,
+   "heard": " lee and dancer!  rawr, here we go!",
+   "secs": 3.84,
+   "median_hz": 558.1,
+   "movement_st": 6.09,
+   "lufs": -16.0
+  },
+  {
+   "key": "sel_rocket",
+   "seed": 1,
+   "ok": true,
+   "heard": " rocket! please don't pop early!",
+   "secs": 2.48,
+   "median_hz": 500.0,
+   "movement_st": 6.19,
+   "lufs": -18.2
+  },
+  {
+   "key": "sel_rocket",
+   "seed": 2,
+   "ok": true,
+   "heard": " rocket, please don't pop early.",
+   "secs": 3.36,
+   "median_hz": 424.8,
+   "movement_st": 5.75,
+   "lufs": -16.6
+  },
+  {
+   "key": "sel_rocket",
+   "seed": 3,
+   "ok": true,
+   "heard": " rocket, please don't pop early.",
+   "secs": 2.32,
+   "median_hz": 424.8,
+   "movement_st": 4.89,
+   "lufs": -17.4
+  },
+  {
+   "key": "sel_rocket",
+   "seed": 4,
+   "ok": true,
+   "heard": " roke it! please don't pop early.",
+   "secs": 2.88,
+   "median_hz": 381.0,
+   "movement_st": 6.3,
+   "lufs": -18.6
+  }
+ ],
+ "best": {
+  "sel_why": 3,
+  "sel_valentine": 2,
+  "sel_lion": 4,
+  "sel_rocket": 4
+ }
+}
