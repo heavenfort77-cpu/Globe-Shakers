@@ -519,7 +519,7 @@ export const DOME = {
   // b64 (owner 2026-12-13 15:14 "yes"): holding GRIP stops a blue ring from starting a ride (wind up or ride, your choice)
   gripSkipsRide: true,
   // b64 (owner 2026-12-13 15:14 "it sort of knock player and com ... but it is not to drop them"): on/off for the tilt knock
-  knockOn: true,
+  knockOn: false,
   // b65a (owner 2026-12-13 16:42 "feel weak"): sideways kick a floor kart gets halfway through a tip, as a share of its
   // top speed, for a lean change of a full tilt, thrown the way the globe tips (1.2: median drift 3.9 mm, kart 4.6 mm)
   knockSpeed: 1.2,
