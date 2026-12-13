@@ -28,20 +28,54 @@ const SHAPES = {
     const hook = paint(new THREE.TorusGeometry(s.hookR, s.r, 4, 6, Math.PI).translate(s.hookR, s.h, 0), s.red);
     return mergeGeometries([stem.toNonIndexed(), hook.toNonIndexed()]);
   },
-  // a lantern on a post: the gate marker
-  lantern() {
+  // a lantern on a post: the gate marker (b67: the lamp takes the set's colour when one is given)
+  lantern(L, c) {
     const s = BD.lantern;
-    return mergeGeometries([box(s.post, s.h, s.post, 0, s.h / 2, 0, s.postColour), box(s.lamp, s.lamp, s.lamp, 0, s.h + s.lamp / 2, 0, s.lampColour),
+    return mergeGeometries([box(s.post, s.h, s.post, 0, s.h / 2, 0, s.postColour), box(s.lamp, s.lamp, s.lamp, 0, s.h + s.lamp / 2, 0, c || s.lampColour),
       box(s.lamp * 1.3, s.lamp * 0.25, s.lamp * 1.3, 0, s.h + s.lamp * 1.1, 0, s.postColour)].map((g) => g.toNonIndexed()));
   },
+  // b67 (owner 2026-12-14 02:45 "prop should be lining the track, i should not be seeing lines"): a festival set for every
+  // globe. Low plain-shape props karts drive over (no colliders), sizes in BD.props; "shape:#colour" in a set picks the paint.
+  // toy building block (workshop)
+  block(L, c) { const s = BD.props.block; return box(s, s, s, 0, s / 2, 0, c).toNonIndexed(); },
+  // ice crystal (ice palace)
+  crystal(L, c) { const s = BD.props.crystal; return paint(new THREE.OctahedronGeometry(s.r, 0).scale(1, s.tall, 1).translate(0, s.r * s.tall, 0), c).toNonIndexed(); },
+  // party popper cone, open end up (New Year's Eve)
+  popper(L, c) { const s = BD.props.popper; return paint(new THREE.ConeGeometry(s.r, s.h, 7).rotateX(Math.PI).translate(0, s.h / 2, 0), c).toNonIndexed(); },
+  // gold coin standing on its edge, facing along the road (New Year's Eve, Lunar New Year)
+  coin(L, c) { const s = BD.props.coin; return paint(new THREE.CylinderGeometry(s.r, s.r, s.t, 10).rotateZ(Math.PI / 2).translate(0, s.r, 0), c).toNonIndexed(); },
+  // round paper lantern with gold caps (Lunar New Year)
+  paperlantern(L, c) {
+    const s = BD.props.paperlantern;
+    return mergeGeometries([paint(new THREE.SphereGeometry(s.r, 8, 6).scale(1, 0.8, 1).translate(0, s.r * 0.8 + s.cap, 0), c),
+      paint(new THREE.CylinderGeometry(s.r * 0.45, s.r * 0.45, s.cap, 8).translate(0, s.cap / 2, 0), s.gold),
+      paint(new THREE.CylinderGeometry(s.r * 0.45, s.r * 0.45, s.cap, 8).translate(0, s.r * 1.6 + s.cap * 1.5, 0), s.gold)].map((g) => g.toNonIndexed()));
+  },
+  // heart, upright, facing across the road (Valentine's)
+  heart(L, c) {
+    const s = BD.props.heart, r = s.r;
+    return mergeGeometries([paint(new THREE.SphereGeometry(r, 8, 6).translate(-r * 0.7, r * 2.2, 0), c), paint(new THREE.SphereGeometry(r, 8, 6).translate(r * 0.7, r * 2.2, 0), c),
+      paint(new THREE.ConeGeometry(r * 1.55, r * 2.2, 4).rotateX(Math.PI).rotateY(Math.PI / 4).scale(1, 1, 0.55).translate(0, r * 1.1, 0), c)].map((g) => g.toNonIndexed()))
+      .rotateY(Math.PI / 2);
+  },
+  // painted egg (Easter)
+  egg(L, c) { const s = BD.props.egg; return paint(new THREE.SphereGeometry(s.r, 8, 6).scale(1, s.tall, 1).translate(0, s.r * s.tall, 0), c).toNonIndexed(); },
+  // pumpkin with a stem (Halloween)
+  pumpkin(L, c) {
+    const s = BD.props.pumpkin;
+    return mergeGeometries([paint(new THREE.SphereGeometry(s.r, 10, 6).scale(1, 0.75, 1).translate(0, s.r * 0.75, 0), c),
+      paint(new THREE.CylinderGeometry(s.r * 0.15, s.r * 0.2, s.r * 0.5, 5).translate(0, s.r * 1.6, 0), s.stem)].map((g) => g.toNonIndexed()));
+  },
 };
+// "shape:#colour" -> [shape, colour]
+const parse = (t) => { const i = t.indexOf(':'); return i < 0 ? [t, null] : [t.slice(0, i), t.slice(i + 1)]; };
 
 export function createBorder(scene, race, track) {
   const set = BD.sets[track];
   if (!BD.on || !set) return null;
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0 });
   const glowMat = new THREE.MeshBasicMaterial({ color: BD.nextGlow });
-  const geos = {}; for (const t of new Set([...set.edge, set.gate])) geos[t] = SHAPES[t](BD.step * 0.92);
+  const geos = {}; for (const t of new Set([...set.edge, set.gate])) { const [sh, c] = parse(t); geos[t] = SHAPES[sh](BD.step * 0.92, c); }
   const M = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3();
   // the frame at route point i, moved across the route by off (world units)
   function frame(rt, i, off, out) {

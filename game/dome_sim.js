@@ -120,7 +120,7 @@ export function createDomeRace(opts) {
       p: [S.x, S.y, S.z], n: [S.nx, S.ny, S.nz], f, vel: [0, 0, 0], s: S.s, air: false, airT: 0,
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
-      steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, leapBuf: 0, loopLate: 0, loopLateI: 0, curLate: 0, curLateI: 0, rbT: 0, rb: [0, 0, 0], ringNear: false, worst: 8, worstT: 0, leaps: 0, falls: 0,
+      steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, leapBuf: 0, loopLate: 0, loopLateI: 0, curLate: 0, curLateI: 0, rbT: 0, rb: [0, 0, 0], ringNear: false, worst: gp + 1, worstT: 0, leaps: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, boostT: 0, slingT: 0, knockT: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
       flakeMask: 0, loops: 0, rides: 0, lp: new Float32Array(8), lcum: new Float32Array(33),
       hop: false, hopReady: false, hopI: 0, hopFrom: 0, hopT: 0, hopCool: 0, hopSp: 0, hs: [0, 0, 0], ht: [0, 0, 0], hn0: [0, 0, 0], hn1: [0, 0, 0], hb: [0, 0, 0], hf0: [0, 0, 0], hf1: [0, 0, 0],
@@ -318,7 +318,7 @@ function stepKart(race, k, dt) {
   if (k.flingT > 0 && vf < holdV) vf = Math.min(holdV, vf + G.slingPush * tp * dt);
   if (vf > holdV) vf -= (vf - holdV) * G.overDrag * dt;
   if (gripping && vf > tpG) vf -= (vf - tpG) * G.gripBrake * dt;
-  if (k.surfIn && !k.prevSurf && k.surf > 0.1) k.surfT = Math.min(k.surf, G.surfBurst);
+  if (k.surfIn && !k.prevSurf && k.surf > 0.1) { k.surfT = Math.min(k.surf, G.surfBurst); if (k.i === race.player) emit(race, 'boost', k.i, -1); }
   k.prevSurf = k.surfIn;
   if (k.surfT > 0) { const use = Math.min(k.surfT, dt); k.surfT -= use; k.surf = Math.max(0, k.surf - use); vf += G.surfPush * tp * dt; }
   const carry = tp * (k.flingT > 0 || k.boostT > 0 ? R.boostCap : k.surfT > 0 ? G.surfCap : G.carry);
@@ -549,7 +549,7 @@ function gateCheck(race, k) {
   // b65b: past the gate along the route without it counting: the Kid sets the kart down just before it (normal put-back)
   const past = (k.ri - gi + L) % L;
   if (race.phase === 'race' && !k.air && !race.shake.phase && past > 0 && past < L / 2 && past * rt.step >= G.gateMissPast) {
-    k.putT = R.putBackTime; k.putMiss = true; k.slowT = 0; race.putBacks++; race.gateMisses++; if (k.i === race.player) emit(race, 'fall', k.i, -1);
+    k.putT = R.putBackTime; k.putMiss = true; k.slowT = 0; race.putBacks++; race.gateMisses++; if (k.i === race.player) emit(race, 'missGate', k.i, -1);
   }
 }
 function passGate(race, k) {
@@ -611,8 +611,10 @@ function rank(race) {
     // back within 1 s by karts side by side; 32% came while the player or the passer was in the air or in a Shake)
     if (pl.place === pl.saidPlace) pl.placeHoldT = 0;
     else if (race.shake.phase || pl.hop || pl.air) pl.placeHoldT = 0;
-    else if ((pl.placeHoldT += R.step) >= R.callHold) { emit(race, pl.place < pl.saidPlace ? 'overtake' : 'overtaken', race.player, -1); pl.saidPlace = pl.place; pl.placeHoldT = 0; }
+    else if ((pl.placeHoldT += R.step) >= R.callHold) { const up = pl.place < pl.saidPlace; emit(race, up ? 'overtake' : 'overtaken', race.player, up ? o[pl.place] : o[pl.place - 2]); pl.saidPlace = pl.place; pl.placeHoldT = 0; }
     pl.worstT += R.step; if (pl.place > pl.worst || pl.worstT > 10) { pl.worst = pl.place; pl.worstT = 0; }
+    // b67: worst starts at the kart's grid place (was 8, from when the player always started last: since b64's random grid
+    // slot a 'comeback' fired at every start and drowned the globe's start line)
     if (pl.worst - pl.place >= 3) { emit(race, 'comeback', race.player, -1); pl.worst = pl.place; pl.worstT = 0; }
   }
 }

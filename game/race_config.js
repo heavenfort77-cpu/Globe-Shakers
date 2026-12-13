@@ -641,7 +641,18 @@ export const BORDER = {
   // gate lantern on a post: post height and thickness, lamp size, extra distance out from the border, colours
   lantern: { h: 0.0036, post: 0.0004, lamp: 0.0011, out: 0.0008, postColour: '#2b2b2b', lampColour: '#ffd27a' },
   // per globe: edge props repeated along each side, and the gate prop (one pair per gate)
-  sets: { village: { edge: ['fence', 'fence', 'cane'], gate: 'lantern' } },
+  // b67 props for the other seven globes (world units; the kart is about 0.0046 wide, the cane 0.0024 tall) [team start]
+  props: { block: 0.0012, crystal: { r: 0.00075, tall: 1.8 }, popper: { r: 0.0006, h: 0.0018 }, coin: { r: 0.0008, t: 0.00025 },
+    paperlantern: { r: 0.0007, cap: 0.00022, gold: '#f2c14e' }, heart: { r: 0.00045 }, egg: { r: 0.00065, tall: 1.35 }, pumpkin: { r: 0.0008, stem: '#3b6b2a' } },
+  sets: { village: { edge: ['fence', 'fence', 'cane'], gate: 'lantern' },
+    // b67 (owner 2026-12-14 02:45: props line every track, no painted lines): one festival set per globe
+    workshop: { edge: ['block:#e53935', 'block:#1e88e5', 'block:#fdd835', 'block:#43a047'], gate: 'lantern' },
+    ice: { edge: ['crystal:#bfe6ff', 'crystal:#e8f6ff', 'crystal:#8fcff5'], gate: 'lantern:#cfefff' },
+    nye: { edge: ['popper:#ffd54f', 'popper:#ab47bc', 'coin:#ffd54f'], gate: 'lantern:#fff2a8' },
+    lny: { edge: ['paperlantern:#e53935', 'coin:#ffc94d'], gate: 'lantern:#ff5a4d' },
+    valentine: { edge: ['heart:#e91e63', 'heart:#ffb3cf'], gate: 'lantern:#ff9ccc' },
+    easter: { edge: ['egg:#ffd54f', 'egg:#81d4fa', 'egg:#f48fb1', 'egg:#aed581'], gate: 'lantern:#fff3b0' },
+    halloween: { edge: ['pumpkin:#ff8a1e', 'pumpkin:#ff8a1e', 'pumpkin:#ffa94d'], gate: 'lantern:#ff9d3c' } },
 };
 
 export const RACE_DRIVERS = {
@@ -673,21 +684,53 @@ export const ITEM_LABELS = { snowball: 'Snowball', robin: 'Robin', lights: 'Tang
 // Ramps per track, as a share of the lap where the kicker ends (jump tricks need something to jump off).
 export const RAMPS = { village: [0.47, 0.86], workshop: [0.5], easter: [0.6], lny: [0.35], valentine: [0.55], nye: [0.6], halloween: [0.3], ice: [0.45] };
 
-// Placeholder narrator lines, one list per moment (GDD 8). Real lines are written later by Claude Haiku from TONE.md.
+// b67 (owner 2026-12-14 01:51: more lines so they don't repeat, name who and where, the moments the race has now, kid
+// suitable, outdated lines out): the Kid's race lines, one list per moment, voiced as assets/voice/<key>_<n>.mp3 (n from 1).
+// Lines first in a list are his own Google AI Studio clips where he made one; the rest are cloned from his clips
+// (tools/voice). Every line: 8 words or fewer, simple words, roasts aim at the toys' driving, never at bodies, looks or the
+// player (claude/TONE.md); tests/config_check.mjs fails a banned word. Which moment plays: race.js CALL_OF and PRIO.
+// b67: moments that come often are called only every Nth time (3 races at fast speed: tilt was called 26 times, BOOST 9)
+export const CALL_EVERY = { tilt: 3, boost: 2 };
 export const RACE_CALLS = {
-  start: ['Engines on, my toys!', 'Three, two, one... GO GO GO!'],
-  overtake: ['Ooh, sneaky pass!', 'Zoom! Up you go!', 'Bye-bye, slowpoke!'],
-  overtaken: ['Nooo, they got you!', 'Hey! Get back up there!'],
-  nearMiss: ['That was SO close!', 'Whoa, missed by a hair!'],
-  bigHit: ['BONK! Right on target!', 'Ouch! That one hurt!'],
-  hitYou: ['Splat! You got bonked!', 'Ow ow ow, keep going!'],
-  fall: ['Oopsie! I got you!', 'Off you pop... back on!'],
-  shake: ['SHAKE SHAKE SHAAAKE!', 'Hold on to your hats!'],
-  lastLap: ['Last lap! Go go go!', 'Final lap, my toys!'],
-  photoFinish: ['Photo finish! Too close!', 'By a whisker!'],
-  comeback: ['What a comeback!', 'From the back to the front!'],
-  win: ['WINNER! Top of the tree!', 'You did it, champ!'],
-  leap: ['Wheee! Look at it fly!', 'Big leap! Did you see that?'],
-  tilt: ['Tilty time!', 'Hold on, I am tipping!'],
-  lose: ['Next time, little racer!', 'Still my favourite toy.'],
+  // WHERE: the start line names the globe
+  start_village: ['Christmas village! Engines on, my toys!'],
+  start_workshop: ['Toy workshop! Back to work, racers!'],
+  start_ice: ['Ice palace! Slippy socks on!'],
+  start_nye: ['New Year globe! Ten, nine... just GO!'],
+  start_lny: ['Lantern street! Red and gold, GO!'],
+  start_valentine: ['Candy hearts! Race you to the sweets!'],
+  start_easter: ['Egg hills! Hop to it, racers!'],
+  start_halloween: ['Spooky globe! Ooooh... GO!'],
+  overtake: ['Ooh, sneaky pass!', 'Zoom! Up you go!', 'Bye-bye, slowpoke!', 'Excuse me! Coming through!'],
+  // WHO: the player just passed this rider
+  passed_santa: ['Sorry Santa! Too slow for presents!'],
+  passed_elf: ['Bye, little elf! Back to work!'],
+  passed_frost: ['Jack Frost, you got cold feet!'],
+  passed_time: ['Father Time is running late!'],
+  passed_lion: ['The lion dancer lost the beat!'],
+  passed_cupid: ['Cupid missed! Ha ha!'],
+  passed_bunny: ['Hopped right over the bunny!'],
+  passed_jack: ['Bye, pumpkin! Roll on home!'],
+  overtaken: ['Nooo, they got you!', 'Hey! Get back up there!', 'Rude! Totally rude!', "Don't let them win!"],
+  // WHO: this rider just passed the player
+  passedBy_santa: ['Santa sneaked past! Naughty list!'],
+  passedBy_elf: ['The elf zoomed right past you!'],
+  passedBy_frost: ['Jack Frost froze you out!'],
+  passedBy_time: ['Father Time passed you! No fair!'],
+  passedBy_lion: ['The lion danced right past you!'],
+  passedBy_cupid: ['Cupid shot past! Ouch!'],
+  passedBy_bunny: ['The bunny hopped right over you!'],
+  passedBy_jack: ['Pumpkin got you! Spooky!'],
+  fall: ['Oopsie! I got you!', 'Off you pop... back on!', 'You fell off my globe! Mom!', 'Whoops! Butter wheels!'],
+  missGate: ['You missed the gate! Back you go!', 'Wrong way, silly! I fix it.', 'Nope! Do that gate again!', 'Gates are for driving THROUGH!'],
+  shake: ['SHAKE SHAKE SHAAAKE!', 'Hold on to your hats!', 'Snow storm! Everybody up!', 'Upside down time!'],
+  tilt: ['Tilty time!', 'Hold on, I am tipping!', 'Whoa! Hold on tight!', 'Downhill is the fast way!'],
+  knock: ['Bonk! Oops, that was me!', 'Wobble wobble! Stay on!', 'Sorry! My elbow did that.', 'Whoa! Bumpy globe!'],
+  slingshot: ['SLINGSHOT! Bye-bye!', 'Boing! Look at it go!', 'Zoooom! Fastest toy ever!', 'Hold, hold... and GO!', 'Wheee! Like a rubber band!'],
+  boost: ['Boost! Zippy zip!', 'Turbo button! Nice!', 'Vroom vroom, extra vroom!', 'Blue bar, go go go!'],
+  ride: ['Wheee! Look at it fly!', 'Snow ride! Catch the flakes!', 'Flying on snow! So cool!', 'Up, up and away!'],
+  lastLap: ['Last lap! Go go go!', 'Final lap, my toys!', "Last lap! Don't mess it up!"],
+  comeback: ['What a comeback!', 'From the back to the front!', 'Zero to hero! Wow!'],
+  win: ['WINNER! Top of the tree!', 'You did it, champ!', 'Gold for my best toy!', 'Crowd goes wild! I am the crowd!'],
+  lose: ['Next time, little racer!', 'Still my favourite toy.', "It's okay. You still get a hug."],
 };

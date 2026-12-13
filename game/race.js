@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
@@ -510,13 +510,26 @@ const surfBar = $('surf').firstElementChild, kidEl = $('kid');
 // b55: the Kid's voice (owner 2026-12-12, his clips made in Google AI Studio, assets/voice/<call>_<n>.mp3, one per line
 // of RACE_CALLS, silence trimmed and loudness-matched to -16 LUFS). Fetched while loading, decoded once when sound starts.
 const VOICE = {}, VOICE_RAW = {};
-await Promise.all(Object.entries(RACE_CALLS).flatMap(([k, lines]) => lines.map((_, i) => fetch('assets/voice/' + k + '_' + (i + 1) + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { (VOICE_RAW[k] || (VOICE_RAW[k] = []))[i] = b; }).catch((e) => console.error('voice ' + k + '_' + (i + 1) + ' failed: ' + e.message)))));
+// b67: only this globe's start line is fetched (the other seven globes' start lines are not needed here)
+await Promise.all(Object.entries(RACE_CALLS).filter(([k]) => !k.startsWith('start_') || k === 'start_' + TRACK).flatMap(([k, lines]) => lines.map((_, i) => fetch('assets/voice/' + k + '_' + (i + 1) + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { (VOICE_RAW[k] || (VOICE_RAW[k] = []))[i] = b; }).catch((e) => console.error('voice ' + k + '_' + (i + 1) + ' failed: ' + e.message)))));
 let KF = null; try { KF = await (await fetch('assets/tex/kid_atlas.json')).json(); } catch (e) { console.error('Kid frames failed: ' + e.message); }
 const btnEls = [$('btnDrift'), $('btnItem'), $('btnGrip')];
 if (!LEAP_ON) { btnEls[0].hidden = true; document.body.classList.add('noleap'); }
 const shown = { teach: -1, teachKey: '', teachWhy: '', wind: -1, btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
-const PRIO = { win: 10, lose: 10, photoFinish: 9, shake: 8, fall: 7, leap: 6, tilt: 5, comeback: 6, lastLap: 5, overtake: 4, overtaken: 3, start: 2 };
+// b67: which line list each race event calls (event type -> RACE_CALLS key), and how much each moment matters
+const CALL_OF = { leap: 'ride', fling: 'slingshot' };
+const PRIO = { win: 10, lose: 10, shake: 8, fall: 7, missGate: 7, slingshot: 6, ride: 6, comeback: 6, tilt: 5, knock: 5, lastLap: 5, overtake: 4, overtaken: 3, boost: 3, start: 2 };
+// the globe's own start line, and per kart the lines that name its rider (made once; makeKarts() fills NAMED)
+const START_KEY = RACE_CALLS['start_' + TRACK] ? 'start_' + TRACK : '';
+const NAMED = { passed: [], passedBy: [] };
+// the roster never changes in this page (restart keeps the same riders), so the keys are set once
+for (let i = 0; i < race.karts.length; i++) { const d = race.karts[i].driver; NAMED.passed[i] = RACE_CALLS['passed_' + d] ? 'passed_' + d : ''; NAMED.passedBy[i] = RACE_CALLS['passedBy_' + d] ? 'passedBy_' + d : ''; }
+let evOther = -1;
+// b67: how many times each often-called moment has come (CALL_EVERY: only every Nth is called)
+const seenN = { tilt: 0, boost: 0 };
+// test hook: the last 64 line keys the Kid said (a fixed ring, nothing made per call)
+const SAID = new Array(64).fill(''); let saidN = 0;
 const callIdx = {}; let lastCall = -99, callUntil = 0, nextLine = '', resultsShownAt = -1, resultsOpen = false;
 function setText(key, v) { if (shown[key] !== v) { shown[key] = v; hud[key].textContent = v; } }
 function setOpacity(key, on) { const v = on ? 1 : 0; const s = key === 'call' ? 'callOn' : key; if (shown[s] !== v) { shown[s] = v; hud[key].style.opacity = v; } }
@@ -658,12 +671,14 @@ function drawGates() {
 }
 function handleEvents() {
   for (let e = 0; e < race.evN; e++) {
-    const ev = race.events[e], pr = PRIO[ev.type] || 0;
-    if (pr > evPr && RACE_CALLS[ev.type]) { evPr = pr; evBest = ev.type; }
+    const ev = race.events[e], key = CALL_OF[ev.type] || ev.type, pr = PRIO[key] || 0;
+    // b67: a knock is called only when it really shoved the player (the same 20 the camera jolt needs)
+    const every = CALL_EVERY[key] || 1, nth = every > 1 ? seenN[key]++ % every : 0;
+    if (pr > evPr && nth === 0 && (key === 'start' ? START_KEY : RACE_CALLS[key]) && (key !== 'knock' || ev.other >= 20)) { evPr = pr; evBest = key; evOther = ev.other; }
     if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
     // b65a: the tilt knock hits the player: bump sound and a camera jolt scaled by how square-on the shove came (0-150)
     else if (ev.type === 'knock' && ev.other >= 20) { play('bump'); knockT = G.knockCamTime; knockA = ev.other / 100; knockN++; }
-    else if (ev.kart === race.player && (ev.type === 'fall' || ev.type === 'leap')) play(ev.type === 'fall' ? 'fall' : 'hop');
+    else if (ev.kart === race.player && (ev.type === 'fall' || ev.type === 'missGate' || ev.type === 'leap')) play(ev.type === 'leap' ? 'hop' : 'fall');
     else if (ev.kart === race.player && ev.type === 'fling') play('surf');
     else if (ev.kart === race.player && ev.type === 'flake') play('gate');
   }
@@ -671,11 +686,14 @@ function handleEvents() {
 function narrate(now) {
   if (!evBest) return;
   if (now - lastCall >= R.callGap * 1000 || evPr >= 8) {
-    const lines = RACE_CALLS[evBest], i = callIdx[evBest] || 0; callIdx[evBest] = i + 1;
-    const d = sayVoice(evBest, i % lines.length);
+    // b67: who and where: the start names the globe; two passes in three name the rider passed or passing
+    let key = evBest === 'start' ? START_KEY : evBest;
+    if ((evBest === 'overtake' || evBest === 'overtaken') && evOther >= 0 && (callIdx[evBest] || 0) % 3 !== 2) { const nk = (evBest === 'overtake' ? NAMED.passed : NAMED.passedBy)[evOther]; if (nk) { callIdx[evBest] = (callIdx[evBest] || 0) + 1; key = nk; } }
+    const lines = RACE_CALLS[key], i = callIdx[key] || 0; callIdx[key] = i + 1;
+    const d = sayVoice(key, i % lines.length); SAID[saidN++ % 64] = key;
     nextLine = lines[i % lines.length]; lastCall = now; callUntil = now + Math.max(R.callShow, d + 0.3) * 1000;
   }
-  evBest = ''; evPr = 0;
+  evBest = ''; evPr = 0; evOther = -1;
 }
 // the Kid's panel: his eyes turn toward the side the globe will lean (tell 1), then both mittens reach in and grip
 // (tell 2), then the tilt; a Globe Shake plays his approved shake. Frames from the approved model (kid_atlas).
@@ -945,6 +963,8 @@ window.__race = {
   hill: () => { const p = race.karts[race.player]; return { tx: race.tilt.x, tz: race.tilt.z, hm: p.hm, floor: p.s <= WALL.sFloor, mark: mark.visible, markCol, markAng, rollDeg: Math.acos(Math.min(1, camUp.x * p.n[0] + camUp.y * p.n[1] + camUp.z * p.n[2])) * 180 / Math.PI, rings: ringObjs[race.layout].map((o) => o.st), ringD: race.route.currents.map((c) => Math.hypot(c.pts[0] - p.p[0], c.pts[1] - p.p[1], c.pts[2] - p.p[2])), place: p.place }; },
   // b66: which globe this page races (from ?track or the cup)
   track: TRACK,
+  // b67: line keys the Kid said, oldest first (up to 64)
+  said: () => { const n = Math.min(saidN, 64), out = []; for (let j = saidN - n; j < saidN; j++) out.push(SAID[j % 64]); return out; },
   state: () => ({ teach: teach.skill, taught: Object.keys(taught).join(','), teachCount: teach.count, teachDone: teach.doneN, hints: hintOpen, portrait: portraitBlock, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
   counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length }),
   contacts: () => ({ jolt: race.phys.contacts, props: race.phys.props, putBacks: race.putBacks }),

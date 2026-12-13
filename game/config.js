@@ -254,14 +254,14 @@ export const GLOBES = [
 
 // The eight drivers (GDD section 6). colour = body, trim = head accent.
 export const DRIVERS = [
-  { id: 'santa', name: 'Santa', weight: 'Heavy', style: 'Shoves harder', home: 'sleigh', colour: '#d23a44', trim: '#ffffff' },
-  { id: 'elf', name: 'Elf', weight: 'Medium', style: 'Carries two items', home: 'tincar', colour: '#3f9a5a', trim: '#d23a44' },
-  { id: 'frost', name: 'Jack Frost', weight: 'Medium', style: 'Tighter drift', home: 'skate', colour: '#9cccff', trim: '#ffffff' },
-  { id: 'time', name: 'Father Time', weight: 'Heavy', style: 'Shield blocks two hits', home: 'rocket', colour: '#c2b4ca', trim: '#f2d36b' },
-  { id: 'lion', name: 'Lion Dancer', weight: 'Medium', style: 'More firecrackers', home: 'dragon', colour: '#e0302a', trim: '#f2c14e' },
-  { id: 'cupid', name: 'Cupid', weight: 'Light', style: 'More hooks', home: 'choco', colour: '#f2a9c6', trim: '#fff3e6' },
-  { id: 'bunny', name: 'Easter Bunny', weight: 'Light', style: 'Quick turns, not slowed off-road', home: 'egg', colour: '#f0f4fc', trim: '#f6c6f0' },
-  { id: 'jack', name: "Jack-o'-Lantern", weight: 'Heavy', style: 'Stronger traps', home: 'cauldron', colour: '#ff8a1e', trim: '#2f7a58' },
+  { id: 'santa', name: 'Santa', weight: 'Heavy', style: 'Shoves harder', home: 'sleigh', colour: '#d23a44', trim: '#ffffff', card: 'Heavy: hard to knock aside, bumps others hardest, slow to get going.' },
+  { id: 'elf', name: 'Elf', weight: 'Medium', style: 'Carries two items', home: 'tincar', colour: '#3f9a5a', trim: '#d23a44', card: 'Medium weight: an all-rounder with no weak spot.' },
+  { id: 'frost', name: 'Jack Frost', weight: 'Medium', style: 'Tighter drift', home: 'skate', colour: '#9cccff', trim: '#ffffff', card: 'Medium weight: a steady all-rounder.' },
+  { id: 'time', name: 'Father Time', weight: 'Heavy', style: 'Shield blocks two hits', home: 'rocket', colour: '#c2b4ca', trim: '#f2d36b', card: 'Heavy: hard to knock aside, slow to get going.' },
+  { id: 'lion', name: 'Lion Dancer', weight: 'Medium', style: 'More firecrackers', home: 'dragon', colour: '#e0302a', trim: '#f2c14e', card: 'Medium weight: an all-rounder, holds firm in bumps.' },
+  { id: 'cupid', name: 'Cupid', weight: 'Light', style: 'More hooks', home: 'choco', colour: '#f2a9c6', trim: '#fff3e6', card: 'Light: quickest off the line, easy to knock aside.' },
+  { id: 'bunny', name: 'Easter Bunny', weight: 'Light', style: 'Quick turns, not slowed off-road', home: 'egg', colour: '#f0f4fc', trim: '#f6c6f0', card: 'Light: quickest off the line, turns sharpest, easy to knock aside.' },
+  { id: 'jack', name: "Jack-o'-Lantern", weight: 'Heavy', style: 'Stronger traps', home: 'cauldron', colour: '#ff8a1e', trim: '#2f7a58', card: 'Heavy: hard to knock aside, slow to get going.' },
 ];
 
 // The eight vehicles (GDD section 6; Class and Quirk belong to the vehicle, team assumption).
@@ -309,9 +309,12 @@ export const TEXT = {
   barTurn: 'Turning',
   barAccel: 'Acceleration',
   home: 'Home globe',
-  homeRide: 'Home ride',
+  homeRide: '(home ride)',
   error: 'Something broke. Reload the page.',
   weightWord: ' weight',
+  // b67 (owner 2026-12-14 01:51: "the one word description tell nothing to a player"): what a ride's class does in the race
+  // (race_config RACE_CLASSES: fast top 1.04 turn 0.88, balanced 1.0 / 1.0, nimble top 0.97 turn 1.12); drivers have their own card
+  classCard: { Fast: 'Fast: the highest top speed, but wide turns.', Balanced: 'Balanced: normal top speed and turning.', Nimble: 'Nimble: the tightest turns, a little less top speed.' },
   // b66 title screen
   titleTap: 'Tap to play',
   titleKey: 'Press Enter to play',
@@ -341,14 +344,14 @@ export const CAPTIONS = {
   // HOW, step 2: who races
   howRider: 'Now, who races? Pick my best toy!',
   // WHAT: the rider he grabs (only what the race really does: weight, Bunny's quick turns)
-  santa: 'Santa! Big belly, big shoves!',
-  elf: 'Elf! Tiny, but so cheeky!',
+  santa: 'Santa! Hard to push, big shoves!',
+  elf: "Elf! Thumbs up, let's go!",
   frost: 'Jack Frost! Brrr, cold hands!',
-  time: 'Father Time! Old beard, fast wheels!',
+  time: "Father Time! Tick tock, let's rock!",
   lion: 'Lion Dancer! Rawr! Here we go!',
   cupid: 'Cupid! Light and zippy! Aww!',
   bunny: 'Bunny! Quick turns! Boing boing!',
-  jack: 'Pumpkin head! Big and heavy!',
+  jack: 'Pumpkin head! Heavy and spooky!',
   // HOW, step 3: every racer needs a ride
   howRide: 'Every racer needs a ride. Pick one!',
   // WHAT: the ride he grabs

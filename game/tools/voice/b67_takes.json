@@ -1,0 +1,320 @@
+{
+ "about": "b67: takes kept for the race narrator lines and four select lines (same pipeline as select_takes.json)",
+ "takes": {
+  "start_village_1": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "christmas village, engines on my toys!"
+  },
+  "overtake_4": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "excuse me, coming through!"
+  },
+  "passed_jack_1": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "bye! pumpkin roll on home!"
+  },
+  "missGate_4": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "gates are for driving through!"
+  },
+  "knock_4": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "whoa! bumpy globe!"
+  },
+  "win_4": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "crowd goes wild, i am the crowd!"
+  },
+  "start_workshop_1": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "toy workshop, back to work racers!"
+  },
+  "passed_santa_1": {
+   "run": "voice-b67",
+   "seed": 3,
+   "heard": "sorry santa! too slow for presents!"
+  },
+  "overtaken_3": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "rude! totally rude!"
+  },
+  "passedBy_bunny_1": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "the bunny hopped right over you!"
+  },
+  "slingshot_1": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "slingshot! bye-bye!"
+  },
+  "boost_4": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "blue bar, go, go, go!"
+  },
+  "lose_3": {
+   "run": "voice-b67",
+   "seed": 3,
+   "heard": "it's okay. you still get a hug."
+  },
+  "start_ice_1": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "ice palace! slippy socks on!"
+  },
+  "passed_elf_1": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "bye! little elf back to work!"
+  },
+  "overtaken_4": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "don't let them win!"
+  },
+  "passedBy_jack_1": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "pumpkin got you! spooky!"
+  },
+  "shake_4": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "upside down time!"
+  },
+  "slingshot_2": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "go, boy-ing! look at it go!"
+  },
+  "ride_2": {
+   "run": "voice-b67",
+   "seed": 3,
+   "heard": "snow ride, catch the flakes!"
+  },
+  "sel_santa": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "santa, hard to push big shoves!"
+  },
+  "passed_frost_1": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "jack frost, you got cold feet?"
+  },
+  "passedBy_santa_1": {
+   "run": "voice-b67",
+   "seed": 3,
+   "heard": "santa sneaked past naughty list."
+  },
+  "fall_3": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "you fell off my globe? mom?"
+  },
+  "tilt_3": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "whoa! hold on tight!"
+  },
+  "slingshot_3": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "zoom! fastest toy ever!"
+  },
+  "ride_3": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "flying on snow, so cool!"
+  },
+  "sel_elf": {
+   "run": "voice-b67",
+   "seed": 3,
+   "heard": "else thumbs up, let's go!"
+  },
+  "start_lny_1": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "lantern street, red and gold go!"
+  },
+  "passed_time_1": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "father time is running late."
+  },
+  "passedBy_elf_1": {
+   "run": "voice-b67",
+   "seed": 3,
+   "heard": "the elf zoomed right past you!"
+  },
+  "fall_4": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "whoops! butter wheels!"
+  },
+  "tilt_4": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "downhill is the fast way!"
+  },
+  "slingshot_4": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "hold, hold and go!"
+  },
+  "ride_4": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "up, up, and away!"
+  },
+  "start_valentine_1": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "candy hearts, race you to the sweet!"
+  },
+  "passed_lion_1": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "the lion dancer lost the beat!"
+  },
+  "passedBy_frost_1": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "jack frost froze you out!"
+  },
+  "missGate_1": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "you missed the gate, back you go!"
+  },
+  "knock_1": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "bunk! oops! that was me!"
+  },
+  "slingshot_5": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "we! like a rubber band!"
+  },
+  "lastLap_3": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "last lap, don't mess it up!"
+  },
+  "sel_jack": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "pumpkin head heavy and spooky."
+  },
+  "start_easter_1": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "egg hills, hop to it, racers!"
+  },
+  "passed_cupid_1": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "cupid missed, ha ha!"
+  },
+  "passedBy_time_1": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "father time passed you no fair!"
+  },
+  "missGate_2": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "wrong way silly! i fix it!"
+  },
+  "knock_2": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "wobble wobble, stay on!"
+  },
+  "boost_1": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "boost zippy zip!"
+  },
+  "comeback_3": {
+   "run": "voice-b67",
+   "seed": 3,
+   "heard": "zero to hero wow"
+  },
+  "start_halloween_1": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "spooky globe!  ooh!  go!"
+  },
+  "passed_bunny_1": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "hopped right over the bunny!"
+  },
+  "passedBy_lion_1": {
+   "run": "voice-b67",
+   "seed": 2,
+   "heard": "the lion danced right past you!"
+  },
+  "missGate_3": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "nope! do that game again!"
+  },
+  "knock_3": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "sorry, my elbow did that!"
+  },
+  "boost_2": {
+   "run": "voice-b67",
+   "seed": 4,
+   "heard": "turbo button! nice!"
+  },
+  "win_3": {
+   "run": "voice-b67",
+   "seed": 1,
+   "heard": "go for my best toy!"
+  },
+  "passedBy_cupid_1": {
+   "run": "voice-b67b",
+   "seed": 6,
+   "heard": "cupid shot passed! ouch!",
+   "note": "every take right; Whisper spells it differently"
+  },
+  "boost_3": {
+   "run": "voice-b67b",
+   "seed": 8,
+   "heard": "room, room, extra room.",
+   "note": "every take right; Whisper spells it differently"
+  },
+  "shake_3": {
+   "run": "voice-b67b",
+   "seed": 3,
+   "heard": "snowstorm! everybody up!",
+   "note": "every take right; Whisper spells it differently"
+  },
+  "start_nye_1": {
+   "run": "voice-b67b",
+   "seed": 2,
+   "heard": "new year globe, 10-9, just go!",
+   "note": "every take right; Whisper spells it differently"
+  },
+  "sel_time": {
+   "run": "voice-b67b",
+   "seed": 1,
+   "heard": "father time, tiktok, let's rock!",
+   "note": "every take right; Whisper spells it differently"
+  }
+ }
+}
