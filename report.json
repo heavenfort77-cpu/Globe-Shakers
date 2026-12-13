@@ -1,0 +1,336 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "start_valentine_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " candy hearts, race you to the sweet!",
+   "secs": 2.8,
+   "median_hz": 480.0,
+   "movement_st": 4.16,
+   "lufs": -17.6
+  },
+  {
+   "key": "start_valentine_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " can't be hearts, race you to the sweets!",
+   "secs": 2.8,
+   "median_hz": 578.4,
+   "movement_st": 3.42,
+   "lufs": -18.9
+  },
+  {
+   "key": "start_valentine_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " candy hearts race you to the sweets!",
+   "secs": 2.4,
+   "median_hz": 457.2,
+   "movement_st": 3.63,
+   "lufs": -20.5
+  },
+  {
+   "key": "start_valentine_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " candy hearts race you to the suites!",
+   "secs": 2.24,
+   "median_hz": 545.5,
+   "movement_st": 3.22,
+   "lufs": -19.0
+  },
+  {
+   "key": "passed_lion_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " the lion dancer lost the beat!",
+   "secs": 2.64,
+   "median_hz": 406.8,
+   "movement_st": 4.52,
+   "lufs": -17.7
+  },
+  {
+   "key": "passed_lion_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " the lion dancer lost the beat!",
+   "secs": 2.48,
+   "median_hz": 347.8,
+   "movement_st": 5.03,
+   "lufs": -20.3
+  },
+  {
+   "key": "passed_lion_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " the lion dancer lost the beat!",
+   "secs": 2.4,
+   "median_hz": 413.8,
+   "movement_st": 3.89,
+   "lufs": -17.9
+  },
+  {
+   "key": "passed_lion_1",
+   "seed": 4,
+   "ok": false,
+   "heard": " the lion's answer lost the bee.",
+   "secs": 2.4,
+   "median_hz": 413.8,
+   "movement_st": 3.97,
+   "lufs": -17.9
+  },
+  {
+   "key": "passedBy_frost_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " jack frost froze you out!",
+   "secs": 2.08,
+   "median_hz": 505.3,
+   "movement_st": 4.18,
+   "lufs": -16.7
+  },
+  {
+   "key": "passedBy_frost_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " jack frost froze you out.",
+   "secs": 2.56,
+   "median_hz": 413.8,
+   "movement_st": 3.35,
+   "lufs": -18.2
+  },
+  {
+   "key": "passedBy_frost_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " jack frost froze you out?",
+   "secs": 2.32,
+   "median_hz": 358.2,
+   "movement_st": 3.44,
+   "lufs": -20.4
+  },
+  {
+   "key": "passedBy_frost_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " jack frost froze you out!",
+   "secs": 2.16,
+   "median_hz": 480.0,
+   "movement_st": 2.5,
+   "lufs": -18.5
+  },
+  {
+   "key": "missGate_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " you missed the gate, back you go!",
+   "secs": 2.32,
+   "median_hz": 400.0,
+   "movement_st": 3.72,
+   "lufs": -20.2
+  },
+  {
+   "key": "missGate_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " you missed the gate! back you go!",
+   "secs": 2.4,
+   "median_hz": 406.8,
+   "movement_st": 4.88,
+   "lufs": -17.0
+  },
+  {
+   "key": "missGate_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " you missed the gate back you go!",
+   "secs": 2.4,
+   "median_hz": 615.4,
+   "movement_st": 5.6,
+   "lufs": -16.5
+  },
+  {
+   "key": "missGate_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " you missed the gate, back you go!",
+   "secs": 2.64,
+   "median_hz": 470.6,
+   "movement_st": 6.32,
+   "lufs": -18.9
+  },
+  {
+   "key": "knock_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " bunk! oops! that was me!",
+   "secs": 3.04,
+   "median_hz": 558.4,
+   "movement_st": 7.17,
+   "lufs": -16.1
+  },
+  {
+   "key": "knock_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " bunk! oops! that was me!",
+   "secs": 2.56,
+   "median_hz": 615.4,
+   "movement_st": 5.5,
+   "lufs": -17.4
+  },
+  {
+   "key": "knock_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " bunk! oops! that was me!",
+   "secs": 3.04,
+   "median_hz": 631.6,
+   "movement_st": 6.86,
+   "lufs": -17.3
+  },
+  {
+   "key": "knock_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " back!  oops, that was me!",
+   "secs": 3.36,
+   "median_hz": 545.5,
+   "movement_st": 5.48,
+   "lufs": -16.1
+  },
+  {
+   "key": "slingshot_5",
+   "seed": 1,
+   "ok": true,
+   "heard": " we? like a rubber band!",
+   "secs": 2.32,
+   "median_hz": 533.3,
+   "movement_st": 5.17,
+   "lufs": -18.9
+  },
+  {
+   "key": "slingshot_5",
+   "seed": 2,
+   "ok": true,
+   "heard": " we! like a rubber band!",
+   "secs": 2.8,
+   "median_hz": 466.1,
+   "movement_st": 5.97,
+   "lufs": -17.9
+  },
+  {
+   "key": "slingshot_5",
+   "seed": 3,
+   "ok": true,
+   "heard": " we, like a rubber band!",
+   "secs": 2.56,
+   "median_hz": 521.7,
+   "movement_st": 4.64,
+   "lufs": -19.1
+  },
+  {
+   "key": "slingshot_5",
+   "seed": 4,
+   "ok": true,
+   "heard": " we like a rubber band!",
+   "secs": 2.24,
+   "median_hz": 470.6,
+   "movement_st": 4.56,
+   "lufs": -18.3
+  },
+  {
+   "key": "lastLap_3",
+   "seed": 1,
+   "ok": true,
+   "heard": " last lap! don't mess it up!",
+   "secs": 2.88,
+   "median_hz": 600.0,
+   "movement_st": 3.8,
+   "lufs": -16.5
+  },
+  {
+   "key": "lastLap_3",
+   "seed": 2,
+   "ok": true,
+   "heard": " last lap, don't mess it up!",
+   "secs": 2.56,
+   "median_hz": 500.0,
+   "movement_st": 4.25,
+   "lufs": -17.8
+  },
+  {
+   "key": "lastLap_3",
+   "seed": 3,
+   "ok": false,
+   "heard": " let's flap! don't mess it up!",
+   "secs": 2.4,
+   "median_hz": 533.3,
+   "movement_st": 4.35,
+   "lufs": -16.6
+  },
+  {
+   "key": "lastLap_3",
+   "seed": 4,
+   "ok": true,
+   "heard": " last lap, don't mess it up!",
+   "secs": 2.24,
+   "median_hz": 545.5,
+   "movement_st": 3.79,
+   "lufs": -17.7
+  },
+  {
+   "key": "sel_jack",
+   "seed": 1,
+   "ok": true,
+   "heard": " pumpkin head heavy and spooky.",
+   "secs": 2.48,
+   "median_hz": 452.8,
+   "movement_st": 5.48,
+   "lufs": -18.4
+  },
+  {
+   "key": "sel_jack",
+   "seed": 2,
+   "ok": false,
+   "heard": " pumpkinhead, heavy and spooky.",
+   "secs": 2.56,
+   "median_hz": 489.8,
+   "movement_st": 6.43,
+   "lufs": -19.9
+  },
+  {
+   "key": "sel_jack",
+   "seed": 3,
+   "ok": true,
+   "heard": " pumpkin head, heavy and spooky!",
+   "secs": 2.96,
+   "median_hz": 470.6,
+   "movement_st": 4.78,
+   "lufs": -20.0
+  },
+  {
+   "key": "sel_jack",
+   "seed": 4,
+   "ok": true,
+   "heard": " pumpkin head, heavy and spooky!",
+   "secs": 3.04,
+   "median_hz": 527.5,
+   "movement_st": 5.16,
+   "lufs": -17.0
+  }
+ ],
+ "best": {
+  "start_valentine_1": 1,
+  "passed_lion_1": 2,
+  "passedBy_frost_1": 1,
+  "missGate_1": 4,
+  "knock_1": 1,
+  "slingshot_5": 2,
+  "lastLap_3": 2,
+  "sel_jack": 1
+ }
+}
