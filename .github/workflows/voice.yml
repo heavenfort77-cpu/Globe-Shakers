@@ -8,6 +8,11 @@ permissions:
 jobs:
   voice:
     runs-on: ubuntu-latest
+    # b66 redo round: only the lines Whisper half-heard, every word required, more seeds
+    env:
+      VOICE_LINES: select_redo.json
+      VOICE_HEARD: '1.0'
+      VOICE_SEEDS: '8'
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -25,7 +30,7 @@ jobs:
           pip install -q qwen-tts faster-whisper soundfile
       - name: voice
         working-directory: game
-        run: python3 tools/voice/clone_line.py /tmp/out tools/voice/select_lines.json ${{ matrix.shard }} 8 2>&1 | tee /tmp/out.log || true
+        run: python3 tools/voice/clone_line.py /tmp/out tools/voice/${VOICE_LINES:-select_lines.json} ${{ matrix.shard }} 8 2>&1 | tee /tmp/out.log || true
       - name: return results
         if: always()
         run: |

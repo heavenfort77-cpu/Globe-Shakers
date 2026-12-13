@@ -14,9 +14,9 @@ CONFIG = {
              ('assets/voice/lastLap_1.mp3', 'Last lap! Go go go!')],
     # key -> (spoken text, words Whisper must hear)
     'lines': {'play_1': ('Can I play now? Pleeease? Race time!', ['can', 'i', 'play', 'now', 'race', 'time'])},
-    'seeds': [1, 2, 3, 4],
+    'seeds': list(range(1, 1 + int(os.environ.get('VOICE_SEEDS', '4')))),
     # share of the caption's words Whisper must hear (stretched words like 'ooooh' are not counted)
-    'heard': 0.8,
+    'heard': float(os.environ.get('VOICE_HEARD', '0.8')),
     # longest take kept (seconds)
     'maxSecs': 4.5,
     # 12 codes a second: 120 = 10 s cap (a take with no cap once ran 9 minutes)
