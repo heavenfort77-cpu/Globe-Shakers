@@ -27,9 +27,7 @@ export const CONFIG = {
     lineMax: 6,
     // b66 (owner 01:28 "loading was slow"): files only the race needs, fetched quietly one by one while the player picks,
     // so the race page finds them in the browser's cache (the shelf, three.js and the kart art are already there)
-    prefetch: ['race.html', 'race.js', 'race_config.js', 'dome_sim.js', 'dome_phys.js', 'tracks.js', 'track_geom.js', 'route_border.js', 'kid3d.js',
-      'vendor/addons/environments/RoomEnvironment.js', 'vendor/jolt/jolt-physics.wasm.js', 'vendor/jolt/jolt-physics.wasm.wasm',
-      'assets/kid.json', 'assets/colliders.json', 'assets/tex/kid_atlas.jpg', 'assets/tex/eye_kid.png', 'assets/tex/room.jpg'],
+    prefetch: [],
   },
   // pixel ratio cap on the medium tier (owner rule 31)
   maxPixelRatio: 1.25,
