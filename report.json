@@ -1,0 +1,295 @@
+{
+ "target_lufs": -16.133333333333333,
+ "ref_text": "Three, two, one... go go go! Winner! Top of the tree! Last lap! Go go go!",
+ "takes": [
+  {
+   "key": "start_halloween_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " spooky globe!  ooh!  go!",
+   "secs": 3.6,
+   "median_hz": 571.4,
+   "movement_st": 6.85,
+   "lufs": -15.1
+  },
+  {
+   "key": "start_halloween_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " spooky globe!  ooh, go!",
+   "secs": 3.68,
+   "median_hz": 600.0,
+   "movement_st": 5.67,
+   "lufs": -15.7
+  },
+  {
+   "key": "start_halloween_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " spooky globe! oh, go!",
+   "secs": 3.2,
+   "median_hz": 685.7,
+   "movement_st": 5.0,
+   "lufs": -15.6
+  },
+  {
+   "key": "start_halloween_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " spooky globe!  ooh-go!",
+   "secs": 3.04,
+   "median_hz": 631.6,
+   "movement_st": 5.73,
+   "lufs": -15.4
+  },
+  {
+   "key": "passed_bunny_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " hopped right over the bunny!",
+   "secs": 2.16,
+   "median_hz": 558.1,
+   "movement_st": 6.42,
+   "lufs": -17.7
+  },
+  {
+   "key": "passed_bunny_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " hoped right over the bunny!",
+   "secs": 2.0,
+   "median_hz": 600.0,
+   "movement_st": 6.08,
+   "lufs": -18.7
+  },
+  {
+   "key": "passed_bunny_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " hopped right over the bunny.",
+   "secs": 1.68,
+   "median_hz": 485.3,
+   "movement_st": 6.42,
+   "lufs": -18.5
+  },
+  {
+   "key": "passed_bunny_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " hooked right over the bunny!",
+   "secs": 2.0,
+   "median_hz": 558.1,
+   "movement_st": 6.28,
+   "lufs": -17.7
+  },
+  {
+   "key": "passedBy_lion_1",
+   "seed": 1,
+   "ok": true,
+   "heard": " the lion danced right past you.",
+   "secs": 2.08,
+   "median_hz": 393.4,
+   "movement_st": 3.62,
+   "lufs": -19.2
+  },
+  {
+   "key": "passedBy_lion_1",
+   "seed": 2,
+   "ok": true,
+   "heard": " the lion danced right past you!",
+   "secs": 2.48,
+   "median_hz": 421.2,
+   "movement_st": 5.47,
+   "lufs": -18.4
+  },
+  {
+   "key": "passedBy_lion_1",
+   "seed": 3,
+   "ok": true,
+   "heard": " the lion danced right past you!",
+   "secs": 2.88,
+   "median_hz": 406.8,
+   "movement_st": 4.83,
+   "lufs": -18.2
+  },
+  {
+   "key": "passedBy_lion_1",
+   "seed": 4,
+   "ok": true,
+   "heard": " the lion danced right past you!",
+   "secs": 2.64,
+   "median_hz": 400.0,
+   "movement_st": 3.41,
+   "lufs": -19.4
+  },
+  {
+   "key": "missGate_3",
+   "seed": 1,
+   "ok": true,
+   "heard": " nope! do that gate again!",
+   "secs": 2.88,
+   "median_hz": 631.6,
+   "movement_st": 4.57,
+   "lufs": -16.5
+  },
+  {
+   "key": "missGate_3",
+   "seed": 2,
+   "ok": true,
+   "heard": " nope! do that gate again!",
+   "secs": 2.56,
+   "median_hz": 494.9,
+   "movement_st": 4.52,
+   "lufs": -19.8
+  },
+  {
+   "key": "missGate_3",
+   "seed": 3,
+   "ok": true,
+   "heard": " nope! do that gate again!",
+   "secs": 2.8,
+   "median_hz": 615.4,
+   "movement_st": 6.23,
+   "lufs": -16.5
+  },
+  {
+   "key": "missGate_3",
+   "seed": 4,
+   "ok": true,
+   "heard": " nope! do that game again!",
+   "secs": 2.72,
+   "median_hz": 533.3,
+   "movement_st": 7.19,
+   "lufs": -17.6
+  },
+  {
+   "key": "knock_3",
+   "seed": 1,
+   "ok": true,
+   "heard": " sorry, my elbow did that!",
+   "secs": 2.16,
+   "median_hz": 406.8,
+   "movement_st": 5.87,
+   "lufs": -20.1
+  },
+  {
+   "key": "knock_3",
+   "seed": 2,
+   "ok": true,
+   "heard": " sorry my elbow did that!",
+   "secs": 2.4,
+   "median_hz": 444.4,
+   "movement_st": 4.57,
+   "lufs": -16.5
+  },
+  {
+   "key": "knock_3",
+   "seed": 3,
+   "ok": true,
+   "heard": " sorry, my elbow did that!",
+   "secs": 2.48,
+   "median_hz": 490.0,
+   "movement_st": 5.1,
+   "lufs": -16.9
+  },
+  {
+   "key": "knock_3",
+   "seed": 4,
+   "ok": true,
+   "heard": " sorry, my elbow did that!",
+   "secs": 2.56,
+   "median_hz": 600.0,
+   "movement_st": 2.53,
+   "lufs": -16.5
+  },
+  {
+   "key": "boost_2",
+   "seed": 1,
+   "ok": true,
+   "heard": " turbo button! nice!",
+   "secs": 1.92,
+   "median_hz": 571.8,
+   "movement_st": 6.55,
+   "lufs": -17.0
+  },
+  {
+   "key": "boost_2",
+   "seed": 2,
+   "ok": true,
+   "heard": " turbo button nice",
+   "secs": 2.32,
+   "median_hz": 428.6,
+   "movement_st": 4.59,
+   "lufs": -16.5
+  },
+  {
+   "key": "boost_2",
+   "seed": 3,
+   "ok": true,
+   "heard": " turbo button! nice!",
+   "secs": 2.16,
+   "median_hz": 440.4,
+   "movement_st": 4.11,
+   "lufs": -16.8
+  },
+  {
+   "key": "boost_2",
+   "seed": 4,
+   "ok": true,
+   "heard": " turbo button! nice!",
+   "secs": 1.84,
+   "median_hz": 413.8,
+   "movement_st": 6.82,
+   "lufs": -18.3
+  },
+  {
+   "key": "win_3",
+   "seed": 1,
+   "ok": true,
+   "heard": " go for my best toy!",
+   "secs": 2.0,
+   "median_hz": 571.4,
+   "movement_st": 5.78,
+   "lufs": -18.0
+  },
+  {
+   "key": "win_3",
+   "seed": 2,
+   "ok": true,
+   "heard": " go, go, gold for my best toy!",
+   "secs": 3.2,
+   "median_hz": 533.3,
+   "movement_st": 5.16,
+   "lufs": -16.7
+  },
+  {
+   "key": "win_3",
+   "seed": 3,
+   "ok": true,
+   "heard": " gold for my best toy!",
+   "secs": 2.32,
+   "median_hz": 571.4,
+   "movement_st": 5.17,
+   "lufs": -18.9
+  },
+  {
+   "key": "win_3",
+   "seed": 4,
+   "ok": true,
+   "heard": " go move for my best toy!",
+   "secs": 2.24,
+   "median_hz": 558.1,
+   "movement_st": 5.54,
+   "lufs": -18.3
+  }
+ ],
+ "best": {
+  "start_halloween_1": 1,
+  "passed_bunny_1": 1,
+  "passedBy_lion_1": 2,
+  "missGate_3": 4,
+  "knock_3": 1,
+  "boost_2": 4,
+  "win_3": 1
+ }
+}
