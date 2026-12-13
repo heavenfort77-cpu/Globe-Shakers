@@ -8,6 +8,7 @@
 //   throttle; glow or open -> full throttle. A try's window runs until 3 s plus one shut spell after it was aimed.
 //   SURF  : when "Surf ready" shows (phone: SURF lights)                                 -> SURFING must start
 //   GRIP  : when the Kid's mittens show (the globe is about to tip): hold until the GRIP fill shows 3 tenths, let go -> SLINGSHOT!
+//           b64: hold until the GRIP button turns green (wound up, facing downhill), let go a reaction later; 3 s at most
 // Reaction profiles: fast 0.25 s, comfortable 0.4 s, slow 0.6 s (assumptions, not humans). Per control: cues seen,
 // successes, success rate, first success in the race (s), uses per race. Gate [team]: for the comfortable profile every
 // control succeeds >= 80% of its tries and first works within the first 45 s of a race, on every track.
@@ -15,7 +16,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createDomeRace, stepDome } from '../dome_sim.js';
 import { createDomePhysics } from '../dome_phys.js';
-import { RACE as R, DOME as G } from '../race_config.js';
+import { RACE as R, DOME as G, DOWNHILL_VIEW as DV } from '../race_config.js';
+import { WALL } from '../track_geom.js';
+const HILL_SIN = Math.sin(G.tiltMax * Math.PI / 180);
 import initJolt from 'jolt-physics/wasm';
 const J = await initJolt(); const BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
@@ -93,7 +96,10 @@ function run(track, seed, rt) {
     // GRIP: hold from the mittens (+ reaction); the fill (wind / windMax, tenths) is watched: let go a reaction time after
     // it shows 3 tenths, or after 3 s
     if (gripFrom >= 0 && t >= gripFrom) { holdUntil = t + 3; gripFrom = -1; st.slingshot.tries++; watchSling = t + 3.5; seenFill = -1; }
-    if (holdUntil > 0 && seenFill < 0 && Math.round(p.wind / G.windMax * 10) >= 3) { seenFill = t; holdUntil = Math.min(holdUntil, t + rt); }
+    // b64: the screen now says let go when the GRIP button turns green (wound up and facing downhill, race.js facingDown):
+    // the learner lets go a reaction after green; with hill speed off (old game) after 3 tenths of fill as before
+    const green = p.wind >= G.windMin && !race.shake.phase && p.s <= WALL.sFloor && (race.g[0] * p.f[0] + race.g[1] * p.f[1] + race.g[2] * p.f[2]) / (G.gravity * HILL_SIN) >= DV.letGoFace;
+    if (holdUntil > 0 && seenFill < 0 && (G.hillOn ? green : Math.round(p.wind / G.windMax * 10) >= 3)) { seenFill = t; holdUntil = Math.min(holdUntil, t + rt); }
     if (inp.grip) relW = p.wind;
     inp.grip = holdUntil > 0 && t < holdUntil; if (holdUntil > 0 && t >= holdUntil) holdUntil = -1;
     inp.steer = p.hop ? 0 : steer(race, p);

@@ -45,7 +45,8 @@ with sync_playwright() as p:
         # card, help or button may mention LEAP or loops
         leap_off = pg.evaluate("document.getElementById('btnDrift').hidden")
         btns = [k for k in BTN if not (leap_off and k == 'btnDrift')]
-        if leap_off: want = ('left thumb', 'grip', 'surf', 'blue ring') if touch else ('grip', 'shift', 'esc', 'blue ring')
+        # b64 (owner 2026-12-13 14:11): the SURF button is named BOOST, so the phone card must name 'boost'
+        if leap_off: want = ('left thumb', 'grip', 'boost', 'blue ring') if touch else ('grip', 'shift', 'esc', 'blue ring')
         else: want = ('left thumb', 'leap', 'grip', 'surf') if touch else ('space', 'leap', 'grip', 'shift', 'esc')
         txt = ' '.join(hc['lines']).lower(); miss = [w for w in want if w not in txt]
         wrong = [w for w in (('space', 'enter', 'shift', 'esc') if touch else ('left thumb', 'it lights blue')) if w in hc['all'].lower()]
