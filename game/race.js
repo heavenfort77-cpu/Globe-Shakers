@@ -549,6 +549,8 @@ function applyHide() {
     else if (h === 'interior') { for (const o of globe.children) if (Object.values(IN_MAT).includes(o.material)) o.visible = false; }
     else if (h === 'border' && border) { for (const g of border.groups) g.visible = false; }
     else if (h === 'karts') hideKarts = true;
+    // b64 ladder: each downhill view off on its own
+    else if (h === 'mark') DV.mark = false; else if (h === 'slide') { DV.slide = false; if (slidePts) slidePts.visible = false; } else if (h === 'roll') DV.roll = false;
     else if (h === 'boost') { noBoost = true; streaks.visible = false; camera.fov = BASE_FOV; camera.updateProjectionMatrix(); }
   }
 }
@@ -842,7 +844,7 @@ function loop(now) {
     if (snow) snow.uniforms.t.value += dtDraw * (race.shake.phase ? RA.snowShake : 1);
     // b64 option 2: the snow drifts toward downhill (the sideways part of gravity), not during a Globe Shake
     if (snow && DV.slide && !race.shake.phase) snow.uniforms.off.value.x += race.g[0] / G.gravity / HILL_SIN * DV.slideSpeed * dtDraw, snow.uniforms.off.value.y += race.g[2] / G.gravity / HILL_SIN * DV.slideSpeed * dtDraw;
-    if (slidePts) {
+    if (slidePts && DV.slide) {
       const tl = race.shake.phase ? 0 : Math.min(1, Math.hypot(race.tilt.x, race.tilt.z) / G.tiltMax), u = slideSnow.uniforms, on = tl > 0.05;
       if (slidePts.visible !== on) slidePts.visible = on;
       if (on) { u.op.value = DV.slideOpacity * tl; u.c.value.copy(camPos); u.off.value.x += race.g[0] / G.gravity / HILL_SIN * DV.slideSpeedNear * dtDraw; u.off.value.z += race.g[2] / G.gravity / HILL_SIN * DV.slideSpeedNear * dtDraw; u.off.value.y -= DV.slideFall * dtDraw; }
@@ -880,7 +882,10 @@ function loop(now) {
 // warm-up under the loading text: every shader and texture is compiled and uploaded before the first frame
 ART.warm(renderer); renderer.compile(scene, camera);
 // draw every hidden piece once (both route lines, the next-gate mark, the hop dot) so none uploads mid-race; then restore
+// b64: the downhill snow box too (hidden until the first tilt; its first draw uploaded mid-race: geometries 59 -> 60, a
+// 1.1 s frame on the real GPU, run 26 ice r2)
 for (const o of [lines.A, lines.B, nextGate, hopDot, ...curSets.A, ...curSets.B]) o.visible = true;
+if (slidePts) slidePts.visible = true;
 flakeInst.count = flakeMats.A.length; for (let j = 0; j < flakeMats.A.length; j++) flakeInst.setMatrixAt(j, flakeMats.A[j]);
 if (border) border.showAll();
 camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
