@@ -520,14 +520,23 @@ export const DOME = {
   gripSkipsRide: true,
   // b64 (owner 2026-12-13 15:14 "it sort of knock player and com ... but it is not to drop them"): on/off for the tilt knock
   knockOn: true,
-  // b64 [team start]: how many times harder the tilt pushes floor karts sideways while it tips (1 = only gravity, as before)
-  tiltKnock: 12,
+  // b65a (owner 2026-12-13 16:42 "feel weak"): sideways kick a floor kart gets halfway through a tip, as a share of its
+  // top speed, for a lean change of a full tilt, thrown the way the globe tips (1.2: median drift 3.9 mm, kart 4.6 mm)
+  knockSpeed: 1.2,
+  // b65a: largest lean change counted, in full tilts (swinging from one side to the other is up to 2)
+  knockMaxScale: 1.5,
+  // b65a [team start]: seconds before a rival can grip away a knock slide (about a player's reaction; 0 = same step)
+  aiKnockReact: 0.35,
+  // b65a: the player's camera jolts sideways when the knock hits (metres at a full shove; 0 = off)
+  knockCam: 0.004,
+  // b65a: seconds the camera jolt takes to settle
+  knockCamTime: 0.35,
   // b64 (owner 2026-12-13 11:25): the player starts from a random grid slot each race (off = last, as before)
   gridRandom: true,
   // b64 (owner 2026-12-13 11:25 "blue-ring ride on a timer"): on/off for the ring opening on a beat (off = always open).
-  // Off until the owner picks the timing: at 3 s open / 3 s shut a learner with a 0.4 s reaction makes 53-60% of ring
-  // passes (gate 80%; timer off 89%); best measured 2 s open / 1 s shut 76% (learn_controls, b64, HANDOFF.md)
-  ringTimerOn: false,
+  // Owner 2026-12-13 16:42 "on and accept the misses": on at his 3 s open / 3 s shut; a learner with a 0.4 s reaction
+  // rides about half the ring passes (b64: 45-60%; timer off 89%); 2 s open / 1 s shut measured best (65-76%)
+  ringTimerOn: true,
   // b64 [team start, offered to owner 11:25]: seconds the ring stays open, then closed
   ringOpenT: 3,
   ringShutT: 3,

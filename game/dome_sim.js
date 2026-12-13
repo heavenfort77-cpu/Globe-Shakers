@@ -90,7 +90,7 @@ export function createDomeRace(opts) {
   const race = {
     def, routes, layout: opts.layout || 'A', route: routes[opts.layout || 'A'], t: -R.countdown, phase: 'countdown', rand, karts: [], order: [],
     // tilt as a vector in degrees (x and z lean); the eyes look at lookX/lookZ before the hand and the tilt come
-    g: [0, -G.gravity, 0], tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0 },
+    g: [0, -G.gravity, 0], tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0, e: 0, de: 0, knockS: 0 },
     shake: { phase: 0, t: 0, by: -1, used: 0 }, events: [], evN: 0, finishedN: 0, player: 0, stepN: 0, phys: null, putBacks: 0,
   };
   for (let i = 0; i < EVENTS; i++) race.events.push({ type: '', kart: 0, other: 0 });
@@ -116,7 +116,7 @@ export function createDomeRace(opts) {
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, leapIn: false, leapForce: false, prevSurf: false, prevLeap: false, leapBuf: 0, loopLate: 0, loopLateI: 0, curLate: 0, curLateI: 0, rbT: 0, rb: [0, 0, 0], ringNear: false, worst: 8, worstT: 0, leaps: 0, falls: 0,
-      gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, boostT: 0, slingT: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
+      gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, boostT: 0, slingT: 0, knockT: 0, loopReady: false, loopI: 0, curReady: -1, hopKind: 0, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
       flakeMask: 0, loops: 0, rides: 0, lp: new Float32Array(8), lcum: new Float32Array(33),
       hop: false, hopReady: false, hopI: 0, hopFrom: 0, hopT: 0, hopCool: 0, hopSp: 0, hs: [0, 0, 0], ht: [0, 0, 0], hn0: [0, 0, 0], hn1: [0, 0, 0], hb: [0, 0, 0], hf0: [0, 0, 0], hf1: [0, 0, 0],
     });
@@ -151,8 +151,9 @@ function setGravity(race) {
 }
 // the Kid: wait, eyes turn (tell 1), mitten shows (tell 2), tilt, hold. The tilt blends from the old lean to the new one.
 function kidStep(race, dt) {
-  const k = race.tilt; k.t -= dt;
-  if (k.phase === 'tilt') { k.ramp = Math.min(1, k.ramp + dt / G.tiltTime); const e = k.ramp * k.ramp * (3 - 2 * k.ramp); k.x = k.fx + (k.tx - k.fx) * e; k.z = k.fz + (k.tz - k.fz) * e; }
+  const k = race.tilt; k.t -= dt; k.de = 0;
+  // b65a: k.e is how far through the tip (0-1), k.de how far it moved this step (drives the knock)
+  if (k.phase === 'tilt') { k.ramp = Math.min(1, k.ramp + dt / G.tiltTime); const e = k.ramp * k.ramp * (3 - 2 * k.ramp); k.de = e - k.e; k.e = e; k.x = k.fx + (k.tx - k.fx) * e; k.z = k.fz + (k.tz - k.fz) * e; }
   if (k.t > 0) return;
   if (k.phase === 'wait') {
     if (race.shake.phase) { k.t = 1; return; }
@@ -161,6 +162,7 @@ function kidStep(race, dt) {
     else { const az = race.rand() * Math.PI * 2, a = (0.5 + 0.5 * race.rand()) * G.tiltMax; k.tx = Math.cos(az) * a; k.tz = Math.sin(az) * a; }
     // the eyes look the way the globe is about to lean (its change in lean)
     const lx = k.tx - k.fx, lz = k.tz - k.fz, lm = Math.hypot(lx, lz) || 1; k.lookX = lx / lm; k.lookZ = lz / lm;
+    k.knockS = Math.min(G.knockMaxScale, Math.hypot(lx, lz) / G.tiltMax); k.e = 0;
     k.phase = 'eyes'; k.t = G.eyesLead; emit(race, 'tiltEyes', -1, -1);
   } else if (k.phase === 'eyes') { k.phase = 'hand'; k.t = G.handLead; }
   else if (k.phase === 'hand') { k.phase = 'tilt'; k.ramp = 0; k.t = G.tiltTime; emit(race, 'tilt', -1, -1); }
@@ -213,7 +215,9 @@ function drive(race, k) {
   // b58: now and then a rival on a tilted floor and a straight winds a slingshot on purpose (held until wound)
   if (k.slingT > 0) k.slingT -= R.step;
   else if (k.skill.items && !k.air && k.s <= WALL.sFloor && Math.abs(ang) < 0.2 && (race.tilt.x || race.tilt.z) && race.rand() < G.aiSlingChance) k.slingT = 2;
-  k.gripIn = G.gripOn && k.skill.items && !k.air && (risk || k.slingT > 0 || Math.abs(vlat) > G.aiGripSlide * top(k)) && !(k.wind >= 0.9 * G.windMax && Math.abs(ang) < 0.25 && !risk);
+  // b65a: a slide from a tilt knock is caught only after aiKnockReact s (rivals had caught it on the same step)
+  if (k.knockT > 0) k.knockT -= R.step;
+  k.gripIn = G.gripOn && k.skill.items && !k.air && (risk || k.slingT > 0 || (k.knockT <= 0 && Math.abs(vlat) > G.aiGripSlide * top(k))) && !(k.wind >= 0.9 * G.windMax && Math.abs(ang) < 0.25 && !risk);
   if (k.slingT > 0 && !k.gripIn) k.slingT = 0;
 }
 
@@ -261,9 +265,17 @@ function stepKart(race, k, dt) {
   // gravity along the surface: downhill speeds up, uphill slows (gravity surfing)
   const gf = dot(g, f), gl = g[0] * lx + g[1] * ly + g[2] * lz;
   vf += gf * dt; vl += gl * dt;
-  // b64 (owner 2026-12-13 15:14: the tilt should knock players and rivals, not drop them): while the globe tips, karts on
-  // the floor are pushed sideways downhill tiltKnock x harder; holding GRIP keeps the line; never on the glass
-  if (G.knockOn && race.tilt.phase === 'tilt' && k.s <= WALL.sFloor && !race.shake.phase && !(G.gripOn && k.gripIn)) vl += gl * (G.tiltKnock - 1) * dt;
+  // b65a (owner 2026-12-13 15:14 knock, not drop; 16:42 "feel weak"): halfway through a tip, floor karts get one
+  // sideways kick the way the globe tips, knockSpeed x top x the lean change (tyre grip then settles it in about 0.3 s);
+  // holding GRIP keeps the line; never on the glass or in a Globe Shake. The player's 'knock' event (camera jolt, bump
+  // sound) fires on the same step
+  const tk = race.tilt;
+  if (G.knockOn && tk.phase === 'tilt' && tk.e >= 0.5 && tk.e - tk.de < 0.5 && k.s <= WALL.sFloor && !race.shake.phase && !(G.gripOn && k.gripIn)) {
+    const side = tk.lookX * lx + tk.lookZ * lz;
+    vl += G.knockSpeed * tp * tk.knockS * side;
+    k.knockT = G.aiKnockReact;
+    if (k.i === race.player) emit(race, 'knock', k.i, Math.round(100 * Math.abs(side) * tk.knockS));
+  }
   // grip (b53): held, the felt tyres plant: sideways slide stops and top speed drops; a downhill pull winds them up,
   // and letting go flings the kart forward by the wind (slingshot)
   const gripping = G.gripOn && k.gripIn, tpG = gripping ? tp * G.gripTop : tp;
