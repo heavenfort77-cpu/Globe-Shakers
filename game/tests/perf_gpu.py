@@ -156,7 +156,7 @@ with sync_playwright() as p:
         fr = fp.evaluate("""(() => { const m = window.__race.motion(); const at = m.finFor >= 0 ? performance.now() - m.finFor * 1000 : (window.__finHome || window.__resAt - 3500);
             const w = window.__fd.filter((x) => x[0] >= at - 1000 && x[0] <= at + 4000), d = w.map((x) => x[1]).sort((a, b) => a - b);
             return { frames: d.length, p95: +d[Math.floor(d.length * 0.95)].toFixed(1), worst: +d[d.length - 1].toFixed(1), over100: d.filter((x) => x > 100).length,
-              long: window.__fd.filter((x) => x[1] > 50 && x[0] >= at - 20000).map((x) => [Math.round(x[0] - at), +x[1].toFixed(1)]), resultsAfterBanner: window.__resAt > 0 ? Math.round(window.__resAt - at) : null, prefetch: window.__finPrefetch || null }; })()""")
+              long: window.__fd.filter((x) => x[1] > 50 && x[0] >= at - 20000).map((x) => [Math.round(x[0] - at), +x[1].toFixed(1)]), resultsAfterBanner: window.__resAt > 0 ? Math.round(window.__resAt - at) : null, prefetch: window.__finPrefetch || null, warm: window.__finWarm }; })()""")
         res['finish_' + tag] = fr; log(f'finish {tag} measured: ' + json.dumps(fr)); fp.screenshot(path=OUT.replace('.json', f'_finish_{tag}.png')); fp.close(); return fr, ferr
     try:
         fr, ferr = finish_run('banner', '', PROFILE)
@@ -166,7 +166,7 @@ with sync_playwright() as p:
             # b69b: each control in a fresh browser (cold HTTP and GPU caches), so every run is a first finish
             launch = lambda: p.chromium.launch(args=ARGS, headless=ALLOW_SOFT, **({'executable_path': '/usr/bin/google-chrome'} if ALLOW_SOFT else {}))
             b0 = b
-            for tag, extra in (('cold_both', ''), ('cold_banner_only', '&finprefetch=0'), ('cold_prefetch_only', '&finbanner=0'), ('cold_both_again', ''), ('cold_banner_only_again', '&finprefetch=0'), ('cold_prefetch_only_again', '&finbanner=0')):
+            for tag, extra in (('cold_banner_only', '&finprefetch=0'), ('cold_prefetch_only', '&finbanner=0'), ('cold_both', ''), ('cold_banner_only_2', '&finprefetch=0'), ('cold_prefetch_only_2', '&finbanner=0'), ('cold_both_2', '')):
                 b = launch(); finish_run(tag, extra, False); b.close()
             b = b0
     except Exception as e:

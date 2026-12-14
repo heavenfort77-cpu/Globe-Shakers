@@ -48,6 +48,8 @@
   /* b69 finish banner: a red felt ribbon with gold stitches, dropped in once (transform and opacity only); the race runs on behind it */
   #finish { position: fixed; left: 50%; top: max(6px, 2vh); z-index: 4; transform: translate(-50%, -140%); opacity: 0; pointer-events: none; transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .25s; }
   body.fin #finish { transform: translate(-50%, 0); opacity: 1; }
+  /* b69b warm-up: drawn once at 1% during loading so its first real paint (effects, glyphs) does not cost a frame (cold run: 161-171 ms) */
+  body.finwarm #finish { transform: translate(-50%, 0); opacity: .01; transition: none; }
   #finish .rib { position: relative; padding: clamp(6px, 2vh, 10px) min(9vh, 56px) clamp(10px, 3.4vh, 16px); text-align: center; color: #fff; background: radial-gradient(ellipse at 50% 30%, #e8414b, #a81f2b 70%); clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%); filter: drop-shadow(0 3px 6px #0008); }
   #finish .rib::before { content: ''; position: absolute; inset: 3px 7%; border: 2px dashed #ffd23fcc; border-left: 0; border-right: 0; pointer-events: none; }
   #finT { display: block; font-size: clamp(26px, 11vh, 58px); line-height: 1; font-weight: 900; letter-spacing: .04em; color: #fff6d8; text-shadow: 0 2px 0 #7a1218, 0 0 10px #ffd23f88; }

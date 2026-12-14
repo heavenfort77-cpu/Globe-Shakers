@@ -620,7 +620,6 @@ function showFinish(now) {
   $('finP').textContent = pl1 ? RT.placeWin : RT.place.replace('{p}', ORD[pl.place]);
   $('finS').textContent = (CUP.length ? RT.globeOf.replace('{n}', CUP_N + 1).replace('{m}', CUP.length) + '  \u00b7  ' : '') + (touchMode ? RT.tapResults : RT.keyResults);
   document.body.classList.add('fin'); finUp = true; finAt = now;
-  if (FIN.prefetchNext && !prefetched) { prefetched = true; prefetchNext(); }
 }
 function finishTick(now) {
   if (race.phase === 'done' && allHomeAt < 0) allHomeAt = now;
@@ -948,7 +947,7 @@ function loop(now) {
     if (kidIn && KS.overProps) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidOver, camera); renderer.autoClear = true; }
     if (BEN.on) { gqEnd(gqi); gqPoll(); }
     drawHud(now); drawTeach(p);
-    if (p.finished && resultsShownAt < 0) { resultsShownAt = now; if (FIN.on && !BEN.on) showFinish(now); }
+    if (p.finished && resultsShownAt < 0) { resultsShownAt = now; if (FIN.on && !BEN.on) showFinish(now); if (FIN.prefetchNext && !prefetched) { prefetched = true; prefetchNext(); } }
     if (finUp) finishTick(now);
     else if (!FIN.on && resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > FIN.resultsMaxT * 1000)) showResults();
     if (BEN.on && BEN.phase < 3) { BEN.steps = steps; benchFrame(dt, performance.now() - now); BEN.kidChanged = false; }
@@ -982,6 +981,11 @@ if (KID) {
 }
 buildGates(); hopDot.visible = false; nextGate.visible = false; curKey = -1; drawCurrents();
   for (const lay of ['A', 'B']) for (const o of ringObjs[lay]) o.st = -1; if (snow) snow.uniforms.off.value.set(0, 0);
+// b69b: the finish banner painted once at 1% with real text (every place word's glyphs), held two frames, then hidden;
+// window.__finWarm counts the frames it was on screen (the proof that the warm-up ran)
+$('finT').textContent = RT.finish; $('finP').textContent = RT.place.replace('{p}', ORD.slice(1).join(' ')); $('finS').textContent = RT.globeOf.replace('{n}', 1).replace('{m}', 3) + '  \u00b7  ' + RT.tapResults + ' ' + RT.keyResults;
+document.body.classList.add('finwarm'); window.__finWarm = 0;
+requestAnimationFrame(() => { window.__finWarm++; requestAnimationFrame(() => { window.__finWarm++; requestAnimationFrame(() => { window.__finWarm++; document.body.classList.remove('finwarm'); }); }); });
 hud0('');
 if (hintOpen) $('hints').style.display = 'flex';
 checkPortrait(); addEventListener('resize', checkPortrait); addEventListener('orientationchange', checkPortrait);
