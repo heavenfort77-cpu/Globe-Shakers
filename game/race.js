@@ -994,6 +994,11 @@ flakeInst.count = flakeMats.A.length; for (let j = 0; j < flakeMats.A.length; j+
 if (border) border.showAll();
 camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
 renderer.render(scene, camera);
+// b72: and once from outside the globe, which sees all of it: the inside view above culls what is behind it (the front of the
+// globe), so a piece there (village rides after b72) first uploaded mid-race (perf-b72 run 62 village: geometries 60 -> 61, a
+// 101 ms frame). Proof: geometries do not change during the race (perf_gpu memory flat)
+camera.position.set(0, TC.domeLift + R.warmBack * 0.3, R.warmBack); camera.lookAt(0, TC.domeLift * 0.5, 0); camera.updateMatrixWorld();
+renderer.render(scene, camera);
 // b54: the Kid's layer drawn once with his mittens in, so his shaders and textures are ready before the race
 // b55: the Kid drawn once exactly as in play (a level camera, his real place outside the glass, his floor cut-out), so
 // his shaders, textures and meshes are uploaded now; proof: geometries and textures do not change at his first tell

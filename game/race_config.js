@@ -155,6 +155,8 @@ export const RACE = {
   camBack: 0.032,
   camUp: 0.011,
   camAhead: 0.02,
+  // b72: distance (world units) of the load warm-up's outside view, which sees the whole globe (radius 0.28, within the far plane)
+  warmBack: 0.75,
   // b72 (owner 2026-12-14 17:11 "fix it": the camera brushed and clipped props): spring arm. The camera steps out from the kart
   // to its chase spot through the prop grid (assets/camgrid.json, tools/camgrid.py) and stops before the first prop.
   // arm on (false: the old free camera)
