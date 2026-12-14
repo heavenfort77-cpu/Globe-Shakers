@@ -611,13 +611,15 @@ function showResults() {
 // b69: the finish banner. Written once when the player crosses the line; the race (and every other kart) runs on behind it.
 // Results come on a tap or key after FIN.tapGuard, when every kart is home (after FIN.minT), or at FIN.maxT.
 let finUp = false, finAt = -1, allHomeAt = -1, prefetched = false;
+// test-only (tests/perf_gpu.py control ladder): ?finbanner=0 turns the banner off, ?finprefetch=0 the next-globe prefetch
+if (Q.has('finbanner')) FIN.on = Q.get('finbanner') === '1';
+if (Q.has('finprefetch')) FIN.prefetchNext = Q.get('finprefetch') === '1';
 function showFinish(now) {
   const pl = race.karts[race.player], pl1 = pl.place === 1;
   $('finT').textContent = RT.finish;
   $('finP').textContent = pl1 ? RT.placeWin : RT.place.replace('{p}', ORD[pl.place]);
   $('finS').textContent = (CUP.length ? RT.globeOf.replace('{n}', CUP_N + 1).replace('{m}', CUP.length) + '  \u00b7  ' : '') + (touchMode ? RT.tapResults : RT.keyResults);
   document.body.classList.add('fin'); finUp = true; finAt = now;
-  if (FIN.prefetchNext && !prefetched) { prefetched = true; prefetchNext(); }
 }
 function finishTick(now) {
   if (race.phase === 'done' && allHomeAt < 0) allHomeAt = now;
@@ -945,7 +947,7 @@ function loop(now) {
     if (kidIn && KS.overProps) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidOver, camera); renderer.autoClear = true; }
     if (BEN.on) { gqEnd(gqi); gqPoll(); }
     drawHud(now); drawTeach(p);
-    if (p.finished && resultsShownAt < 0) { resultsShownAt = now; if (FIN.on && !BEN.on) showFinish(now); }
+    if (p.finished && resultsShownAt < 0) { resultsShownAt = now; if (FIN.on && !BEN.on) showFinish(now); if (FIN.prefetchNext && !prefetched) { prefetched = true; prefetchNext(); } }
     if (finUp) finishTick(now);
     else if (!FIN.on && resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > FIN.resultsMaxT * 1000)) showResults();
     if (BEN.on && BEN.phase < 3) { BEN.steps = steps; benchFrame(dt, performance.now() - now); BEN.kidChanged = false; }
@@ -979,6 +981,11 @@ if (KID) {
 }
 buildGates(); hopDot.visible = false; nextGate.visible = false; curKey = -1; drawCurrents();
   for (const lay of ['A', 'B']) for (const o of ringObjs[lay]) o.st = -1; if (snow) snow.uniforms.off.value.set(0, 0);
+// b69b: the finish banner painted once at 1% with real text (every place word's glyphs), held two frames, then hidden;
+// window.__finWarm counts the frames it was on screen (the proof that the warm-up ran)
+$('finT').textContent = RT.finish; $('finP').textContent = RT.place.replace('{p}', ORD.slice(1).join(' ')); $('finS').textContent = RT.globeOf.replace('{n}', 1).replace('{m}', 3) + '  \u00b7  ' + RT.tapResults + ' ' + RT.keyResults;
+document.body.classList.add('finwarm'); window.__finWarm = 0;
+requestAnimationFrame(() => { window.__finWarm++; requestAnimationFrame(() => { window.__finWarm++; requestAnimationFrame(() => { window.__finWarm++; document.body.classList.remove('finwarm'); }); }); });
 hud0('');
 if (hintOpen) $('hints').style.display = 'flex';
 checkPortrait(); addEventListener('resize', checkPortrait); addEventListener('orientationchange', checkPortrait);
@@ -1031,6 +1038,6 @@ window.__race = {
   kid: () => ({ eyesNdc: kidIn ? (camera.updateMatrixWorld(), kE.set(0, kidEye.y, kidEye.z).applyMatrix4(KID.root.matrix).project(camera), [+kE.x.toFixed(3), +kE.y.toFixed(3), +kE.z.toFixed(6)]) : null, model: !!KID, shot: kidTell, inScene: kidIn, upright: kidUp, reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
   moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, loopLate: +p.loopLate.toFixed(3), curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   // b69 test hook, read-only: each kart's position on the route, home or not, and the finish banner's state
-  motion: () => ({ karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
+  motion: () => ({ plap: race.karts[race.player].lap, karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),
 };
