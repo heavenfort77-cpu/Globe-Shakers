@@ -20,7 +20,7 @@ addEventListener('unhandledrejection', (e) => { errors.push(String(e.reason)); s
 const $ = (id) => document.getElementById(id);
 const ui = {
   load: $('load'), err: $('err'), cap: $('cap'), stage: $('stage'), name: $('name'), detail: $('detail'), hint: $('hint'),
-  bars: $('bars'), cup: $('cup'), go: $('go'), tray: $('tray'), chips: [$('c0'), $('c1'), $('c2')], b: [$('b0'), $('b1'), $('b2')], bl: [$('bl0'), $('bl1'), $('bl2')], back: $('back'), grab: $('grab'), prev: $('prev'), next: $('next'), gcard: $('gcard'), gk: [$('gk0'), $('gk1'), $('gk2'), $('gk3')], gv: [$('gv0'), $('gv1'), $('gv2'), $('gv3')],
+  bars: $('bars'), diff: $('diff'), cup: $('cup'), go: $('go'), tray: $('tray'), chips: [$('c0'), $('c1'), $('c2')], b: [$('b0'), $('b1'), $('b2')], bl: [$('bl0'), $('bl1'), $('bl2')], back: $('back'), grab: $('grab'), prev: $('prev'), next: $('next'), gcard: $('gcard'), gk: [$('gk0'), $('gk1')], gv: [$('gv0'), $('gv1')],
   done: $('done'), doneMsg: $('doneMsg'), again: $('again'),
 };
 const shown = new Map();
@@ -620,17 +620,21 @@ function updateHud() {
   setShow(ui.prev, st === 'track' && !full); setShow(ui.next, st === 'track' && !full);
   const card = st === 'track' && !full && it && !picked; setShow(ui.gcard, !!card);
   if (card) { const d = it.def, dr = DRIVERS.find((x) => x.id === d.driver), v = dr && VEHICLES.find((x) => x.id === dr.home);
-    setText(ui.gv[0], dr ? dr.name + ' · ' + (v ? v.name : '') : ''); setText(ui.gv[1], d.hazard); setText(ui.gv[2], d.layouts.join(' / ')); setText(ui.gv[3], d.song || TEXT.songToCome); }
+    setText(ui.gv[0], dr ? dr.name + ' · ' + (v ? v.name : '') : ''); setText(ui.gv[1], d.song || TEXT.songToCome); }
   setShow(ui.tray, st === 'track' && S.cup.length > 0);
   for (let k = 0; k < ui.chips.length; k++) { const g = S.slots[k]; setText(ui.chips[k], (k + 1) + ' · ' + (g >= 0 ? GLOBES[g].name : TEXT.emptySlot)); ui.chips[k].disabled = g < 0; }
   setShow(ui.hint, !!L);
   setShow(ui.cup, st === 'track');
   if (st === 'track') { const other = S.focus < 4 ? 4 : 0; setText(ui.cup, (other ? TEXT.cupDown : TEXT.cupUp) + GLOBES[other].cup); }
-  if (!it) { setText(ui.name, ''); setText(ui.detail, ''); setShow(ui.bars, false); return; }
+  if (!it) { setText(ui.name, ''); setText(ui.detail, ''); setShow(ui.bars, false); setShow(ui.diff, false); return; }
   const d = it.def; setText(ui.name, d.name);
+  // b74: measured difficulty label beside a globe's name while choosing (CONFIG.difficulty); written only when it changes
+  setShow(ui.diff, st === 'track');
+  if (st === 'track') { const di = C.difficulty.measured[d.id], tr = C.difficulty.tiers.find((x) => di < x[0]) || C.difficulty.tiers[C.difficulty.tiers.length - 1];
+    setText(ui.diff, TEXT.diffTiers[tr[1]]); if (ui.diff.dataset.c !== tr[2]) { ui.diff.dataset.c = tr[2]; ui.diff.style.background = tr[2]; } }
   if (st === 'track') { setText(ui.detail, d.cup + (picked ? ' · ' + TEXT.raceN + (S.slots.indexOf(it.i) + 1) : '')); setShow(ui.bars, false); }
-  else if (st === 'driver') { setText(ui.detail, C.showUnbuilt ? d.weight + ' · ' + d.style : d.card); setShow(ui.bars, false); }
-  else { const dr = DRIVERS[S.picks.driver], cb = C.classBars[d.cls]; setText(ui.detail, (C.showUnbuilt ? d.cls + ' · ' + d.quirk : TEXT.classCard[d.cls]) + (dr && dr.home === d.id ? ' ' + TEXT.homeRide : ''));
+  else if (st === 'driver') { setText(ui.detail, d.card); setShow(ui.bars, false); }
+  else { const dr = DRIVERS[S.picks.driver], cb = C.classBars[d.cls]; setText(ui.detail, TEXT.classCard[d.cls] + (dr && dr.home === d.id ? ' ' + TEXT.homeRide : ''));
     setShow(ui.bars, true); setWidth(ui.b[0], bar(cb[0])); setWidth(ui.b[1], bar(cb[1])); setWidth(ui.b[2], bar(cb[2] + C.weightAccel[dr ? dr.weight : 'Medium'])); }
 }
 
@@ -771,9 +775,8 @@ ui.chips.forEach((c, k) => c.addEventListener('click', () => { unlock(); if (S.s
 ui.go.textContent = TEXT.go;
 ui.prev.textContent = TEXT.prevBtn; ui.next.textContent = TEXT.nextBtn;
 ui.prev.addEventListener('click', () => { unlock(); moveFocus(-1); }); ui.next.addEventListener('click', () => { unlock(); moveFocus(1); });
-[TEXT.cardDriver, TEXT.cardHazard, TEXT.cardTrack, TEXT.cardSong].forEach((t, k) => { ui.gk[k].textContent = t; });
+[TEXT.cardDriver, TEXT.cardSong].forEach((t, k) => { ui.gk[k].textContent = t; });
 // b66: hazards and named layouts are not in the race yet: their rows stay hidden until built
-if (!C.showUnbuilt) for (const k of [1, 2]) ui.gk[k].parentNode.style.display = 'none';
 ui.again.addEventListener('click', () => again());
 
 // ---------------- load, warm up under the card, start ----------------

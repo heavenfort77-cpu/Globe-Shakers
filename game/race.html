@@ -76,13 +76,10 @@
   .btn.go { background: #3fbf5fdd; border-color: #fff; box-shadow: 0 0 16px #7dff8a; }
   /* b58: the slingshot's wind fills the GRIP button round in yellow while held */
   #btnGrip.ready { background: conic-gradient(#ffd23f var(--c, 0%), #2b9fd8cc 0); }
-  #btnDrift { right: 22px; bottom: 26px; }
-  #btnItem { right: 112px; bottom: 60px; }
-  #btnGrip { right: 202px; bottom: 26px; }
-  /* b62: LEAP off: GRIP (held through the tilt) takes the thumb's corner, SURF beside it */
+  /* b62: GRIP (held through the tilt) has the thumb's corner, BOOST beside it (b74: the retired LEAP button is deleted) */
+  #btnGrip { right: 22px; bottom: 26px; }
+  #btnItem { right: 116px; bottom: 50px; }
   .btn[hidden] { display: none !important; }
-  body.noleap #btnGrip { right: 22px; bottom: 26px; }
-  body.noleap #btnItem { right: 116px; bottom: 50px; }
   #btnPause { position: fixed; right: 14px; top: 44px; z-index: 4; min-width: 44px; min-height: 44px; border-radius: 10px; border: 0; background: #0005; color: #fff; font-size: 18px; }
   body.touch .pad, body.touch .btn { display: flex; }
 </style>
@@ -103,7 +100,6 @@
 <div class="hud" id="kid"></div>
 <div class="pad" id="steerPad"><div id="steerKnob"></div></div>
 <div class="btn" id="btnItem">BOOST</div>
-<div class="btn" id="btnDrift">LEAP</div>
 <div class="btn" id="btnGrip">GRIP</div>
 <button id="btnPause" aria-label="Pause">II</button>
 <div id="rotate"><div>Turn your phone sideways to race<br><span style="font-size:52px">&#x21bb;</span></div></div>

@@ -27,7 +27,7 @@ for (const track of TR) {
         if (k.finished || k.air || k.hop || k.putT > 0) continue;
         const sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]) / (R.vMaxRef * k.cl.top);
         if (k.s <= WALL.sFloor) { floorT += R.step; if (k.hm > 1.1) hUp += R.step; if (k.hm < 0.9) hDn += R.step; }
-        if (k.s <= WALL.sFloor && sp > 1.1 && k.flingT <= 0 && k.surfT <= 0 && k.boostT <= 0) over += R.step;
+        if (k.s <= WALL.sFloor && sp > 1.1 && k.flingT <= 0 && k.surfT <= 0) over += R.step;
         if (sp < 0.9 && k.go > 0.9 && k.s <= WALL.sFloor && race.t > 3) under += R.step;
       }
     }

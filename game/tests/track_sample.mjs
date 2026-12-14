@@ -2,6 +2,7 @@
 // Usage (from game/): node tests/track_sample.mjs <out.json>
 import { writeFileSync } from 'node:fs';
 import { TRACKS, TRACK_CONFIG } from '../tracks.js';
+import { CONFIG } from '../config.js';
 import { buildLayout, WALL } from '../track_geom.js';
 const out = { config: TRACK_CONFIG, wall: WALL, tracks: [] };
 for (const t of TRACKS) {
@@ -13,5 +14,7 @@ for (const t of TRACKS) {
   const { A, B, ...meta } = t;
   out.tracks.push({ ...meta, ctrlA: A, ctrlB: B, layouts: L });
 }
+// b74: the select screen's difficulty labels, checked against the measured DI by tests/track_check.py
+out.labelDI = CONFIG.difficulty.measured;
 writeFileSync(process.argv[2], JSON.stringify(out));
 console.log('sampled', out.tracks.length, 'tracks');

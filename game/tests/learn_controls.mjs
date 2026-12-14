@@ -1,7 +1,6 @@
 // b59 "can a player learn every control?" (owner 2026-12-13). A learner bot drives the player kart by hand (no autopilot
 // moves) and uses a control only when the screen cues it, after a reaction time, the way the first-race card says:
-//   LEAP  : when "Loop ready" / "Ride ready" shows (phone: LEAP lights blue)            -> a loop or ride must start
-//   b62 (LEAP off, rides automatic): RIDE: a blue ring comes into view ahead; after the reaction time the player steers
+//   RIDE (b62, rides automatic): a blue ring comes into view ahead; after the reaction time the player steers
 //   through it -> the ride must start by itself. A ride started on the line without aiming counts as a try that worked.
 //   b64 (ring timer): the player also paces for the ring: a ring within SEE_D along the route ahead is read as it looked a
 //   reaction time ago (shut, countdown glow, open); seen shut with no glow and under LIFT_T s away -> lift off the
@@ -23,8 +22,8 @@ import initJolt from 'jolt-physics/wasm';
 const J = await initJolt(); const BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
 const TR = (process.argv[2] || 'village,workshop,easter,lny,valentine,nye,ice,halloween').split(','), SEEDS = +(process.argv[3] || 2), OUT = process.argv[4];
-const AUTO_RIDE = !G.loopOn && G.curAuto;
-const PROFILES = { fast: 0.25, comfortable: 0.4, slow: 0.6 }, CONTROLS = AUTO_RIDE ? ['ride', 'surf', 'slingshot'] : ['loop', 'ride', 'surf', 'slingshot'];
+// b74: rides start by themselves (LEAP, its press and dome loops are deleted)
+const PROFILES = { fast: 0.25, comfortable: 0.4, slow: 0.6 }, CONTROLS = ['ride', 'surf', 'slingshot'];
 
 // hand steering: the same look-ahead as the rivals' autopilot, on the route's centre line
 // a player lines up on a blue ring (a snow current's start; rings sit on the route) once it is just ahead along the
@@ -50,16 +49,16 @@ function pace(race, k, react) {
 // b62: ring seen (index, race time); the bot aims only a reaction time after it came into view
 let ringSeen = -1, ringSeenT = 0, ringAimed = -1, REACT = 0;
 function steer(race, k) {
-  if (AUTO_RIDE) ringAimed = -1;
+  ringAimed = -1;
   const rt = race.route, sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]), t3 = ((k.ri + Math.floor((G.aiLook + sp * G.aiLookSpeed) / rt.step)) % rt.n) * 3;
   let dx = rt.pos[t3] - k.p[0], dy = rt.pos[t3 + 1] - k.p[1], dz = rt.pos[t3 + 2] - k.p[2];
   for (const c of rt.currents || []) {
     const q = c.pts, ax = q[0] - k.p[0], ay = q[1] - k.p[1], az = q[2] - k.p[2], d = Math.hypot(ax, ay, az);
     if (d < AIM_R && d > 1e-4 && (c.i - k.ri + rt.n) % rt.n < AIM_STEPS && (ax * k.f[0] + ay * k.f[1] + az * k.f[2]) / d > AIM_COS) {
       const ci = rt.currents.indexOf(c);
-      if (AUTO_RIDE && ringSeen !== ci) { ringSeen = ci; ringSeenT = race.t; }
-      if (AUTO_RIDE && race.t - ringSeenT < REACT) break;
-      if (AUTO_RIDE) ringAimed = ci;
+      if (ringSeen !== ci) { ringSeen = ci; ringSeenT = race.t; }
+      if (race.t - ringSeenT < REACT) break;
+      ringAimed = ci;
       dx = ax; dy = ay; dz = az; break;
     }
   }
@@ -71,33 +70,29 @@ function steer(race, k) {
 function run(track, seed, rt) {
   const race = createDomeRace({ track, layout: 'A', seed, roster: ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 })) });
   race.phys = createDomePhysics(J, race, BOXES[track]);
-  const p = race.karts[race.player], inp = { auto: false, steer: 0, go: 1, leap: false, surf: false, grip: false };
+  const p = race.karts[race.player], inp = { auto: false, steer: 0, go: 1, surf: false, grip: false };
   const st = Object.fromEntries(CONTROLS.map((c) => [c, { cues: 0, tries: 0, ok: 0, first: -1, shut: 0, grip: 0, shake: 0, openMiss: 0 }]));
   // b70: a BOOST prompt that came while GRIP was held: pressed once GRIP is let go if BOOST is still lit (the button stays lit)
   let surfAfterGrip = false;
-  let leapCue = false, surfCue = false, pend = [], holdUntil = -1, gripFrom = -1, prevFl = 0, seenFill = -1;
+  let surfCue = false, pend = [], holdUntil = -1, gripFrom = -1, prevFl = 0, seenFill = -1;
   const step = R.step;
   while (race.phase !== 'done' && race.t < 300) {
     const t = race.t;
     // cues as the screen shows them (race.js: item text, blue dot, button lights)
-    const lc = race.phase === 'race' && !p.hop && (p.loopReady || p.loopLate > 0 || p.curReady >= 0 || p.curLate > 0), sc = race.phase === 'race' && !p.hop && p.surf > 0.1 && p.surfT <= 0;
-    // b70: with rides automatic (LEAP off since b62) there is no LEAP prompt; a ring marked ready during a Globe Shake (the
-    // Shake blocks the ride) was read here as a LEAP prompt and counted an extra ride try with no ride
-    if (lc && !leapCue && !AUTO_RIDE) { const kind = p.curReady >= 0 || p.curLate > 0 ? 'ride' : 'loop'; st[kind].cues++; pend.push({ at: t + rt, what: 'leap', kind }); }
+    const sc = race.phase === 'race' && !p.hop && p.surf > 0.1 && p.surfT <= 0;
     if (sc && !surfCue) { st.surf.cues++; pend.push({ at: t + rt, what: 'surf' }); }
-    leapCue = lc; surfCue = sc;
+    surfCue = sc;
     if (surfAfterGrip && !sc) surfAfterGrip = false;
     else if (surfAfterGrip && holdUntil < 0) { surfAfterGrip = false; st.surf.cues++; pend.push({ at: t + rt, what: 'surf' }); }
     for (let e = 0; e < race.evN; e++) if (race.events[e].type === 'tilt') { /* tilt starts; mittens came handLead before */ }
     if (race.tilt.phase === 'hand' && gripFrom < 0 && holdUntil < 0 && !p.hop && race.phase === 'race') { st.slingshot.cues++; gripFrom = t + rt; }
     // act
-    inp.leap = false; inp.surf = false;
+    inp.surf = false;
     for (let i = pend.length - 1; i >= 0; i--) {
       const a = pend[i]; if (t < a.at) continue; pend.splice(i, 1);
-      // a player winding a slingshot does not press LEAP or SURF until he lets go (the cue is not counted as a try)
-      if (holdUntil > 0) { if (a.what === 'leap') st[a.kind].cues--; else { st.surf.cues--; surfAfterGrip = true; } continue; }
-      if (a.what === 'leap') { st[a.kind].tries++; inp.leap = true; a.done = t; a.watch = true; watchLeap = { kind: a.kind, until: t + 0.15 }; }
-      else { st.surf.tries++; inp.surf = true; watchSurf = t + 0.15; }
+      // a player winding a slingshot does not press BOOST until he lets go (the cue is not counted as a try)
+      if (holdUntil > 0) { st.surf.cues--; surfAfterGrip = true; continue; }
+      st.surf.tries++; inp.surf = true; watchSurf = t + 0.15;
     }
     // GRIP: hold from the mittens (+ reaction); the fill (wind / windMax, tenths) is watched: let go a reaction time after
     // it shows 3 tenths, or after 3 s
@@ -111,10 +106,10 @@ function run(track, seed, rt) {
     inp.steer = p.hop ? 0 : steer(race, p);
     inp.go = p.hop ? 1 : pace(race, p, rt);
     // b62: a ring first aimed at is one ride try; it works if the ride starts before the ring is 3 s behind
-    if (AUTO_RIDE && ringAimed >= 0 && !watchRide && (ringAimed !== lastAim || t > lastEnd + 4)) { st.ride.cues++; st.ride.tries++; watchRide = { c: ringAimed, until: t + 3 + (G.ringTimerOn ? G.ringShutT : 0) }; lastAim = ringAimed; }
+    if (ringAimed >= 0 && !watchRide && (ringAimed !== lastAim || t > lastEnd + 4)) { st.ride.cues++; st.ride.tries++; watchRide = { c: ringAimed, until: t + 3 + (G.ringTimerOn ? G.ringShutT : 0) }; lastAim = ringAimed; }
     const wasHop = p.hop, wasSurf = p.surfT > 0;
     stepDome(race, inp);
-    if (AUTO_RIDE && !wasHop && p.hop && p.hopKind === 2) {
+    if (!wasHop && p.hop) {
       if (!(watchRide && watchRide.c === p.hopCur)) { st.ride.cues++; st.ride.tries++; if (watchRide) { st.ride.lost = (st.ride.lost || 0) + 1; if (process.env.RDIAG && rt === 0.4) console.log('ride lost', track, seed, race.t.toFixed(1), 'watching ring', watchRide.c, 'rode ring', p.hopCur); } }
       st.ride.ok++; if (st.ride.first < 0) st.ride.first = race.t; watchRide = null; lastAim = p.hopCur; lastEnd = race.t;
     }
@@ -133,8 +128,6 @@ function run(track, seed, rt) {
      
       watchRide = null; ringAimed = -1; lastEnd = race.t;
     }
-    if (watchLeap && !wasHop && p.hop) { const c = p.hopKind === 2 ? 'ride' : 'loop'; st[c].ok++; if (st[c].first < 0) st[c].first = race.t; watchLeap = null; }
-    if (watchLeap && race.t > watchLeap.until) watchLeap = null;
     if (watchSurf > 0 && !wasSurf && p.surfT > 0) { st.surf.ok++; if (st.surf.first < 0) st.surf.first = race.t; watchSurf = -1; }
     if (watchSurf > 0 && race.t > watchSurf) watchSurf = -1;
     if (p.flings > prevFl) { if (watchSling > 0 && race.t <= watchSling) { st.slingshot.ok++; if (st.slingshot.first < 0) st.slingshot.first = race.t; watchSling = -1; } prevFl = p.flings; }
@@ -146,11 +139,11 @@ function run(track, seed, rt) {
   race.phys.destroy();
   return { track, seed, finished: p.finished, place: p.place, time: +race.t.toFixed(1), st };
 }
-let watchLeap = null, watchSurf = -1, watchSling = -1, relW = 0, watchRide = null, lastAim = -1, lastEnd = -9; const DIAG = process.env.DIAG ? [] : null;
+let watchSurf = -1, watchSling = -1, relW = 0, watchRide = null, lastAim = -1, lastEnd = -9; const DIAG = process.env.DIAG ? [] : null;
 
 const res = {}, fails = [];
 for (const [prof, rt] of Object.entries(PROFILES)) {
-  const runs = []; for (const t of TR) for (let s = 1; s <= SEEDS; s++) { watchLeap = null; watchSurf = -1; watchSling = -1; watchRide = null; lastAim = -1; lastEnd = -9; ringSeen = -1; ringAimed = -1; REACT = rt; runs.push(run(t, s * 7919, rt)); }
+  const runs = []; for (const t of TR) for (let s = 1; s <= SEEDS; s++) { watchSurf = -1; watchSling = -1; watchRide = null; lastAim = -1; lastEnd = -9; ringSeen = -1; ringAimed = -1; REACT = rt; runs.push(run(t, s * 7919, rt)); }
   res[prof] = runs;
   console.log(`\n${prof} (reaction ${rt} s): ${runs.filter((r) => r.finished).length} of ${runs.length} finished, mean place ${(runs.reduce((a, r) => a + r.place, 0) / runs.length).toFixed(1)}`);
   console.log('control     cues/race  tries  works   rate  first works (median s)  never in a race');

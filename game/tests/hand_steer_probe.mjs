@@ -34,7 +34,7 @@ for (const track of TR) for (let s = 1; s <= SEEDS; s++) {
     const a = (p.p[0] - rt.pos[gi]) * rt.tan[gi] + (p.p[1] - rt.pos[gi + 1]) * rt.tan[gi + 1] + (p.p[2] - rt.pos[gi + 2]) * rt.tan[gi + 2];
     if (process.env.V === '2') { trace.push(`${race.t.toFixed(2)} ri ${p.ri} riG ${p.riG} gate ${p.gate}@${rt.gates[p.gate]} hop ${p.hop} air ${p.air} put ${p.putT.toFixed(2)} d ${(Math.hypot(p.p[0] - rt.pos[rt.gates[p.gate] * 3], p.p[1] - rt.pos[rt.gates[p.gate] * 3 + 1], p.p[2] - rt.pos[rt.gates[p.gate] * 3 + 2]) * 1000).toFixed(0)} n ${rt.n} lay ${race.layout} sh ${race.shake.phase}`); if (trace.length > +(process.env.TL || 14)) trace.shift(); }
     const ph0 = p.propHits;
-    stepDome(race, { auto: false, steer, go: 1, surf: false, leap: false, grip: false });
+    stepDome(race, { auto: false, steer, go: 1, surf: false, grip: false });
     // b68: HITS=file writes every prop hit of the player (track, layout, route point, x, z) for hit maps
     if (process.env.HITS && p.propHits > ph0) HITLOG.push([track, race.layout, p.propHitRi, +p.propHitX.toFixed(4), +p.propHitZ.toFixed(4)]);
     const b = (p.p[0] - rt.pos[gi]) * rt.tan[gi] + (p.p[1] - rt.pos[gi + 1]) * rt.tan[gi + 1] + (p.p[2] - rt.pos[gi + 2]) * rt.tan[gi + 2];

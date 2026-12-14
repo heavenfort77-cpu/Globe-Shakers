@@ -1,5 +1,5 @@
 // Race model 2 logic gate (b46): full races on every track and layout, eight karts on autopilot with Jolt collisions
-// and the approved props as colliders, two forced Globe Shakes and some forced glass leaps per race, always-true
+// and the approved props as colliders, two forced Globe Shakes and the player's snow-current rides per race, always-true
 // checks every step, a mutation run, the fresh-player stand-in and the start pack. Usage (from game/): node tests/dome_sim_test.mjs [track]
 import { readFileSync } from 'node:fs';
 import { createDomeRace, stepDome, startShake } from '../dome_sim.js';
@@ -16,31 +16,28 @@ function newRace(o) { const r = createDomeRace(o); r.phys = createDomePhysics(J,
 function run(track, layout, seed, opt = {}) {
   const roster = ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 }));
   const race = newRace({ track, layout, seed, roster, playerSkill: opt.skill });
-  const bad = [], tag = `${track}/${layout}`, hops = []; let shakes = 0, leaps = 0, hop = null;
+  const bad = [], tag = `${track}/${layout}`, hops = []; let shakes = 0, rides = 0, hop = null;
   while (race.phase !== 'done' && race.t < LIMIT) {
     if (!opt.skill && !opt.mutate && (Math.abs(race.t - 25) < R.step / 2 || Math.abs(race.t - 70) < R.step / 2) && !race.shake.phase && race.shake.used < G.shakeMax) startShake(race, 2);
-    // the leap bot (the player kart) leaps off the glass three times a race
-    // b53: the leap is a dome loop or a snow-current ride; moves() counts all three kinds
-    const pl = race.karts[race.player], moves = (k) => k.leaps + k.loops + k.rides;
-    if (!opt.skill && !opt.mutate && moves(pl) < 3 && race.t > 10 && (pl.loopReady || pl.curReady >= 0)) pl.leapForce = true;
+    // the player kart (autopilot) rides every open ring it drives through (b74: glass leaps and dome loops deleted)
+    const pl = race.karts[race.player];
     const wasAir = race.karts[race.player].air;
     stepDome(race, { auto: true });
-    // every glass leap is a short hop: at most hopTimeMax in the air, landing on the route ahead within hopAhead x 1.5
-    if (!wasAir && pl.air && moves(pl) > hops.length + (hop ? 1 : 0)) hop = { t: race.t - R.step, from: pl.hopFrom, rt: race.route, kind: pl.hopKind };
+    // every ride: at most its longest time in the air, landing on the route ahead within its span
+    if (!wasAir && pl.air && pl.rides > hops.length + (hop ? 1 : 0)) hop = { t: race.t - R.step, from: pl.hopFrom, rt: race.route };
     if (hop && wasAir && !pl.air) {
-      // measured on the route the hop started on (a Globe Shake can swap the layout mid-hop)
+      // measured on the route the ride started on (a Globe Shake can swap the layout mid-ride)
       const rt = hop.rt, air = race.t - hop.t; let li = 0, off = 1e9;
       for (let i = 0; i < rt.n; i++) { const d = Math.hypot(pl.p[0] - rt.pos[i * 3], pl.p[1] - rt.pos[i * 3 + 1], pl.p[2] - rt.pos[i * 3 + 2]); if (d < off) { off = d; li = i; } }
       const gain = ((li - hop.from + rt.n) % rt.n) * rt.step;
       hops.push(air);
-      // limits per kind: hop, loop, ride (a ride at the ribbon's edge is slower by curEdgeSlow; a ride starts up to
-      // curEntryR before the ribbon's start)
-      const tMax = [G.hopTimeMax, G.loopTMax, G.curTMax / (1 - G.curEdgeSlow)][hop.kind], aMax = [G.hopAhead * 1.5, (Math.round(G.loopDMax / rt.step) + 1) * rt.step, Math.ceil(((Math.round(G.curDMax / rt.step) + 1) * rt.step + G.curEntryR) / rt.step - 1e-9) * rt.step][hop.kind];  // b63: ride limit on the route's own sample grid (gain is counted in whole samples; lny/A landed 4 um past the unrounded limit)
-      if (air > tMax + 2 * R.step) bad.push(`${tag} t=${race.t.toFixed(2)} move ${hop.kind} ${air.toFixed(2)} s in the air (max ${tMax.toFixed(2)})`);
-      if (!(gain > 0 && gain <= aMax)) bad.push(`${tag} t=${race.t.toFixed(2)} move ${hop.kind} landed ${gain.toFixed(3)} along the route (want 0 to ${aMax.toFixed(3)} ahead; over by ${(gain - aMax).toExponential(2)} m)`);
+      // limits: a ride at the ribbon's edge is slower by curEdgeSlow; a ride starts up to curEntryR before the ribbon's start
+      const tMax = G.curTMax / (1 - G.curEdgeSlow), aMax = Math.ceil(((Math.round(G.curDMax / rt.step) + 1) * rt.step + G.curEntryR) / rt.step - 1e-9) * rt.step;
+      if (air > tMax + 2 * R.step) bad.push(`${tag} t=${race.t.toFixed(2)} ride ${air.toFixed(2)} s in the air (max ${tMax.toFixed(2)})`);
+      if (!(gain > 0 && gain <= aMax)) bad.push(`${tag} t=${race.t.toFixed(2)} ride landed ${gain.toFixed(3)} along the route (want 0 to ${aMax.toFixed(3)} ahead; over by ${(gain - aMax).toExponential(2)} m)`);
       // b58: a kart bumped in the landing step is moved by the contact after the exact landing: counted apart, not as a miss
       if (off > 0.001 && pl.lastHitT === race.t) bumpedLandings.push(`${tag} t=${race.t.toFixed(2)} ${off.toFixed(4)}`);
-      else if (off > 0.001) bad.push(`${tag} t=${race.t.toFixed(2)} leap landed ${off.toFixed(4)} off its ring`);
+      else if (off > 0.001) bad.push(`${tag} t=${race.t.toFixed(2)} ride landed ${off.toFixed(4)} off its route point`);
       hop = null;
     }
     if (opt.mutate && race.t > 10 && race.t < 10.02) { const k = race.karts[3]; k.p[1] += 0.01; }
@@ -57,10 +54,10 @@ function run(track, layout, seed, opt = {}) {
   if (un.length) bad.push(`${tag} karts ${un.join(',')} did not finish in ${LIMIT} s`);
   shakes = race.shake.used;
   if (!opt.skill && !opt.mutate && shakes < 1) bad.push(`${tag} only ${shakes} Globe Shakes ran`);
-  const pl = race.karts[race.player]; leaps = pl.leaps + pl.loops + pl.rides;
-  if (!opt.skill && !opt.mutate && leaps < 1) bad.push(`${tag} the leap bot never leapt`);
+  const pl = race.karts[race.player]; rides = pl.rides;
+  if (!opt.skill && !opt.mutate && rides < 1) bad.push(`${tag} the player kart never rode a snow current`);
   const times = race.karts.filter((k) => k.finished).map((k) => k.finishT), falls = race.karts.reduce((a, k) => a + k.falls, 0);
-  const out = { bad, shakes, leaps, hops, falls, putBacks: race.putBacks, contacts: race.phys.contacts, place: pl.place, best: Math.min(...times), worst: Math.max(...times) };
+  const out = { bad, shakes, rides, hops, falls, putBacks: race.putBacks, contacts: race.phys.contacts, place: pl.place, best: Math.min(...times), worst: Math.max(...times) };
   race.phys.destroy(); return out;
 }
 const only = process.argv[2]; let pass = 0, fail = 0; const t0 = Date.now(), lines = [];
@@ -70,7 +67,7 @@ for (const t of TRACKS) {
   for (const lay of ['A', 'B']) {
     const r = run(t.id, lay, 7 + t.rank);
     ok(!r.bad.length, r.bad.slice(0, 4).join(' | '));
-    lines.push(`${t.id}/${lay}: race ${r.best.toFixed(1)}-${r.worst.toFixed(1)} s, leaps ${r.leaps} (air ${r.hops.length ? Math.max(...r.hops).toFixed(2) : '-'} s max), falls off the glass ${r.falls}, put-backs ${r.putBacks}, Jolt contacts ${r.contacts}`);
+    lines.push(`${t.id}/${lay}: race ${r.best.toFixed(1)}-${r.worst.toFixed(1)} s, rides ${r.rides} (air ${r.hops.length ? Math.max(...r.hops).toFixed(2) : '-'} s max), falls off the glass ${r.falls}, put-backs ${r.putBacks}, Jolt contacts ${r.contacts}`);
   }
 }
 const m = run(only || 'village', 'A', 3, { mutate: true });

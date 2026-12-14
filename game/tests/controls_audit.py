@@ -8,7 +8,7 @@ URL = 'http://127.0.0.1:8765/race.html?track=village&driver=santa&vehicle=sleigh
 # b57: the controls card shows on a player's first race only (fresh context = first race); phones play landscape only
 SIZES = [('phone landscape', 800, 305, True), ('phone portrait', 390, 844, True), ('laptop', 1366, 768, False), ('desktop', 1920, 1080, False)]
 HUD = ['place', 'lap', 'clock', 'item', 'gate', 'surf', 'call', 'kid', 'btnPause']
-BTN = ['btnItem', 'btnDrift', 'btnGrip']
+BTN = ['btnItem', 'btnGrip']
 RECT = """(ids) => Object.fromEntries(ids.map(id => { const e = document.getElementById(id); if (!e) return [id, null]; const r = e.getBoundingClientRect(), s = getComputedStyle(e);
   return [id, { x: r.left, y: r.top, w: r.width, h: r.height, shown: s.display !== 'none' && r.width > 0, text: (e.textContent || '').trim().slice(0, 40) }]; }))"""
 CALLS = """async () => { const m = await import('./race_config.js'); const el = document.getElementById('call'), keep = el.textContent, out = [];
@@ -41,20 +41,17 @@ with sync_playwright() as p:
           return { all: h.querySelector('.card').innerText, shown: getComputedStyle(h).display !== 'none', startBottom: r.bottom, startH: r.height, vh: innerHeight, cardH: c.clientHeight, scrollH: c.scrollHeight, lines: lis }; })()""")
         res[name + ' hints'] = hc
         check(f'{name}: controls card shown before set off, clock waiting', hc['shown'] and st['hints'] and st['phase'] == 'countdown' and st['t'] <= -R_COUNT + 0.05, f"shown {hc['shown']}, state {st}")
-        # b62 (owner 12-13 ~03:00): LEAP off when its button is hidden: two buttons, the card names the blue ring, and no
-        # card, help or button may mention LEAP or loops
-        leap_off = pg.evaluate("document.getElementById('btnDrift').hidden")
-        btns = [k for k in BTN if not (leap_off and k == 'btnDrift')]
+        # b62 (owner 12-13 ~03:00): two buttons, the card names the blue ring, and no card, help or button may mention LEAP
+        # or loops (b74: the LEAP button is deleted from the page)
+        btns = BTN
         # b64 (owner 2026-12-13 14:11): the SURF button is named BOOST, so the phone card must name 'boost'
-        if leap_off: want = ('left thumb', 'grip', 'boost', 'blue ring') if touch else ('grip', 'shift', 'esc', 'blue ring')
-        else: want = ('left thumb', 'leap', 'grip', 'surf') if touch else ('space', 'leap', 'grip', 'shift', 'esc')
+        want = ('left thumb', 'grip', 'boost', 'blue ring') if touch else ('grip', 'shift', 'esc', 'blue ring')
         txt = ' '.join(hc['lines']).lower(); miss = [w for w in want if w not in txt]
         wrong = [w for w in (('space', 'enter', 'shift', 'esc') if touch else ('left thumb', 'it lights blue')) if w in hc['all'].lower()]
         check(f'{name}: card names this device\'s controls and no other device\'s', not miss and not wrong and len(hc['lines']) >= 5, f"missing {miss}; wrong device {wrong}; lines {len(hc['lines'])}")
-        if leap_off:
-            pause_txt = pg.evaluate("document.getElementById('pausecard').textContent.toLowerCase()")
-            said = [w for w in ('leap', 'loop') if w in hc['all'].lower() or w in pause_txt]
-            check(f'{name}: b62 no LEAP: no LEAP button, card and pause help never say leap or loop', not said and pg.evaluate("getComputedStyle(document.getElementById('btnDrift')).display") == 'none', f'said {said}')
+        pause_txt = pg.evaluate("document.getElementById('pausecard').textContent.toLowerCase()")
+        said = [w for w in ('leap', 'loop') if w in hc['all'].lower() or w in pause_txt]
+        check(f'{name}: b62 no LEAP: no LEAP button, card and pause help never say leap or loop', not said and pg.evaluate("!document.getElementById('btnDrift')"), f'said {said}')
         check(f'{name}: card fits, Start visible without scrolling, >= 44 px', hc['startBottom'] <= hc['vh'] and hc['scrollH'] <= hc['cardH'] + 2 and hc['startH'] >= 44, json.dumps({k: hc[k] for k in ('startBottom', 'startH', 'vh', 'cardH', 'scrollH')}))
         if touch: pg.tap('#btnGo')
         else: pg.keyboard.press('Space')

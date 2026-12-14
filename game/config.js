@@ -11,8 +11,15 @@ export const CONFIG = {
     turn: 0.5,
     // height above the vehicle where the rider's hop ends before he is swapped for his seated pose
     hopSeat: 0.03 },
-  // b66: driver perks, vehicle quirks, hazards and named layouts are not in the race yet; their text stays hidden until built
-  showUnbuilt: false,
+  // b74 (owner 2026-12-15 05:27 "base on these, place a difficulty label on each globe during choosing"): the label beside the
+  // globe's name on the select screen comes from the track gate's measured difficulty index (tests/track_check.py DI: time lost
+  // to bends, narrowness, grip, rails, hazard). measured = the gate's numbers (b72 run on 9e9a76b); the gate fails when they go
+  // stale. Easter's is from its old glass road: its label changes when the hills go in.
+  difficulty: {
+    measured: { village: 16.7, workshop: 19.6, easter: 9.2, lny: 25.6, valentine: 42.1, nye: 51.9, halloween: 34.7, ice: 48.6 },
+    // tier = first entry whose upper bound the DI is under: [upper bound, label key in TEXT.diffTiers, colour]
+    tiers: [[22, 0, '#5fbf6a'], [40, 1, '#e8b23a'], [Infinity, 2, '#e0564a']],
+  },
   // b66 flow: V logo, title, select, the Kid's play line, race (seconds unless marked)
   flow: {
     // logo: draw-in, stitches, shine, hold, fade
@@ -228,25 +235,25 @@ export const CONFIG = {
 // The eight snow globes (GDD section 7, owner 2026-12-11). base = base colour, floor = snow floor colour,
 // flake = what swirls in a shake, props = plain stand-in landmark: [shape, colour, x, y, z, sx, sy, sz]
 export const GLOBES = [
-  { id: 'village', hazard: 'Toy train crossing', layouts: ['Market street', 'Frozen pond'], song: 'Sleigh, Sleigh, Overdrive', name: 'Christmas village', cup: 'Winter Cup', driver: 'santa', base: '#b8323c', floor: '#f1f6ff', flake: '#ffffff',
+  { id: 'village', song: 'Sleigh, Sleigh, Overdrive', name: 'Christmas village', cup: 'Winter Cup', driver: 'santa', base: '#b8323c', floor: '#f1f6ff', flake: '#ffffff',
     // snow drifts [x, z, size] on the globe floor (soft particles)
     drifts: [[0.03, 0.07, 1.0], [-0.13, 0.13, 1.2], [0.13, 0.13, 0.9], [-0.06, 0.1, 0.7], [0.16, -0.0, 0.8], [-0.16, -0.02, 0.9]],
     props: [['cone', '#4fa374', -0.08, 0.1, -0.02, 0.07, 0.16, 0.07], ['box', '#d8935a', 0.08, 0.05, 0.03, 0.1, 0.08, 0.08], ['cone', '#a40d26', 0.08, 0.12, 0.03, 0.08, 0.06, 0.07]] },
-  { id: 'workshop', hazard: 'Conveyor belts', layouts: ['Main belt', 'Toy shelves'], song: 'Elbows on the Wheel', name: 'Toy workshop', cup: 'Winter Cup', driver: 'elf', base: '#2f7a58', floor: '#e8d2b0', flake: '#f2c14e',
+  { id: 'workshop', song: 'Elbows on the Wheel', name: 'Toy workshop', cup: 'Winter Cup', driver: 'elf', base: '#2f7a58', floor: '#e8d2b0', flake: '#f2c14e',
     drifts: [[-0.17, -0.06, 0.8], [0.17, -0.05, 0.9], [0.05, 0.16, 0.7]],
     props: [['box', '#a9704e', 0, 0.06, -0.04, 0.2, 0.1, 0.12], ['box', '#3a3a48', 0, 0.015, 0.08, 0.22, 0.03, 0.05], ['box', '#d23a44', -0.05, 0.04, 0.08, 0.04, 0.04, 0.04]] },
-  { id: 'ice', hazard: 'Slippery ice, icicles', layouts: ['Throne hall', 'Tower slide'], song: 'Above the Frostline', name: 'Ice palace', cup: 'Winter Cup', driver: 'frost', base: '#3e6fbf', floor: '#dff0ff', flake: '#bfe6ff',
+  { id: 'ice', song: 'Above the Frostline', name: 'Ice palace', cup: 'Winter Cup', driver: 'frost', base: '#3e6fbf', floor: '#dff0ff', flake: '#bfe6ff',
     drifts: [[-0.08, 0.12, 1.0], [0.1, 0.16, 0.9], [-0.05, 0.07, 0.6], [0.06, 0.08, 0.7], [0.16, -0.1, 0.8]],
     props: [['cone', '#cfeaff', -0.07, 0.11, 0, 0.05, 0.2, 0.05], ['cone', '#9cccff', 0.03, 0.14, -0.04, 0.06, 0.26, 0.06], ['cone', '#cfeaff', 0.1, 0.09, 0.03, 0.04, 0.16, 0.04]] },
-  { id: 'nye', hazard: 'Floor tiles drop on the countdown', layouts: ['Dance floor', 'Clock face'], song: 'Ticking at the Redline', name: "New Year's Eve", cup: 'Winter Cup', driver: 'time', base: '#2b2b4a', floor: '#3a3a5c', flake: '#f2d36b',
+  { id: 'nye', song: 'Ticking at the Redline', name: "New Year's Eve", cup: 'Winter Cup', driver: 'time', base: '#2b2b4a', floor: '#3a3a5c', flake: '#f2d36b',
     props: [['box', '#c9b68a', 0, 0.1, -0.03, 0.08, 0.2, 0.08], ['cyl', '#fff3e6', 0, 0.17, 0.015, 0.06, 0.012, 0.06], ['box', '#e06fd0', 0.1, 0.01, 0.06, 0.06, 0.02, 0.06]] },
-  { id: 'lny', hazard: 'Dragon weaving over the road', layouts: ['Lantern street', "Dragon's back"], song: '油门到底', name: 'Lunar New Year', cup: 'World Festival Cup', driver: 'lion', base: '#a40d26', floor: '#e8c99a', flake: '#ff3b30',
+  { id: 'lny', song: '油门到底', name: 'Lunar New Year', cup: 'World Festival Cup', driver: 'lion', base: '#a40d26', floor: '#e8c99a', flake: '#ff3b30',
     props: [['sphere', '#e0302a', -0.07, 0.14, 0, 0.06, 0.05, 0.06], ['sphere', '#e0302a', 0.07, 0.14, 0, 0.06, 0.05, 0.06], ['box', '#7f4a34', 0, 0.06, -0.06, 0.22, 0.12, 0.05]] },
-  { id: 'valentine', hazard: 'Candy hearts drop and bounce', layouts: ['Candy shop', 'Rose maze'], song: 'Candy Heart Drift', name: "Valentine's", cup: 'World Festival Cup', driver: 'cupid', base: '#e86c9a', floor: '#ffe0ea', flake: '#ff8fb5',
+  { id: 'valentine', song: 'Candy Heart Drift', name: "Valentine's", cup: 'World Festival Cup', driver: 'cupid', base: '#e86c9a', floor: '#ffe0ea', flake: '#ff8fb5',
     props: [['sphere', '#e0305a', -0.035, 0.13, 0, 0.05, 0.05, 0.05], ['sphere', '#e0305a', 0.035, 0.13, 0, 0.05, 0.05, 0.05], ['cone', '#e0305a', 0, 0.07, 0, 0.075, -0.09, 0.05]] },
-  { id: 'easter', hazard: 'Baskets tip rolling eggs across the road', layouts: ['Meadow', 'Egg-hunt garden'], song: 'Hop Hop Redline', name: 'Easter', cup: 'World Festival Cup', driver: 'bunny', base: '#9fd88a', floor: '#bfe8a0', flake: '#f6c6f0',
+  { id: 'easter', song: 'Hop Hop Redline', name: 'Easter', cup: 'World Festival Cup', driver: 'bunny', base: '#9fd88a', floor: '#bfe8a0', flake: '#f6c6f0',
     props: [['sphere', '#f6d36b', -0.06, 0.06, 0, 0.045, 0.06, 0.045], ['sphere', '#a6c8ff', 0.05, 0.05, 0.03, 0.04, 0.05, 0.04], ['sphere', '#f2a9c6', 0.01, 0.05, -0.07, 0.04, 0.05, 0.04]] },
-  { id: 'halloween', hazard: 'Fog and fake paths', layouts: ['Graveyard', 'Haunted house'], song: 'Globe on Fire', name: 'Halloween', cup: 'World Festival Cup', driver: 'jack', base: '#3a2050', floor: '#4a4a3a', flake: '#ff8a1e',
+  { id: 'halloween', song: 'Globe on Fire', name: 'Halloween', cup: 'World Festival Cup', driver: 'jack', base: '#3a2050', floor: '#4a4a3a', flake: '#ff8a1e',
     // low ground fog at the back only (owner 2026-12-11: the big front puffs read as blobs): soft particles in fog colours
     drifts: [[-0.15, 0.06, 0.9], [0.15, 0.08, 0.9], [-0.05, 0.13, 0.8]], driftTint: ['#9AA896', '#5E6A5C'],
     props: [['sphere', '#ff8a1e', 0.05, 0.05, 0.03, 0.07, 0.055, 0.07], ['box', '#5e5a6a', -0.07, 0.08, -0.04, 0.07, 0.16, 0.07], ['cone', '#2a2a36', -0.07, 0.19, -0.04, 0.07, 0.07, 0.07]] },
@@ -254,26 +261,27 @@ export const GLOBES = [
 
 // The eight drivers (GDD section 6). colour = body, trim = head accent.
 export const DRIVERS = [
-  { id: 'santa', name: 'Santa', weight: 'Heavy', style: 'Shoves harder', home: 'sleigh', colour: '#d23a44', trim: '#ffffff', card: 'Heavy: hard to knock aside, bumps others hardest, slow to get going.' },
-  { id: 'elf', name: 'Elf', weight: 'Medium', style: 'Carries two items', home: 'tincar', colour: '#3f9a5a', trim: '#d23a44', card: 'Medium weight: an all-rounder with no weak spot.' },
-  { id: 'frost', name: 'Jack Frost', weight: 'Medium', style: 'Tighter drift', home: 'skate', colour: '#9cccff', trim: '#ffffff', card: 'Medium weight: a steady all-rounder.' },
-  { id: 'time', name: 'Father Time', weight: 'Heavy', style: 'Shield blocks two hits', home: 'rocket', colour: '#c2b4ca', trim: '#f2d36b', card: 'Heavy: hard to knock aside, slow to get going.' },
-  { id: 'lion', name: 'Lion Dancer', weight: 'Medium', style: 'More firecrackers', home: 'dragon', colour: '#e0302a', trim: '#f2c14e', card: 'Medium weight: an all-rounder, holds firm in bumps.' },
-  { id: 'cupid', name: 'Cupid', weight: 'Light', style: 'More hooks', home: 'choco', colour: '#f2a9c6', trim: '#fff3e6', card: 'Light: quickest off the line, easy to knock aside.' },
-  { id: 'bunny', name: 'Easter Bunny', weight: 'Light', style: 'Quick turns, not slowed off-road', home: 'egg', colour: '#f0f4fc', trim: '#f6c6f0', card: 'Light: quickest off the line, turns sharpest, easy to knock aside.' },
-  { id: 'jack', name: "Jack-o'-Lantern", weight: 'Heavy', style: 'Stronger traps', home: 'cauldron', colour: '#ff8a1e', trim: '#2f7a58', card: 'Heavy: hard to knock aside, slow to get going.' },
+  { id: 'santa', name: 'Santa', weight: 'Heavy', home: 'sleigh', colour: '#d23a44', trim: '#ffffff', card: 'Heavy: hard to knock aside, bumps others hardest, slow to get going.' },
+  { id: 'elf', name: 'Elf', weight: 'Medium', home: 'tincar', colour: '#3f9a5a', trim: '#d23a44', card: 'Medium weight: an all-rounder with no weak spot.' },
+  { id: 'frost', name: 'Jack Frost', weight: 'Medium', home: 'skate', colour: '#9cccff', trim: '#ffffff', card: 'Medium weight: a steady all-rounder.' },
+  { id: 'time', name: 'Father Time', weight: 'Heavy', home: 'rocket', colour: '#c2b4ca', trim: '#f2d36b', card: 'Heavy: hard to knock aside, slow to get going.' },
+  { id: 'lion', name: 'Lion Dancer', weight: 'Medium', home: 'dragon', colour: '#e0302a', trim: '#f2c14e', card: 'Medium weight: an all-rounder, holds firm in bumps.' },
+  { id: 'cupid', name: 'Cupid', weight: 'Light', home: 'choco', colour: '#f2a9c6', trim: '#fff3e6', card: 'Light: quickest off the line, easy to knock aside.' },
+  { id: 'bunny', name: 'Easter Bunny', weight: 'Light', home: 'egg', colour: '#f0f4fc', trim: '#f6c6f0', card: 'Light: quickest off the line, turns sharpest, easy to knock aside.' },
+  { id: 'jack', name: "Jack-o'-Lantern", weight: 'Heavy', home: 'cauldron', colour: '#ff8a1e', trim: '#2f7a58', card: 'Heavy: hard to knock aside, slow to get going.' },
 ];
 
-// The eight vehicles (GDD section 6; Class and Quirk belong to the vehicle, team assumption).
+// The eight vehicles (GDD section 6; Class belongs to the vehicle, team assumption). b74: the retired perks, quirks and
+// hazards (from the old item-kart plan, never built) are deleted from drivers, vehicles and globes.
 export const VEHICLES = [
-  { id: 'sleigh', name: 'Sleigh', cls: 'Fast', quirk: 'Grips on ice', colour: '#a40d26' },
-  { id: 'tincar', name: 'Wind-up tin toy car', cls: 'Nimble', quirk: 'Keeps speed off walls', colour: '#5c9beb' },
-  { id: 'skate', name: 'Giant ice skate', cls: 'Balanced', quirk: 'Better rocket start', colour: '#dff0ff' },
-  { id: 'rocket', name: 'Party-popper rocket', cls: 'Fast', quirk: 'Longer boosts', colour: '#e06fd0' },
-  { id: 'dragon', name: 'Dragon boat', cls: 'Fast', quirk: 'Stronger slipstream', colour: '#e0302a' },
-  { id: 'choco', name: 'Chocolate box', cls: 'Balanced', quirk: 'Starts with an item', colour: '#7f4a34' },
-  { id: 'egg', name: 'Giant egg', cls: 'Nimble', quirk: 'Recovers fastest from hits', colour: '#f6d36b' },
-  { id: 'cauldron', name: 'Cauldron', cls: 'Balanced', quirk: 'Bigger jump tricks', colour: '#3a3a48' },
+  { id: 'sleigh', name: 'Sleigh', cls: 'Fast', colour: '#a40d26' },
+  { id: 'tincar', name: 'Wind-up tin toy car', cls: 'Nimble', colour: '#5c9beb' },
+  { id: 'skate', name: 'Giant ice skate', cls: 'Balanced', colour: '#dff0ff' },
+  { id: 'rocket', name: 'Party-popper rocket', cls: 'Fast', colour: '#e06fd0' },
+  { id: 'dragon', name: 'Dragon boat', cls: 'Fast', colour: '#e0302a' },
+  { id: 'choco', name: 'Chocolate box', cls: 'Balanced', colour: '#7f4a34' },
+  { id: 'egg', name: 'Giant egg', cls: 'Nimble', colour: '#f6d36b' },
+  { id: 'cauldron', name: 'Cauldron', cls: 'Balanced', colour: '#3a3a48' },
 ];
 
 // Every string the player sees. Placeholder captions, proposals until Haiku writes the real lines (claude/TONE.md).
@@ -294,10 +302,10 @@ export const TEXT = {
   hintTouch: 'Tap the globe to grab it',
   // the globe's details card (owner 2026-12-11: "details of globe"), from GDD sections 6 and 7
   cardDriver: 'Driver and ride',
-  cardHazard: 'Hazard',
-  cardTrack: 'Track A / B',
   cardSong: 'Song',
   songToCome: 'Coming soon',
+  // b74: difficulty labels on the select screen, easiest first (CONFIG.difficulty.tiers)
+  diffTiers: ['Easy', 'Medium', 'Hard'],
   // arrow buttons either side of the globe (owner 2026-12-11)
   prevBtn: '◀',
   nextBtn: '▶',

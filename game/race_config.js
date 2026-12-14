@@ -264,10 +264,10 @@ export const KID_SHOT = {
   shakeY: 0.22,
 };
 
-// b58 (owner 2026-12-12: the boosts are not felt): while the player is faster than top speed (SURF, slingshot, a loop's
-// landing) the view widens, snow streaks rush past and a whoosh plays. All [team].
+// b58 (owner 2026-12-12: the boosts are not felt): while the player is faster than top speed (BOOST, slingshot)
+// the view widens, snow streaks rush past and a whoosh plays. All [team].
 // b60 (owner 2026-12-13: "there nothing that teach the three skill"; chose prompts in the first race, slow motion):
-// the first time LEAP, SURF or GRIP can be used, time slows and a big prompt shows the key or button; normal speed comes
+// the first time BOOST or GRIP can be used, time slows and a big prompt shows the key or button; normal speed comes
 // back once the player does it (or the chance passes, and it comes again next time). Each is taught once per device.
 export const TEACH = {
   on: true,
@@ -278,9 +278,6 @@ export const TEACH = {
   // GRIP: the prompt says "let go" once the fill reaches this share
   letGo: 0.5,
   // texts: [keyboard, touch]
-  leap: ['Press SPACE: LEAP!', 'Tap LEAP!'],
-  leapLoop: 'Loop up over the ceiling to the blue dot',
-  leapRide: 'Ride the snow current: steer to catch the snowflakes',
   // b64 (owner 2026-12-13 14:11 "suft can replace with boost as frank there no sufting"): the SURF button is named BOOST
   // (name only: how it works is unchanged)
   surf: ['Press SHIFT: BOOST!', 'Tap BOOST!'],
@@ -396,7 +393,7 @@ export const SOUND = {
 };
 
 // Race model 2 (b46, owner 2026-12-12, claude/RACE-MODEL.md): the whole dome is road, gates on the route, the Kid
-// tilts the globe (eyes, then hand, then tilt), gravity surfing, glass leap. All [start].
+// tilts the globe (eyes, then hand, then tilt), gravity surfing, snow-current rides. All [start].
 export const DOME = {
   // gravity inside the globe (world units / s^2): sets how hard tilts and the walls pull
   gravity: 0.0115,
@@ -414,65 +411,14 @@ export const DOME = {
   surfPush: 0.9,
   // b58 (owner 2026-12-12: SURF "fills too rarely"; races are mostly on the floor now): surf meter added per gate passed (s) [team]
   gateSurf: 0.1,
-  // b58 (owner: the loop's landing boost was not felt): seconds after a loop lands in which the kart keeps its landing
-  // speed (up to boostCap) instead of having it cut to `carry` at once [team]
-  loopBoostT: 1.2,
-  // lowest kart speed to leap off the glass (share of top); gravity share in a fall off the glass
-  leapMin: 0.45,
+  // gravity share in a fall off the glass
   airGravity: 0.35,
-  // glass leap = a short hop ahead (owner 2026-12-12: "Short hop ahead"; the b46 leap flew 6.9 s on average and lost his
-  // sense of place). Route distance ahead where it lands (world units; gates are 0.13 apart)
-  hopAhead: 0.06,
-  // air time = route distance / speed x this (under 1: the hop is a little quicker than driving it)
-  hopPace: 0.9,
-  // shortest and longest air time (s)
-  hopTimeMin: 0.6,
-  hopTimeMax: 1.4,
-  // peak height of the hop above the straight line to the landing spot (world units)
-  hopHeight: 0.012,
-  // seconds after landing before the next hop
-  hopCool: 2.5,
-  // landing dot shown flat on the route while a hop is ready and during the hop: radius (world units) and colour
-  hopRingR: 0.005,
-  hopRingColour: '#9fe8ff',
-  // b53 (owner 2026-12-12: the hop "just seems like character jumping"; chose Dome loop and Snow-current ride, and
-  // Grip + slingshot). Switches: the old short hop off, the three new moves on
-  hopOn: false,
-  // b62 (owner 2026-12-13 ~03:00: "is leap necessary? and tilt is the selling point"): LEAP and Dome loops off (code kept
-  // behind this switch until he approves); the two buttons left are GRIP and SURF
-  loopOn: false,
-  // b62: a snow-current ride starts by itself when the kart drives through its blue ring (no button); false = LEAP press
-  curAuto: true,
-  // b54: seconds a Leap press waits for a loop or ride to become ready (ready windows measured 0.13-0.25 s on village)
-  leapBuffer: 0.5,
-  // b57 (owner 2026-12-12: "accept a press shortly after it goes off, else most human can't do it"): a Leap press up to
-  // this many seconds after a loop stops being ready still loops to the same landing spot; the light stays on that long
-  leapLate: 0.4,
-  // b59: the same late press for a snow-current ride; the kart then glides onto the ribbon over rideBlendT seconds
-  rideBlendT: 0.25,
-  // b59: no new loop is offered while a snow current's ring lies this close ahead (world units), so LEAP there means the
-  // ride (lny and nye reach their rings along the glass, where everyone looped over them); a loop window already open
-  // keeps its late-press time
-  curPriorityR: 0.08,
+  // b53 (owner 2026-12-12) moves: snow-current ride and Grip + slingshot. b62 (owner 2026-12-13 ~03:00: "is leap
+  // necessary? and tilt is the selling point") switched LEAP and Dome loops off; b74 (owner 2026-12-15 05:32: "what is no
+  // longer valid should be deleted") deleted them with the glass hop, the press buffer and the late press. A ride starts by
+  // itself when the kart drives through its blue ring
   currentOn: true,
   gripOn: true,
-  // Dome loop: from the glass, Leap sends the kart up the glass, over the ceiling upside down and back down onto the
-  // route ahead. A full loop to the far side lands half a lap ahead (measured 0.82-1.57 u), so it lands 1-2 gates
-  // ahead instead [team]. Lowest speed to start (share of top); route distance ahead it may land (units)
-  loopMin: 0.6,
-  loopDMin: 0.14,
-  loopDMax: 0.3,
-  // landing spot must be on the glass or this close to it (units of s): keeps the descent off the floor props
-  loopEdge: 0.02,
-  // how close to the ceiling's centre it passes: control points pulled this far past the pole (0 = through the pole)
-  loopPole: -0.2,
-  // time = route distance / take-off speed x pace, clamped (s); landing speed = top x boostCap; surf meter added (s)
-  loopPace: 0.9,
-  loopTMin: 2.2,
-  loopTMax: 3.6,
-  loopSurf: 0.8,
-  // seconds after a loop before the next
-  loopCool: 4,
   // Snow-current ride: ribbons of swirling snow through the air between two route points (1-2 per layout, placed
   // where the route bends so the ribbon cuts the corner). Route distance spanned (units), straight-line share max
   curDMin: 0.12,
@@ -485,7 +431,7 @@ export const DOME = {
   curHigher: [1.3, 1.6, 2.0],
   curHalfW: 0.008,
   curSamples: 48,
-  // entry: within this distance of the ribbon's start, press Leap (units); lowest speed (share of top)
+  // entry: within this distance of the ribbon's start the ride starts (units); lowest speed (share of top)
   curEntryR: 0.012,
   curMin: 0.3,
   // ride time = route distance / speed x pace, clamped (s); steering moves across the ribbon (units/s);
@@ -523,8 +469,6 @@ export const DOME = {
   slingPush: 1.2,
   surfCap: 1.2,
   surfBurst: 1.0,
-  // rivals: chance per step to take a ready loop or current
-  aiMoveChance: 0.08,
   // rivals grip on the glass when speed holds them on with less than this margin over the pull off the glass
   aiGripMargin: 1.3,
   // rivals also grip when sliding sideways faster than this share of top speed (a tilt)

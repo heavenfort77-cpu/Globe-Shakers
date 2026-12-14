@@ -21,12 +21,11 @@ function run(track, seed, skill) {
   const race = createDomeRace({ track, layout: 'A', seed, roster, playerSkill: skill });
   race.phys = createDomePhysics(J, race, BOXES[track]);
   const pl = race.karts[race.player], hp = new Float32Array(HIST * 3), hv = new Float32Array(HIST * 3), ht = new Float32Array(HIST), hm = new Float32Array(HIST);
-  let hn = 0, fallE = null, shakeT = -9, shPh = 0, liftMid = 0, lifts = 0, prop = pl.propHits, kart = pl.kartHits, falls = pl.falls, puts = race.putBacks, lastEyes = -9, win = null, shake2 = false;
-  const ev = [], wins = [];
+  let hn = 0, fallE = null, shakeT = -9, shPh = 0, liftMid = 0, lifts = 0, prop = pl.propHits, kart = pl.kartHits, falls = pl.falls, puts = race.putBacks, lastEyes = -9, shake2 = false;
+  const ev = [];
   // a Globe Shake by a rival twice a race, as dome_sim_test does
   while (race.phase !== 'done' && race.t < LIMIT) {
     if ((Math.abs(race.t - 40) < R.step / 2 || Math.abs(race.t - 90) < R.step / 2) && !race.shake.phase && race.shake.used < G.shakeMax) startShake(race, 2);
-    const wasHop = pl.hop;
     stepDome(race, { auto: true });
     // the Globe Shake warning starts when its phase goes 0 -> 1 (a forced shake emits before stepDome clears events)
     if (race.shake.phase === 1 && shPh === 0) shakeT = race.t - R.step;
@@ -62,13 +61,9 @@ function run(track, seed, skill) {
     }
     prop = pl.propHits; kart = pl.kartHits;
     if (race.putBacks > puts) { puts = race.putBacks; }
-    // move-ready windows: contiguous steps with the LEAP light on (loop or ride ready, or b57's late-press time); cut short when a move starts (censored)
-    const ready = race.phase === 'race' && !pl.hop && (pl.loopReady || pl.loopLate > 0 || pl.curReady >= 0 || pl.curLate > 0);
-    if (ready && !win) win = { t0: race.t, kind: pl.curReady >= 0 ? 'ride' : 'loop' };
-    if (!ready && win) { if (!(pl.hop && !wasHop)) wins.push({ kind: win.kind, len: race.t - win.t0 }); win = null; }
   }
   race.phys.destroy();
-  return { lifts, liftMid, track, seed, skill, finished: pl.finished, time: +(pl.finished ? pl.finishT : race.t).toFixed(1), place: pl.place, ev, wins, falls: pl.falls, props: pl.propHits, bumps: pl.kartHits };
+  return { lifts, liftMid, track, seed, skill, finished: pl.finished, time: +(pl.finished ? pl.finishT : race.t).toFixed(1), place: pl.place, ev, falls: pl.falls, props: pl.propHits, bumps: pl.kartHits };
 }
 
 const q = (a, p) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
@@ -84,11 +79,7 @@ const causes2 = [...new Set(all.map((e) => e.cause))]; causes.length = 0; causes
 const table = causes.map((c) => { const w = all.filter((e) => e.cause === c).map((e) => e.warn); return { cause: c, n: w.length, med: +q(w, 0.5).toFixed(2), u25: Math.round(100 * w.filter((x) => x < FAST).length / w.length), u40: Math.round(100 * w.filter((x) => x < COMF).length / w.length) }; }).sort((a, b) => b.n - a.n);
 for (const r of table) console.log(`${r.cause.padEnd(44)} ${String(r.n).padStart(5)} ${String(r.med).padStart(12)} ${String(r.u25).padStart(7)}% ${String(r.u40).padStart(6)}%`);
 const sl = all.filter((e) => e.slide && !e.shakeLift && e.dur >= 0.3); console.log(`slide-offs: ${sl.length}, median ${q(sl.map((e) => e.dur), 0.5).toFixed(2)} s long, ${q(sl.map((e) => e.hops), 0.5)} hops; gripping at the start ${sl.filter((e) => e.gripping).length}; median floor-normal y ${q(sl.map((e) => e.ny), 0.5)}, speed ${q(sl.map((e) => e.sp), 0.5)}`);
-const shk = all.filter((e) => e.cause === 'globe shake'); console.log(`Globe Shake lifts that caught the player mid loop or ride: ${runs.reduce((s, r) => s + r.liftMid, 0)} of ${runs.reduce((s, r) => s + r.lifts, 0)}`);
-console.log('\nmove-ready windows (LEAP light on; a reacting player presses after the light comes on)');
-const W = runs.flatMap((r) => r.wins);
-for (const k of ['loop', 'ride']) { const l = W.filter((w) => w.kind === k).map((w) => w.len); if (!l.length) continue;
-  console.log(`${k.padEnd(5)} windows ${l.length}, median ${q(l, 0.5).toFixed(2)} s, p10 ${q(l, 0.1).toFixed(2)} s; reachable by a fast reaction (0.25 s) ${Math.round(100 * l.filter((x) => x > FAST).length / l.length)}%, comfortable (0.4 s) ${Math.round(100 * l.filter((x) => x > COMF).length / l.length)}%`); }
-console.log('\nper track (all profiles): falls / prop hits / bumps per race, loop+ride windows per race');
-for (const t of TR) { const r = runs.filter((x) => x.track === t); if (!r.length) continue; const m = (f) => (r.reduce((s, x) => s + f(x), 0) / r.length).toFixed(1); console.log(`${t.padEnd(10)} ${m((x) => x.falls)} / ${m((x) => x.props)} / ${m((x) => x.bumps)}, windows ${m((x) => x.wins.length)}`); }
+const shk = all.filter((e) => e.cause === 'globe shake'); console.log(`Globe Shake lifts that caught the player mid ride: ${runs.reduce((s, r) => s + r.liftMid, 0)} of ${runs.reduce((s, r) => s + r.lifts, 0)}`);
+console.log('\nper track (all profiles): falls / prop hits / bumps per race');
+for (const t of TR) { const r = runs.filter((x) => x.track === t); if (!r.length) continue; const m = (f) => (r.reduce((s, x) => s + f(x), 0) / r.length).toFixed(1); console.log(`${t.padEnd(10)} ${m((x) => x.falls)} / ${m((x) => x.props)} / ${m((x) => x.bumps)}`); }
 if (OUT) writeFileSync(OUT, JSON.stringify({ runs, table }, null, 1));

@@ -113,10 +113,11 @@ with sync_playwright() as p:
     page.wait_for_function('window.__game.camRow < 0.01'); settle(page, 0); first = centred(page, 0); span0 = page.evaluate('window.__game.spanOf(0)')
     page.keyboard.press('ArrowRight'); settle(page, 1); nxt = centred(page, 1)
     page.keyboard.press('ArrowLeft'); settle(page, 0)
-    # arrow buttons and the details card (owner 2026-12-11): next and back with the on-screen arrows; the card shows the globe's hazard
+    # arrow buttons and the details card (owner 2026-12-11): next and back with the on-screen arrows; the card shows the globe's driver
+    # (b74: the never-built hazard row is deleted; the workshop's driver is the Elf)
     page.click('#next'); settle(page, 1); card1 = page.evaluate("document.getElementById('gcard').textContent")
     page.click('#prev'); settle(page, 0)
-    check('arrow buttons move between globes; details card shows the globe in the middle', 'Conveyor belts' in card1 and page.evaluate('window.__game.focus') == 0, card1[:80])
+    check('arrow buttons move between globes; details card shows the globe in the middle', 'Elf' in card1 and page.evaluate('window.__game.focus') == 0, card1[:80])
     page.click('#cup'); page.wait_for_function('window.__game.camRow > 0.99'); settle(page, 4)
     check('one globe at a time: centred and at least half the screen high (a third upright); Right slides to the next; cup button shows the other shelf',
           first and nxt and centred(page, 4) and page.evaluate('window.__game.focus') == 4, f'span {span0:.2f}')

@@ -17,6 +17,7 @@
   #stage { font-size: 13px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.08em; }
   #name { font-size: clamp(18px, 3vw, 26px); font-weight: 800; }
   #detail { font-size: 14px; opacity: 0.9; }
+  #name { display: inline-block; vertical-align: middle; } #diff { display: inline-block; vertical-align: middle; margin: 0 0 0 8px; padding: 1px 9px; border-radius: 9px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: #1c120c; }
   #hint { font-size: 12px; opacity: 0.65; margin-top: 2px; }
   #bars { display: none; margin: 6px auto 0; max-width: 320px; font-size: 12px; text-align: left; }
   .row { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
@@ -46,7 +47,7 @@
   /* short screens (phone sideways, Claude app sideways about 800 x 305): one slim bottom bar */
   @media (max-height: 500px) {
     #stage, #hint { display: none; }
-    #name { font-size: 17px; } #detail { font-size: 12px; } #info { padding: 4px 10px; border-radius: 12px; }
+    #name { font-size: 17px; } #detail { font-size: 12px; } #diff { font-size: 11px; padding: 0 7px; } #info { padding: 4px 10px; border-radius: 12px; }
     button { min-height: 44px; min-width: 64px; font-size: 15px; padding: 0 12px; }
     #cup { font-size: 13px; max-width: 22vw; }
     .chip { font-size: 12px; min-height: 44px; }
@@ -94,13 +95,13 @@
 <div id="cap"></div>
 <div id="tray"><button class="chip" id="c0"></button><button class="chip" id="c1"></button><button class="chip" id="c2"></button></div>
 <button id="prev" class="arrow"></button><button id="next" class="arrow"></button>
-<div id="gcard"><div class="gr"><span id="gk0"></span><b id="gv0"></b></div><div class="gr"><span id="gk1"></span><b id="gv1"></b></div><div class="gr"><span id="gk2"></span><b id="gv2"></b></div><div class="gr"><span id="gk3"></span><b id="gv3"></b></div></div>
+<div id="gcard"><div class="gr"><span id="gk0"></span><b id="gv0"></b></div><div class="gr"><span id="gk1"></span><b id="gv1"></b></div></div>
 <div id="hud">
   <button id="cup"></button>
   <button id="back"></button>
   <div id="info">
     <div id="stage"></div>
-    <div id="name"></div>
+    <div id="name"></div><div id="diff"></div>
     <div id="detail"></div>
     <div id="bars">
       <div class="row"><span id="bl0"></span><div class="track"><div class="fill" id="b0"></div></div></div>

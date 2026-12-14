@@ -1,6 +1,6 @@
 // Globe Shakers GP race prototype, race model 2 (b46, claude/RACE-MODEL.md): plain shapes in the village globe.
 // The whole dome is road, gates on the route, the Kid tilts the globe (eyes, then mitten, then tilt), gravity surfing,
-// glass leap, Globe Shake. Logic: dome_sim.js in fixed steps; collisions: dome_phys.js (Jolt). This file draws,
+// snow-current rides, Globe Shake. Logic: dome_sim.js in fixed steps; collisions: dome_phys.js (Jolt). This file draws,
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -251,9 +251,7 @@ const markGeo = new THREE.BoxGeometry(G.gateR * 2, 0.0003, G.gateMarkLen);
 markGeo.computeBoundingSphere(); markGeo.boundingSphere.center.set(0, TC.domeLift, 0); markGeo.boundingSphere.radius = TC.globeR * 1.2;
 const gateInst = new THREE.InstancedMesh(markGeo, new THREE.MeshBasicMaterial({ color: G.gateMarkColour, polygonOffset: true, polygonOffsetFactor: -3 }), 64);
 const nextGate = new THREE.Mesh(new THREE.BoxGeometry(G.gateR * 2, 0.0005, G.gateMarkLen * 1.6), new THREE.MeshBasicMaterial({ color: G.nextGateColour, polygonOffset: true, polygonOffsetFactor: -4 }));
-// the hop's landing spot: a flat dot on the line
-const hopDot = new THREE.Mesh(new THREE.CircleGeometry(G.hopRingR, 20), new THREE.MeshBasicMaterial({ color: G.hopRingColour, polygonOffset: true, polygonOffsetFactor: -4 }));
-for (const o of [gateInst, nextGate, hopDot]) { o.matrixAutoUpdate = false; scene.add(o); }
+for (const o of [gateInst, nextGate]) { o.matrixAutoUpdate = false; scene.add(o); }
 // b52: props border the route where the globe has a set; then the painted line and gate bars stay hidden
 const border = createBorder(scene, race, TRACK);
 const M4 = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), Lf = new THREE.Vector3(), Up = new THREE.Vector3();
@@ -340,13 +338,13 @@ function drawRings() {
     tm.opacity = st === 3 ? G.curOpacity : st === 1 ? G.curOpacity * 0.6 : G.curShutOpacity;
   }
 }
-// b53 move texts, made once: the move under way, and grip with how wound up the tyres are (tenths)
-const HOP_TXT = ['LEAP!', 'LOOP!', 'SNOW RIDE!'], GRIP_TXT = [];
+// b53 move texts, made once: grip with how wound up the tyres are (tenths)
+const GRIP_TXT = [];
 for (let i = 0; i <= 10; i++) GRIP_TXT.push(i ? 'GRIP ' + '|'.repeat(i) : 'GRIP');
 let curKey = -1;
 // shown layout and the player's taken flakes: written only when they change
 function drawCurrents() {
-  const p = race.karts[race.player], riding = p.hop && p.hopKind === 2, key = (race.layout === 'A' ? 0 : 100000) + (riding ? (p.hopCur + 1) * 1000 + p.flakeMask : 0);
+  const p = race.karts[race.player], riding = p.hop, key = (race.layout === 'A' ? 0 : 100000) + (riding ? (p.hopCur + 1) * 1000 + p.flakeMask : 0);
   if (key === curKey) return; curKey = key;
   for (const lay of ['A', 'B']) for (let j = 0; j < curSets[lay].length; j++) curSets[lay][j].visible = lay === race.layout;
   const ms = flakeMats[race.layout];
@@ -375,7 +373,7 @@ makeKarts();
 
 // ---------- sound (b49): the owner's song for this globe, effects rendered once into buffers, one-shot sources ----------
 // Every warning and gameplay sound has a 1-4 kHz layer (heard on laptop speakers). One mix: master, music, effects.
-let sndBoost = false, sndAir = false, sndSurf = false, sndHits = 0, sndFin = false, engineVol = -1;
+let sndAir = false, sndSurf = false, sndHits = 0, sndFin = false, engineVol = -1;
 let voiceBus = null, voiceSrc = null, voiceCount = 0;
 let actx = null, master = null, sfxBus = null, musicBus = null, music = null, engineSrc = null, engineGain = null, soundReady = false, engineRate = 1;
 let musicOn = true; try { musicOn = localStorage.getItem('gsgp_music') !== 'off'; } catch (e) { /* storage blocked: music on */ }
@@ -469,16 +467,15 @@ function closeHints() { if (!hintOpen) return; hintOpen = false; $('hints').styl
 const TEACH_ON = TCH.on && Q.get('teach') !== '0' && (Q.get('teach') === '1' || (!AUTO && !FAST));
 let taught = {}; try { taught = JSON.parse(localStorage.getItem('gsgp.taught') || '{}') || {}; } catch (e) { taught = {}; }
 if (Q.get('teach') === '1') taught = {};
-// b62: LEAP exists only while loops are on or rides need a press (both off: GRIP and SURF are the two buttons)
-const LEAP_ON = G.loopOn || !G.curAuto;
-const TEACH_SKILLS = LEAP_ON ? ['leap', 'surf', 'grip'] : ['surf', 'grip'], TEACH_BTN = { leap: 0, surf: 1, grip: 2 };
-const teach = { skill: '', t: 0, fl: 0, shownSkill: '', count: { leap: 0, surf: 0, grip: 0 }, doneN: 0 };
+// b62: GRIP and BOOST are the two buttons (b74: the retired LEAP button, its key and its prompt are deleted)
+const TEACH_SKILLS = ['surf', 'grip'], TEACH_BTN = { surf: 0, grip: 1 };
+const teach = { skill: '', t: 0, fl: 0, shownSkill: '', count: { surf: 0, grip: 0 }, doneN: 0 };
 // b57 (owner 2026-12-12: phones landscape only): a touch screen taller than wide shows the turn card and the race
 // waits; checked on resize and orientation change, not per frame
 let portraitBlock = false;
 function checkPortrait() { const b = touchMode && innerHeight > innerWidth; if (b !== portraitBlock) { portraitBlock = b; $('rotate').style.display = b ? 'flex' : 'none'; if (!b) last = performance.now(); } }
-const keys = {}, input = { steer: 0, go: 0, surf: false, leap: false, auto: AUTO };
-let touchMode = matchMedia('(pointer: coarse)').matches, paused = false, steerTouch = null, steerX0 = 0, steerVal = 0, btnLeap = false, btnSurf = false, btnGrip = false, tapLeap = false, tapSurf = false;
+const keys = {}, input = { steer: 0, go: 0, surf: false, auto: AUTO };
+let touchMode = matchMedia('(pointer: coarse)').matches, paused = false, steerTouch = null, steerX0 = 0, steerVal = 0, btnSurf = false, btnGrip = false, tapSurf = false;
 if (touchMode) document.body.classList.add('touch');
 if (Q.get('from') === 'select' || CUP.length) { $('toSelect').style.display = ''; $('toSelect').href = 'index.html?from=race'; }
 // b66: the next globe of the cup keeps the player's driver and vehicle
@@ -498,7 +495,7 @@ addEventListener('keydown', (e) => {
   keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
-function releaseAll() { for (const k in keys) keys[k] = false; steerTouch = null; steerVal = 0; btnLeap = false; btnSurf = false; btnGrip = false; $('steerKnob').style.display = 'none'; }
+function releaseAll() { for (const k in keys) keys[k] = false; steerTouch = null; steerVal = 0; btnSurf = false; btnGrip = false; $('steerKnob').style.display = 'none'; }
 addEventListener('blur', () => { releaseAll(); setPaused(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); setPaused(true); } });
 // a touch counts as the player's go-ahead for sound on its release: retry there too (and on clicks)
@@ -509,7 +506,7 @@ pad.addEventListener('pointerdown', (e) => { steerTouch = e.pointerId; steerX0 =
 pad.addEventListener('pointermove', (e) => { if (e.pointerId === steerTouch) steerVal = Math.max(-1, Math.min(1, -(e.clientX - steerX0) / 60)); });
 for (const ev of ['pointerup', 'pointercancel']) pad.addEventListener(ev, (e) => { if (e.pointerId === steerTouch) { steerTouch = null; steerVal = 0; knob.style.display = 'none'; } });
 // b54: a tap is latched until the sim has stepped once, so a tap shorter than a frame still counts
-for (const [id, set] of [['btnDrift', (v) => { btnLeap = v; if (v) tapLeap = true; }], ['btnItem', (v) => { btnSurf = v; if (v) tapSurf = true; }], ['btnGrip', (v) => { btnGrip = v; }]]) {
+for (const [id, set] of [['btnItem', (v) => { btnSurf = v; if (v) tapSurf = true; }], ['btnGrip', (v) => { btnGrip = v; }]]) {
   const b = $(id); b.addEventListener('pointerdown', (e) => { set(true); b.setPointerCapture(e.pointerId); e.preventDefault(); });
   for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => set(false));
 }
@@ -534,12 +531,11 @@ const VOICE = {}, VOICE_RAW = {};
 // b67: only this globe's start line is fetched (the other seven globes' start lines are not needed here)
 await Promise.all(Object.entries(RACE_CALLS).filter(([k]) => !k.startsWith('start_') || k === 'start_' + TRACK).flatMap(([k, lines]) => lines.map((_, i) => fetch('assets/voice/' + k + '_' + (i + 1) + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { (VOICE_RAW[k] || (VOICE_RAW[k] = []))[i] = b; }).catch((e) => console.error('voice ' + k + '_' + (i + 1) + ' failed: ' + e.message)))));
 let KF = null; try { KF = await (await fetch('assets/tex/kid_atlas.json')).json(); } catch (e) { console.error('Kid frames failed: ' + e.message); }
-const btnEls = [$('btnDrift'), $('btnItem'), $('btnGrip')];
-if (!LEAP_ON) { btnEls[0].hidden = true; document.body.classList.add('noleap'); }
+const btnEls = [$('btnItem'), $('btnGrip')];
 const shown = { teach: -1, teachKey: '', teachWhy: '', wind: -1, btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 // b67: which line list each race event calls (event type -> RACE_CALLS key), and how much each moment matters
-const CALL_OF = { leap: 'ride', fling: 'slingshot' };
+const CALL_OF = { fling: 'slingshot' };
 const PRIO = { win: 10, lose: 10, shake: 8, fall: 7, missGate: 7, slingshot: 6, ride: 6, comeback: 6, tilt: 5, knock: 5, lastLap: 5, overtake: 4, overtaken: 3, boost: 3, start: 2 };
 // the globe's own start line, and per kart the lines that name its rider (made once; makeKarts() fills NAMED)
 const START_KEY = RACE_CALLS['start_' + TRACK] ? 'start_' + TRACK : '';
@@ -666,7 +662,7 @@ function restart() {
   makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; finUp = false; finAt = -1; allHomeAt = -1; document.body.classList.remove('fin'); input.auto = AUTO; lastCall = -99; callUntil = 0;
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
-  sndBoost = false; sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
+  sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
 }
 
 // style writers, called only when the value changed (the caller compares against shown)
@@ -704,9 +700,9 @@ function drawKarts(a) {
       // chase camera behind the kart, its up is the surface normal (left stays left on the glass and the ceiling)
       // riding a snow current: the camera keeps behind along the ribbon's chord and above its mean normal, so a steep
       // climb does not swing it down into the props
-      if (k.hop && k.hopKind === 2) { const c = race.route.currents[k.hopCur], q = c.pts, e = q.length - 3; F.set(q[e] - q[0], q[e + 1] - q[1], q[e + 2] - q[2]).normalize(); N.set(c.n0[0] + c.n1[0], c.n0[1] + c.n1[1], c.n0[2] + c.n1[2]); N.addScaledVector(F, -N.dot(F)).normalize(); }
+      if (k.hop) { const c = race.route.currents[k.hopCur], q = c.pts, e = q.length - 3; F.set(q[e] - q[0], q[e + 1] - q[1], q[e + 2] - q[2]).normalize(); N.set(c.n0[0] + c.n1[0], c.n0[1] + c.n1[1], c.n0[2] + c.n1[2]); N.addScaledVector(F, -N.dot(F)).normalize(); }
       Up.copy(Pi).addScaledVector(F, -R.camBack).addScaledVector(N, R.camUp);
-      const f = camReady ? 1 - Math.exp(-(k.hop && k.hopKind ? R.camFollowMove : R.camFollow) * dtDraw) : 1;
+      const f = camReady ? 1 - Math.exp(-(k.hop ? R.camFollowMove : R.camFollow) * dtDraw) : 1;
       // b64 option 1: on the floor the camera's up turns part of the way toward real up, so a tilted floor looks tilted
       if (DV.roll && !k.air && !k.hop && k.s <= WALL.sFloor && !race.shake.phase) { const gl = Math.hypot(race.g[0], race.g[1], race.g[2]); N.multiplyScalar(1 - DV.rollShare).addScaledVector(B.set(-race.g[0], -race.g[1], -race.g[2]), DV.rollShare / gl).normalize(); }
       camPos.lerp(Up, f); camUp.lerp(N, f).normalize();
@@ -719,9 +715,6 @@ function drawGates() {
   const p = race.karts[race.player], rt = race.route;
   if (border) { border.update(rt, race.layout, p.gate, p.finished); nextGate.visible = false; }
   else { flatMatrix(rt, rt.gates[p.gate], nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished; }
-  // the dot lies flat (circle faces +z: turn it so it faces the surface normal)
-  hopDot.visible = (p.hopReady || p.loopReady || p.loopLate > 0 || (p.hop && p.hopKind !== 2)) && !p.finished;
-  if (hopDot.visible && !p.hop) { flatMatrix(rt, p.loopReady ? p.loopI : p.loopLate > 0 ? p.loopLateI : p.hopI, M4); hopDot.matrix.makeRotationX(-Math.PI / 2).premultiply(M4); hopDot.matrixWorldNeedsUpdate = true; }
 }
 function handleEvents() {
   for (let e = 0; e < race.evN; e++) {
@@ -732,7 +725,7 @@ function handleEvents() {
     if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
     // b65a: the tilt knock hits the player: bump sound and a camera jolt scaled by how square-on the shove came (0-150)
     else if (ev.type === 'knock' && ev.other >= 20) { play('bump'); knockT = G.knockCamTime; knockA = ev.other / 100; knockN++; }
-    else if (ev.kart === race.player && (ev.type === 'fall' || ev.type === 'missGate' || ev.type === 'leap')) play(ev.type === 'leap' ? 'hop' : 'fall');
+    else if (ev.kart === race.player && (ev.type === 'fall' || ev.type === 'missGate' || ev.type === 'ride')) play(ev.type === 'ride' ? 'hop' : 'fall');
     else if (ev.kart === race.player && ev.type === 'fling') play('surf');
     else if (ev.kart === race.player && ev.type === 'flake') play('gate');
   }
@@ -833,7 +826,6 @@ function placeKid(e) {
 }
 // b60: which skills the screen cues right now (the same cues the HUD shows)
 function teachCue(k, p) {
-  if (k === 'leap') return !p.hop && (p.loopReady || p.loopLate > 0 || p.curReady >= 0 || p.curLate > 0);
   if (k === 'surf') return !p.hop && p.surf > 0.1 && p.surfT <= 0;
   return !p.hop && !p.air && race.tilt.phase === 'hand';
 }
@@ -841,7 +833,7 @@ function teachStep(p, dtReal) {
   if (!TEACH_ON) return;
   if (teach.skill) {
     teach.t += dtReal;
-    const k = teach.skill, done = k === 'leap' ? p.hop : k === 'surf' ? p.surfT > 0 : p.flings > teach.fl;
+    const k = teach.skill, done = k === 'surf' ? p.surfT > 0 : p.flings > teach.fl;
     const gone = k === 'grip' ? (!p.gripIn && race.tilt.phase !== 'hand' && race.tilt.phase !== 'tilt') || p.hop : !teachCue(k, p);
     if (done) { taught[k] = 1; teach.doneN++; try { localStorage.setItem('gsgp.taught', JSON.stringify(taught)); } catch (e) { /* storage blocked: taught again next visit */ } }
     if (done || gone || teach.t > TCH.maxReal || race.phase !== 'race' || p.finished) teach.skill = '';
@@ -854,8 +846,7 @@ function teachStep(p, dtReal) {
 function drawTeach(p) {
   const k = teach.skill, d = touchMode ? 1 : 0;
   let key = '', why = '';
-  if (k === 'leap') { key = TCH.leap[d]; why = p.curReady >= 0 || p.curLate > 0 ? TCH.leapRide : TCH.leapLoop; }
-  else if (k === 'surf') { key = TCH.surf[d]; why = TCH.surfWhy; }
+  if (k === 'surf') { key = TCH.surf[d]; why = TCH.surfWhy; }
   // b64: "let go" only once wound up AND facing downhill; wound up but not facing downhill: keep holding, turn downhill
   else if (k === 'grip') { const wound = p.gripIn && p.wind >= TCH.letGo * G.windMax, go = wound && facingDown(p); key = go ? TCH.gripGo[d] : wound ? TCH.gripTurn[d] : TCH.grip[d]; why = go ? TCH.gripGoWhy : wound ? TCH.gripTurnWhy : TCH.gripWhy; }
   setText('teachKey', key); setText('teachWhy', why); setOpacity('teach', !!k);
@@ -865,19 +856,19 @@ function drawTeach(p) {
 function facingDown(p) { const g = race.g; return !race.shake.phase && p.s <= WALL.sFloor && (g[0] * p.f[0] + g[1] * p.f[1] + g[2] * p.f[2]) / (G.gravity * HILL_SIN) >= DV.letGoFace; }
 function drawHud(now) {
   const p = race.karts[race.player];
-  // b54: phone buttons light when their move can happen now (Leap: loop or ride ready; Surf: meter; Grip: held), dim otherwise
+  // b54: phone buttons light when their move can happen now (BOOST: meter; GRIP: held), dim otherwise
   if (touchMode) {
-    const st = (p.loopReady || p.loopLate > 0 || p.curReady >= 0 || p.curLate > 0 || p.leapBuf > 0 ? 'r' : 'd') + (p.surf > 0.1 && !p.hop ? 'r' : 'd') + (p.gripIn ? (p.wind >= G.windMin && facingDown(p) ? 'o' : 'r') : 'g');
-    if (st !== shown.btns) { shown.btns = st; for (let i = 0; i < 3; i++) btnEls[i].className = 'btn' + (st[i] === 'r' ? ' ready' : st[i] === 'o' ? ' go' : st[i] === 'd' ? ' dim' : ''); }
+    const st = (p.surf > 0.1 && !p.hop ? 'r' : 'd') + (p.gripIn ? (p.wind >= G.windMin && facingDown(p) ? 'o' : 'r') : 'g');
+    if (st !== shown.btns) { shown.btns = st; for (let i = 0; i < 2; i++) btnEls[i].className = 'btn' + (st[i] === 'r' ? ' ready' : st[i] === 'o' ? ' go' : st[i] === 'd' ? ' dim' : ''); }
     // b58: the GRIP button fills round as the slingshot winds (tenths, written only on change)
     const wc = p.gripIn ? Math.round(p.wind / G.windMax * 10) : 0;
-    if (wc !== shown.wind) { shown.wind = wc; btnEls[2].style.setProperty('--c', wc * 10 + '%'); }
+    if (wc !== shown.wind) { shown.wind = wc; btnEls[1].style.setProperty('--c', wc * 10 + '%'); }
   }
   setText('place', ORD[p.place]);
   setText('lap', 'Lap ' + Math.min(R.laps, Math.max(1, p.lap + 1)) + '/' + R.laps);
   setText('gate', 'Gate ' + (p.gate === 0 ? race.route.gates.length : p.gate) + '/' + race.route.gates.length);
   setText('clock', clockText(Math.max(0, p.finished ? p.finishT : race.t)));
-  setText('item', p.hop ? HOP_TXT[p.hopKind] : p.air ? 'Falling!' : p.gripIn ? (p.wind >= G.windMin && facingDown(p) ? DV.letGoText : GRIP_TXT[Math.round(p.wind / G.windMax * 10)]) : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'BOOSTING' : p.boostT > 0 ? 'BOOST!' : p.curReady >= 0 || p.curLate > 0 ? 'Ride ready' : p.loopReady || p.loopLate > 0 ? 'Loop ready' : p.hopReady ? 'Leap ready' : p.surf > 0.1 ? 'Boost ready' : '-');
+  setText('item', p.hop ? 'SNOW RIDE!' : p.air ? 'Falling!' : p.gripIn ? (p.wind >= G.windMin && facingDown(p) ? DV.letGoText : GRIP_TXT[Math.round(p.wind / G.windMax * 10)]) : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'BOOSTING' : p.surf > 0.1 ? 'Boost ready' : '-');
   const sw = Math.round(p.surf / G.surfMax * 100);
   if (sw !== shown.surf) setSurf(sw);
   setText('call', nextLine); setOpacity('call', now < callUntil);
@@ -903,7 +894,7 @@ function loop(now) {
     const p = race.karts[race.player];
     input.steer = keys.ArrowLeft || keys.KeyA ? 1 : keys.ArrowRight || keys.KeyD ? -1 : steerVal;
     input.go = touchMode || keys.ArrowUp || keys.KeyW ? 1 : 0;
-    input.leap = LEAP_ON && !!(keys.Space || btnLeap || tapLeap); input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf || tapSurf); input.grip = !!(keys.KeyS || keys.ArrowDown || btnGrip);
+    input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf || tapSurf); input.grip = !!(keys.KeyS || keys.ArrowDown || btnGrip);
     if (p.finished) input.auto = true;
     let steps = 0;
     while (acc >= R.step && steps < 8) {
@@ -913,7 +904,7 @@ function loop(now) {
       stepDome(race, input); handleEvents(); acc -= R.step; steps++;
       if (p.gate !== g0) play('gate');
     }
-    if (steps) { tapLeap = false; tapSurf = false; }
+    if (steps) tapSurf = false;
     teachStep(p, Math.min(dt, R.maxFrame));
     narrate(now);
     if (soundReady) {
@@ -921,7 +912,6 @@ function loop(now) {
       const hits = p.propHits + p.kartHits, inAir = p.air || p.hop;
       if (sndAir && !inAir) play('land'); sndAir = inAir;
       if (p.surfT > 0 && !sndSurf) play('surf'); sndSurf = p.surfT > 0;
-      if (p.boostT > 0 && !sndBoost) play('surf'); sndBoost = p.boostT > 0;
       if (hits > sndHits) play('bump'); sndHits = hits;
       if (p.finished && !sndFin) play('finish'); sndFin = p.finished;
       const sp = Math.min(1.5, Math.hypot(p.vel[0], p.vel[1], p.vel[2]) / (R.vMaxRef * p.cl.top)), rate = SOUND.engineRate[0] + (SOUND.engineRate[1] - SOUND.engineRate[0]) * sp;
@@ -988,7 +978,7 @@ ART.warm(renderer); renderer.compile(scene, camera);
 // draw every hidden piece once (both route lines, the next-gate mark, the hop dot) so none uploads mid-race; then restore
 // b64: the downhill snow box too (hidden until the first tilt; its first draw uploaded mid-race: geometries 59 -> 60, a
 // 1.1 s frame on the real GPU, run 26 ice r2)
-for (const o of [lines.A, lines.B, nextGate, hopDot, ...curSets.A, ...curSets.B]) o.visible = true;
+for (const o of [lines.A, lines.B, nextGate, ...curSets.A, ...curSets.B]) o.visible = true;
 if (slidePts) slidePts.visible = true;
 flakeInst.count = flakeMats.A.length; for (let j = 0; j < flakeMats.A.length; j++) flakeInst.setMatrixAt(j, flakeMats.A[j]);
 if (border) border.showAll();
@@ -1012,7 +1002,7 @@ if (KID) {
   KID.root.removeFromParent(); kidIn = false; KID.pose({});
   camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
 }
-buildGates(); hopDot.visible = false; nextGate.visible = false; curKey = -1; drawCurrents();
+buildGates(); nextGate.visible = false; curKey = -1; drawCurrents();
   for (const lay of ['A', 'B']) for (const o of ringObjs[lay]) o.st = -1; if (snow) snow.uniforms.off.value.set(0, 0);
 // b69b: the finish banner painted once at 1% with real text (every place word's glyphs), held two frames, then hidden;
 // window.__finWarm counts the frames it was on screen (the proof that the warm-up ran)
@@ -1101,7 +1091,7 @@ window.__race = {
   },
   // b54: the Kid's shot: on, in the scene, field of view, his reach and grip
   kid: () => ({ eyesNdc: kidIn ? (camera.updateMatrixWorld(), kE.set(0, kidEye.y, kidEye.z).applyMatrix4(KID.root.matrix).project(camera), [+kE.x.toFixed(3), +kE.y.toFixed(3), +kE.z.toFixed(6)]) : null, model: !!KID, shot: kidTell, inScene: kidIn, upright: kidUp, reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
-  moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, loopLate: +p.loopLate.toFixed(3), curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
+  moves: () => { const p = race.karts[race.player]; return { hop: p.hop, ny: p.n[1], curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   // b69 test hook, read-only: each kart's position on the route, home or not, and the finish banner's state
   camlog: () => (CAMLOG ? Array.from(CAMLOG.subarray(0, camLogN * 8)) : null),
   arm: () => ({ f: camArmF, snaps: camSnapN }),

@@ -149,6 +149,8 @@ for t in D['tracks']:
     di = 100 * loss * (C['refWidth'] / t['width']) / t['grip'] * (1 + 0.5 * (1 - t['rails'])) + C['hazardWeight'] * t['hazardLevel']
     diffs.append((t['rank'], t['id'], di))
 diffs.sort()
+# b74: the select screen's difficulty labels (config.js CONFIG.difficulty.measured) must match the DI measured here (0.1 rounding)
+for r, g, d in diffs: check(f'{g} difficulty label', abs(D.get('labelDI', {}).get(g, -99) - d) <= 0.051, f"config {D.get('labelDI', {}).get(g)} vs measured {d:.1f}")
 check('difficulty order', all(diffs[i][2] < diffs[i + 1][2] for i in range(len(diffs) - 1)), ' '.join(f'{r}:{g} {d:.1f}' for r, g, d in diffs))
 
 for f in fails: print(f)
