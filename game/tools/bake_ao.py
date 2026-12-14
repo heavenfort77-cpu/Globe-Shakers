@@ -16,6 +16,17 @@ OUTLINE_NORMALS = False
 SAMPLES = 48
 # AO is applied as mix(1, ao, AO_STRENGTH) so the darkest corner keeps some colour
 AO_STRENGTH = 0.8
+# undersides of parts standing on the floor within this height (m) are dropped (never seen; b71: keeps the file under 2 MB); 0 = keep.
+# Solid parts only: every part is watertight, so a face pressed on another part is always behind that part
+DROP_UNDER = 0.0015
+# a face within this distance (m) of another part's face that faces it, fully covered by it, is dropped too
+DROP_REST = 0.0004
+def covered(p, tri):  # is 2D point p inside any of the triangles (given in the same two coordinates)?
+    a, b, c = tri[:, 0], tri[:, 1], tri[:, 2]
+    cr = lambda o, q: (q[:, 0] - o[:, 0]) * (p[1] - o[:, 1]) - (q[:, 1] - o[:, 1]) * (p[0] - o[:, 0])
+    d1, d2, d3 = cr(a, b), cr(b, c), cr(c, a); return bool((~(((d1 < 0) | (d2 < 0) | (d3 < 0)) & ((d1 > 0) | (d2 > 0) | (d3 > 0)))).any())
+# how far down a face must point to count as an underside (z of its normal; -1 = straight down)
+DROP_NZ = -0.9
 # floor grid: ring spacing (m) and segments round the globe
 FLOOR_STEP, FLOOR_SEGS = 0.008, 64
 
@@ -83,6 +94,21 @@ for gid in BAKE:
     bpy.context.view_layer.objects.active = lit[0]
     bpy.ops.object.bake(type='AO')
     groups = {'matte': [], 'gloss': [], 'glow': [], 'fade_matte': [], 'fade_gloss': [], 'fade_glow': []}
+    # b71: every axis-facing face of this globe's parts (world, Z up) with its fade class, for dropping faces pressed flat
+    # against another part's face (never seen); only within one fade class, so nothing opens up when the shell fades
+    FACES = {}
+    if DROP_UNDER:
+        for o in mine:
+            me = o.data; me.calc_loop_triangles(); nv = len(me.vertices); c3 = np.empty(nv * 3, np.float32); me.vertices.foreach_get('co', c3)
+            c3 = (np.array(o.matrix_world, np.float32)[:3, :3] @ c3.reshape(-1, 3).T).T + np.array(o.matrix_world.translation, np.float32)
+            vt = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', vt); T3 = c3[vt.reshape(-1, 3)]
+            fn = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]); fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12
+            fc = o['mat'].startswith('fade_')
+            for ax in range(3):
+                for sg in (1, -1):
+                    sel = fn[:, ax] * sg > 0.9
+                    if sel.any(): FACES.setdefault((fc, ax, sg), []).append(T3[sel])
+        FACES = {k: (np.concatenate(v), np.concatenate(v)[:, :, k[1]].mean(1)) for k, v in FACES.items()}
     for o in mine:
         me = o.data; me.calc_loop_triangles(); n = len(me.vertices); fd = 'fade_' if o['mat'].startswith('fade_') else ''; m = base_of(o['mat'])
         co = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
@@ -92,6 +118,23 @@ for gid in BAKE:
             a = np.empty(n * 4, np.float32); me.color_attributes['ao'].data.foreach_get('color', a); ao = 1 - AO_STRENGTH * (1 - a.reshape(-1, 4)[:, 0])
         lt = len(me.loop_triangles); tl = np.empty(lt * 3, np.int32); me.loop_triangles.foreach_get('loops', tl)
         lv = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', lv)
+        # b71: undersides of parts standing on the floor (facing straight down within DROP_UNDER m of the snow) are never seen: dropped
+        # the fading shell keeps every face: at low opacity its parts do not hide each other
+        if DROP_UNDER and not o['mat'].startswith('fade_'):
+            T3 = co[lv[tl].reshape(-1, 3)]; fn = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]); fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12
+            rr = np.hypot(T3[:, :, 0], T3[:, :, 1]); fzz = np.vectorize(fz)(rr)
+            keep = ~((fn[:, 2] < DROP_NZ) & (np.abs(T3[:, :, 2] - fzz).max(1) < DROP_UNDER))
+            # and faces pressed flat against another part's face, facing it (all four sample points covered within DROP_REST m)
+            fc = o['mat'].startswith('fade_')
+            for ax in range(3):
+                for sg in (1, -1):
+                    other = FACES.get((fc, ax, -sg))
+                    if other is None: continue
+                    OT, OP = other; pl = [q for q in range(3) if q != ax]
+                    for i in np.where(keep & (fn[:, ax] * sg > 0.9))[0]:
+                        near = np.abs(OP - T3[i, :, ax].mean()) < DROP_REST
+                        if near.any() and all(covered(pt[pl], OT[near][:, :, pl]) for pt in [T3[i].mean(0)] + [T3[i, k] * 0.9 + T3[i].mean(0) * 0.1 for k in range(3)]): keep[i] = False
+            if not o['mat'].startswith('floor_'): tl = tl.reshape(-1, 3)[keep].ravel()
         nr = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3)
         nr = (np.array(o.matrix_world, np.float32)[:3, :3] @ nr.T).T; nr /= np.linalg.norm(nr, axis=1, keepdims=True) + 1e-9
         # one output vertex per (vertex, rounded normal): keeps hard edges, shares smooth ones

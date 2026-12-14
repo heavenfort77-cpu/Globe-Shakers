@@ -387,15 +387,19 @@ def open_shop(x, y, w, d, h, wall='shop_pink'):  # house2 at rz 0, hollow, doors
     for k in range(6): out.append(icicle(x - w * 0.5 + w * (k + 0.5) / 6, y - d * 0.61, floor_z(x, y) + h - 0.001))
     return out
 def shop_inside(x, y, w, d):  # solid (never fades): a counter with sweet jars on the left, a candy shelf on the right, a heart lamp
+    # kept cheap (b71 flow test: the interiors file stays under 2 MB): thin parts stay unbevelled, jars are two small boxes,
+    # the shelf holds candy boxes, the lamp is a 10-point heart
     out = []; L = x - w / 2 + SHOP_WALL; Rr = x + w / 2 - SHOP_WALL
-    out += [box('wood', 0.014, d * 0.6, 0.016, L + 0.008, y, 0), box('shop_pink', 0.016, d * 0.6 + 0.002, 0.002, L + 0.008, y, 0.016)]
-    for k, c in enumerate(('candy', 'lolly_a', 'lolly_b')):  # jars: glassy white cylinder, a coloured sweet heap on top, a lid
+    out += [box('wood', 0.006, d * 0.6, 0.016, L + 0.012, y, 0), box('shop_pink', 0.016, d * 0.6 + 0.002, 0.002, L + 0.008, y, 0.016)]
+    for k, c in enumerate(('candy', 'lolly_a', 'lolly_b')):  # jars: coloured sweets in a white-lidded jar
         jy = y - d * 0.2 + d * 0.2 * k
-        out += [cyl('candy_white', 0.004, 0.008, L + 0.008, jy, 0.018, 8), ball(c, 0.0035, L + 0.008, jy, 0.022, 0.7, 6), cyl('timber', 0.0042, 0.0015, L + 0.008, jy, 0.026, 8)]
-    out += [box('wood', 0.008, d * 0.7, 0.05, Rr - 0.004, y, 0)] + [box('wood', 0.008, d * 0.7, 0.002, Rr - 0.009, y, z) for z in (0.016, 0.032)]
+        out += [box(c, 0.007, 0.007, 0.007, L + 0.008, jy, 0.018), box('candy_white', 0.0075, 0.0075, 0.002, L + 0.008, jy, 0.025)]
+    out += [box('wood', 0.004, d * 0.7, 0.05, Rr - 0.002, y, 0)] + [box('wood', 0.008, d * 0.7, 0.002, Rr - 0.006, y, z) for z in (0.016, 0.032)]
     for z in (0.018, 0.034):
-        for k in range(5): out.append(ball(('candy', 'candy_white', 'lolly_a', 'lolly_b', 'gift_green')[k % 5], 0.0028, Rr - 0.009, y - d * 0.28 + d * 0.14 * k, z, 1.0, 6))
-    out += heart('glow_pink', 0.25, x, y, 0.058)  # hangs from the ceiling over the aisle: bottom 58 mm up
+        for k, c in enumerate(('candy', 'lolly_a', 'lolly_b')): out.append(box(c, 0.006, 0.011, 0.007, Rr - 0.006, y - d * 0.2 + d * 0.2 * k, z))
+    H = [(16 * math.sin(t) ** 3, 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) for t in [2 * math.pi * j / 10 for j in range(10)]]
+    k = 0.0016875 * 0.25
+    out += [('glow_pink', f'extrude2d({P([(k * hx, k * hz) for hx, hz in H])}, 0, 0.0025) | rot(90,0,0) | move({x:.4f},{y + 0.00125:.4f},{floor_z(x, y) + 0.058 + 17 * k:.4f})')]  # hangs over the aisle, bottom 58 mm up
     return out
 G['valentine'] = (fade(open_shop(0.0, 0.1, 0.12, 0.07, 0.08) + heart('glow_pink', 0.7, 0, 0.062, 0.046)
     + [box(('candy', 'candy_white')[k % 2], 0.02, 0.03, 0.004, -0.05 + 0.02 * k, 0.05, 0.055) for k in range(6)]
