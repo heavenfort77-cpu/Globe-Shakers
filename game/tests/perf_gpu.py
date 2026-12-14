@@ -141,17 +141,30 @@ with sync_playwright() as p:
             r = race_bench(t, 'profiled', prof=True)
             if r: res['race_' + t + '_profiled'] = r
     # b69 finish banner (owner 2026-12-14 09:42): frames from 1 s before the banner to 4 s after it, in a cup race played to the
-    # end by the autopilot (fast=1: one race step per drawn frame, so the race runs at the frame rate)
-    try:
+    # end by the autopilot (fast=1: one race step per drawn frame). b69b: every frame over 50 ms is listed with its time from
+    # the banner and the results card; the last lap to 4 s after the banner is CPU-profiled; env PERF_FIN_LADDER=1 adds the
+    # controls (banner off; banner on, prefetch off) in the same job
+    def finish_run(tag, extra, prof):
         fp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); ferr = []; fp.on('pageerror', lambda e: ferr.append(str(e)))
-        fp.add_init_script("window.__fd = []; (() => { let l = 0; const f = (t) => { if (l) window.__fd.push([t, t - l]); l = t; requestAnimationFrame(f); }; requestAnimationFrame(f); })();")
-        fp.goto(BASE + '/race.html?cup=village,ice,lny&n=0&driver=santa&vehicle=sleigh&auto=1&fast=1&hints=0&teach=0&tier=medium', wait_until='domcontentloaded', timeout=120000)
-        fp.wait_for_function('window.__race && window.__race.motion && window.__race.motion().finFor >= 4', timeout=400000, polling=200)
-        fr = fp.evaluate("(() => { const m = window.__race.motion(), at = performance.now() - m.finFor * 1000; const d = window.__fd.filter((x) => x[0] >= at - 1000 && x[0] <= at + 4000).map((x) => x[1]).sort((a, b) => a - b); return { frames: d.length, p95: +d[Math.floor(d.length * 0.95)].toFixed(1), worst: +d[d.length - 1].toFixed(1), over100: d.filter((x) => x > 100).length, prefetch: window.__finPrefetch }; })()")
-        res['finish_banner'] = fr; log('finish banner measured: ' + json.dumps(fr))
+        fp.add_init_script("window.__fd = []; window.__resAt = -1; (() => { let l = 0; const f = (t) => { if (l) window.__fd.push([t, t - l]); l = t; if (window.__resAt < 0 && window.__race && window.__race.motion && window.__race.motion().resultsOpen) window.__resAt = t; requestAnimationFrame(f); }; requestAnimationFrame(f); })();")
+        fp.goto(BASE + '/race.html?cup=village,ice,lny&n=0&driver=santa&vehicle=sleigh&auto=1&fast=1&hints=0&teach=0&tier=medium' + extra, wait_until='domcontentloaded', timeout=120000)
+        fp.wait_for_function('window.__race && window.__race.motion && window.__race.motion().plap >= 2', timeout=400000, polling=200)
+        if prof: cdp = fp.context.new_cdp_session(fp); cdp.send('Profiler.enable'); cdp.send('Profiler.setSamplingInterval', {'interval': 500}); cdp.send('Profiler.start')
+        fp.wait_for_function('window.__race.motion().finFor >= 4 || (window.__race.motion().resultsOpen && window.__race.state().finished > 0 && window.__resAt > 0 && performance.now() - window.__resAt > 3000)', timeout=400000, polling=200)
+        if prof:
+            pr = cdp.send('Profiler.stop')['profile']; res['profile_finish_' + tag] = summarize(pr, 40000); log(f'finish {tag} profile: ' + json.dumps(res['profile_finish_' + tag]['files']))
+        fr = fp.evaluate("""(() => { const m = window.__race.motion(); const at = m.finFor >= 0 ? performance.now() - m.finFor * 1000 : (window.__finHome || window.__resAt - 3500);
+            const w = window.__fd.filter((x) => x[0] >= at - 1000 && x[0] <= at + 4000), d = w.map((x) => x[1]).sort((a, b) => a - b);
+            return { frames: d.length, p95: +d[Math.floor(d.length * 0.95)].toFixed(1), worst: +d[d.length - 1].toFixed(1), over100: d.filter((x) => x > 100).length,
+              long: window.__fd.filter((x) => x[1] > 50 && x[0] >= at - 20000).map((x) => [Math.round(x[0] - at), +x[1].toFixed(1)]), resultsAfterBanner: window.__resAt > 0 ? Math.round(window.__resAt - at) : null, prefetch: window.__finPrefetch || null }; })()""")
+        res['finish_' + tag] = fr; log(f'finish {tag} measured: ' + json.dumps(fr)); fp.screenshot(path=OUT.replace('.json', f'_finish_{tag}.png')); fp.close(); return fr, ferr
+    try:
+        fr, ferr = finish_run('banner', '', PROFILE)
         gate('finish banner p95 <= 20 ms', fr['p95'] <= 20, f"{fr['p95']} ms over {fr['frames']} frames (1 s before to 4 s after)")
-        gate('finish banner worst <= 100 ms, no page errors', fr['worst'] <= 100 and not ferr, f"{fr['worst']} ms, {fr['over100']} over 100 ms; {'; '.join(ferr)[:160]}")
-        fp.screenshot(path=OUT.replace('.json', '_finish.png')); fp.close()
+        gate('finish banner worst <= 100 ms, no page errors', fr['worst'] <= 100 and not ferr, f"{fr['worst']} ms, {fr['over100']} over 100 ms; long frames [ms from banner, ms]: {fr['long']}; {'; '.join(ferr)[:160]}")
+        if os.environ.get('PERF_FIN_LADDER'):
+            for tag, extra in (('nobanner', '&finbanner=0'), ('noprefetch', '&finprefetch=0'), ('banner2', '')):
+                finish_run(tag, extra, False)
     except Exception as e:
         gate('finish banner measured', False, str(e).split(chr(10))[0][:200])
     # b51 GPU ladder (env PERF_HIDE_LADDER=part,...): the village race with one part hidden at a time, GPU time per

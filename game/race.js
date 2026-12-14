@@ -611,6 +611,9 @@ function showResults() {
 // b69: the finish banner. Written once when the player crosses the line; the race (and every other kart) runs on behind it.
 // Results come on a tap or key after FIN.tapGuard, when every kart is home (after FIN.minT), or at FIN.maxT.
 let finUp = false, finAt = -1, allHomeAt = -1, prefetched = false;
+// test-only (tests/perf_gpu.py control ladder): ?finbanner=0 turns the banner off, ?finprefetch=0 the next-globe prefetch
+if (Q.has('finbanner')) FIN.on = Q.get('finbanner') === '1';
+if (Q.has('finprefetch')) FIN.prefetchNext = Q.get('finprefetch') === '1';
 function showFinish(now) {
   const pl = race.karts[race.player], pl1 = pl.place === 1;
   $('finT').textContent = RT.finish;
@@ -1031,6 +1034,6 @@ window.__race = {
   kid: () => ({ eyesNdc: kidIn ? (camera.updateMatrixWorld(), kE.set(0, kidEye.y, kidEye.z).applyMatrix4(KID.root.matrix).project(camera), [+kE.x.toFixed(3), +kE.y.toFixed(3), +kE.z.toFixed(6)]) : null, model: !!KID, shot: kidTell, inScene: kidIn, upright: kidUp, reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
   moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, loopLate: +p.loopLate.toFixed(3), curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   // b69 test hook, read-only: each kart's position on the route, home or not, and the finish banner's state
-  motion: () => ({ karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
+  motion: () => ({ plap: race.karts[race.player].lap, resultsAt: resultsOpen ? 1 : 0, karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),
 };
