@@ -692,6 +692,40 @@ export const RAMPS = { village: [0.47, 0.86], workshop: [0.5], easter: [0.6], ln
 // (tools/voice). Every line: 8 words or fewer, simple words, roasts aim at the toys' driving, never at bodies, looks or the
 // player (claude/TONE.md); tests/config_check.mjs fails a banned word. Which moment plays: race.js CALL_OF and PRIO.
 // b67: moments that come often are called only every Nth time (3 races at fast speed: tilt was called 26 times, BOOST 9)
+// b69 (owner 2026-12-14 09:42 "after race end should have a race end banner, while rider continue to lap"): the finish
+// banner. The race keeps running behind it (every kart laps on); the results card comes after it.
+export const FINISH = {
+  // banner on (false = the old way: results when every kart is home or after resultsMaxT)
+  on: true,
+  // seconds the banner stays at least, before a tap or every kart being home brings the results
+  minT: 3.5,
+  // seconds after which the results come even if karts are still out
+  maxT: 12,
+  // seconds after the banner appears before a tap or key can skip to the results (a steering press must not skip it)
+  tapGuard: 0.8,
+  // seconds after the last kart is home before the results, when the banner has had its minT
+  allHomeHold: 1.5,
+  // seconds the results waited for when the banner is off (the old 15 s)
+  resultsMaxT: 15,
+  // the next globe's song and start line are downloaded during the banner (the next race page then has them cached)
+  // (read as a stream, never as one whole-file buffer: whole-file reads cost a GC frame, b66b)
+  prefetchNext: true,
+};
+// b69: every finish and results string the player sees (tests/config_check.mjs checks the keys are used and exist)
+export const RACE_TEXT = {
+  finish: 'FINISH!',
+  // {p} is the place: 1st, 2nd ...
+  // the Kid already says "Top of the tree" when you win, so the banner does not repeat it
+  placeWin: 'You came 1st!',
+  place: 'You came {p}!',
+  // {n} globe number, {m} globes in the cup
+  globeOf: 'Globe {n} of {m}',
+  tapResults: 'Tap for results',
+  keyResults: 'Press Enter for results',
+  resWin: 'You win! Top of the tree!',
+  resPlace: 'You finished {p}',
+  nextGlobe: 'Next globe ({n} of {m})',
+};
 export const CALL_EVERY = { tilt: 3, boost: 2 };
 export const RACE_CALLS = {
   // WHERE: the start line names the globe

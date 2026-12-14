@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
@@ -463,7 +463,7 @@ if (Q.get('from') === 'select' || CUP.length) { $('toSelect').style.display = ''
 // b66: the next globe of the cup keeps the player's driver and vehicle
 if (CUP.length && CUP_N < CUP.length - 1) {
   const nx = new URLSearchParams(location.search); nx.set('n', String(CUP_N + 1)); nx.delete('track');
-  const a = $('toNext'); a.href = 'race.html?' + nx.toString(); a.style.display = ''; $('toNextBtn').textContent = 'Next globe (' + (CUP_N + 2) + ' of ' + CUP.length + ')';
+  const a = $('toNext'); a.href = 'race.html?' + nx.toString(); a.style.display = ''; $('toNextBtn').textContent = RT.nextGlobe.replace('{n}', CUP_N + 2).replace('{m}', CUP.length);
 }
 // b66: arriving from the select scene (or the previous globe) the player has already tapped this site, which Chrome
 // lets carry into this page: start the sound now so the countdown is heard; if the browser still says no, the first touch starts it
@@ -605,14 +605,42 @@ function showResults() {
   const list = $('resList'), ks = race.karts.slice().sort((a, b) => a.place - b.place);
   list.textContent = '';
   for (const k of ks) { const li = document.createElement('li'); li.textContent = (DRIVERS.find((d) => d.id === k.driver) || {}).name + (k.isPlayer ? ' (you)' : '') + '  ' + (k.finished ? clockText(k.finishT) : '--'); if (k.isPlayer) li.style.fontWeight = '800'; list.appendChild(li); }
-  $('resTitle').textContent = race.karts[race.player].place === 1 ? 'You win! Top of the tree!' : 'You finished ' + ORD[race.karts[race.player].place];
-  $('results').style.display = 'flex'; resultsOpen = true;
+  $('resTitle').textContent = race.karts[race.player].place === 1 ? RT.resWin : RT.resPlace.replace('{p}', ORD[race.karts[race.player].place]);
+  $('results').style.display = 'flex'; resultsOpen = true; finUp = false; document.body.classList.remove('fin');
+}
+// b69: the finish banner. Written once when the player crosses the line; the race (and every other kart) runs on behind it.
+// Results come on a tap or key after FIN.tapGuard, when every kart is home (after FIN.minT), or at FIN.maxT.
+let finUp = false, finAt = -1, allHomeAt = -1, prefetched = false;
+function showFinish(now) {
+  const pl = race.karts[race.player], pl1 = pl.place === 1;
+  $('finT').textContent = RT.finish;
+  $('finP').textContent = pl1 ? RT.placeWin : RT.place.replace('{p}', ORD[pl.place]);
+  $('finS').textContent = (CUP.length ? RT.globeOf.replace('{n}', CUP_N + 1).replace('{m}', CUP.length) + '  \u00b7  ' : '') + (touchMode ? RT.tapResults : RT.keyResults);
+  document.body.classList.add('fin'); finUp = true; finAt = now;
+  if (FIN.prefetchNext && !prefetched) { prefetched = true; prefetchNext(); }
+}
+function finishTick(now) {
+  if (race.phase === 'done' && allHomeAt < 0) allHomeAt = now;
+  const up = (now - finAt) / 1000;
+  if (up >= FIN.maxT || (allHomeAt >= 0 && up >= FIN.minT && (now - allHomeAt) / 1000 >= FIN.allHomeHold)) showResults();
+}
+function finishSkip() { if (finUp && !resultsOpen && (performance.now() - finAt) / 1000 >= FIN.tapGuard) showResults(); }
+addEventListener('pointerdown', finishSkip);
+addEventListener('keydown', (e) => { if (!e.repeat && (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter')) finishSkip(); });
+// the next globe's own files (its song and start lines); everything else the next page needs is already in the cache
+async function drainUrl(u) { try { const r = await fetch(u); const rd = r.body.getReader(); for (;;) { const c = await rd.read(); if (c.done) break; } } catch (e) { console.warn('prefetch ' + u + ': ' + e.message); } }
+async function prefetchNext() {
+  if (!CUP.length || CUP_N >= CUP.length - 1) return;
+  const nx = CUP[CUP_N + 1], song = SOUND.songs[nx] || SOUND.songs.title, starts = RACE_CALLS['start_' + nx] || [];
+  window.__finPrefetch = { globe: nx, files: 1 + starts.length, done: 0 };
+  await drainUrl('assets/music/' + song + '.mp3'); window.__finPrefetch.done++;
+  for (let i = 0; i < starts.length; i++) { await drainUrl('assets/voice/start_' + nx + '_' + (i + 1) + '.mp3'); window.__finPrefetch.done++; }
 }
 function restart() {
   race.phys.destroy(); race = newRace(); buildGates();
   kidE = 0; if (kidIn) { KID.root.removeFromParent(); kidIn = false; }
   if (kidOff) { kidOff = false; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-  makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; input.auto = AUTO; lastCall = -99; callUntil = 0;
+  makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; finUp = false; finAt = -1; allHomeAt = -1; document.body.classList.remove('fin'); input.auto = AUTO; lastCall = -99; callUntil = 0;
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
   sndBoost = false; sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
@@ -917,8 +945,9 @@ function loop(now) {
     if (kidIn && KS.overProps) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidOver, camera); renderer.autoClear = true; }
     if (BEN.on) { gqEnd(gqi); gqPoll(); }
     drawHud(now); drawTeach(p);
-    if (p.finished && resultsShownAt < 0) resultsShownAt = now;
-    if (resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > 15000)) showResults();
+    if (p.finished && resultsShownAt < 0) { resultsShownAt = now; if (FIN.on && !BEN.on) showFinish(now); }
+    if (finUp) finishTick(now);
+    else if (!FIN.on && resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > FIN.resultsMaxT * 1000)) showResults();
     if (BEN.on && BEN.phase < 3) { BEN.steps = steps; benchFrame(dt, performance.now() - now); BEN.kidChanged = false; }
     if (DEBUG && frames % 30 === 0) setText('debug', 'calls ' + renderer.info.render.calls + '  tris ' + renderer.info.render.triangles + '  ratio ' + pixelRatio.toFixed(2));
   } catch (e) { showError(e); }
@@ -1001,5 +1030,7 @@ window.__race = {
   // b54: the Kid's shot: on, in the scene, field of view, his reach and grip
   kid: () => ({ eyesNdc: kidIn ? (camera.updateMatrixWorld(), kE.set(0, kidEye.y, kidEye.z).applyMatrix4(KID.root.matrix).project(camera), [+kE.x.toFixed(3), +kE.y.toFixed(3), +kE.z.toFixed(6)]) : null, model: !!KID, shot: kidTell, inScene: kidIn, upright: kidUp, reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
   moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, loopLate: +p.loopLate.toFixed(3), curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
+  // b69 test hook, read-only: each kart's position on the route, home or not, and the finish banner's state
+  motion: () => ({ karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),
 };
