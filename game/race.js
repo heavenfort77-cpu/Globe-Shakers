@@ -432,8 +432,19 @@ async function initSound() {
   engineGain = actx.createGain(); engineGain.gain.value = 0; engineGain.connect(sfxBus);
   engineSrc = actx.createBufferSource(); engineSrc.buffer = SND.engine; engineSrc.loop = true; engineSrc.connect(engineGain); engineSrc.start();
   voiceBus = actx.createGain(); voiceBus.gain.value = SOUND.voice; voiceBus.connect(master);
-  await Promise.all(Object.entries(VOICE_RAW).flatMap(([k, list]) => list.map((b, i) => b && actx.decodeAudioData(b).then((buf) => { (VOICE[k] || (VOICE[k] = []))[i] = buf; }).catch((e) => console.error('voice ' + k + ' decode failed: ' + e.message)))));
+  await decodeVoices();
   soundReady = true; syncMusic();
+}
+// b75 (owner 2026-12-15 07:28 "narrator was not speaking"): cause: in a cup race initSound runs at page start (b66),
+// before the Kid's voice files arrive, and decoded none (cup race: 0 voices, 3 lines said, 0 started) / removed by: each
+// file is decoded once, whichever comes last: the sound start or the file's arrival (called from both) / proof: narrator_test
+const voiceDecoding = {};
+function decodeVoices() {
+  if (!actx) return Promise.resolve();
+  return Promise.all(Object.entries(VOICE_RAW).flatMap(([k, list]) => list.map((b, i) => {
+    const id = k + '_' + i; if (!b || voiceDecoding[id]) return voiceDecoding[id];
+    return (voiceDecoding[id] = actx.decodeAudioData(b).then((buf) => { (VOICE[k] || (VOICE[k] = []))[i] = buf; }).catch((e) => console.error('voice ' + k + ' decode failed: ' + e.message)));
+  })));
 }
 // one Kid line at a time; the music dips under him and comes back after (on the audio clock). Returns its length (s).
 function sayVoice(k, i) {
@@ -530,6 +541,7 @@ const surfBar = $('surf').firstElementChild, kidEl = $('kid');
 const VOICE = {}, VOICE_RAW = {};
 // b67: only this globe's start line is fetched (the other seven globes' start lines are not needed here)
 await Promise.all(Object.entries(RACE_CALLS).filter(([k]) => !k.startsWith('start_') || k === 'start_' + TRACK).flatMap(([k, lines]) => lines.map((_, i) => fetch('assets/voice/' + k + '_' + (i + 1) + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { (VOICE_RAW[k] || (VOICE_RAW[k] = []))[i] = b; }).catch((e) => console.error('voice ' + k + '_' + (i + 1) + ' failed: ' + e.message)))));
+decodeVoices();
 let KF = null; try { KF = await (await fetch('assets/tex/kid_atlas.json')).json(); } catch (e) { console.error('Kid frames failed: ' + e.message); }
 const btnEls = [$('btnItem'), $('btnGrip')];
 const shown = { teach: -1, teachKey: '', teachWhy: '', wind: -1, btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };

@@ -22,6 +22,16 @@ with sync_playwright() as p:
         bad = [k for k in said if k not in keys]
         check(f'{tr}: every line said is a current line', not bad, json.dumps(bad[:4]))
         pg.close()
+    # b75 (owner 2026-12-15 07:28 "narrator was not speaking"): a race opened from the flow is a cup race, whose sound
+    # starts before the voice files arrive; every line the Kid says there must start a voice (the lines-said checks above
+    # never heard a sound). Old b74 build: 0 voices decoded, 3 lines said, 0 started
+    pg = b.new_page(viewport={'width': 800, 'height': 360}); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto('http://127.0.0.1:8765/race.html?cup=village,lny,easter&n=0&auto=1&hints=0&teach=0&tier=lock&seed=5')
+    pg.wait_for_function('window.__race && window.__race.state && window.__race.state().phase', timeout=300000)
+    pg.wait_for_function('window.__race.said().length >= 4', timeout=900000, polling=1000)
+    snd = pg.evaluate('window.__race.sound()'); n_said = len(pg.evaluate('window.__race.said()'))
+    check('cup race (from the flow): voices loaded and every line said is heard', snd['voices'] > 0 and snd['voiceCount'] >= n_said, f"voices {snd['voices']}, said {n_said}, started {snd['voiceCount']}, ctx {snd['ctx']}")
+    pg.close()
     named = [k for k in allsaid if k.startswith('passed_') or k.startswith('passedBy_')]
     check('a pass names the rider', len(named) >= 1, f'{len(named)} named of {len([k for k in allsaid if "assed" in k or k.startswith("overtak")])} passes')
     kinds = {k.split('_')[0] for k in allsaid}
