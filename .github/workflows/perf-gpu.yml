@@ -26,6 +26,8 @@ jobs:
           PERF_PROFILE: '1'
           PERF_LADDER: '1'
           PERF_HIDE_LADDER: boost,karts
+          # b71: Valentine's drive-through shop measured beside the usual heaviest scenes (lny is the same-run reference)
+          PERF_TRACKS: lny,village,valentine
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
