@@ -163,8 +163,12 @@ with sync_playwright() as p:
         gate('finish banner p95 <= 20 ms', fr['p95'] <= 20, f"{fr['p95']} ms over {fr['frames']} frames (1 s before to 4 s after)")
         gate('finish banner worst <= 100 ms, no page errors', fr['worst'] <= 100 and not ferr, f"{fr['worst']} ms, {fr['over100']} over 100 ms; long frames [ms from banner, ms]: {fr['long']}; {'; '.join(ferr)[:160]}")
         if os.environ.get('PERF_FIN_LADDER'):
-            for tag, extra in (('nobanner', '&finbanner=0'), ('noprefetch', '&finprefetch=0'), ('banner2', '')):
-                finish_run(tag, extra, False)
+            # b69b: each control in a fresh browser (cold HTTP and GPU caches), so every run is a first finish
+            launch = lambda: p.chromium.launch(args=ARGS, headless=ALLOW_SOFT, **({'executable_path': '/usr/bin/google-chrome'} if ALLOW_SOFT else {}))
+            b0 = b
+            for tag, extra in (('cold_both', ''), ('cold_banner_only', '&finprefetch=0'), ('cold_prefetch_only', '&finbanner=0'), ('cold_both_again', ''), ('cold_banner_only_again', '&finprefetch=0'), ('cold_prefetch_only_again', '&finbanner=0')):
+                b = launch(); finish_run(tag, extra, False); b.close()
+            b = b0
     except Exception as e:
         gate('finish banner measured', False, str(e).split(chr(10))[0][:200])
     # b51 GPU ladder (env PERF_HIDE_LADDER=part,...): the village race with one part hidden at a time, GPU time per
