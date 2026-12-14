@@ -614,6 +614,7 @@ let finUp = false, finAt = -1, allHomeAt = -1, prefetched = false;
 // test-only (tests/perf_gpu.py control ladder): ?finbanner=0 turns the banner off, ?finprefetch=0 the next-globe prefetch
 if (Q.has('finbanner')) FIN.on = Q.get('finbanner') === '1';
 if (Q.has('finprefetch')) FIN.prefetchNext = Q.get('finprefetch') === '1';
+if (Q.get('finlite') === '1') document.body.classList.add('finlite');
 function showFinish(now) {
   const pl = race.karts[race.player], pl1 = pl.place === 1;
   $('finT').textContent = RT.finish;

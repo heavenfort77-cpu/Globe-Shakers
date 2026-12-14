@@ -176,16 +176,16 @@ with sync_playwright() as p:
               long: window.__fd.filter((x) => x[1] > 50 && x[0] >= at - 20000).map((x) => [Math.round(x[0] - at), +x[1].toFixed(1)]), resultsAfterBanner: window.__resAt > 0 ? Math.round(window.__resAt - at) : null, prefetch: window.__finPrefetch || null, warm: window.__finWarm }; })()""")
         res['finish_' + tag] = fr; log(f'finish {tag} measured: ' + json.dumps(fr)); fp.screenshot(path=OUT.replace('.json', f'_finish_{tag}.png')); fp.close(); return fr, ferr
     try:
-        fr, ferr = finish_run('trace_first', '', False)
+        fr, ferr = finish_run('banner', '', False)
         gate('finish banner p95 <= 20 ms', fr['p95'] <= 20, f"{fr['p95']} ms over {fr['frames']} frames (1 s before to 4 s after)")
         gate('finish banner worst <= 100 ms, no page errors', fr['worst'] <= 100 and not ferr, f"{fr['worst']} ms, {fr['over100']} over 100 ms; long frames [ms from banner, ms]: {fr['long']}; {'; '.join(ferr)[:160]}")
         if os.environ.get('PERF_FIN_LADDER'):
             # b69b: each control in a fresh browser (cold HTTP and GPU caches), so every run is a first finish
             launch = lambda: p.chromium.launch(args=ARGS, headless=ALLOW_SOFT, **({'executable_path': '/usr/bin/google-chrome'} if ALLOW_SOFT else {}))
             b0 = b
-            for tag in ('same_browser_2', 'same_browser_3'): finish_run(tag, '', False)
-            for tag in ('cold_1', 'cold_2'):
-                b = launch(); finish_run(tag, '', False); b.close()
+            for i in range(4):
+                for tag, extra in (('nobanner', '&finbanner=0'), ('banner', ''), ('lite', '&finlite=1')):
+                    b = launch(); finish_run(f'{tag}_{i}', extra, False); b.close()
             b = b0
     except Exception as e:
         gate('finish banner measured', False, str(e).split(chr(10))[0][:200])
