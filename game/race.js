@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
@@ -77,12 +77,22 @@ async function loadGltfJson(path) {
 hud0('Loading...');
 const globe = new THREE.Group(); scene.add(globe);
 const IN_MAT = { matte: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), gloss: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true }) };
+// b71 drive-through shell fade state (SHOP_FADE): materials, current opacity, the shop box for this globe
+const fadeMats = [], shopBox = SF.on ? SF.shops[TRACK] : null; let shopA = 1, shopIn = false;
 const PI = await loadGltfJson('assets/interiors.json');
 if (PI) {
   for (const fin of ['matte', 'gloss', 'glow']) {
     const o = PI.scene.getObjectByName(TRACK + '__' + fin); if (!o) continue;
     const m = new THREE.Mesh(o.geometry, IN_MAT[fin]); m.position.copy(o.position); m.position.y -= TC.baseTop; m.quaternion.copy(o.quaternion); m.scale.copy(o.scale);
     m.updateMatrix(); m.matrixAutoUpdate = false; globe.add(m);
+  }
+  // b71: a drive-through building's shell (<id>__fade_*) gets its own see-through copies of the materials; transparent stays on
+  // (no program switch), only opacity and depth writes change while it fades (fadeShop)
+  for (const fin of ['matte', 'gloss', 'glow']) {
+    const o = PI.scene.getObjectByName(TRACK + '__fade_' + fin); if (!o) continue;
+    const mt = IN_MAT[fin].clone(); mt.transparent = true; fadeMats.push(mt);
+    const m = new THREE.Mesh(o.geometry, mt); m.position.copy(o.position); m.position.y -= TC.baseTop; m.quaternion.copy(o.quaternion); m.scale.copy(o.scale);
+    m.renderOrder = 1; m.updateMatrix(); m.matrixAutoUpdate = false; globe.add(m);
   }
   // only this globe's interior is kept: the other seven are freed now
   PI.scene.traverse((o) => { if (o.isMesh && !o.name.startsWith(TRACK + '__')) o.geometry.dispose(); });
@@ -925,6 +935,7 @@ function loop(now) {
       KJ.subVectors(camLook, camPos).cross(camUp).normalize(); camera.position.addScaledVector(KJ, a); knockMax = Math.max(knockMax, Math.abs(a));
     }
     camera.up.copy(camUp); camera.lookAt(camLook);
+    if (shopBox && fadeMats.length) fadeShop(p, dtDraw);
     drawBoost(p, dtDraw);
     // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
     // he rises from behind the globe's edge over `ease` seconds and sinks back out
@@ -992,6 +1003,18 @@ checkPortrait(); addEventListener('resize', checkPortrait); addEventListener('or
 requestAnimationFrame(loop);
 
 // small read-only test hooks
+// b71: fade the shop shell while the camera is inside it or the player's kart is in (or about to enter) its footprint;
+// materials change only when the opacity changes
+function fadeShop(p, dt) {
+  const b = shopBox, n = SF.near, c = camera.position;
+  shopIn = (c.x > b.x[0] && c.x < b.x[1] && c.z > b.z[0] && c.z < b.z[1] && c.y < b.top)
+    || (p.p[0] > b.x[0] - n && p.p[0] < b.x[1] + n && p.p[2] > b.z[0] - n && p.p[2] < b.z[1] + n && p.p[1] < b.top);
+  const goal = shopIn ? SF.alpha : 1, step = dt * (1 - SF.alpha) / SF.time;
+  const a = shopA < goal ? Math.min(goal, shopA + step) : Math.max(goal, shopA - step);
+  if (a === shopA) return;
+  shopA = a; const solid = a >= 1;
+  for (let i = 0; i < fadeMats.length; i++) { fadeMats[i].opacity = a; fadeMats[i].depthWrite = solid; }
+}
 window.__race = {
   // b64 test-only control: move the ?stopat hold to race time t (clips stepped frame by frame)
   stopAt: (t) => { STOP_AT = t; },
@@ -1038,6 +1061,7 @@ window.__race = {
   kid: () => ({ eyesNdc: kidIn ? (camera.updateMatrixWorld(), kE.set(0, kidEye.y, kidEye.z).applyMatrix4(KID.root.matrix).project(camera), [+kE.x.toFixed(3), +kE.y.toFixed(3), +kE.z.toFixed(6)]) : null, model: !!KID, shot: kidTell, inScene: kidIn, upright: kidUp, reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
   moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, loopLate: +p.loopLate.toFixed(3), curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   // b69 test hook, read-only: each kart's position on the route, home or not, and the finish banner's state
-  motion: () => ({ plap: race.karts[race.player].lap, karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
+  shop: () => ({ meshes: fadeMats.length, alpha: shopA, inside: shopIn }),
+  motion: () => ({ me: race.player, plap: race.karts[race.player].lap, karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),
 };

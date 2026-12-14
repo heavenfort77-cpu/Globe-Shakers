@@ -1,8 +1,10 @@
 # Bakes contact shadows (ambient occlusion) into each globe's interior and writes assets/interiors.json.
-# Usage (from game/, after tools/interiors.py): python3 -I tools/bake_ao.py
+# Usage (from game/, after tools/interiors.py): python3 -I tools/bake_ao.py [gid ...]
+# With globe ids (b71) only those globes are baked; every other globe is copied byte for byte from the committed file (git HEAD).
 # Per globe: a fine floor grid is added, Cycles bakes AO to vertex colours on every lit part (all parts block light),
 # colour = material colour x AO, then the parts are written as three meshes: <gid>__matte, <gid>__gloss, <gid>__glow.
-import bpy, json, math, time, base64, struct, sys, gzip
+# Parts whose material is fade_<mat> (b71: the Valentine shop shell) go to <gid>__fade_matte/gloss/glow, which the race fades.
+import bpy, json, math, time, base64, struct, sys, gzip, subprocess
 import numpy as np
 
 # ---- CONFIG ----
@@ -55,10 +57,16 @@ def floor_obj(gid):  # top surface only (the base hides the underside); Forma Z-
     ob = bpy.data.objects.new(f'{gid}__floor_{gid}', me); sc.collection.objects.link(ob)
     ob['mat'] = 'floor_' + gid; return ob
 
+ONLY = sys.argv[1:]  # globe ids to bake; empty = all
 objs = [o for o in sc.objects if o.type == 'MESH']
+if ONLY:
+    for o in [o for o in objs if o.name.split('__')[0] not in ONLY]: bpy.data.objects.remove(o)
+    objs = [o for o in sc.objects if o.type == 'MESH']
 for o in objs:
     o['mat'] = o.material_slots[0].material.name.split('.')[0] if o.material_slots and o.material_slots[0].material else o.name.split('__')[1].replace('glow_', '')
-for gid in FLOORS: objs.append(floor_obj(gid))
+BAKE = [g for g in FLOORS if not ONLY or g in ONLY]
+for gid in BAKE: objs.append(floor_obj(gid))
+base_of = lambda m: m[5:] if m.startswith('fade_') else m  # b71 fade parts: colour and finish from the base material
 # bake material on every object (needed by the bake; AO ignores its colour)
 bm = bpy.data.materials.new('bake'); bm.use_nodes = True
 for o in objs:
@@ -67,16 +75,16 @@ for o in objs:
     ca = o.data.color_attributes.new('ao', 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = ca
 
 out, report, t0 = {}, {}, time.time()
-for gid in FLOORS:
+for gid in BAKE:
     mine = [o for o in objs if o.name.split('__')[0] == gid]
     for o in objs: o.hide_render = o not in mine; o.select_set(False)
-    lit = [o for o in mine if o['mat'] not in GLOW]
+    lit = [o for o in mine if base_of(o['mat']) not in GLOW]
     for o in lit: o.select_set(True)
     bpy.context.view_layer.objects.active = lit[0]
     bpy.ops.object.bake(type='AO')
-    groups = {'matte': [], 'gloss': [], 'glow': []}
+    groups = {'matte': [], 'gloss': [], 'glow': [], 'fade_matte': [], 'fade_gloss': [], 'fade_glow': []}
     for o in mine:
-        me = o.data; me.calc_loop_triangles(); n = len(me.vertices); m = o['mat']
+        me = o.data; me.calc_loop_triangles(); n = len(me.vertices); fd = 'fade_' if o['mat'].startswith('fade_') else ''; m = base_of(o['mat'])
         co = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
         co = (np.array(o.matrix_world, np.float32)[:3, :3] @ co.T).T + np.array(o.matrix_world.translation, np.float32)
         ao = np.ones(n, np.float32)
@@ -94,7 +102,7 @@ for gid in FLOORS:
         # shadow applied to the sRGB colour, then converted to linear (multiplying linear colour reads too weak on screen)
         srgb = np.clip(np.array(rgb(PAL[m]), np.float32)[None, :] * ao[vi, None], 0, 1)
         col = np.where(srgb <= 0.04045, srgb / 12.92, ((srgb + 0.055) / 1.055) ** 2.4)
-        groups['glow' if m in GLOW else 'gloss' if m in GLOSS else 'matte'].append((co[vi], nr[first], col, inv.ravel().astype(np.uint32)))
+        groups[fd + ('glow' if m in GLOW else 'gloss' if m in GLOSS else 'matte')].append((co[vi], nr[first], col, inv.ravel().astype(np.uint32)))
         report.setdefault(gid, {})
     for fin, parts in groups.items():
         if not parts: continue
@@ -119,7 +127,7 @@ def add(arr, target, comp, typ, norm=False, mm=False, stride=None, count=None, m
     if norm: a['normalized'] = True
     if mm: a['min'] = (mn if mn is not None else arr.min(0)).tolist(); a['max'] = (mx if mx is not None else arr.max(0)).tolist()
     accs.append(a); return len(accs) - 1
-for name, (p, n, c, i, on) in out.items():
+def write_mesh(name, p, n, c, i, on):
     p = np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1).astype(np.float32); n = np.stack([n[:, 0], n[:, 2], -n[:, 1]], 1).astype(np.float32)
     on = np.stack([on[:, 0], on[:, 2], -on[:, 1]], 1).astype(np.float32)
     c8 = np.concatenate([np.round(c * 255), np.full((len(c), 1), 255)], 1).astype(np.uint8)
@@ -136,6 +144,33 @@ for name, (p, n, c, i, on) in out.items():
     ii = add(i.astype(np.uint16 if len(p) < 65536 else np.uint32), 34963, 5123 if len(p) < 65536 else 5125, 'SCALAR')
     meshes.append({'name': name, 'primitives': [{'attributes': {'POSITION': ia, 'NORMAL': na, 'COLOR_0': ca, **({'_ONORMAL': oa} if OUTLINE_NORMALS and not name.endswith('__glow') else {})}, 'indices': ii}]})
     nodes.append({'name': name, 'mesh': len(meshes) - 1, 'translation': cen.astype(float).tolist(), 'scale': half.astype(float).tolist()})
+# b71: one-globe bake keeps the other globes' meshes from the committed file, in the same order
+def keep_mesh(old, raw, nd):
+    pr = old['meshes'][nd['mesh']]['primitives'][0]; attrs = {}
+    def copy(ai, target):
+        a = dict(old['accessors'][ai]); bv = old['bufferViews'][a['bufferView']]
+        while len(buf) % 4: buf.append(0)
+        v = {'buffer': 0, 'byteOffset': len(buf), 'byteLength': bv['byteLength'], **({'target': target} if target else {})}
+        if 'byteStride' in bv: v['byteStride'] = bv['byteStride']
+        views.append(v); buf.extend(raw[bv.get('byteOffset', 0):bv.get('byteOffset', 0) + bv['byteLength']]); a['bufferView'] = len(views) - 1
+        accs.append(a); return len(accs) - 1
+    for k in ('POSITION', 'NORMAL', 'COLOR_0', '_ONORMAL'):
+        if k in pr['attributes']: attrs[k] = copy(pr['attributes'][k], 34962)
+    ii = copy(pr['indices'], 34963)
+    meshes.append({'name': nd['name'], 'primitives': [{'attributes': attrs, 'indices': ii}]})
+    nodes.append({k: v for k, v in nd.items() if k != 'mesh'} | {'mesh': len(meshes) - 1})
+if ONLY:
+    old = json.loads(subprocess.run(['git', 'show', 'HEAD:game/assets/interiors.json'], capture_output=True, check=True).stdout)
+    raw = gzip.decompress(base64.b64decode(old['buffers'][0]['uri'].split(',', 1)[1])); done = set()
+    for nd in old['nodes']:
+        g = nd['name'].split('__')[0]
+        if g not in ONLY: keep_mesh(old, raw, nd); continue
+        if g in done: continue
+        done.add(g)
+        for name, v in out.items():
+            if name.split('__')[0] == g: write_mesh(name, *v)
+else:
+    for name, v in out.items(): write_mesh(name, *v)
 j = {'asset': {'version': '2.0', 'generator': 'globe-shakers bake_ao.py'}, 'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'], 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes))), 'extras': {'ownBase': meta.get('own_base', [])}}], 'nodes': nodes, 'meshes': meshes,
      'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(buf), 'uri': 'data:application/gzip;base64,' + base64.b64encode(gzip.compress(bytes(buf), 9, mtime=0)).decode()}]}  # gzip: the game unpacks it with the browser's DecompressionStream (no WebAssembly)
 open('assets/interiors.json', 'w').write(json.dumps(j, separators=(',', ':')))

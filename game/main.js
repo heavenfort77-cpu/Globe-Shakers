@@ -169,7 +169,8 @@ function globeInside(d) {
   if (BAKED) {
     const grp = new THREE.Group();
     // each mesh keeps its node's translation and scale: the file stores positions quantized in the mesh's own box (KHR_mesh_quantization)
-    for (const fin of ['matte', 'gloss', 'glow']) { const o = PI.scene.getObjectByName(d.id + '__' + fin); if (!o) continue;
+    // b71: '<id>__fade_*' is a drive-through building's shell (faded only in the race); here it is drawn solid like the rest
+    for (const key of ['matte', 'gloss', 'glow', 'fade_matte', 'fade_gloss', 'fade_glow']) { const fin = key.replace('fade_', ''); const o = PI.scene.getObjectByName(d.id + '__' + key); if (!o) continue;
       const m = new THREE.Mesh(o.geometry, IN_MAT[fin]); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m);
       if (C.outline.on && fin !== 'glow' && o.geometry.attributes._onormal) { const ol = new THREE.Mesh(o.geometry, OUTLINE_MAT); ol.position.copy(o.position); ol.quaternion.copy(o.quaternion); ol.scale.copy(o.scale); ol.updateMatrix(); ol.matrixAutoUpdate = false; grp.add(ol); } }
     return grp;

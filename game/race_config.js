@@ -713,6 +713,20 @@ export const FINISH = {
   // (read as a stream, never as one whole-file buffer: whole-file reads cost a GC frame, b66b)
   prefetchNext: true,
 };
+// b71 (owner 2026-12-14 14:11 "opening the candy shop for driving through, with a fading wall"): the shell of a drive-through
+// building (tools/interiors.py fade(): walls, roof, trims, sign) fades while the camera or the player's kart is in it
+export const SHOP_FADE = {
+  // fade on (false: the shell stays solid; the road still runs through it)
+  on: true,
+  // per globe: the shell's footprint in race units (x and z, from interiors.py open_shop: centre (0, -0.1), 0.12 x 0.07) and its top
+  shops: { valentine: { x: [-0.062, 0.062], z: [-0.137, -0.063], top: 0.14 } },
+  // the fade starts when the kart is this close to the footprint (race units), so the walls are faded as it enters
+  near: 0.012,
+  // opacity of the shell while faded (0 = gone, 1 = solid)
+  alpha: 0.18,
+  // seconds for a full fade out or back in
+  time: 0.25,
+};
 // b69: every finish and results string the player sees (tests/config_check.mjs checks the keys are used and exist)
 export const RACE_TEXT = {
   finish: 'FINISH!',

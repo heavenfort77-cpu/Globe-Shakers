@@ -334,14 +334,74 @@ G['lny'] = ([box('pagoda', 0.014, 0.014, 0.12, -0.06, 0.09), box('pagoda', 0.014
     + dragon(-0.13, 0.14, -0.06)
     + blossom_tree(-0.16, -0.04, 0.9) + blossom_tree(0.17, 0.0, 0.8) + blossom_tree(0.0, 0.18, 0.7))
 # 6 Valentine's (Cupid): candy shop with a glowing heart sign and striped awning, a rose maze, a rose heart arch, lollipops, cupcakes, benches, heart balloons
+# b71 (owner 2026-12-14 14:11 "raising the heart arch"): the arch was 15.5 mm off the floor at its tip (lowest surface 12 mm,
+# the kart clearance); raised so the road passes under it with room
+# height of the heart's centre line above the floor (m): was 0.075; 0.0795 puts the tip at 20 mm
+ARCH_LIFT = 0.0795
 def heart_arch(cx, cy, s):  # a heart-shaped arch of green hedge covered in roses (batch 24: was a ring of balls)
     f = floor_z(cx, cy); H = [(16 * math.sin(t) ** 3, 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) for t in [k / 28 * 2 * math.pi for k in range(29)]]
     hp = lambda t: (16 * math.sin(t) ** 3, 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))
-    out = [('hedge', f'tube({P([(cx + hp(t)[0] * s, cy, f + 0.075 + hp(t)[1] * s) for t in [t0 + (t1 - t0) * j / 8 for j in range(9)]])}, r=0.0035)') for t0, t1 in ((0.25, math.pi), (math.pi, 2 * math.pi - 0.25))]  # two halves: the top cusp is too sharp for one tube
-    for k in range(1, 28, 3): hx, hz = H[k]; out += rose(cx + hx * s, cy - 0.003, 0.075 + hz * s - 0.002)
+    out = [('hedge', f'tube({P([(cx + hp(t)[0] * s, cy, f + ARCH_LIFT + hp(t)[1] * s) for t in [t0 + (t1 - t0) * j / 8 for j in range(9)]])}, r=0.0035)') for t0, t1 in ((0.25, math.pi), (math.pi, 2 * math.pi - 0.25))]  # two halves: the top cusp is too sharp for one tube
+    for k in range(1, 28, 3): hx, hz = H[k]; out += rose(cx + hx * s, cy - 0.003, ARCH_LIFT + hz * s - 0.002)
     return out
-G['valentine'] = (house2(0.0, 0.1, 0.12, 0.07, 0.08, 0, 'shop_pink') + heart('glow_pink', 0.7, 0, 0.062, 0.046)
-    + [box(('candy', 'candy_white')[k % 2], 0.02, 0.03, 0.004, -0.05 + 0.02 * k, 0.05, 0.055) for k in range(6)] + [box('glow_gold', 0.06, 0.004, 0.025, 0, 0.064, 0.02)]
+# b71 (owner 2026-12-14 14:11 "opening the candy shop for driving through, with a fading wall"): the candy shop is hollow with a
+# front and a back door and a small interior. Its shell (walls, roof, trims, sign, awning) is tagged 'fade:' and goes into its own
+# meshes (<gid>__fade_matte/gloss/glow) so the race can fade it while the camera or the player is inside; the interior stays solid.
+# The outside keeps the approved look of house2 + the shop front; only the doorways are new.
+# door opening width and height (m): kart 6 mm wide, clearance 12 mm. Width 40 mm: the road keeps 12.2 mm clear each side of its
+# centre (laneW/2 + propMargin + 2 mm, route_plan.py) and the gate widens walls by the kart's half width (32 mm found no path)
+SHOP_DOOR_W, SHOP_DOOR_H = 0.040, 0.024
+# wall thickness (m)
+SHOP_WALL = 0.004
+def fade(parts): return [('fade:' + m, e) for m, e in parts]
+# the door surround is built from its own material names (same colours): merged into the wall, Forma makes one notched face whose
+# triangles span the doorway in plan, and the gate's height maps (lowest point per triangle) then read the doorway as blocked
+PAL.update({'shop_pink_door': PAL['shop_pink'], 'timber_door': '#5A3030'})
+def open_shop(x, y, w, d, h, wall='shop_pink'):  # house2 at rz 0, hollow, doors in the front (-y) and back (+y) walls
+    t, dw, dh = SHOP_WALL, SHOP_DOOR_W, SHOP_DOOR_H; out = []
+    sw = (w - dw) / 2  # each wall piece beside a door
+    for sy in (-1, 1):
+        wy = y + sy * (d - t) / 2
+        out += [box(wall, sw, t, h, x + sx * (dw + sw) / 2, wy, 0) for sx in (-1, 1)] + [box(wall + '_door', dw, t, h - dh, x, wy, dh)]
+        # base band and mid band (house2: 2 mm proud of the wall), split at the door; mid band runs over it
+        by = y + sy * (d + 0.004 - 0.006) / 2
+        out += [box('timber', (w + 0.004 - dw) / 2, 0.006, 0.008, x + sx * (dw + (w + 0.004 - dw) / 2) / 2, by, 0) for sx in (-1, 1)]
+        out += [box('timber', w + 0.003, 0.0055, 0.005, x, y + sy * (d + 0.003 - 0.0055) / 2, h * 0.55)]
+        # door frame: two jambs and a header, on the outside face
+        fy = y + sy * (d / 2 + 0.002)
+        out += [box('timber_door', 0.003, 0.004, dh, x + sx * (dw / 2 + 0.0015), fy, 0) for sx in (-1, 1)] + [box('timber_door', dw + 0.006, 0.004, 0.004, x, fy, dh)]
+    for sx in (-1, 1):
+        out += [box(wall, t, d - 2 * t, h, x + sx * (w - t) / 2, y, 0)]
+        out += [box('timber', 0.006, d + 0.004 - 0.012, 0.008, x + sx * (w + 0.004 - 0.006) / 2, y, 0), box('timber', 0.0055, d + 0.003 - 0.011, 0.005, x + sx * (w + 0.003 - 0.0055) / 2, y, h * 0.55)]
+        for sy in (-1, 1): out.append(box('timber', 0.006, 0.006, h, x + sx * w / 2, y + sy * d / 2, 0))
+    rh = h * 0.62
+    out += [roof('roof_red', w * 1.2, d * 1.22, rh, x, y, h, 0), roof('snow', w * 1.24, d * 1.26, rh * 0.42, x, y, h + rh * 0.6, 0)]
+    cx, cy = x + w * 0.25, y + d * 0.15
+    out += [box('timber', 0.014, 0.014, rh * 0.9, cx, cy, h + rh * 0.35, 0), box('snow', 0.018, 0.018, 0.006, cx, cy, h + rh * 1.25, 0)]
+    fy = y - d / 2 - 0.002
+    for lx in (-w * 0.28, w * 0.28):  # two front windows with frames, glowing (as house2)
+        out += [box('timber', 0.019, 0.003, 0.021, x + lx, fy, h * 0.3), box('glow', 0.014, 0.004, 0.016, x + lx, fy - 0.001, h * 0.32),
+                box('timber', 0.0016, 0.005, 0.016, x + lx, fy - 0.0015, h * 0.32), box('timber', 0.014, 0.005, 0.0016, x + lx, fy - 0.0015, h * 0.32 + 0.0072)]
+    # the wreath moves up over the doorway (it hung at 26 mm, inside the opening now)
+    out += [('pine_dark', f'revolve({P([(0.005, -0.002), (0.008, -0.002), (0.008, 0.002), (0.005, 0.002)])}, segs=8) | rot(90,0,0) | move({x:.4f},{fy - 0.004:.4f},{floor_z(x, y) + dh + 0.013:.4f})')]
+    for k in range(6): out.append(icicle(x - w * 0.5 + w * (k + 0.5) / 6, y - d * 0.61, floor_z(x, y) + h - 0.001))
+    return out
+def shop_inside(x, y, w, d):  # solid (never fades): a counter with sweet jars on the left, a candy shelf on the right, a heart lamp
+    out = []; L = x - w / 2 + SHOP_WALL; Rr = x + w / 2 - SHOP_WALL
+    out += [box('wood', 0.014, d * 0.6, 0.016, L + 0.008, y, 0), box('shop_pink', 0.016, d * 0.6 + 0.002, 0.002, L + 0.008, y, 0.016)]
+    for k, c in enumerate(('candy', 'lolly_a', 'lolly_b')):  # jars: glassy white cylinder, a coloured sweet heap on top, a lid
+        jy = y - d * 0.2 + d * 0.2 * k
+        out += [cyl('candy_white', 0.004, 0.008, L + 0.008, jy, 0.018, 8), ball(c, 0.0035, L + 0.008, jy, 0.022, 0.7, 6), cyl('timber', 0.0042, 0.0015, L + 0.008, jy, 0.026, 8)]
+    out += [box('wood', 0.008, d * 0.7, 0.05, Rr - 0.004, y, 0)] + [box('wood', 0.008, d * 0.7, 0.002, Rr - 0.009, y, z) for z in (0.016, 0.032)]
+    for z in (0.018, 0.034):
+        for k in range(5): out.append(ball(('candy', 'candy_white', 'lolly_a', 'lolly_b', 'gift_green')[k % 5], 0.0028, Rr - 0.009, y - d * 0.28 + d * 0.14 * k, z, 1.0, 6))
+    out += heart('glow_pink', 0.25, x, y, 0.058)  # hangs from the ceiling over the aisle: bottom 58 mm up
+    return out
+G['valentine'] = (fade(open_shop(0.0, 0.1, 0.12, 0.07, 0.08) + heart('glow_pink', 0.7, 0, 0.062, 0.046)
+    + [box(('candy', 'candy_white')[k % 2], 0.02, 0.03, 0.004, -0.05 + 0.02 * k, 0.05, 0.055) for k in range(6)]
+    # the glowing shop window (was one 60 x 25 mm panel from 20 mm up across the front): the same panel with the doorway cut out
+    + [box('glow_gold', 0.007, 0.004, 0.025, sx * 0.0265, 0.064, 0.02) for sx in (-1, 1)] + [box('glow_gold', 0.046, 0.004, 0.017, 0, 0.064, 0.028)])
+    + shop_inside(0.0, 0.1, 0.12, 0.07)
     + heart_arch(0, -0.02, 0.0035)
     + ring_of(lambda x, y, k: [box('hedge', 0.07, 0.02, 0.04, x, y, 0, math.degrees(math.atan2(y, x)) + 90)] + (sum((rose(x + dx, y + dy, 0.038) for dx, dy in ((-0.02, 0), (0.0, 0.004), (0.02, -0.002))), []) if y < 0.05 else []), 8, 0.19, 22, skip=(6,))
     + [box('hedge', 0.06, 0.02, 0.04, -0.12, -0.05, 0, 70), box('hedge', 0.06, 0.02, 0.04, 0.12, -0.05, 0, -70)]
@@ -958,7 +1018,7 @@ def iron_fence(a0, a1, r, n):  # graveyard fence: posts with spear tips, two rai
         out += [box('iron', L, 0.0018, 0.0018, math.cos(am) * r, math.sin(am) * r, z, math.degrees(am) + 90) for z in (0.008, 0.025)]
     return out
 G['nye'] += clock_face(0.0, 0.0675, 0.142, 0) + clock_face(0.0325, 0.1, 0.142, 90) + year_sign(-0.11, 0.06, 0.014)
-G['valentine'] += cupid_arrow(0.0, 0.062, 0.066, 0.032)  # through the sign heart's centre
+G['valentine'] += fade(cupid_arrow(0.0, 0.062, 0.066, 0.032))  # through the sign heart's centre
 G['halloween'] += (bat(-0.05, 0.04, 0.3, 10) + bat(0.07, 0.05, 0.33, -15) + bat(0.0, 0.1, 0.36, 5)
                    + iron_fence(150, 195, 0.2, 7) + iron_fence(-15, 30, 0.2, 7))
 
@@ -967,7 +1027,7 @@ GLOSS = {'tile_green', 'mirror', 'teeth', 'city', 'moon_wall', 'disco', 'ice_pon
          'lantern', 'lny_gold', 'pagoda', 'lny_roof', 'red_wall', 'lion_red', 'lion_gold', 'dragon_belly', 'candy', 'candy_white', 'lolly_a', 'lolly_b',
          'egg_yellow', 'egg_blue', 'egg_pink', 'egg_lilac', 'pumpkin', 'balloon_pink', 'balloon_blue', 'balloon_gold', 'tile_pink', 'tile_blue', 'tile_gold',
          'ice', 'ice_deep', 'ice_dark', 'ice_spire', 'ice_wall', 'toy_blue', 'toy_yellow', 'toy_red', 'rail', 'belt_rail', 'clock', 'tower', 'tower_trim',
-         'shop_pink', 'rose', 'cauldron', 'iron', 'coal', 'carrot', 'speaker', 'stage', 'sled', 'lamp', 'clock_hand', 'flag'}
+         'shop_pink', 'shop_pink_door', 'rose', 'cauldron', 'iron', 'coal', 'carrot', 'speaker', 'stage', 'sled', 'lamp', 'clock_hand', 'flag'}
 json.dump({'own_base': sorted(OWN_BASE), 'gloss': sorted(GLOSS), 'glow': sorted(GLOW), 'floors': FLOORS, 'pal': PAL, 'base_h': BASE_H}, open('/tmp/interiors_meta.json', 'w'))
 
 # crisp edges (owner 2026-12-11: "detail look like blob"): faces meeting at more than this angle keep a hard edge (was 50)
@@ -978,9 +1038,10 @@ for gid, parts in G.items():
     by = {}
     for m, e in parts: by.setdefault(m, []).append(e)
     for m, es in by.items():
+        fd = m.startswith('fade:'); m = m[5:] if fd else m  # b71: shop shell parts keep their colour, named <gid>__fade_<mat>
         r, g, b = (int(PAL[m][i:i + 2], 16) / 255 for i in (1, 3, 5))
         # smooth shading by angle (owner 2026-12-11: match the reference's soft, rounded look); hard edges above 50 degrees stay sharp
-        lines.append(f'{gid}__{"glow_" if m in GLOW else ""}{m} = {es[0]}' + ''.join(f' | add({e})' for e in es[1:]) + f' | smooth(angle={SMOOTH_DEG}) | mat("{m}", color=({r:.3f},{g:.3f},{b:.3f}))')
+        lines.append(f'{gid}__{"fade_" if fd else ""}{"glow_" if m in GLOW else ""}{m} = {es[0]}' + ''.join(f' | add({e})' for e in es[1:]) + f' | smooth(angle={SMOOTH_DEG}) | mat("{"fade_" if fd else ""}{m}", color=({r:.3f},{g:.3f},{b:.3f}))')
 src = '\n'.join(lines) + '\n'
 os.makedirs('art_src', exist_ok=True); open('art_src/interiors.forma', 'w').write(src)
 r = subprocess.run([FORMA, 'eval', '--scene', '--no-strict', '--json', '--out', '/tmp/interiors.glb', '--render', 'art_src/interiors_preview.png', '--size', '768', 'art_src/interiors.forma'], capture_output=True, text=True)
