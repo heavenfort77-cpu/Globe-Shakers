@@ -1,0 +1,42 @@
+#!/bin/bash
+# The full check suite (b71, b72), one list per line; logs each list's exit code and its PASS/FAIL lines to $OUT/suite.log
+# and its whole output to $OUT/out/<name>.txt. About 2 hours on the session machine. Server must be on 8765 (from game/:
+# setsid nohup python3 -m http.server 8765 --bind 127.0.0.1 &). Never change files while it runs.
+# Usage: OUT=/tmp/suite bash tests/run_all.sh
+cd "$(dirname "$0")/.."
+OUT=${OUT:-/tmp/suite}; L=$OUT/suite.log; mkdir -p $OUT/out; : > $L
+run() { name=$1; shift; s=$(date +%s); out=$("$@" 2>&1 < /dev/null); rc=$?; e=$(( $(date +%s) - s ))
+  echo "=== $name rc=$rc ${e}s" >> $L; echo "$out" | grep -E "FAIL|PASS|pass|fail|summary|check" | tail -8 >> $L; echo "$out" > $OUT/out/$name.txt; }
+B=http://127.0.0.1:8765
+run static node tests/static_check.mjs
+run config node tests/config_check.mjs
+run ride_props python3 -I tools/ride_picks.py --check
+run track bash -c "node tests/track_sample.mjs /tmp/t.json >/dev/null && python3 -I tests/track_check.py /tmp/t.json"
+run dome_sim node tests/dome_sim_test.mjs
+run moves node tests/moves_test.mjs --mutate
+run leap_late node tests/leap_late_test.mjs --mutate
+run leap_buffer node tests/leap_buffer_test.mjs --mutate
+run gate_rule node tests/gate_rule_test.mjs --mutate
+run gate_rule_near env MUT=near node tests/gate_rule_test.mjs --mutate
+run gate_rule_passr env MUT=passr node tests/gate_rule_test.mjs --mutate
+run learn_controls node tests/learn_controls.mjs
+run boost node tests/boost_report.mjs
+run fall_call node tests/fall_call_report.mjs
+run overtake node tests/overtake_report.mjs
+run fairness node tests/fairness_race.mjs
+run knock_report node tests/knock_report.mjs
+run hill_report node tests/hill_report.mjs
+run flow python3 -I tests/flow_test.py $B/index.html $OUT/out/flow_strip.png
+run narrator python3 -I tests/narrator_test.py
+run journey python3 -I tests/journey_test.py $B/
+run race_page python3 -I tests/race_page_test.py $OUT/out/race_page/
+run sound python3 -I tests/sound_test.py
+run audio_unlock python3 -I tests/audio_unlock_test.py
+run controls python3 -I tests/controls_audit.py $OUT/out/controls.json
+run knock_page python3 -I tests/knock_page.py
+run teach python3 -I tests/teach_test.py
+run finish python3 -I tests/finish_test.py $B/ $OUT/out/finish/
+run track_stills python3 -I tests/track_stills.py $OUT/out/track_stills/
+run camera_props python3 -I tests/camera_props_test.py
+run ring_stills python3 -I tests/ring_stills.py $OUT/out/ring_stills/
+echo "=== SUITE DONE" >> $L

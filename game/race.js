@@ -9,6 +9,7 @@ import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 import { WALL } from './track_geom.js';
+import { camBlocked, armReach } from './cam_arm.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
 import { createDomePhysics } from './dome_phys.js';
@@ -32,6 +33,8 @@ const BENCH = Q.get('bench') === '1';
 const CUP = (Q.get('cup') || '').split(',').filter(Boolean), CUP_N = Math.max(0, Math.min(CUP.length - 1, +Q.get('n') || 0));
 const TRACK = Q.get('track') || CUP[CUP_N] || 'village', AUTO = Q.get('auto') === '1' || BENCH, FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
 let STOP_AT = Q.has('stopat') ? +Q.get('stopat') : -1;
+// b72 test only (camlog=1): camera and player position every drawn frame, for the camera-vs-props audit (no allocation per frame)
+const CAMLOG = Q.get('camlog') === '1' ? new Float32Array(8 * 30000) : null; let camLogN = 0;
 const SHAKE_AT = Q.has('shake') ? +Q.get('shake') : -1, LOCK_TIER = Q.get('tier') === 'lock' || BENCH;
 const HOME = { santa: 'sleigh', elf: 'tincar', frost: 'skate', time: 'rocket', lion: 'dragon', cupid: 'choco', bunny: 'egg', jack: 'cauldron' };
 const GLOBE = GLOBES.find((g) => g.id === TRACK) || GLOBES[0];
@@ -218,6 +221,14 @@ const kidQPose = { gx: 0, gy: 0, lid: 0, low: 0, reach: 0, grip: 0, roll: 0, sx:
 const JOLT = await initJolt().catch((e) => { hud0('Physics could not load: ' + e.message); throw e; });
 let BOXES = {};
 try { BOXES = await (await fetch('assets/colliders.json')).json(); } catch (e) { console.error('prop colliders failed: ' + e.message); }
+// b72: prop height grid for the camera's spring arm (tools/camgrid.py): this globe's lowest and highest prop surface per cell, mm
+let CAMG = null;
+// test only: camarm=0 runs the old free camera (the mutation run of tests/camera_props_test.py)
+if (R.camArm && Q.get('camarm') !== '0') try {
+  const cg = await (await fetch('assets/camgrid.json')).json(), g = cg.globes[TRACK];
+  const unz = async (b64) => new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  if (g) CAMG = { cell: cg.cell, n: cg.n, low: await unz(g.low), top: await unz(g.top) };
+} catch (e) { console.error('camera grid failed: ' + e.message); }
 function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster() }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK]); return r; }
 let race = newRace();
 // the route: a faint painted line on the surface, one per layout, built once
@@ -670,6 +681,8 @@ let last = performance.now(), acc = 0, slowT = 0, frames = 0, evBest = '', evPr 
 // b65a: tilt knock camera jolt (seconds left, strength) and its scratch vector
 let knockT = 0, knockA = 0, knockN = 0, knockMax = 0; const KJ = new THREE.Vector3();
 const camPos = new THREE.Vector3(), camUp = new THREE.Vector3(0, 1, 0), camLook = new THREE.Vector3(), Pi = new THREE.Vector3(), Fi = new THREE.Vector3();
+// b72 spring arm: where the arm starts (the player's kart top) and its current length as a share of the full arm
+const camPiv = new THREE.Vector3(); let camArmF = 1, camLiftV = 0;
 // FRAME-START
 function drawKarts(a) {
   shadows.instanceMatrix.needsUpdate = true;
@@ -687,6 +700,7 @@ function drawKarts(a) {
     if (k.air || !o.g.visible) M4.makeScale(0, 0, 0); else { M4.copy(o.g.matrix); P.copy(N).multiplyScalar(LIFT); M4.elements[12] += P.x; M4.elements[13] += P.y; M4.elements[14] += P.z; }
     shadows.setMatrixAt(i, M4);
     if (i === race.player) {
+      camPiv.copy(Pi).addScaledVector(N, R.camPivotUp);
       // chase camera behind the kart, its up is the surface normal (left stays left on the glass and the ceiling)
       // riding a snow current: the camera keeps behind along the ribbon's chord and above its mean normal, so a steep
       // climb does not swing it down into the props
@@ -934,7 +948,10 @@ function loop(now) {
       knockT = Math.max(0, knockT - dtDraw); const u = 1 - knockT / G.knockCamTime, a = G.knockCam * knockA * (1 - u) * (1 - u) * Math.sin(u * 28);
       KJ.subVectors(camLook, camPos).cross(camUp).normalize(); camera.position.addScaledVector(KJ, a); knockMax = Math.max(knockMax, Math.abs(a));
     }
+    // b72: the spring arm last, after the knock jolt, so nothing moves the camera back into a prop
+    if (CAMG) armCamera(dtDraw);
     camera.up.copy(camUp); camera.lookAt(camLook);
+    if (CAMLOG && camLogN < 30000 && race.phase !== 'countdown') { const pk = kartObjs[race.player].g.matrix.elements, o = camLogN * 8; CAMLOG[o] = camera.position.x; CAMLOG[o + 1] = camera.position.y; CAMLOG[o + 2] = camera.position.z; CAMLOG[o + 3] = pk[12]; CAMLOG[o + 4] = pk[13]; CAMLOG[o + 5] = pk[14]; CAMLOG[o + 6] = race.t; CAMLOG[o + 7] = race.karts[race.player].hop ? 1 : 0; camLogN++; }
     if (shopBox && fadeMats.length) fadeShop(p, dtDraw);
     drawBoost(p, dtDraw);
     // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
@@ -1003,6 +1020,22 @@ checkPortrait(); addEventListener('resize', checkPortrait); addEventListener('or
 requestAnimationFrame(loop);
 
 // small read-only test hooks
+// b72: spring arm (cam_arm.js, shared with tools/ride_picks.mjs). Shortens at once, grows back at camArmOut per second.
+function armCamera(dt) {
+  const c = camera.position, dx = c.x - camPiv.x, dy = c.y - camPiv.y, dz = c.z - camPiv.z;
+  const hit = armReach(CAMG, camPiv.x, camPiv.y, camPiv.z, c.x, c.y, c.z), goal = Math.max(R.camArmMin, hit);
+  camArmF = goal < camArmF ? goal : camArmF + (goal - camArmF) * (1 - Math.exp(-R.camArmOut * dt));
+  if (camArmF < 1) c.set(camPiv.x + dx * camArmF, camPiv.y + dy * camArmF, camPiv.z + dz * camArmF);
+  // the shortest arm, or the full arm, still in a prop: rise along the camera's up to the first height that is clear and can
+  // see the kart; none found: no lift (the lift also shrinks back smoothly)
+  let lift = 0;
+  if (hit < R.camArmMin || camBlocked(CAMG, c.x, c.y, c.z)) for (let u = R.camArmStep; u <= R.camLiftMax; u += R.camArmStep) {
+    const x = c.x + camUp.x * u, y = c.y + camUp.y * u, z = c.z + camUp.z * u;
+    if (!camBlocked(CAMG, x, y, z) && armReach(CAMG, camPiv.x, camPiv.y, camPiv.z, x, y, z) === 1) { lift = u; break; }
+  }
+  camLiftV = lift > camLiftV ? lift : camLiftV + (lift - camLiftV) * (1 - Math.exp(-R.camArmOut * dt));
+  if (camLiftV > 1e-5) c.addScaledVector(camUp, camLiftV);
+}
 // b71: fade the shop shell while the camera is inside it or the player's kart is in (or about to enter) its footprint;
 // materials change only when the opacity changes
 function fadeShop(p, dt) {
@@ -1061,6 +1094,8 @@ window.__race = {
   kid: () => ({ eyesNdc: kidIn ? (camera.updateMatrixWorld(), kE.set(0, kidEye.y, kidEye.z).applyMatrix4(KID.root.matrix).project(camera), [+kE.x.toFixed(3), +kE.y.toFixed(3), +kE.z.toFixed(6)]) : null, model: !!KID, shot: kidTell, inScene: kidIn, upright: kidUp, reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
   moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, loopLate: +p.loopLate.toFixed(3), curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   // b69 test hook, read-only: each kart's position on the route, home or not, and the finish banner's state
+  camlog: () => (CAMLOG ? Array.from(CAMLOG.subarray(0, camLogN * 8)) : null),
+  arm: () => camArmF,
   shop: () => ({ meshes: fadeMats.length, alpha: shopA, inside: shopIn }),
   motion: () => ({ me: race.player, plap: race.karts[race.player].lap, karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),

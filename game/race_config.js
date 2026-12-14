@@ -155,6 +155,25 @@ export const RACE = {
   camBack: 0.032,
   camUp: 0.011,
   camAhead: 0.02,
+  // b72 (owner 2026-12-14 17:11 "fix it": the camera brushed and clipped props): spring arm. The camera steps out from the kart
+  // to its chase spot through the prop grid (assets/camgrid.json, tools/camgrid.py) and stops before the first prop.
+  // arm on (false: the old free camera)
+  camArm: true,
+  // the arm starts this far above the kart's base, along the surface normal (world units: the kart's top)
+  camPivotUp: 0.004,
+  // the arm is tested every camArmStep along its length (world units)
+  camArmStep: 0.002,
+  // height margin kept above and below a prop surface (world units); sideways the grid is already 4 mm wider than the props
+  camClear: 0.002,
+  // shortest arm, as a share of the full length (the camera never sits inside the kart)
+  camArmMin: 0.2,
+  // how fast the arm grows back once the way is clear (per second); it shortens at once
+  camArmOut: 5,
+  // b72: when even the shortest arm ends in a prop (the kart right beside one, e.g. landing a ride), the camera rises along
+  // its up direction in camArmStep steps, at most this far (world units), until it is clear
+  camLiftMax: 0.024,
+  // the arm ignores prop margin it starts in only this close to the kart (world units): the grid's 4 mm widening + camClear
+  camSkip: 0.006,
   // camera follow softness (higher = tighter)
   camFollow: 8,
   // b53: faster follow during a dome loop or snow ride (the kart moves several times its driving speed there)
@@ -452,6 +471,9 @@ export const DOME = {
   curRatioMax: 0.8,
   // how high the ribbon arcs toward the globe's centre (units), its half width (units), samples along it
   curHeight: 0.07,
+  // b72 (owner 2026-12-14 17:11 "fix it": rides through props): extra arc heights, as multiples of curHeight, tried after the
+  // old four when an arc crosses a prop (tools/ride_bans.py); a higher arc keeps the ring where it was
+  curHigher: [1.3, 1.6, 2.0],
   curHalfW: 0.008,
   curSamples: 48,
   // entry: within this distance of the ribbon's start, press Leap (units); lowest speed (share of top)

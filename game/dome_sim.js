@@ -2,6 +2,8 @@
 // (floor, fillet, glass up to the top) in 3D; gates along the route count the laps; the Kid tilts gravity; gravity
 // surfing and glass leaps. Fixed steps, no three.js: runs in the page and in node. Collisions: dome_phys.js (Jolt).
 import { RACE as R, DOME as G, RACE_DRIVERS, RACE_VEHICLES, RACE_CLASSES } from './race_config.js';
+// b72: the ride arcs chosen clear of every prop (tools/ride_picks.mjs writes this file)
+import { RIDE_PICKS } from './ride_picks.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
 import { buildLayout, surfaceAt, WALL, meridianTo, S_TOP } from './track_geom.js';
 
@@ -29,7 +31,9 @@ function prepRoute(def, layout) {
     const d = Math.hypot(b.uv[i * 3] - p.x, b.uv[i * 3 + 1] - p.z);
     room[i] = Math.min(room[i], Math.max(0, Math.min(1, (d - TC.pinchR) / G.aiPinchRamp)));
   }
-  const rt = { n, step: b.step, L: b.length, pos: b.pos, nrm: b.nrm, tan, gates, s: sArr, th, currents: [], room };
+  const rt = { n, step: b.step, L: b.length, pos: b.pos, nrm: b.nrm, tan, gates, s: sArr, th, currents: [], room,
+    // b72: tools/ride_picks.mjs tests arcs itself while it chooses (RIDE_PICKS.check); the game builds the chosen arcs
+    ban: RIDE_PICKS.check ? { has: (key, pts, n0, n1) => RIDE_PICKS.check(def.id, layout, key, pts, n0, n1) } : null, picks: (RIDE_PICKS[def.id] || {})[layout] };
   rt.currents = buildCurrents(rt);
   return rt;
 }
@@ -37,6 +41,15 @@ function prepRoute(def, layout) {
 // apart from each other; each is a curve arcing toward the globe's centre, inside the glass and above the surface
 function buildCurrents(rt) {
   const out = []; if (!G.currentOn) return out;
+  // b72: arcs chosen clear of props by tools/ride_picks.mjs ('i:k:try'), used while the route has the sample count they were
+  // chosen on (n); otherwise the search below runs as before and tools/ride_picks.py --check reports the stale list
+  if (rt.picks && rt.picks.n === rt.n) {
+    for (const key of rt.picks.rides) {
+      const [i, k, tr] = key.split(':').map(Number), cur = makeCurrent(rt, { i, k, j: (k - i + rt.n) % rt.n }, tr);
+      if (cur) out.push(cur);
+    }
+    return out;
+  }
   const n = rt.n, jMin = Math.round(G.curDMin / rt.step), jMax = Math.round(G.curDMax / rt.step), cands = [];
   for (let i = 0; i < n; i += 2) for (let j = jMin; j <= jMax; j += 2) {
     const k = (i + j) % n, c = Math.hypot(rt.pos[k * 3] - rt.pos[i * 3], rt.pos[k * 3 + 1] - rt.pos[i * 3 + 1], rt.pos[k * 3 + 2] - rt.pos[i * 3 + 2]);
@@ -58,10 +71,15 @@ function buildCurrents(rt) {
   }
   return out;
 }
-function makeCurrent(rt, c) {
+function makeCurrent(rt, c, only = -1) {  // only: build this height (try index) and no other (b72 picks)
   const S = {}, M = G.curSamples, a = c.i * 3, b = c.k * 3, P0 = [rt.pos[a], rt.pos[a + 1], rt.pos[a + 2]], P2 = [rt.pos[b], rt.pos[b + 1], rt.pos[b + 2]];
   const mid = [(P0[0] + P2[0]) / 2, (P0[1] + P2[1]) / 2, (P0[2] + P2[2]) / 2], d = [-mid[0], TC.domeLift - mid[1], -mid[2]], dl = Math.hypot(d[0], d[1], d[2]);
-  for (let h = G.curHeight, tries = 0; tries < 4; tries++, h *= 0.6) {
+  // b72: heights tried in order: the old four (each 0.6 of the last), then higher arcs (G.curHigher); an arc that crosses a prop
+  // (tools/ride_picks.mjs) is skipped, so the ring keeps its place when a higher arc clears and moves only when none does
+  const TRY = [1, 0.6, 0.36, 0.216].concat(G.curHigher);
+  for (let tries = 0; tries < TRY.length; tries++) {
+    if (only >= 0 && tries !== only) continue;
+    const h = G.curHeight * TRY[tries];
     const P1 = [mid[0] + d[0] / dl * 2 * h, mid[1] + d[1] / dl * 2 * h, mid[2] + d[2] / dl * 2 * h], pts = new Float32Array((M + 1) * 3), cum = new Float32Array(M + 1);
     let ok = true;
     for (let q = 0; q <= M; q++) {
@@ -73,10 +91,10 @@ function makeCurrent(rt, c) {
         if (S.dist < 0.004 || Math.hypot(pts[q * 3], pts[q * 3 + 1] - TC.domeLift, pts[q * 3 + 2]) > TC.globeR - 0.01) ok = false;
       }
     }
-    if (!ok) continue;
+    if (!ok || (rt.ban && rt.ban.has(c.i + ':' + c.k + ':' + tries, pts, [rt.nrm[a], rt.nrm[a + 1], rt.nrm[a + 2]], [rt.nrm[b], rt.nrm[b + 1], rt.nrm[b + 2]]))) continue;
     const fu = new Float32Array(G.curFlakes), fo = new Float32Array(G.curFlakes);
     for (let f = 0; f < G.curFlakes; f++) { fu[f] = 0.2 + 0.6 * f / Math.max(1, G.curFlakes - 1); fo[f] = (f % 2 ? -0.6 : 0.6) * G.curHalfW; }
-    return { i: c.i, k: c.k, D: c.j * rt.step, P: cum[M], h, pts, cum, n0: [rt.nrm[a], rt.nrm[a + 1], rt.nrm[a + 2]], n1: [rt.nrm[b], rt.nrm[b + 1], rt.nrm[b + 2]], fu, fo };
+    return { i: c.i, k: c.k, tr: tries, D: c.j * rt.step, P: cum[M], h, pts, cum, n0: [rt.nrm[a], rt.nrm[a + 1], rt.nrm[a + 2]], n1: [rt.nrm[b], rt.nrm[b + 1], rt.nrm[b + 2]], fu, fo };
   }
   return null;
 }
