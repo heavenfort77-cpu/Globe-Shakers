@@ -93,7 +93,7 @@ export function createDomeRace(opts) {
     def, routes, layout: opts.layout || 'A', route: routes[opts.layout || 'A'], t: -R.countdown, phase: 'countdown', rand, karts: [], order: [],
     // tilt as a vector in degrees (x and z lean); the eyes look at lookX/lookZ before the hand and the tilt come
     g: [0, -G.gravity, 0], tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0, e: 0, de: 0, knockS: 0 },
-    shake: { phase: 0, t: 0, by: -1, used: 0 }, events: [], evN: 0, finishedN: 0, player: 0, stepN: 0, phys: null, putBacks: 0, gateMisses: 0,
+    shake: { phase: 0, t: 0, by: -1, used: 0 }, events: [], evN: 0, ringUsed: { A: [0, 0, 0, 0, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0, 0] }, finishedN: 0, player: 0, stepN: 0, phys: null, putBacks: 0, gateMisses: 0,
   };
   for (let i = 0; i < EVENTS; i++) race.events.push({ type: '', kart: 0, other: 0 });
   const roster = opts.roster, rt = race.route, S = {};
@@ -394,6 +394,8 @@ function stepKart(race, k, dt) {
 // opens (0 or less while open: minus the seconds it stays open). Rings are staggered by ringStagger
 export function ringOpenIn(race, c) {
   if (!G.ringTimerOn) return -1;
+  // b70 option A (off unless the owner picks it): a ring stays open until the player has ridden it once in this race
+  if (G.ringFirstOpen && !race.ringUsed[race.layout][c]) return -G.ringOpenT;
   const P = G.ringOpenT + G.ringShutT, u = (((race.t + c * G.ringStagger) % P) + P) % P;
   return u < G.ringOpenT ? u - G.ringOpenT : P - u;
 }
@@ -454,6 +456,7 @@ function loopStep(race, k, dt) {
 function startRide(race, k, tp, sp) {
   k.leapBuf = 0; k.loopLate = 0; k.curLate = 0;
   const c = race.route.currents[k.curReady];
+  if (k.i === race.player) race.ringUsed[race.layout][k.curReady] = 1;
   k.hopCur = k.curReady; k.hopKind = 2; k.hopD = c.P; k.rideD = 0; k.rideO = 0; k.flakeMask = 0;
   k.hopT = Math.max(G.curTMin, Math.min(G.curTMax, c.D / Math.max(sp, 0.5 * tp) * G.curPace));
   k.hopSp = Math.min(sp, tp * R.boostCap); k.hopFrom = k.ri; k.hopI = c.k;

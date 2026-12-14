@@ -554,6 +554,8 @@ export const DOME = {
   // Owner 2026-12-13 17:55 "standardized": the same 3/3 timer in every race, the first race included (first ride and
   // BOOST may come after 45 s on village and lny: accepted)
   ringTimerOn: true,
+  // b70 option A, offered to the owner (not picked yet): each ring stays open until the player has ridden it once, then its timer runs
+  ringFirstOpen: false,
   // b64 [team start, offered to owner 11:25]: seconds the ring stays open, then closed
   ringOpenT: 3,
   ringShutT: 3,
