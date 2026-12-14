@@ -29,6 +29,12 @@ with sync_playwright() as p:
         m0 = pg.evaluate('window.__race.motion()'); t0 = pg.evaluate('window.__race.state().t')
         check(f'{tag}: a press {early[0]:.2f} s after the banner (guard {GUARD} s) does not skip it', early[0] < GUARD and not early[1], early)
         check(f'{tag}: banner up when the player finishes, results not yet', m0['finUp'] and not m0['resultsOpen'], {k: m0[k] for k in ('finUp', 'resultsOpen', 'finFor')})
+        warm = pg.evaluate('window.__finWarm')
+        check(f'{tag}: the banner was painted once during loading (warm-up frames 3)', warm == 3, warm)
+        fx = pg.evaluate("[getComputedStyle(document.querySelector('#finish .rib')).filter, getComputedStyle(finT).textShadow, getComputedStyle(finP).textShadow, getComputedStyle(finS).textShadow]")
+        import re as _re
+        blur = [x for x in fx[1:] if any(float(b) > 0 for b in [m[2] for m in _re.findall(r'(-?[0-9.]+px)\s+(-?[0-9.]+px)\s+([0-9.]+)px', x)])]
+        check(f'{tag}: banner has no blur filter or blurred text shadow (b69c: they cost 297-325 ms frames)', fx[0] == 'none' and not blur, fx)
         txt = pg.evaluate("[finT.textContent, finP.textContent, finS.textContent]")
         check(f'{tag}: banner says FINISH, the place and the globe', txt[0] == 'FINISH!' and txt[1].startswith('You came ') and 'Globe 1 of 3' in txt[2], txt)
         pg.wait_for_function(f'window.__race.state().t > {t0} + 1.0', timeout=120000, polling=50)
