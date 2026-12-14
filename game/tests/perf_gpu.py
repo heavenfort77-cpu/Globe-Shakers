@@ -140,6 +140,20 @@ with sync_playwright() as p:
         if PROFILE:
             r = race_bench(t, 'profiled', prof=True)
             if r: res['race_' + t + '_profiled'] = r
+    # b69 finish banner (owner 2026-12-14 09:42): frames from 1 s before the banner to 4 s after it, in a cup race played to the
+    # end by the autopilot (fast=1: one race step per drawn frame, so the race runs at the frame rate)
+    try:
+        fp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); ferr = []; fp.on('pageerror', lambda e: ferr.append(str(e)))
+        fp.add_init_script("window.__fd = []; (() => { let l = 0; const f = (t) => { if (l) window.__fd.push([t, t - l]); l = t; requestAnimationFrame(f); }; requestAnimationFrame(f); })();")
+        fp.goto(BASE + '/race.html?cup=village,ice,lny&n=0&driver=santa&vehicle=sleigh&auto=1&fast=1&hints=0&teach=0&tier=medium', wait_until='domcontentloaded', timeout=120000)
+        fp.wait_for_function('window.__race && window.__race.motion && window.__race.motion().finFor >= 4', timeout=400000, polling=200)
+        fr = fp.evaluate("(() => { const m = window.__race.motion(), at = performance.now() - m.finFor * 1000; const d = window.__fd.filter((x) => x[0] >= at - 1000 && x[0] <= at + 4000).map((x) => x[1]).sort((a, b) => a - b); return { frames: d.length, p95: +d[Math.floor(d.length * 0.95)].toFixed(1), worst: +d[d.length - 1].toFixed(1), over100: d.filter((x) => x > 100).length, prefetch: window.__finPrefetch }; })()")
+        res['finish_banner'] = fr; log('finish banner measured: ' + json.dumps(fr))
+        gate('finish banner p95 <= 20 ms', fr['p95'] <= 20, f"{fr['p95']} ms over {fr['frames']} frames (1 s before to 4 s after)")
+        gate('finish banner worst <= 100 ms, no page errors', fr['worst'] <= 100 and not ferr, f"{fr['worst']} ms, {fr['over100']} over 100 ms; {'; '.join(ferr)[:160]}")
+        fp.screenshot(path=OUT.replace('.json', '_finish.png')); fp.close()
+    except Exception as e:
+        gate('finish banner measured', False, str(e).split(chr(10))[0][:200])
     # b51 GPU ladder (env PERF_HIDE_LADDER=part,...): the village race with one part hidden at a time, GPU time per
     # frame by timer query; 'none' first as the same-session baseline. Info only, not gated.
     for part in (['none'] + os.environ['PERF_HIDE_LADDER'].split(',')) if os.environ.get('PERF_HIDE_LADDER') else []:
