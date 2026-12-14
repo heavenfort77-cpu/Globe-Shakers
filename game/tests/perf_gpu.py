@@ -150,9 +150,26 @@ with sync_playwright() as p:
         fp.goto(BASE + '/race.html?cup=village,ice,lny&n=0&driver=santa&vehicle=sleigh&auto=1&fast=1&hints=0&teach=0&tier=medium' + extra, wait_until='domcontentloaded', timeout=120000)
         fp.wait_for_function('window.__race && window.__race.motion && window.__race.motion().plap >= 2', timeout=400000, polling=200)
         if prof: cdp = fp.context.new_cdp_session(fp); cdp.send('Profiler.enable'); cdp.send('Profiler.setSamplingInterval', {'interval': 500}); cdp.send('Profiler.start')
+        tr = tag.startswith('trace')
+        if tr:
+            fp.wait_for_function('window.__race.motion().finUp', timeout=400000, polling=20)
+            b.start_tracing(page=fp, categories=['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.frame', 'v8', 'gpu', 'cc', 'viz', 'blink', 'loading'])
+            t_on = fp.evaluate('window.__race.motion().finFor')
         fp.wait_for_function('window.__race.motion().finFor >= 4 || (window.__race.motion().resultsOpen && window.__race.state().finished > 0 && window.__resAt > 0 && performance.now() - window.__resAt > 3000)', timeout=400000, polling=200)
         if prof:
             pr = cdp.send('Profiler.stop')['profile']; res['profile_finish_' + tag] = summarize(pr, 40000); log(f'finish {tag} profile: ' + json.dumps(res['profile_finish_' + tag]['files']))
+        if tr:
+            raw = b.stop_tracing(); ev = json.loads(raw)['traceEvents']
+            names = {}
+            for e in ev:
+                if e.get('ph') == 'M' and e.get('name') == 'thread_name': names[(e['pid'], e['tid'])] = e['args']['name']
+            t0 = min(e['ts'] for e in ev if e.get('ts')); longs = []
+            for e in ev:
+                if e.get('ph') == 'X' and e.get('dur', 0) > 40000:
+                    th = names.get((e.get('pid'), e.get('tid')), '?')
+                    longs.append([round((e['ts'] - t0) / 1000 + t_on * 1000), round(e['dur'] / 1000, 1), th, e.get('name'), json.dumps(e.get('args', {}))[:160]])
+            longs.sort(key=lambda x: (x[0], -x[1])); res['trace_' + tag] = longs[:80]
+            log(f'finish {tag} trace (ms from banner, ms, thread, event): ' + json.dumps(longs[:60]))
         fr = fp.evaluate("""(() => { const m = window.__race.motion(); const at = m.finFor >= 0 ? performance.now() - m.finFor * 1000 : (window.__finHome || window.__resAt - 3500);
             const w = window.__fd.filter((x) => x[0] >= at - 1000 && x[0] <= at + 4000), d = w.map((x) => x[1]).sort((a, b) => a - b);
             return { frames: d.length, p95: +d[Math.floor(d.length * 0.95)].toFixed(1), worst: +d[d.length - 1].toFixed(1), over100: d.filter((x) => x > 100).length,
@@ -166,7 +183,7 @@ with sync_playwright() as p:
             # b69b: each control in a fresh browser (cold HTTP and GPU caches), so every run is a first finish
             launch = lambda: p.chromium.launch(args=ARGS, headless=ALLOW_SOFT, **({'executable_path': '/usr/bin/google-chrome'} if ALLOW_SOFT else {}))
             b0 = b
-            for tag, extra in (('cold_banner_only', '&finprefetch=0'), ('cold_prefetch_only', '&finbanner=0'), ('cold_both', ''), ('cold_banner_only_2', '&finprefetch=0'), ('cold_prefetch_only_2', '&finbanner=0'), ('cold_both_2', '')):
+            for tag, extra in (('trace1', '&finprefetch=0'), ('trace2', '&finprefetch=0'), ('trace3', '&finprefetch=0'), ('trace4', '&finprefetch=0')):
                 b = launch(); finish_run(tag, extra, False); b.close()
             b = b0
     except Exception as e:
