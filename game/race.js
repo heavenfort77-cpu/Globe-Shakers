@@ -682,7 +682,7 @@ let last = performance.now(), acc = 0, slowT = 0, frames = 0, evBest = '', evPr 
 let knockT = 0, knockA = 0, knockN = 0, knockMax = 0; const KJ = new THREE.Vector3();
 const camPos = new THREE.Vector3(), camUp = new THREE.Vector3(0, 1, 0), camLook = new THREE.Vector3(), Pi = new THREE.Vector3(), Fi = new THREE.Vector3();
 // b72 spring arm: where the arm starts (the player's kart top) and its current length as a share of the full arm
-const camPiv = new THREE.Vector3(); let camArmF = 1, camLiftV = 0;
+const camPiv = new THREE.Vector3(); let camArmF = 1, camLiftV = 0, camSnapN = 0;  // camSnapN: frames the hard arm had to stop the smoothed camera (test hook arm())
 // FRAME-START
 function drawKarts(a) {
   shadows.instanceMatrix.needsUpdate = true;
@@ -1025,11 +1025,15 @@ checkPortrait(); addEventListener('resize', checkPortrait); addEventListener('or
 requestAnimationFrame(loop);
 
 // small read-only test hooks
-// b72: spring arm (cam_arm.js, shared with tools/ride_picks.mjs). Shortens at once, grows back at camArmOut per second.
+// b72: spring arm (cam_arm.js, shared with tools/ride_picks.mjs). b73: pulls in smoothly (camArmIn) toward the soft arm, never
+// past the hard arm; grows back at camArmOut per second.
 function armCamera(dt) {
   const c = camera.position, dx = c.x - camPiv.x, dy = c.y - camPiv.y, dz = c.z - camPiv.z;
-  const hit = armReach(CAMG, camPiv.x, camPiv.y, camPiv.z, c.x, c.y, c.z), goal = Math.max(R.camArmMin, hit);
-  camArmF = goal < camArmF ? goal : camArmF + (goal - camArmF) * (1 - Math.exp(-R.camArmOut * dt));
+  // b73: hard arm (the limit, never passed) and soft arm (seen camArmSoft earlier, approached at camArmIn per second)
+  const hit = armReach(CAMG, camPiv.x, camPiv.y, camPiv.z, c.x, c.y, c.z), hard = Math.max(R.camArmMin, hit);
+  const goal = Math.min(hard, Math.max(R.camArmMin, armReach(CAMG, camPiv.x, camPiv.y, camPiv.z, c.x, c.y, c.z, R.camArmSoft)));
+  camArmF += (goal - camArmF) * (1 - Math.exp(-(goal < camArmF ? R.camArmIn : R.camArmOut) * dt));
+  if (camArmF > hard) { camArmF = hard; camSnapN++; }
   if (camArmF < 1) c.set(camPiv.x + dx * camArmF, camPiv.y + dy * camArmF, camPiv.z + dz * camArmF);
   // the shortest arm, or the full arm, still in a prop: rise along the camera's up to the first height that is clear and can
   // see the kart; none found: no lift (the lift also shrinks back smoothly)
@@ -1100,7 +1104,7 @@ window.__race = {
   moves: () => { const p = race.karts[race.player]; return { hop: p.hop, kind: p.hopKind, ny: p.n[1], loopReady: p.loopReady, loopLate: +p.loopLate.toFixed(3), curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), loops: race.karts.map((k) => k.loops), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   // b69 test hook, read-only: each kart's position on the route, home or not, and the finish banner's state
   camlog: () => (CAMLOG ? Array.from(CAMLOG.subarray(0, camLogN * 8)) : null),
-  arm: () => camArmF,
+  arm: () => ({ f: camArmF, snaps: camSnapN }),
   shop: () => ({ meshes: fadeMats.length, alpha: shopA, inside: shopIn }),
   motion: () => ({ me: race.player, plap: race.karts[race.player].lap, karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),

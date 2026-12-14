@@ -169,8 +169,15 @@ export const RACE = {
   camClear: 0.002,
   // shortest arm, as a share of the full length (the camera never sits inside the kart)
   camArmMin: 0.2,
-  // how fast the arm grows back once the way is clear (per second); it shortens at once
+  // how fast the arm grows back once the way is clear (per second)
   camArmOut: 5,
+  // b73 (owner 2026-12-14 22:12 "add a short smoothing to it with its own setting, but it needs a check that the camera never
+  // ends up inside a prop"): the pull-in is smoothed. A soft arm sees props camArmSoft further out (up, down and sideways) and
+  // the camera moves toward it at camArmIn per second (higher = snappier; 12 is about 63% of the way in 0.08 s). The hard arm
+  // above (camClear) stays the limit: when the smoothed camera would be past it, it is put on it that frame (never in a prop).
+  camArmIn: 12,
+  // extra distance (world units) at which the soft arm starts pulling in
+  camArmSoft: 0.004,
   // b72: when even the shortest arm ends in a prop (the kart right beside one, e.g. landing a ride), the camera rises along
   // its up direction in camArmStep steps, at most this far (world units), until it is clear
   camLiftMax: 0.024,

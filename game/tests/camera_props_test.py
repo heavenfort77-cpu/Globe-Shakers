@@ -56,7 +56,7 @@ with sync_playwright() as p:
             st = pg.evaluate('({t: __race.state().t, ph: __race.state().phase, lay: __race.state().layout, lap: __race.motion().plap})')
             if st['ph'] == 'done' or st['t'] > 150 or st['lap'] >= 3: break
             pg.wait_for_timeout(2000)
-        L = np.array(pg.evaluate('__race.camlog()')).reshape(-1, 8); pg.close()
+        L = np.array(pg.evaluate('__race.camlog()')).reshape(-1, 8); snaps = pg.evaluate('__race.arm().snaps'); pg.close()
         T = tris(g); lo = T.min(1); hi = T.max(1); occ = 0; near = 0; worst = 1.0; first = None
         for f in range(0, len(L), 2):
             c, k = L[f, :3], L[f, 3:6] + np.array([0, 0.003, 0])
@@ -67,7 +67,7 @@ with sync_playwright() as p:
             if (o or dd < CAM_CLEAR) and first is None: first = f'race t {L[f, 6]:.1f} s, camera ({c[0]:.3f}, {c[1]:.3f}, {c[2]:.3f})'
         n = (len(L) + 1) // 2
         ok = n > 200 and occ == 0 and near == 0 and not errs
-        lines.append(f"{'PASS' if ok else 'FAIL'} {g}/{st['lay']}: {n} frames, kart hidden by a prop in {occ}, camera within {CAM_CLEAR * 1000:.0f} mm of a prop in {near}, closest {worst * 1000:.1f} mm" + (f', first at {first}' if first else '') + (f', page errors {errs[:1]}' if errs else ''))
+        lines.append(f"{'PASS' if ok else 'FAIL'} {g}/{st['lay']}: {n} frames, kart hidden by a prop in {occ}, camera within {CAM_CLEAR * 1000:.0f} mm of a prop in {near}, closest {worst * 1000:.1f} mm, hard-arm snaps {snaps}" + (f', first at {first}' if first else '') + (f', page errors {errs[:1]}' if errs else ''))
         print(lines[-1], flush=True)
     b.close()
 np_ = sum(l.startswith('PASS') for l in lines)
