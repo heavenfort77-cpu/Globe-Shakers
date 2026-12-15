@@ -1,0 +1,33 @@
+=== controls rc=1 682s
+=== camera_props_4 rc=0 683s
+PASS easter/A: 1202 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 1000.0 mm, hard-arm snaps 0
+PASS halloween/B: 1098 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 9.6 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== retired_words rc=0 228s
+PASS desktop race page, scripts off: 3 visible texts
+PASS desktop race loading: 4 visible texts
+PASS desktop race film wait: 34 visible texts
+PASS desktop race card / start: 34 visible texts
+PASS desktop mid-race: 6 visible texts
+PASS desktop title: 4 visible texts
+PASS desktop select: 13 visible texts
+retired words: PASS (14 of 14)
+=== start_view rc=0 211s
+PASS valentine seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 23: at the start no kart stands between the camera and the player, YOU marker on
+start view: PASS (17 of 17)
+=== start_view_control rc=0 190s
+FAIL valentine seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0209 (12 deg)']; marker True; errors []
+FAIL nye seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0211 (12 deg)']; marker True; errors []
+FAIL nye seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0213 (12 deg)']; marker True; errors []
+FAIL halloween seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0210 (12 deg)']; marker True; errors []
+FAIL halloween seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0212 (12 deg)']; marker True; errors []
+FAIL ice seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0212 (13 deg)']; marker True; errors []
+FAIL ice seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0208 (14 deg)']; marker True; errors []
+start view control: PASS (14 of 16 fail with the old camera)
+=== SUITE DONE
