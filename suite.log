@@ -1,0 +1,37 @@
+=== gate_rule rc=0 14s
+bots: gate-timeout put-backs 66, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL bots had 66 gate-timeout put-backs
+FAIL hand-steering player had 11 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== gate_rule_near rc=0 14s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 22 (on the route line after driving through the gate: 0; on the line after passing it off the route: 3) (18 races, all karts)
+FAIL hand-steering player had 11 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (3 of 4 pass)
+=== gate_rule_passr rc=0 16s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 2104 (on the route line after driving through the gate: 2063; on the line after passing it off the route: 1) (18 races, all karts)
+FAIL 2063 pick-ups of karts that drove through their gate on the route line
+FAIL hand-steering player had 11 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== learn_controls rc=0 14s
+learn controls gate: PASS (0 failing)
+=== boost rc=0 5s
+boost gate: PASS (0 failing)
+=== fall_call rc=0 14s
+fall call gate: PASS
+=== overtake rc=0 14s
+291 overtaken calls in 48 races (6.1 a race); passer distance median 0.008, p90 0.047 (camera 0.03 behind, globe radius 0.28)
+  plain pass nearby (<= 0.08): 246 (85%)
+  passer riding a snow current or in the air: 38 (13%)
+  passer far away (> 0.08): 2 (1%)
+overtake call gate: PASS (0 calls in a Shake or the player's air)
+=== fairness rc=0 12s
+=== knock_report rc=0 6s
+=== hill_report rc=0 6s
+=== narrator rc=1 0s
+=== audio_unlock rc=0 31s
+PASS phone touch: after one touch the sound runs (context running, song playing True, at 1.70 s)
+PASS phone touch: no page errors 
+PASS laptop key: after one key press the sound runs (context running, song playing True, at 2.93 s)
+PASS laptop key: no page errors 
+audio unlock: PASS (4 of 4)
+=== SUITE DONE
