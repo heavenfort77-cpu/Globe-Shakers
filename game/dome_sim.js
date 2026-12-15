@@ -519,9 +519,12 @@ function stuckCheck(race, k, dt) {
 export function stepDome(race, playerInput) {
   const dt = R.step; race.evN = 0; race.stepN++; race.t += dt;
   if (race.phase === 'countdown' && race.t >= 0) { race.phase = 'race'; emit(race, 'start', race.player, -1); for (let j = 0; j < race.karts.length; j++) race.karts[j].lastGateT = 0; }
+  // b78 measurement (race.prof set only by the bench): ms per part of the step, added up over the frame's steps
+  const P = race.prof, pt0 = P ? performance.now() : 0;
   if (race.phase !== 'countdown') kidStep(race, dt);
   setGravity(race);
   const ks = race.karts;
+  const pt1 = P ? performance.now() : 0;
   for (let j = 0; j < ks.length; j++) {
     const k = ks[j];
     // during a loop or ride the nearest route point means nothing (over the ceiling, in the air): keep the take-off point
@@ -529,10 +532,15 @@ export function stepDome(race, playerInput) {
     if (k.isPlayer && playerInput && !playerInput.auto) { findRi(race, k); k.steer = playerInput.steer; k.go = playerInput.go; k.surfIn = playerInput.surf; k.gripIn = !!playerInput.grip; }
     else { findRi(race, k); drive(race, k); }
   }
+  const pt2 = P ? performance.now() : 0;
   for (let j = 0; j < ks.length; j++) stepKart(race, ks[j], dt);
+  const pt3 = P ? performance.now() : 0;
   if (race.phys) race.phys.resolve(race, dt);
+  const pt4 = P ? performance.now() : 0;
   for (let j = 0; j < ks.length; j++) { const k = ks[j]; gateCheck(race, k); stuckCheck(race, k, dt); }
+  const pt5 = P ? performance.now() : 0;
   shakeStep(race, dt); rank(race);
+  if (P) { const pt6 = performance.now(); P[0] += pt1 - pt0; P[1] += pt2 - pt1; P[2] += pt3 - pt2; P[3] += pt4 - pt3; P[4] += pt5 - pt4; P[5] += pt6 - pt5; }
   if (race.phase === 'race' && race.finishedN === ks.length) race.phase = 'done';
 }
 // FRAME-END
