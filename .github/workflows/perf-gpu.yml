@@ -10,7 +10,7 @@ permissions:
 jobs:
   perf:
     runs-on: macos-15
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,10 +22,11 @@ jobs:
         working-directory: game
         # b51: two clean race benches per track, one profiled, and the controls (see perf_gpu.py)
         env:
-          PERF_REPEAT: '2'
-          PERF_PROFILE: '1'
-          PERF_LADDER: '1'
-          PERF_HIDE_LADDER: boost,karts
+          # perf-b79m2: Kid-in-view section timers only: split races, 2 sizes x 3 globes, default races off
+          PERF_TRACKS: ''
+          PERF_KID: '1920x1080x1,2560x1440x1'
+          PERF_KID_TRACKS: 'workshop,village,lny'
+          PERF_KID_HOLD: '0'
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
