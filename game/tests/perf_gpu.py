@@ -65,7 +65,8 @@ res, fails = {}, []
 # (from race time 4 s to the end of the timed window) and prints, for every main-thread task over TRACE_MS, what ran inside it
 # by self time (GC, script functions, layout, GPU waits, shader compiles) and the 0.3 s around it is kept in the results.
 TRACE = os.environ.get('PERF_TRACE') == '1'; TRACE_MS = float(os.environ.get('PERF_TRACE_MS', '80'))
-TRACE_CATS = ['toplevel', 'devtools.timeline', 'disabled-by-default-devtools.timeline', 'v8', 'v8.execute', 'disabled-by-default-v8.gc', 'gpu', 'blink.user_timing', 'cc', 'viz']
+# run 71: the full set made ~10 min of processing per race (4 races in 50 min): lighter set, parsed only when needed
+TRACE_CATS = ['toplevel', 'devtools.timeline', 'disabled-by-default-v8.gc', 'v8.execute', 'gpu']
 def trace_long_tasks(buf):
     ev = json.loads(buf)
     ev = ev['traceEvents'] if isinstance(ev, dict) else ev
@@ -163,8 +164,10 @@ with sync_playwright() as p:
                 b.start_tracing(page=rp, categories=TRACE_CATS)
             rp.wait_for_function('window.__race.bench()', timeout=240000)
             if TRACE and not prof:
-                lt = trace_long_tasks(b.stop_tracing()); res.setdefault('trace', {})[f'{t}_{tag}'] = lt
-                log(f'race {t} {tag} trace: {len(lt)} main-thread tasks >= {TRACE_MS:.0f} ms')
+                # parsed only when this race had a frame over TRACE_MS (a trace is tens of MB); its size is logged either way
+                buf = b.stop_tracing(); worst = rp.evaluate('window.__race.bench().worst')
+                lt = trace_long_tasks(buf) if worst >= TRACE_MS else []; res.setdefault('trace', {})[f'{t}_{tag}'] = lt
+                log(f'race {t} {tag} trace: {len(buf) / 1e6:.0f} MB, worst frame {worst} ms, {len(lt)} main-thread tasks >= {TRACE_MS:.0f} ms' + ('' if worst >= TRACE_MS else ' (not parsed)'))
                 for x in lt: log(f"  task {x['ms']} ms: " + '; '.join(f'{k} {v}' for k, v in x['top']) + (f" | other processes: {', '.join(x['otherProcLong'])}" if x['otherProcLong'] else ''))
         except Exception as e:
             gate(f'race {t} {tag} bench finished', False, str(e).split(chr(10))[0][:200]); rp.screenshot(path=OUT.replace('.json', f'_race_{t}_fail.png')); rp.close(); return None
