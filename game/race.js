@@ -62,7 +62,9 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(R.colours.ro
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, R.near, R.far);
 scene.add(new THREE.HemisphereLight('#fff4e6', '#6a5a7a', 1.6));
 const sun = new THREE.DirectionalLight('#fff2dd', 1.6); sun.position.set(0.3, 1, 0.5); scene.add(sun);
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; if (slideSnow) slideSnow.uniforms.vh.value = innerHeight * pixelRatio; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+// b77b: the snow's part of a resize is added where the snow exists (below): a resize while the page was still loading
+// (awaits at the interiors and the room) touched `snow` before its line ran (suite77 results_board: page error)
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 let contextLost = false;
 renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); contextLost = true; });
 renderer.domElement.addEventListener('webglcontextrestored', () => { contextLost = false; });
@@ -148,6 +150,7 @@ const slidePts = DV.slide ? (() => {
   const pts = new THREE.Points(g, m); pts.matrixAutoUpdate = false; pts.visible = false; scene.add(pts); return pts;
 })() : null;
 const slideSnow = slidePts ? slidePts.material : null;
+addEventListener('resize', () => { if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; if (slideSnow) slideSnow.uniforms.vh.value = innerHeight * pixelRatio; });
 for (const o of [globe, room]) o.traverse((c) => { c.updateMatrix(); c.matrixAutoUpdate = c === room; });
 // b54: the approved Kid model for his full-screen tells (KID_SHOT); without it the small b48 panel is used
 let KID = null;
@@ -657,6 +660,8 @@ function applyHide() {
     // b64 ladder: each downhill view off on its own
     else if (h === 'mark') DV.mark = false; else if (h === 'slide') { DV.slide = false; if (slidePts) slidePts.visible = false; } else if (h === 'roll') DV.roll = false;
     else if (h === 'boost') { noBoost = true; streaks.visible = false; camera.fov = BASE_FOV; camera.updateProjectionMatrix(); }
+    // b77 bench-only: the slingshot ribbons, knock flash and hit-stop all off (same-run control for the b77 cost)
+    else if (h === 'fx') { SR.on = false; KFL.on = false; G.hitStop = 0; }
   }
 }
 function benchFrame(dt, cpu) {
@@ -1267,6 +1272,8 @@ window.__race = {
   // b49: sound state, and the loudest sample of each effect (proves none rendered silent)
   // b65a: tilt knocks the player felt on this page, and the largest camera jolt drawn (m)
   knock: () => ({ n: knockN, jolt: knockMax, hitStops: hitStopN, flashes: flashN, held: heldFrames, flashOn: !!flashSpr.parent }),
+  // b77b: the snow's screen height uniform and the pixel ratio (load_resize_test)
+  snowVh: () => (snow ? snow.uniforms.vh.value : -1), pixelRatio: () => pixelRatio,
   // b77: slingshot ribbons: how many are in the scene now, and the most points any one has drawn
   ribbons: () => ({ inScene: ribs.reduce((a, r) => a + (r.mesh.parent ? 1 : 0), 0), maxPoints: ribbonMax, lead: ribbonLead, gap: SR.gap }),
   sound: () => ({ voices: Object.values(VOICE).reduce((n, l) => n + l.filter(Boolean).length, 0), voicePeakMin: +Math.min(...Object.values(VOICE).flatMap((l) => l.map((b) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return m; }))).toFixed(3), voiceCount, ready: soundReady, ctx: actx ? actx.state : 'none', song: music ? music.src.split('/').pop() : '', playing: !!music && !music.paused, time: music ? music.currentTime : 0, musicOn,

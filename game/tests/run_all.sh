@@ -1,5 +1,5 @@
 #!/bin/bash
-# The full check suite (b71, b72, b74: LEAP tests deleted with LEAP, retired-words check added; b75: loading film check, start view check; b76: result boards; b77: slingshot ribbons, hit-stop and knock flash), one list per line; logs each list's exit code and its PASS/FAIL lines to $OUT/suite.log
+# The full check suite (b71, b72, b74: LEAP tests deleted with LEAP, retired-words check added; b75: loading film check, start view check; b76: result boards; b77: slingshot ribbons, hit-stop and knock flash; b77b: resize while loading), one list per line; logs each list's exit code and its PASS/FAIL lines to $OUT/suite.log
 # and its whole output to $OUT/out/<name>.txt. About 2 hours on the session machine. Server must be on 8765 (from game/:
 # setsid nohup python3 -m http.server 8765 --bind 127.0.0.1 &). Never change files while it runs.
 # Usage: OUT=/tmp/suite bash tests/run_all.sh
@@ -47,4 +47,6 @@ run retired_words_mut python3 -I tests/retired_words_test.py --mutate
 run results_board_mut python3 -I tests/results_board_test.py --mutate
 run sling_knock_fx python3 -I tests/sling_knock_fx_test.py
 run sling_knock_fx_mut python3 -I tests/sling_knock_fx_test.py --mutate
+run load_resize python3 -I tests/load_resize_test.py
+run load_resize_mut python3 -I tests/load_resize_test.py --mutate
 echo "=== SUITE DONE" >> $L
