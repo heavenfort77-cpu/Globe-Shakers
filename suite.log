@@ -1,0 +1,51 @@
+=== dome_sim rc=0 50s
+landings moved by a bump in the same step (reported, not failed): 0
+dome race sim: PASS (18 of 18) in 50.0 s
+=== sound rc=0 63s
+sound: PASS (18 of 18)
+=== knock_page rc=0 106s
+knock page: PASS (2 of 2)
+=== ring_stills rc=0 150s
+PASS no page errors []
+PASS ring look seen: shut
+PASS ring look seen: countdown
+PASS ring look seen: open
+ring stills: 4 of 4 pass
+=== load_film rc=0 48s
+PASS phone first visit: race clock runs after the film
+PASS phone second visit: no wait, film ends with the loading (gone within its fade)
+PASS phone: no page errors
+PASS phone: a tap skips the wait, the film goes and the race clock runs
+PASS desktop: the desktop file, faded in
+PASS desktop: "Press Enter to skip", Enter skips, the race clock runs
+PASS film blocked: the race still loads with no wait, film hidden, no page errors
+load film: PASS (12 of 12)
+=== load_film_mut rc=0 87s
+PASS phone first visit: race clock runs after the film
+FAIL phone second visit: no wait, film ends with the loading (gone within its fade): {'vis': True, 'on': True, 'src': 'assets/video/cutscene_phone.mp4', 't': 0, 'dur': 8.8, 'paused': True, 'w': 800, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -2.48, 'phase': 'countdown'}
+PASS phone: no page errors
+PASS phone: a tap skips the wait, the film goes and the race clock runs
+PASS desktop: the desktop file, faded in
+PASS desktop: "Press Enter to skip", Enter skips, the race clock runs
+PASS film blocked: the race still loads with no wait, film hidden, no page errors
+load film mutation: PASS (2 of 2 caught)
+=== sling_knock_fx rc=0 610s
+PASS every knock on the player starts one hit-stop
+PASS every knock on the player flashes once
+PASS the hold covers at least one frame per hit-stop
+PASS a slingshot drew a ribbon (8+ points), laid by distance
+PASS no ribbon or flash left in the scene after the race
+PASS race result unchanged with the three off ([111.5667, 110.0833, 102.7833, 135.45, 109.7333, 102.8833, 107.7667, 101.3333] vs [111.5667, 110.0833, 102.7833, 135.45, 109.7333, 102.8833, 107.7667, 101.3333])
+PASS no page errors
+sling knock fx: PASS (7 of 7)
+=== load_resize rc=0 17s
+PASS no page errors
+PASS the race opens
+PASS snow sized for the screen after the last resize (305 vs 305)
+load resize: PASS (3 of 3)
+=== load_resize_mut rc=0 17s
+FAIL no page errors  ["Cannot access 'snow' before initialization", "Cannot access 'snow' before initialization"]
+PASS the race opens
+PASS snow sized for the screen after the last resize (305 vs 305)
+load resize (mutated): FAIL (2 of 3)
+=== SUITE DONE
