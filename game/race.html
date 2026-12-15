@@ -16,6 +16,10 @@
   #item { left: 50%; top: 10px; transform: translateX(-50%); min-width: 150px; text-align: center; padding: 6px 12px; border-radius: 12px; background: #0006; font-size: 16px; font-weight: 700; }
   #call { left: 50%; top: 56px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fff; color: #3a2416; font-size: 18px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .2s; }
   #big { left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 72px; font-weight: 900; }
+  /* b75 loading film: whole screen, letterboxed (16:9 film on any screen), under the portrait notice; "Loading..." moves to the top */
+  #loadFilm { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #1c120c; z-index: 6; }
+  #loadFilm[hidden] { display: none; }
+  body.film #big { z-index: 7; top: 10px; transform: translateX(-50%); font-size: 18px !important; text-shadow: 0 1px 3px #000; }
   /* b60: the first-race skill prompt (TEACH), and the button it points at pulsing on phones */
   #teach { left: 50%; bottom: 24%; transform: translateX(-50%); text-align: center; padding: 8px 18px; border-radius: 14px; background: #000b; border: 2px solid #ffd23f; opacity: 0; transition: opacity .15s; white-space: nowrap; }
   #teach b { display: block; font-size: 26px; font-weight: 900; color: #ffd23f; }
@@ -91,6 +95,7 @@
 <div class="hud" id="item">-</div>
 <div class="hud" id="call"></div>
 <div class="hud" id="big"></div>
+<video id="loadFilm" muted loop playsinline preload="auto" hidden></video>
 <div class="hud" id="teach"><b id="teachKey"></b><span id="teachWhy"></span></div>
 <div class="hud" id="warn">! INCOMING</div>
 <div class="hud" id="debug"></div>
@@ -111,6 +116,17 @@
 <div id="finish"><div class="rib"><b id="finT">FINISH!</b><span id="finP"></span><i id="finS"></i></div></div>
 <div id="results"><div class="card"><h2 id="resTitle">Results</h2><ol id="resList"></ol><a id="toNext" style="display:none"><button id="toNextBtn">Next globe</button></a><button id="btnAgain">Race again</button><a id="toSelect" href="index.html" style="display:none"><button>Pick globes</button></a></div></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module">
+// b75: the loading-screen film (RACE.loadFilm). Muted, so every browser lets it play without a tap; any failure just
+// leaves the plain loading screen. race.js ends it when the race is ready (window.__raceReady)
+import { RACE } from './race_config.js';
+const v = document.getElementById('loadFilm'), F = RACE.loadFilm;
+if (F.on && !window.__raceReady) {
+  v.onerror = () => { v.hidden = true; document.body.classList.remove('film'); };
+  v.src = 'assets/video/' + (matchMedia('(pointer: coarse)').matches || innerWidth < F.phoneUnder ? F.phone : F.desktop) + '.mp4';
+  v.hidden = false; document.body.classList.add('film'); v.play().catch(() => {});
+}
+</script>
 <script type="module" src="race.js"></script>
 </body>
 </html>

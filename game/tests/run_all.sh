@@ -1,5 +1,5 @@
 #!/bin/bash
-# The full check suite (b71, b72, b74: LEAP tests deleted with LEAP, retired-words check added), one list per line; logs each list's exit code and its PASS/FAIL lines to $OUT/suite.log
+# The full check suite (b71, b72, b74: LEAP tests deleted with LEAP, retired-words check added; b75: loading film check), one list per line; logs each list's exit code and its PASS/FAIL lines to $OUT/suite.log
 # and its whole output to $OUT/out/<name>.txt. About 2 hours on the session machine. Server must be on 8765 (from game/:
 # setsid nohup python3 -m http.server 8765 --bind 127.0.0.1 &). Never change files while it runs.
 # Usage: OUT=/tmp/suite bash tests/run_all.sh
@@ -38,5 +38,7 @@ run track_stills python3 -I tests/track_stills.py $OUT/out/track_stills/
 run camera_props python3 -I tests/camera_props_test.py
 run ring_stills python3 -I tests/ring_stills.py $OUT/out/ring_stills/
 run retired_words python3 -I tests/retired_words_test.py
+run load_film python3 -I tests/load_film_test.py
+run load_film_mut python3 -I tests/load_film_test.py --mutate
 run retired_words_mut python3 -I tests/retired_words_test.py --mutate
 echo "=== SUITE DONE" >> $L

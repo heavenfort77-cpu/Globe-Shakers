@@ -178,6 +178,11 @@ export const RACE = {
   camArmIn: 12,
   // extra distance (world units) at which the soft arm starts pulling in
   camArmSoft: 0.004,
+  // b75 (owner 2026-12-15 07:28 "render a cutscene of boost, grip and slingshot to play bake that in. for loading screen";
+  // sample approved 08:30 "ok"): the film loops on the race's loading screen and ends when the race is ready. on: switch;
+  // files in assets/video (tools/film_cutscene.py + tools/cutscene_encode.py); phone file on touch screens or narrower than
+  // phoneUnder px
+  loadFilm: { on: true, desktop: 'cutscene_desktop', phone: 'cutscene_phone', phoneUnder: 900 },
   // b72: when even the shortest arm ends in a prop (the kart right beside one, e.g. landing a ride), the camera rises along
   // its up direction in camArmStep steps, at most this far (world units), until it is clear
   camLiftMax: 0.024,

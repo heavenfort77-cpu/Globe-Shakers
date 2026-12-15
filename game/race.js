@@ -1040,6 +1040,8 @@ $('finT').textContent = RT.finish; $('finP').textContent = RT.place.replace('{p}
 document.body.classList.add('finwarm'); window.__finWarm = 0;
 requestAnimationFrame(() => { window.__finWarm++; requestAnimationFrame(() => { window.__finWarm++; requestAnimationFrame(() => { window.__finWarm++; document.body.classList.remove('finwarm'); }); }); });
 hud0('');
+// b75: the loading film ends with the loading: stopped and its file let go (no decoder kept during the race)
+{ const film = $('loadFilm'); window.__raceReady = true; film.pause(); film.removeAttribute('src'); film.load(); film.hidden = true; document.body.classList.remove('film'); }
 if (hintOpen) $('hints').style.display = 'flex';
 checkPortrait(); addEventListener('resize', checkPortrait); addEventListener('orientationchange', checkPortrait);
 requestAnimationFrame(loop);
