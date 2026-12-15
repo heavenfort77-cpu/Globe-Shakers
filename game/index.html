@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Globe Shakers GP</title>
 <meta name="claude:search" content="A festive kart racing game set inside snow globes. It opens on a V logo in a little snow globe and a title over felt toy racers, then a child narrator explains his game out loud while his knitted mitten picks three festival snow globes, a felt rider and a toy vehicle, and the race starts inside the first globe. Warm toy-shelf room in 3D, like a Mario Kart character select and Micro Machines.">
 <link rel="icon" href="data:,">
@@ -85,6 +85,11 @@
   /* upright screens: the toys fill the height instead of the width */
   @media (max-aspect-ratio: 1/1) { #title { background-size: cover; } }
 </style>
+<script>
+// b76: no pinch or double-tap zoom on the game page (as race.html)
+addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+for (const t of ['gesturestart', 'gesturechange', 'dblclick']) addEventListener(t, (e) => e.preventDefault(), { passive: false });
+</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
 <body>

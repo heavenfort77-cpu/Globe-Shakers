@@ -189,6 +189,9 @@ export const RACE = {
   // over the player's own kart, then eases out to the normal chase over `blend` s after GO (slowly: owner 09:43)
   // owner 09:43 "can start the race with camera with where you are? chase to be slow": the ease out takes blend s
   startCam: { back: 0.013, up: 0.015, blend: 3.0 },
+  // b76 (owner 2026-12-15 11:04 "score board per round very bare. should be with theme of globe. after 3 race should have a
+  // score board on placing"): cup points per place, 1st to 8th (GDD section 3 start values)
+  cupPoints: [10, 8, 6, 5, 4, 3, 2, 1],
   // b75e (owner 2026-12-15 09:40 "cant tell where the rider is at start line"): a "YOU" marker over the player's kart from
   // the grid until `until` s after GO: height above the kart (world units), size (share of screen height), bob (world
   // units, per s), colour
@@ -740,6 +743,14 @@ export const RACE_TEXT = {
   keyResults: 'Press Enter for results',
   resWin: 'You win! Top of the tree!',
   resPlace: 'You finished {p}',
+  // b76 result board: the round line, the player's row, the cup button and the cup board
+  resRound: 'Race {n} of {m}',
+  resYou: '(you)',
+  cupBtn: 'Cup standings',
+  cupHead: 'Cup final',
+  cupWin: 'You win the cup!',
+  cupPlace: 'Cup: you came {p}',
+  cupPoints: 'Points',
   nextGlobe: 'Next globe ({n} of {m})',
 };
 export const CALL_EVERY = { tilt: 3, boost: 2 };

@@ -651,13 +651,65 @@ function benchFrame(dt, cpu) {
     if (BEN.t >= 20) { BEN.phase = 3; benchDone(); }
   }
 }
+// b76 (owner 2026-12-15 11:04 "score board per round very bare. should be with theme of globe. after 3 race should have a
+// score board on placing"): each race's board is headed and framed in its globe's colours with medals, rider colours and
+// cup points; the placings of earlier races come in the link (res = one string of kart numbers per race, best first) and
+// go on to the next race's link; after the last race of the cup the cup board totals them.
+const CUP_RES = (() => { if (!CUP.length) return []; const out = [];
+  for (const seg of (Q.get('res') || '').split('.').slice(0, CUP_N)) { const o = seg.split('').map(Number);
+    if (o.length === 8 && new Set(o).size === 8 && o.every((x) => x >= 0 && x < 8)) out.push(o); else break; }
+  return out; })();
+let raceOrder = null;
+function textOn(hex) { const c = new THREE.Color(hex); return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b > 0.5 ? '#1c120c' : '#fff7ec'; }
+function themeCard(globeId) { const g = GLOBES.find((x) => x.id === globeId) || GLOBES[0], card = $('resCard'); card.style.setProperty('--gb', g.base); card.style.setProperty('--gt', textOn(g.base)); return g; }
+function resRow(k, place, extra) {
+  const li = document.createElement('li'), dr = DRIVERS.find((d) => d.id === k.driver) || {}, vh = VEHICLES.find((v) => v.id === k.vehicle) || {};
+  const md = document.createElement('span'); md.className = 'medal' + (place <= 3 ? ' p' + place : ''); md.textContent = ORD[place];
+  const dot = document.createElement('span'); dot.className = 'dot'; dot.style.setProperty('--dc', dr.colour || '#fff');
+  const who = document.createElement('span'); who.className = 'who'; who.textContent = (dr.name || k.driver) + (k.isPlayer ? ' ' + RT.resYou : '');
+  const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = vh.name || ''; who.appendChild(sub);
+  const tm = document.createElement('span'); tm.className = 'time'; tm.textContent = k.finished ? clockText(k.finishT) : '--';
+  const pt = document.createElement('span'); pt.className = 'pts'; pt.textContent = extra;
+  li.append(md, dot, who, tm, pt); if (k.isPlayer) li.className = 'me'; return li;
+}
 function showResults() {
-  const list = $('resList'), ks = race.karts.slice().sort((a, b) => a.place - b.place);
-  list.textContent = '';
-  for (const k of ks) { const li = document.createElement('li'); li.textContent = (DRIVERS.find((d) => d.id === k.driver) || {}).name + (k.isPlayer ? ' (you)' : '') + '  ' + (k.finished ? clockText(k.finishT) : '--'); if (k.isPlayer) li.style.fontWeight = '800'; list.appendChild(li); }
+  const list = $('resList'), ks = race.karts.slice().sort((a, b) => a.place - b.place), g = themeCard(TRACK);
+  raceOrder = ks.map((k) => race.karts.indexOf(k));
+  list.textContent = ''; list.hidden = false; $('cupBoard').hidden = true; $('resCard').classList.remove('cupOpen');
+  $('resGlobe').textContent = g.name; $('resRound').textContent = CUP.length ? RT.resRound.replace('{n}', CUP_N + 1).replace('{m}', CUP.length) : '';
+  for (let i = 0; i < ks.length; i++) list.appendChild(resRow(ks[i], i + 1, CUP.length ? '+' + R.cupPoints[i] : ''));
   $('resTitle').textContent = race.karts[race.player].place === 1 ? RT.resWin : RT.resPlace.replace('{p}', ORD[race.karts[race.player].place]);
+  if (CUP.length) {
+    const res = CUP_RES.concat([raceOrder]).map((o) => o.join('')).join('.');
+    if (CUP_N < CUP.length - 1) { const nx = new URL($('toNext').href, location.href); nx.searchParams.set('res', res); $('toNext').href = nx.pathname.split('/').pop() + nx.search; }
+    else { $('btnCup').textContent = RT.cupBtn; $('btnCup').style.display = ''; }
+  }
   $('results').style.display = 'flex'; resultsOpen = true; finUp = false; document.body.classList.remove('fin');
 }
+// the cup board: points per kart over the cup's races (races missing from the link count nothing and show a dash)
+function showCup() {
+  const races = CUP_RES.concat([raceOrder]), n = race.karts.length, tot = new Array(n).fill(0), at = [];
+  for (let i = 0; i < n; i++) at.push(new Array(CUP.length).fill(0));
+  races.forEach((o, r) => { const ri = r + (CUP.length - races.length); o.forEach((k, pl) => { tot[k] += R.cupPoints[pl]; at[k][ri] = pl + 1; }); });
+  // most points first; a tie goes to the better place in the last race
+  const order = [...Array(n).keys()].sort((a, b) => tot[b] - tot[a] || at[a][CUP.length - 1] - at[b][CUP.length - 1]);
+  const tb = $('cupTable'); tb.textContent = '';
+  const hr = document.createElement('tr'); for (const h of ['', '', ...CUP.map((id) => (GLOBES.find((x) => x.id === id) || {}).name || id), RT.cupPoints]) { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); }
+  tb.appendChild(hr);
+  order.forEach((k, i) => {
+    const kt = race.karts[k], dr = DRIVERS.find((d) => d.id === kt.driver) || {}, tr = document.createElement('tr');
+    const c0 = document.createElement('td'), md = document.createElement('span'); md.className = 'medal' + (i < 3 ? ' p' + (i + 1) : ''); md.textContent = ORD[i + 1]; c0.appendChild(md); tr.appendChild(c0);
+    const c1 = document.createElement('td'); c1.className = 'who'; const dot = document.createElement('span'); dot.className = 'dot'; dot.style.setProperty('--dc', dr.colour || '#fff'); dot.style.display = 'inline-block'; dot.style.marginRight = '6px';
+    c1.append(dot, (dr.name || kt.driver) + (kt.isPlayer ? ' ' + RT.resYou : '')); tr.appendChild(c1);
+    for (let r = 0; r < CUP.length; r++) { const c = document.createElement('td'); c.textContent = at[k][r] ? ORD[at[k][r]] : '\u2013'; tr.appendChild(c); }
+    const cp = document.createElement('td'); cp.textContent = String(tot[k]); tr.appendChild(cp);
+    if (kt.isPlayer) tr.className = 'me'; tb.appendChild(tr);
+  });
+  const me = order.indexOf(race.player) + 1;
+  $('resTitle').textContent = me === 1 ? RT.cupWin : RT.cupPlace.replace('{p}', ORD[me]);
+  $('resCard').classList.add('cupOpen'); $('resGlobe').textContent = RT.cupHead; $('resRound').textContent = ''; $('resList').hidden = true; $('cupBoard').hidden = false; $('btnCup').style.display = 'none';
+}
+$('btnCup').addEventListener('click', showCup);
 // b69: the finish banner. Written once when the player crosses the line; the race (and every other kart) runs on behind it.
 // Results come on a tap or key after FIN.tapGuard, when every kart is home (after FIN.minT), or at FIN.maxT.
 let finUp = false, finAt = -1, allHomeAt = -1, prefetched = false;

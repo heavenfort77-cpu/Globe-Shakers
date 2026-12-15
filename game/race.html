@@ -70,6 +70,38 @@
   .card h2 { margin: 0 0 10px; }
   .card ol { margin: 0 0 14px; padding-left: 22px; line-height: 1.5; }
   .card button { font-size: 17px; font-weight: 700; padding: 10px 16px; min-height: 44px; border-radius: 12px; border: 0; background: #c8323c; color: #fff; margin-right: 8px; }
+  /* b76 result board (owner 11:04 "very bare, should be with theme of globe"): dark card framed and headed in the globe's
+     own colour (--gb, text --gt), medal badges for the podium, the rider's colour dot, cup points; two columns of four on
+     short screens (phones sideways) */
+  .resCard { position: relative; background: #1c120c; color: #fff7ec; border: 3px solid var(--gb, #b8323c); padding: 0; min-width: min(560px, 94vw); max-height: 94vh; box-shadow: 0 6px 30px #0008; }
+  .resHead { display: flex; justify-content: space-between; gap: 12px; padding: 7px 16px; background: var(--gb, #b8323c); color: var(--gt, #fff); font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  .resCard h2 { margin: 10px 16px 6px; font-size: 22px; }
+  .resList { list-style: none; margin: 0 12px 8px; padding: 0; display: grid; gap: 3px; }
+  /* the grid above would show a hidden list: hidden wins */
+  .resList[hidden], #cupBoard[hidden] { display: none; }
+  .resList li { display: grid; grid-template-columns: 38px 12px 1fr auto auto; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; background: #ffffff12; font-size: 15px; white-space: nowrap; }
+  .resList li.me, .cupTable tr.me td { background: var(--gb, #b8323c); color: var(--gt, #fff); font-weight: 800; }
+  .medal { height: 22px; border-radius: 11px; display: grid; place-items: center; font-weight: 900; font-size: 12px; background: #ffffff22; }
+  .medal.p1 { background: #ffd23f; color: #3a2416; } .medal.p2 { background: #d7dde6; color: #2a2a33; } .medal.p3 { background: #d08a4f; color: #2a160c; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--dc, #fff); border: 2px solid #fff8; }
+  .resList .who { overflow: hidden; text-overflow: ellipsis; } .resList .sub { opacity: .7; font-weight: 500; font-size: 13px; margin-left: 6px; }
+  .resList .time { opacity: .85; font-variant-numeric: tabular-nums; } .pts { font-weight: 800; color: #ffd23f; min-width: 2.6em; text-align: right; } .me .pts { color: inherit; }
+  .cupTable { width: calc(100% - 24px); margin: 0 12px 8px; border-collapse: separate; border-spacing: 0 3px; font-size: 14px; }
+  .cupTable th { font-size: 11px; font-weight: 700; opacity: .75; text-transform: uppercase; text-align: center; padding: 0 6px; }
+  .cupTable td { padding: 3px 8px; background: #ffffff12; text-align: center; white-space: nowrap; } .cupTable td.who { text-align: left; }
+  .cupTable td:first-child { border-radius: 8px 0 0 8px; } .cupTable td:last-child { border-radius: 0 8px 8px 0; font-weight: 800; }
+  .resBtns { padding: 4px 12px 12px; } .card .resBtns button { background: var(--gb, #c8323c); color: var(--gt, #fff); margin-top: 4px; }
+  @media (max-height: 420px) {
+    .resList { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 8px; }
+    .resList li { font-size: 13px; padding: 2px 6px; gap: 6px; } .resList .sub { display: none; }
+    .resCard h2 { font-size: 18px; margin: 6px 14px 4px; } .resHead { padding: 4px 14px; font-size: 12px; }
+    .cupTable { font-size: 12px; border-spacing: 0 2px; } .cupTable td { padding: 0 6px; line-height: 18px; } .cupTable .medal { height: 17px; font-size: 11px; }
+    .cupTable th { font-size: 10px; }
+    /* cup board on a short screen: its buttons sit beside the title (it leaves room on the right), full 44 px touch height */
+    .resCard.cupOpen h2 { min-height: 44px; display: flex; align-items: center; margin: 2px 14px 2px; }
+    .resCard.cupOpen .resBtns { position: absolute; top: 28px; right: 10px; padding: 0; } .resCard.cupOpen .resBtns button { margin: 0 0 0 6px; }
+    .card .resBtns button { font-size: 15px; padding: 6px 12px; min-height: 44px; }
+  }
   .pad { position: fixed; bottom: 0; z-index: 3; display: none; }
   #steerPad { left: 0; width: 45%; height: 60%; }
   #steerKnob { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: #fff3; border: 2px solid #fff8; display: none; }
@@ -115,7 +147,13 @@
 <button id="btnGo">Start race</button><span class="alt">or press Space or Enter</span></div></div>
 <div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Shift = BOOST, hold S or Down = GRIP, P pause, M music on/off.<br>Phone: left thumb steers, it drives itself; GRIP and BOOST buttons on the right.<br>Follow the road the props line; drive between each pair of lanterns in order (the glowing pair is next). Hold GRIP while the globe tips to wind up, let go facing downhill to slingshot: the fastest, longest boost. Grip also stops sliding and keeps you on the glass. BOOST spends the blue bar on a short burst; riding downhill and gates fill it. Drive through a blue ring and the snow current carries you through the air: steer to catch the snowflakes. Watch the Kid: his eyes turn to the side first, then his mittens grab the globe, then it tilts.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button><button id="btnMusic">Music: on</button><button id="btnKidOver">Kid: over the houses</button></div></div>
 <div id="finish"><div class="rib"><b id="finT">FINISH!</b><span id="finP"></span><i id="finS"></i></div></div>
-<div id="results"><div class="card"><h2 id="resTitle">Results</h2><ol id="resList"></ol><a id="toNext" style="display:none"><button id="toNextBtn">Next globe</button></a><button id="btnAgain">Race again</button><a id="toSelect" href="index.html" style="display:none"><button>Pick globes</button></a></div></div>
+<div id="results"><div class="card resCard" id="resCard"><div class="resHead"><span id="resGlobe"></span><span id="resRound"></span></div><h2 id="resTitle">Results</h2><ol id="resList" class="resList"></ol><div id="cupBoard" hidden><table id="cupTable" class="cupTable"></table></div><div class="resBtns"><button id="btnCup" style="display:none"></button><a id="toNext" style="display:none"><button id="toNextBtn">Next globe</button></a><button id="btnAgain">Race again</button><a id="toSelect" href="index.html" style="display:none"><button>Pick globes</button></a></div></div></div>
+<script>
+// b76 (owner 11:04 screenshot: the view was zoomed in, so place, lap and gate were off screen): no pinch or double-tap
+// zoom on the game page; only the zoom gesture is cancelled, touches still steer and press buttons
+addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+for (const t of ['gesturestart', 'gesturechange', 'dblclick']) addEventListener(t, (e) => e.preventDefault(), { passive: false });
+</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module">
 // b75: the loading-screen film (RACE.loadFilm). Muted, so every browser lets it play without a tap; any failure just
