@@ -5,7 +5,8 @@
 # Usage: OUT=/tmp/suite bash tests/run_all.sh
 cd "$(dirname "$0")/.."
 OUT=${OUT:-/tmp/suite}; L=$OUT/suite.log; mkdir -p $OUT/out; : > $L
-run() { name=$1; shift; s=$(date +%s); out=$("$@" 2>&1 < /dev/null); rc=$?; e=$(( $(date +%s) - s ))
+# SUITE_ONLY=name,name,... runs only those lists (the GitHub suite splits the lists over 8 jobs: .github/workflows/suite.yml)
+run() { name=$1; shift; if [ -n "$SUITE_ONLY" ] && [[ ",$SUITE_ONLY," != *",$name,"* ]]; then return; fi; s=$(date +%s); out=$("$@" 2>&1 < /dev/null); rc=$?; e=$(( $(date +%s) - s ))
   echo "=== $name rc=$rc ${e}s" >> $L; echo "$out" | grep -E "FAIL|PASS|pass|fail|summary|check" | tail -8 >> $L; echo "$out" > $OUT/out/$name.txt; }
 B=http://127.0.0.1:8765
 run static node tests/static_check.mjs
@@ -35,7 +36,10 @@ run knock_page python3 -I tests/knock_page.py
 run teach python3 -I tests/teach_test.py
 run finish python3 -I tests/finish_test.py $B/ $OUT/out/finish/
 run track_stills python3 -I tests/track_stills.py $OUT/out/track_stills/
-run camera_props python3 -I tests/camera_props_test.py
+run camera_props_1 python3 -I tests/camera_props_test.py village,workshop
+run camera_props_2 python3 -I tests/camera_props_test.py ice,nye
+run camera_props_3 python3 -I tests/camera_props_test.py lny,valentine
+run camera_props_4 python3 -I tests/camera_props_test.py easter,halloween
 run ring_stills python3 -I tests/ring_stills.py $OUT/out/ring_stills/
 run retired_words python3 -I tests/retired_words_test.py
 run load_film python3 -I tests/load_film_test.py
