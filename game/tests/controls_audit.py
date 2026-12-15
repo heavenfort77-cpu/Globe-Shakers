@@ -35,6 +35,8 @@ with sync_playwright() as p:
             check(f'{name}: turning sideways removes it', not pg.evaluate('window.__race.state().portrait') and pg.evaluate("getComputedStyle(document.getElementById('rotate')).display") == 'none', '')
             ctx.close(); continue
         # b56 (owner): the controls card before the first race sets off; the clock waits; Start visible without scrolling
+        # b75d: on a first visit the loading film plays to its end first (as a new player sees it), then the card shows
+        pg.wait_for_function("window.__raceReady && document.getElementById('loadFilm').hidden && getComputedStyle(document.getElementById('hints')).display === 'flex'", timeout=180000, polling=200)
         pg.wait_for_timeout(1500); st = pg.evaluate('window.__race.state()')
         hc = pg.evaluate("""(() => { const h = document.getElementById('hints'), b = document.getElementById('btnGo'), r = b.getBoundingClientRect(), c = h.querySelector('.card');
           const lis = Array.from(h.querySelectorAll('li')).filter(e => e.getBoundingClientRect().height > 0).map(e => e.textContent);
