@@ -4,7 +4,10 @@
 # Usage (from game/, server on 8765): python3 -I tools/trailer/trailer_film.py <grid.json> <out dir> [globes]
 import sys, os, json, base64
 from playwright.sync_api import sync_playwright
-G = json.load(open(sys.argv[1])); OUT = sys.argv[2]; ONLY = sys.argv[3].split(',') if len(sys.argv) > 3 else None
+# --vertical: the YouTube Short (owner 2026-12-16 00:27 "i need short"): 1080 x 1920 and a wider lens per camera (CAM_V)
+VERT = '--vertical' in sys.argv; A = [a for a in sys.argv[1:] if a != '--vertical']
+G = json.load(open(A[0])); OUT = A[1]; ONLY = A[2].split(',') if len(A) > 2 else None
+W, H = (1080, 1920) if VERT else (1920, 1080)
 P, D0 = G['period'], G['drop']; B0 = G['beats'][0]
 # ---- CONFIG: cameras (film-camera offsets from the player's kart, world units; fov in degrees, the game's is 68)
 CAM = {
@@ -16,6 +19,10 @@ CAM = {
     'side': {'back': 0.003, 'up': 0.005, 'side': 0.010, 'look': 0.008, 'lookUp': 0.001, 'ease': 10, 'turn': 4},
     'kidWide': {'back': -0.012, 'up': 0.0065, 'side': 0.005, 'look': 0.0, 'lookUp': 0.004, 'fov': 84, 'ease': 8, 'turn': 4},
 }
+# vertical lens (degrees, vertical field) per camera: 68 in a 9:16 frame leaves about 41 degrees across
+CAM_V = {'chaseLow': 90, 'chaseHigh': 90, 'front': 96, 'side': 92, 'kidWide': 100}
+if VERT:
+    for k, v in CAM_V.items(): CAM[k] = dict(CAM[k], fov=v)
 # slots in music time: intro cuts every 8 beats from the first beat, the last intro shot runs into the drop; then 16 shots
 # of 4 beats from the drop
 cuts = [0.0, B0 + 8 * P, B0 + 16 * P, B0 + 24 * P, D0] + [D0 + 4 * P * k for k in range(1, 17)]
@@ -56,7 +63,7 @@ with sync_playwright() as p:
             while t < t0 - PRE:
                 if big: pg.set_viewport_size({'width': 320, 'height': 180}); big = False
                 t = pg.evaluate(TICK, [None, False])['t']
-            if not big: pg.set_viewport_size({'width': 1920, 'height': 1080}); big = True
+            if not big: pg.set_viewport_size({'width': W, 'height': H}); big = True
             c = dict(CAM[cam], snap=True)
             while t < t0 - 1e-6:
                 t = pg.evaluate(TICK, [c, False])['t']; c = dict(CAM[cam])
