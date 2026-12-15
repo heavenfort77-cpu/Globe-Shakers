@@ -1,0 +1,42 @@
+{
+ "village": {
+  "calls": 37,
+  "triangles": 155294,
+  "errors": []
+ },
+ "workshop": {
+  "calls": 50,
+  "triangles": 133102,
+  "errors": []
+ },
+ "ice": {
+  "calls": 36,
+  "triangles": 101132,
+  "errors": []
+ },
+ "nye": {
+  "calls": 52,
+  "triangles": 134846,
+  "errors": []
+ },
+ "lny": {
+  "calls": 39,
+  "triangles": 151808,
+  "errors": []
+ },
+ "valentine": {
+  "calls": 53,
+  "triangles": 191286,
+  "errors": []
+ },
+ "easter": {
+  "calls": 54,
+  "triangles": 166280,
+  "errors": []
+ },
+ "halloween": {
+  "calls": 47,
+  "triangles": 178374,
+  "errors": []
+ }
+}
