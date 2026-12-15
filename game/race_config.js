@@ -184,6 +184,15 @@ export const RACE = {
   // phoneUnder px
   // b75d (owner 09:04 "the video was not insert smooth. it was jarring"): it fades in once it is really playing and fades out
   // when the race is ready (s)
+  // b75e (owner 09:40): cause: on the grid the chase camera (camBack 0.032) sits among the karts lined up behind the
+  // player, so they fill the foreground. During the countdown the camera is this close behind (back) and this high (up)
+  // over the player's own kart, then eases out to the normal chase over `blend` s after GO (slowly: owner 09:43)
+  // owner 09:43 "can start the race with camera with where you are? chase to be slow": the ease out takes blend s
+  startCam: { back: 0.013, up: 0.015, blend: 3.0 },
+  // b75e (owner 2026-12-15 09:40 "cant tell where the rider is at start line"): a "YOU" marker over the player's kart from
+  // the grid until `until` s after GO: height above the kart (world units), size (share of screen height), bob (world
+  // units, per s), colour
+  you: { on: true, until: 2.0, lift: 0.0075, size: 0.12, bob: 0.0015, bobRate: 6, colour: '#ffd23f' },
   loadFilm: { on: true, desktop: 'cutscene_desktop', phone: 'cutscene_phone', phoneUnder: 900, fadeIn: 0.5, fadeOut: 0.6,
     // b75d (owner 09:06 "the whole thing cut before anything could be learn"): on a device that has not seen it play to
     // the end, the race waits for it (or a tap / Enter to skip); after that it only plays while loading
@@ -383,16 +392,13 @@ export const DOWNHILL_VIEW = {
 
 // b49: sound. Songs are the owner's (Gemini, claude/SOUNDTRACK.md), loudness-matched copies in assets/music/.
 export const SOUND = {
-  // mix: master, music, effects, engine loudness (0..1)
+  // mix: master, music, effects loudness (0..1); b75f (owner 2026-12-15 10:05 "i dont want engine sound"): no engine
   master: 0.9,
   music: 0.45,
   effects: 0.8,
-  engine: 0.35,
   // b55: the Kid's voice loudness, and how far the music dips while he speaks (share of its level)
   voice: 1.0,
   duck: 0.45,
-  // engine pitch at standstill and at top speed (playback rate)
-  engineRate: [0.6, 1.9],
   // song per globe; Valentine's and Easter have no song yet (owner makes them), so they play the title song
   songs: { title: 'glass_top_pole_position', village: 'sleigh_sleigh_overdrive', workshop: 'elbows_on_the_wheel', ice: 'above_the_frostline', lny: 'gemini_music', halloween: 'globe_on_fire', nye: 'ticking_at_the_redline',
     // owner 2026-12-14 01:56: his Valentine's and Easter songs (Gemini, from the b66 prompts)
@@ -453,6 +459,10 @@ export const DOME = {
   curEdgeSlow: 0.35,
   // snowflakes along the ribbon: count, pickup distance across (units), surf meter each (s)
   curFlakes: 5,
+  // b75f (owner 2026-12-15 10:06 "the flake in the tube change to a flashy small arrow"): each pickup is a small arrow
+  // pointing along the ride: length and width (world units), tilt of its tip up toward the chasing camera (radians),
+  // flashes per second between two colours
+  curArrow: { len: 0.0055, wide: 0.0042, tilt: 0.6, rate: 4, colours: ['#ffd23f', '#ffffff'] },
   curFlakeR: 0.004,
   curFlakeSurf: 0.3,
   // ribbon look (plain shapes): colour, opacity; entry ring colour
@@ -717,6 +727,8 @@ export const RACE_TEXT = {
   // b75d: shown above the loading film while the race waits for it (keyboard, touch)
   filmSkipKey: 'Press Enter to skip',
   filmSkipTap: 'Tap to skip',
+  // b75e: over the player's kart at the start
+  you: 'YOU',
   finish: 'FINISH!',
   // {p} is the place: 1st, 2nd ...
   // the Kid already says "Top of the tree" when you win, so the banner does not repeat it

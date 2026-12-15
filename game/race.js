@@ -272,14 +272,21 @@ function buildGates() {
 }
 buildGates();
 
-// b53 snow currents (plain shapes): a faint ribbon through the air, a flat ring at its start, snowflakes along it.
+// b53 snow currents (plain shapes): a faint ribbon through the air, a flat ring at its start, pickups along it (b75f: small
+// flashing arrows pointing along the ride, owner 10:06; they were snowflakes).
 // Built once for both layouts; the shown layout's set is visible; the player's taken flakes hide during the ride
 const curMat = new THREE.MeshBasicMaterial({ color: G.curColour, transparent: true, opacity: G.curOpacity, depthWrite: false, side: THREE.DoubleSide });
 const curRingMat = new THREE.MeshBasicMaterial({ color: G.curRingColour, polygonOffset: true, polygonOffsetFactor: -4 });
 const curSets = { A: [], B: [] }, flakeMats = { A: [], B: [] }, ringObjs = { A: [], B: [] };
-const flakeGeo = new THREE.OctahedronGeometry(0.0018);
+const flakeGeo = (() => { const A = G.curArrow, L = A.len, W = A.wide, sh = new THREE.Shape();
+  sh.moveTo(0, L / 2); sh.lineTo(W / 2, -L / 2); sh.lineTo(0, -L / 6); sh.lineTo(-W / 2, -L / 2); sh.closePath();
+  // flat chevron pointing +y, laid along +z (the ride's direction in the pickup's frame), its tip tilted up
+  return new THREE.ShapeGeometry(sh).rotateX(Math.PI / 2).rotateX(-A.tilt); })();
 flakeGeo.computeBoundingSphere(); flakeGeo.boundingSphere.center.set(0, TC.domeLift, 0); flakeGeo.boundingSphere.radius = TC.globeR * 1.2;
-const flakeInst = new THREE.InstancedMesh(flakeGeo, new THREE.MeshBasicMaterial({ color: '#ffffff' }), 2 * G.curFlakes);
+const flakeInst = new THREE.InstancedMesh(flakeGeo, new THREE.MeshBasicMaterial({ color: G.curArrow.colours[0], side: THREE.DoubleSide, toneMapped: false }), 2 * G.curFlakes);
+const arrowCols = G.curArrow.colours.map((c) => new THREE.Color(c)); let arrowLit = -1;
+// the arrows flash: the colour is written only when it flips
+function drawArrows(now) { const lit = Math.floor(now * 0.001 * G.curArrow.rate * 2) % 2; if (lit !== arrowLit) { arrowLit = lit; flakeInst.material.color.copy(arrowCols[lit]); } }
 flakeInst.matrixAutoUpdate = false; flakeInst.count = 0; scene.add(flakeInst);
 for (const lay of ['A', 'B']) {
   const rt = race.routes[lay];
@@ -292,13 +299,13 @@ for (const lay of ['A', 'B']) {
     flatMatrix(rt, c.i, M4); ring.matrix.makeRotationX(-Math.PI / 2).premultiply(M4);
     for (const o of [tube, ring]) { o.matrixAutoUpdate = false; o.visible = false; scene.add(o); }
     curSets[lay].push(tube, ring);
-    // flake matrices: on the ribbon at its share of the length, offset across it (same frame as the ride)
+    // pickup matrices: on the ribbon at its share of the length, offset across it, pointing along it (same frame as the ride)
     for (let f = 0; f < c.fu.length; f++) {
       const want = c.fu[f] * c.P; let q = 0; while (q < G.curSamples - 1 && c.cum[q + 1] < want) q++;
       const a = q * 3; T.set(c.pts[a + 3] - c.pts[a], c.pts[a + 4] - c.pts[a + 1], c.pts[a + 5] - c.pts[a + 2]).normalize();
       N.set(c.n0[0], c.n0[1], c.n0[2]).lerp(B.set(c.n1[0], c.n1[1], c.n1[2]), c.fu[f]); N.addScaledVector(T, -N.dot(T)).normalize();
       Lf.crossVectors(N, T); P.set(c.pts[a], c.pts[a + 1], c.pts[a + 2]).addScaledVector(Lf, c.fo[f]);
-      flakeMats[lay].push(new THREE.Matrix4().makeTranslation(P.x, P.y, P.z));
+      flakeMats[lay].push(new THREE.Matrix4().makeBasis(Lf, N, T).setPosition(P));
     }
   }
 }
@@ -357,6 +364,16 @@ function drawCurrents() {
 
 // ---------- karts: the approved riders in their vehicles (kart_art.js), built once; a restart only resets them ----------
 const ART = await loadKartArt(renderer);
+// b75e: the "YOU" marker over the player's kart at the start (R.you): drawn once into a texture at load; a sprite that
+// keeps its size on screen and draws over everything
+const youCv = document.createElement('canvas'); youCv.width = 256; youCv.height = 160;
+{ const c = youCv.getContext('2d'); c.font = '900 84px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.lineJoin = 'round'; c.lineWidth = 14; c.strokeStyle = '#1c120c'; c.fillStyle = R.you.colour;
+  c.strokeText(RT.you, 128, 52); c.fillText(RT.you, 128, 52);
+  c.beginPath(); c.moveTo(98, 104); c.lineTo(158, 104); c.lineTo(128, 148); c.closePath(); c.stroke(); c.fill(); }
+const youTex = new THREE.CanvasTexture(youCv); youTex.colorSpace = THREE.SRGBColorSpace;
+const youSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: youTex, depthTest: false, depthWrite: false, sizeAttenuation: false, transparent: true }));
+youSpr.scale.set(R.you.size * 1.6, R.you.size, 1); youSpr.renderOrder = 10; youSpr.matrixAutoUpdate = false; youSpr.visible = R.you.on; scene.add(youSpr);
 const kartObjs = [];
 // soft contact shadows: one instanced draw for all karts
 const shadowGeo = new THREE.PlaneGeometry(R.kartHalfW * 2 * KA.shadowW, R.kartHalfL * 2 * KA.shadowL).rotateX(-Math.PI / 2);
@@ -376,9 +393,9 @@ makeKarts();
 
 // ---------- sound (b49): the owner's song for this globe, effects rendered once into buffers, one-shot sources ----------
 // Every warning and gameplay sound has a 1-4 kHz layer (heard on laptop speakers). One mix: master, music, effects.
-let sndAir = false, sndSurf = false, sndHits = 0, sndFin = false, engineVol = -1;
+let sndAir = false, sndSurf = false, sndHits = 0, sndFin = false;
 let voiceBus = null, voiceSrc = null, voiceCount = 0;
-let actx = null, master = null, sfxBus = null, musicBus = null, music = null, engineSrc = null, engineGain = null, soundReady = false, engineRate = 1;
+let actx = null, master = null, sfxBus = null, musicBus = null, music = null, soundReady = false;
 let musicOn = true; try { musicOn = localStorage.getItem('gsgp_music') !== 'off'; } catch (e) { /* storage blocked: music on */ }
 const SND = {};
 async function renderSound(dur, fn) { const oc = new OfflineAudioContext(1, Math.ceil(44100 * dur), 44100); fn(oc); return oc.startRendering(); }
@@ -425,15 +442,8 @@ async function initSound() {
     renderSound(0.8, (oc) => { tone(oc, 1800, 0, 0.75, 0.16, 'sine', 380); noise(oc, 0.3, 0.4, 0.1, 'lowpass', 1200, 300); }),
     renderSound(1.8, (oc) => { tone(oc, 50, 0, 1.7, 0.45, 'sawtooth', 38); noise(oc, 0, 1.6, 0.25, 'lowpass', 300, 120); for (let i = 0; i < 12; i++) bell(oc, 2200 + (i * 613) % 1800, i * 0.13, 0.25, 0.08); }),
     renderSound(1.6, (oc) => { [523, 659, 784, 1047].forEach((f, i) => tone(oc, f, i * 0.12, 0.5 + i * 0.2, 0.15, 'square')); bell(oc, 2093, 0.48, 1.0, 0.14); }),
-    // engine: one second, whole cycles of 80 and 160 Hz so the loop is seamless
-    renderSound(1, (oc) => {
-      const g = oc.createGain(), lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; g.gain.value = 0.25; lp.connect(g).connect(oc.destination);
-      for (const [f, t, v] of [[80, 'sawtooth', 0.5], [160, 'square', 0.25], [240, 'triangle', 0.2]]) { const o = oc.createOscillator(), og = oc.createGain(); o.type = t; o.frequency.value = f; og.gain.value = v; o.connect(og).connect(lp); o.start(0); o.stop(1); }
-    }),
   ]);
-  ['beep', 'go', 'eyes', 'hand', 'tilt', 'gate', 'surf', 'hop', 'land', 'bump', 'fall', 'shake', 'finish', 'engine'].forEach((n, i) => { SND[n] = B[i]; });
-  engineGain = actx.createGain(); engineGain.gain.value = 0; engineGain.connect(sfxBus);
-  engineSrc = actx.createBufferSource(); engineSrc.buffer = SND.engine; engineSrc.loop = true; engineSrc.connect(engineGain); engineSrc.start();
+  ['beep', 'go', 'eyes', 'hand', 'tilt', 'gate', 'surf', 'hop', 'land', 'bump', 'fall', 'shake', 'finish'].forEach((n, i) => { SND[n] = B[i]; });
   voiceBus = actx.createGain(); voiceBus.gain.value = SOUND.voice; voiceBus.connect(master);
   await decodeVoices();
   soundReady = true; syncMusic();
@@ -467,8 +477,6 @@ function audioRetry() {
 }
 function syncMusic() { if (!soundReady) return; if (paused || document.hidden) { music.pause(); actx.suspend(); } else { actx.resume(); if (music.paused) music.play().catch(() => {}); } }
 function setMusicOn(v) { musicOn = v; try { localStorage.setItem('gsgp_music', v ? 'on' : 'off'); } catch (e) { /* storage blocked */ } if (musicBus) musicBus.gain.value = v ? SOUND.music : 0; $('btnMusic').textContent = 'Music: ' + (v ? 'on' : 'off'); }
-// engine pitch follows the player's speed; written only when it changes enough
-function setEngine(rate, vol) { engineRate = rate; engineSrc.playbackRate.setTargetAtTime(rate, actx.currentTime, 0.05); engineGain.gain.setTargetAtTime(vol, actx.currentTime, 0.08); }
 
 // ---------- controls: keyboard and touch (left thumb steers, it drives itself) ----------
 // b56: the controls card holds the first race of a visit before the countdown (not in auto, bench or fast runs; hints=0 skips)
@@ -724,12 +732,18 @@ function drawKarts(a) {
     if (k.air || !o.g.visible) M4.makeScale(0, 0, 0); else { M4.copy(o.g.matrix); P.copy(N).multiplyScalar(LIFT); M4.elements[12] += P.x; M4.elements[13] += P.y; M4.elements[14] += P.z; }
     shadows.setMatrixAt(i, M4);
     if (i === race.player) {
+      // b75e: the YOU marker follows the drawn kart while it shows
+      const youOn = R.you.on && race.t < R.you.until && !k.finished;
+      if (youSpr.visible !== youOn) youSpr.visible = youOn;
+      if (youOn) { youSpr.position.copy(Pi).addScaledVector(N, R.you.lift + R.you.bob * Math.sin(performance.now() * 0.001 * R.you.bobRate)); youSpr.updateMatrix(); }
       camPiv.copy(Pi).addScaledVector(N, R.camPivotUp);
       // chase camera behind the kart, its up is the surface normal (left stays left on the glass and the ceiling)
       // riding a snow current: the camera keeps behind along the ribbon's chord and above its mean normal, so a steep
       // climb does not swing it down into the props
       if (k.hop) { const c = race.route.currents[k.hopCur], q = c.pts, e = q.length - 3; F.set(q[e] - q[0], q[e + 1] - q[1], q[e + 2] - q[2]).normalize(); N.set(c.n0[0] + c.n1[0], c.n0[1] + c.n1[1], c.n0[2] + c.n1[2]); N.addScaledVector(F, -N.dot(F)).normalize(); }
-      Up.copy(Pi).addScaledVector(F, -R.camBack).addScaledVector(N, R.camUp);
+      // b75e: closer and higher over the player's kart on the grid, easing out to the chase over startCam.blend s after GO
+      const sb = Math.min(1, Math.max(0, race.t / R.startCam.blend)), se = sb * sb * (3 - 2 * sb);
+      Up.copy(Pi).addScaledVector(F, -(R.startCam.back + (R.camBack - R.startCam.back) * se)).addScaledVector(N, R.startCam.up + (R.camUp - R.startCam.up) * se);
       const f = camReady ? 1 - Math.exp(-(k.hop ? R.camFollowMove : R.camFollow) * dtDraw) : 1;
       // b64 option 1: on the floor the camera's up turns part of the way toward real up, so a tilted floor looks tilted
       if (DV.roll && !k.air && !k.hop && k.s <= WALL.sFloor && !race.shake.phase) { const gl = Math.hypot(race.g[0], race.g[1], race.g[2]); N.multiplyScalar(1 - DV.rollShare).addScaledVector(B.set(-race.g[0], -race.g[1], -race.g[2]), DV.rollShare / gl).normalize(); }
@@ -952,17 +966,14 @@ function loop(now) {
     teachStep(p, Math.min(dt, R.maxFrame));
     narrate(now);
     if (soundReady) {
-      // the player's own sounds: landing, surf, bumps, finish, engine pitch by speed
+      // the player's own sounds: landing, BOOST, bumps, finish (b75f, owner 10:05 "i dont want engine sound": no engine)
       const hits = p.propHits + p.kartHits, inAir = p.air || p.hop;
       if (sndAir && !inAir) play('land'); sndAir = inAir;
       if (p.surfT > 0 && !sndSurf) play('surf'); sndSurf = p.surfT > 0;
       if (hits > sndHits) play('bump'); sndHits = hits;
       if (p.finished && !sndFin) play('finish'); sndFin = p.finished;
-      const sp = Math.min(1.5, Math.hypot(p.vel[0], p.vel[1], p.vel[2]) / (R.vMaxRef * p.cl.top)), rate = SOUND.engineRate[0] + (SOUND.engineRate[1] - SOUND.engineRate[0]) * sp;
-      const vol = race.phase === 'race' && !p.finished && !inAir ? SOUND.engine : race.phase === 'race' && !p.finished ? SOUND.engine * 0.5 : 0;
-      if (Math.abs(rate - engineRate) > 0.03 || vol !== engineVol) { engineVol = vol; setEngine(rate, vol); }
     }
-    drawKarts(FAST ? 1 : acc / R.step); drawGates(); drawCurrents(); drawRings(); drawMark();
+    drawKarts(FAST ? 1 : acc / R.step); drawGates(); drawCurrents(); drawRings(); drawArrows(now); drawMark();
     // the Kid's tilt: the room outside leans the other way; a Globe Shake swings it wildly (GDD 4 and 8)
     shakeT = race.shake.phase ? shakeT + dtDraw : 0;
     room.rotation.z = race.tilt.x * Math.PI / 180 + (race.shake.phase ? Math.sin(shakeT * 14) * 0.15 : 0);
@@ -1146,6 +1157,8 @@ window.__race = {
   // b69 test hook, read-only: each kart's position on the route, home or not, and the finish banner's state
   camlog: () => (CAMLOG ? Array.from(CAMLOG.subarray(0, camLogN * 8)) : null),
   arm: () => ({ f: camArmF, snaps: camSnapN }),
+  // b75e test hook, read-only: the YOU marker and the camera's place (start view check)
+  start: () => ({ you: youSpr.visible, me: race.player, cam: [camera.position.x, camera.position.y, camera.position.z], karts: race.karts.map((k) => [k.p[0], k.p[1], k.p[2]]) }),
   shop: () => ({ meshes: fadeMats.length, alpha: shopA, inside: shopIn }),
   motion: () => ({ me: race.player, plap: race.karts[race.player].lap, karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),

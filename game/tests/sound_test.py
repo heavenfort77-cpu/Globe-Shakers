@@ -22,7 +22,10 @@ with sync_playwright() as p:
         check(f'{track}: song playing', s['playing'] and s['time'] > 1.0, json.dumps(s)[:200])
         if track == 'village':
             silent = [n for n, v in s['peaks'].items() if v < 0.02]
-            check('14 effects rendered, none silent', len(s['peaks']) == 14 and not silent, str(s['peaks']))
+            # b75f (owner 2026-12-15 10:05 "i dont want engine sound"): the engine is gone; the 13 effects are named, so a
+            # missing or extra one fails
+            want = {'beep', 'go', 'eyes', 'hand', 'tilt', 'gate', 'surf', 'hop', 'land', 'bump', 'fall', 'shake', 'finish'}
+            check('13 effects rendered (no engine), none silent', set(s['peaks']) == want and not silent, str(s['peaks']))
             # b55: every Kid voice line decoded, none silent, and he speaks during the race. b67: the number comes from
             # RACE_CALLS (every line but the other seven globes' start lines: 71 in b67), not a fixed count
             want = pg.evaluate("import('./race_config.js').then((m) => Object.entries(m.RACE_CALLS).filter(([k]) => !k.startsWith('start_') || k === 'start_village').reduce((n, [, l]) => n + l.length, 0))")
