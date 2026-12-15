@@ -619,7 +619,7 @@ function clockText(t) { const m = Math.floor(t / 60), s = t - m * 60; return m +
 function showError(e) { console.error(e); hud.big.textContent = 'Error: ' + e.message; paused = true; }
 // b50 bench (race.html?bench=1): plays itself on the default tier (locked), settles 6 s after the start, then times
 // 20 s of real frames on this device and shows the numbers on screen. Frame times go in a preallocated array.
-const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, kidChanged: false, prevCpu: 0, rt: new Float32Array(16), rm: new Float32Array(16), rc: new Float32Array(16), rs: new Int16Array(16), re: new Array(16).fill(''), ri: 0 };
+const BEN = { sec: new Float64Array(5), psec: new Float64Array(5), on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, kidChanged: false, prevCpu: 0, rt: new Float32Array(16), rm: new Float32Array(16), rc: new Float32Array(16), rs: new Int16Array(16), re: new Array(16).fill(''), ri: 0 };
 // b51: GPU time of each frame's passes (EXT_disjoint_timer_query_webgl2, bench only): a ring of 8 queries read back
 // a few frames later, never waited on
 const GQ = { gl: renderer.getContext(), ext: null, q: [], st: new Int8Array(8), w: 0, n: 0, d: new Float32Array(6000) };
@@ -674,11 +674,12 @@ function benchFrame(dt, cpu) {
     // b62 measurement: the first 40 frames over 20 ms as before, and every frame over 50 ms after that (up to 200), each
     // over 100 ms with the frames of the 200 ms before it (ring of the last 16: time, ms, cpu, sim steps, first event)
     if (dt > 0.02 && (BEN.long.length < 40 || (dt > 0.05 && BEN.long.length < 200))) { const p = race.karts[race.player]; let ev = ''; for (let e = 0; e < race.evN; e++) ev += race.events[e].type + ' ';
-      const rec = { t: +BEN.t.toFixed(2), ms: +(dt * 1000).toFixed(1), cpu: +cpu.toFixed(1), prevCpu: +BEN.prevCpu.toFixed(1), steps: BEN.steps, kid: BEN.kidChanged, tilt: race.tilt.phase, shake: race.shake.phase, hop: p.hop, air: p.air, ev: ev.trim() };
+      // b78 measurement: ms per loop section of THIS frame's work (sim steps, sound and teach, karts and track pieces, Kid room camera and HUD, render)
+      const rec = { sec: Array.from(BEN.sec, (x) => +x.toFixed(1)), prevSec: Array.from(BEN.psec, (x) => +x.toFixed(1)), t: +BEN.t.toFixed(2), ms: +(dt * 1000).toFixed(1), cpu: +cpu.toFixed(1), prevCpu: +BEN.prevCpu.toFixed(1), steps: BEN.steps, kid: BEN.kidChanged, tilt: race.tilt.phase, shake: race.shake.phase, hop: p.hop, air: p.air, ev: ev.trim() };
       if (dt > 0.1) { rec.before = []; for (let j = 1; j <= 16; j++) { const q = (BEN.ri - j + 16) % 16; if (BEN.rt[q] > 0 && BEN.t - BEN.rt[q] <= 0.2) rec.before.push([+BEN.rt[q].toFixed(3), +BEN.rm[q].toFixed(1), +BEN.rc[q].toFixed(1), BEN.rs[q], BEN.re[q]]); } }
       BEN.long.push(rec); }
     BEN.rt[BEN.ri] = BEN.t; BEN.rm[BEN.ri] = dt * 1000; BEN.rc[BEN.ri] = cpu; BEN.rs[BEN.ri] = BEN.steps; BEN.re[BEN.ri] = race.evN ? race.events[0].type : ''; BEN.ri = (BEN.ri + 1) % 16;
-    BEN.prevCpu = cpu;
+    BEN.prevCpu = cpu; BEN.psec.set(BEN.sec);
     if (renderer.info.render.calls > BEN.calls) BEN.calls = renderer.info.render.calls;
     if (renderer.info.render.triangles > BEN.tris) BEN.tris = renderer.info.render.triangles;
     if (BEN.t >= 20) { BEN.phase = 3; benchDone(); }
@@ -1103,6 +1104,7 @@ function loop(now) {
     }
     if (held && !hintOpen && !filmHold) hitStopT = Math.max(0, hitStopT - Math.min(dt, R.maxFrame) * ts);
     if (steps) tapSurf = false;
+    const tSim = performance.now();
     teachStep(p, Math.min(dt, R.maxFrame));
     narrate(now);
     if (soundReady) {
@@ -1113,7 +1115,9 @@ function loop(now) {
       if (hits > sndHits) play('bump'); sndHits = hits;
       if (p.finished && !sndFin) play('finish'); sndFin = p.finished;
     }
+    const tPre = performance.now();
     drawKarts(FAST ? 1 : Math.min(1, acc / R.step)); drawGates(); drawCurrents(); drawRings(); drawArrows(now); drawMark();
+    const tDraw = performance.now();
     // the Kid's tilt: the room outside leans the other way; a Globe Shake swings it wildly (GDD 4 and 8)
     shakeT = race.shake.phase ? shakeT + dtDraw : 0;
     room.rotation.z = race.tilt.x * Math.PI / 180 + (race.shake.phase ? Math.sin(shakeT * 14) * 0.15 : 0);
@@ -1157,7 +1161,9 @@ function loop(now) {
     drawKid();
     if (kidE > 0) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidIn = false; }
     const gqi = BEN.on ? gqBegin() : -1;
+    const tKid = performance.now();
     renderer.render(scene, camera); frames++;
+    const tRen = performance.now(); if (BEN.on) { BEN.sec[0] = tSim - now; BEN.sec[1] = tPre - tSim; BEN.sec[2] = tDraw - tPre; BEN.sec[3] = tKid - tDraw; BEN.sec[4] = tRen - tKid; }
     if (kidIn && KS.overProps) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidOver, camera); renderer.autoClear = true; }
     if (BEN.on) { gqEnd(gqi); gqPoll(); }
     drawHud(now); drawTeach(p);

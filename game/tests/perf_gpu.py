@@ -172,6 +172,9 @@ with sync_playwright() as p:
         except Exception as e:
             gate(f'race {t} {tag} bench finished', False, str(e).split(chr(10))[0][:200]); rp.screenshot(path=OUT.replace('.json', f'_race_{t}_fail.png')); rp.close(); return None
         r = rp.evaluate('window.__race.bench()'); r['errors'] = rerr; log(f'race {t} {tag} measured: ' + json.dumps({k: v for k, v in r.items() if k != 'long'}))
+        # b78: every frame over 60 ms with its loop sections (ms): this frame's and the frame before's (sim, sound+teach, karts+track, Kid+room+camera+HUD, render)
+        for L in r.get('long', []):
+            if L.get('ms', 0) >= 60: log(f"  long {L['ms']} ms at t {L['t']}: cpu {L['cpu']} prevCpu {L['prevCpu']} | sections this {L.get('sec')} prev {L.get('prevSec')} | steps {L['steps']} ev '{L['ev']}' tilt {L['tilt']} kid {L['kid']} air {L['air']}")
         if tag == 'r1': rp.screenshot(path=OUT.replace('.json', f'_race_{t}.png'))
         rp.close(); return r
     for t in RACE_TRACKS:
