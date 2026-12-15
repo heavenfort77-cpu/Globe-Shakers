@@ -61,6 +61,41 @@ BOT = """() => { const g = window.__game; window.__botOn = true; const step = ()
   setTimeout(step, 120); }; step(); }"""
 
 res, fails = {}, []
+# b78 (owner 2026-12-15 22:33 "how many time and you cant find it"): PERF_TRACE=1 records a Chrome trace of each race bench
+# (from race time 4 s to the end of the timed window) and prints, for every main-thread task over TRACE_MS, what ran inside it
+# by self time (GC, script functions, layout, GPU waits, shader compiles) and the 0.3 s around it is kept in the results.
+TRACE = os.environ.get('PERF_TRACE') == '1'; TRACE_MS = float(os.environ.get('PERF_TRACE_MS', '80'))
+TRACE_CATS = ['toplevel', 'devtools.timeline', 'disabled-by-default-devtools.timeline', 'v8', 'v8.execute', 'disabled-by-default-v8.gc', 'gpu', 'blink.user_timing', 'cc', 'viz']
+def trace_long_tasks(buf):
+    ev = json.loads(buf)
+    ev = ev['traceEvents'] if isinstance(ev, dict) else ev
+    names = {(e.get('pid'), e.get('tid')): e['args']['name'] for e in ev if e.get('ph') == 'M' and e.get('name') == 'thread_name'}
+    mains = {k for k, v in names.items() if v == 'CrRendererMain'}
+    out = []
+    for key in mains:
+        xs = sorted((e for e in ev if (e.get('pid'), e.get('tid')) == key and e.get('ph') == 'X' and 'dur' in e), key=lambda e: (e['ts'], -e['dur']))
+        tasks = [e for e in xs if e['name'] in ('RunTask', 'ThreadControllerImpl::RunTask', 'ThreadPool_RunTask') and e['dur'] >= TRACE_MS * 1000]
+        done = []
+        for tk in tasks:
+            a, z = tk['ts'], tk['ts'] + tk['dur']
+            # a task nested in one already listed (RunTask inside ThreadControllerImpl::RunTask) is the same frame
+            if any(a >= d0 and z <= d1 for d0, d1 in done): continue
+            done.append((a, z)); inner = [e for e in xs if a <= e['ts'] and e['ts'] + e['dur'] <= z and e is not tk]
+            # self time per label: an event's time minus its direct children's (stack by start and end)
+            selfs = defaultdict(float); stack = []
+            def label(e):
+                d = (e.get('args') or {}).get('data') or {}
+                if e['name'] in ('FunctionCall', 'v8.callFunction') and (d.get('functionName') or d.get('url')): return f"{e['name']} {d.get('functionName', '')} {str(d.get('url', '')).rsplit('/', 1)[-1]}:{d.get('lineNumber', '')}"
+                return e['name']
+            for e in inner:
+                while stack and stack[-1][1] <= e['ts']: stack.pop()
+                if stack: selfs[stack[-1][0]] -= e['dur']
+                lab = label(e); selfs[lab] += e['dur']; stack.append((lab, e['ts'] + e['dur']))
+            top = sorted(selfs.items(), key=lambda kv: -kv[1])[:10]
+            gpu = [e['name'] for e in ev if e.get('ph') == 'X' and a <= e.get('ts', 0) <= z and e.get('pid') != key[0] and e.get('dur', 0) >= 20000]
+            out.append({'ms': round(tk['dur'] / 1000, 1), 'top': [[k, round(v / 1000, 1)] for k, v in top], 'otherProcLong': sorted(set(gpu))[:8],
+                        'window': [e for e in ev if e.get('pid') == key[0] and a - 300000 <= e.get('ts', 0) <= z + 300000 and e.get('ph') in ('X', 'B', 'E', 'i', 'I')][:4000]})
+    return out
 def gate(name, ok, detail):
     res.setdefault('gates', []).append({'gate': name, 'pass': bool(ok), 'detail': detail})
     if not ok: fails.append(f'FAIL {name}: {detail}')
@@ -123,7 +158,14 @@ with sync_playwright() as p:
                 rp.wait_for_function("window.__race.state().phase === 'race' && window.__race.state().t >= 6", timeout=240000, polling=50)
                 cdp.send('Profiler.start'); rp.wait_for_timeout(TIMED); pr = cdp.send('Profiler.stop')['profile']
                 res['profile_' + t] = summarize(pr, TIMED); log(f'race {t} profile: ' + json.dumps(res['profile_' + t]['files']))
+            if TRACE and not prof:
+                rp.wait_for_function("window.__race.state().phase === 'race' && window.__race.state().t >= 4", timeout=240000, polling=50)
+                b.start_tracing(page=rp, categories=TRACE_CATS)
             rp.wait_for_function('window.__race.bench()', timeout=240000)
+            if TRACE and not prof:
+                lt = trace_long_tasks(b.stop_tracing()); res.setdefault('trace', {})[f'{t}_{tag}'] = lt
+                log(f'race {t} {tag} trace: {len(lt)} main-thread tasks >= {TRACE_MS:.0f} ms')
+                for x in lt: log(f"  task {x['ms']} ms: " + '; '.join(f'{k} {v}' for k, v in x['top']) + (f" | other processes: {', '.join(x['otherProcLong'])}" if x['otherProcLong'] else ''))
         except Exception as e:
             gate(f'race {t} {tag} bench finished', False, str(e).split(chr(10))[0][:200]); rp.screenshot(path=OUT.replace('.json', f'_race_{t}_fail.png')); rp.close(); return None
         r = rp.evaluate('window.__race.bench()'); r['errors'] = rerr; log(f'race {t} {tag} measured: ' + json.dumps({k: v for k, v in r.items() if k != 'long'}))
