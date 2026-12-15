@@ -22,6 +22,8 @@ RACE_TRACKS = os.environ.get('PERF_TRACKS', 'lny,village').split(',')
 # PERF_PROFILE=1 adds one more race per track under the V8 sampling profiler (causes; its numbers are not gated);
 # PERF_LADDER=1 adds controls: the reference scene again at the end (VM drift), and the village race with the select
 # page left open in another window, as every run up to run 5 did (b51 found the select page was never closed).
+# b77: PERF_HIDE_TRACK picks the globe the hide ladder races on (default village, as before)
+HIDE_TRACK = os.environ.get('PERF_HIDE_TRACK', 'village')
 REPEAT = int(os.environ.get('PERF_REPEAT', '1')); PROFILE = os.environ.get('PERF_PROFILE') == '1'; LADDER = os.environ.get('PERF_LADDER') == '1'
 CAPS = """() => { const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return {};
   return Object.fromEntries(['EXT_disjoint_timer_query_webgl2', 'KHR_parallel_shader_compile', 'WEBGL_debug_renderer_info'].map(e => [e, !!gl.getExtension(e)])); }"""
@@ -173,7 +175,7 @@ with sync_playwright() as p:
     # b51 GPU ladder (env PERF_HIDE_LADDER=part,...): the village race with one part hidden at a time, GPU time per
     # frame by timer query; 'none' first as the same-session baseline. Info only, not gated.
     for part in (['none'] + os.environ['PERF_HIDE_LADDER'].split(',')) if os.environ.get('PERF_HIDE_LADDER') else []:
-        r = race_bench('village', 'hide-' + part, extra='' if part == 'none' else '&hide=' + part)
+        r = race_bench(HIDE_TRACK, 'hide-' + part, extra='' if part == 'none' else '&hide=' + part)
         if r: res['hide_' + part] = r
     if LADDER:
         # control 1: the select page open and idle in another window during a village race (the old arrangement)
