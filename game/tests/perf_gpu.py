@@ -148,8 +148,8 @@ with sync_playwright() as p:
     pg.screenshot(path=OUT.replace('.json', '.png'))
     # b51: close the select page before the races (it kept animating in its own window through every race bench up to run 5)
     pg.close()
-    def race_bench(t, tag, prof=False, extra=''):
-        rp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); rerr = []; rp.on('pageerror', lambda e: rerr.append(str(e)))
+    def race_bench(t, tag, prof=False, extra='', br=None):
+        rp = (br or b).new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); rerr = []; rp.on('pageerror', lambda e: rerr.append(str(e)))
         rp.on('console', lambda m: log('race console ' + m.type + ': ' + m.text[:200]) if m.type in ('error', 'warning') else None)
         try:
             rp.goto(BASE + f'/race.html?track={t}&bench=1{extra}', wait_until='domcontentloaded', timeout=120000); log(f'race {t} {tag} DOM ready')
@@ -177,6 +177,7 @@ with sync_playwright() as p:
             if L.get('ms', 0) >= 60: log(f"  long {L['ms']} ms at t {L['t']}: cpu {L['cpu']} prevCpu {L['prevCpu']} | sections this {L.get('sec')} prev {L.get('prevSec')} | sim parts this {L.get('sim')} prev {L.get('prevSim')} | gpu counts this {L.get('gpu')} prev {L.get('prevGpu')} | steps {L['steps']} ev '{L['ev']}' tilt {L['tilt']} kid {L['kid']} air {L['air']}")
         if tag == 'r1': rp.screenshot(path=OUT.replace('.json', f'_race_{t}.png'))
         rp.close(); return r
+    VSYNC_B = p.chromium.launch(args=[a for a in ARGS if a not in ('--disable-gpu-vsync', '--disable-frame-rate-limit')], headless=ALLOW_SOFT) if os.environ.get('PERF_VSYNC_CONTROL') == '1' and not ALLOW_SOFT else None
     for t in RACE_TRACKS:
         for i in range(REPEAT):
             tag = f'r{i + 1}'; r = race_bench(t, tag)
@@ -186,6 +187,11 @@ with sync_playwright() as p:
             gate(f'{nm} p95 <= 20 ms', r['p95'] <= 20, f"{r['p95']:.1f} ms")
             gate(f'{nm} worst <= 100 ms', r['worst'] <= 100, f"{r['worst']:.1f} ms, {r['over100']} frames over 100 ms")
             gate(f'{nm} calls < 500, tris < 0.5M', r['calls'] < 500 and r['triangles'] < 500000, f"{r['calls']} calls, {r['triangles']} tris")
+            # b78 control (PERF_VSYNC_CONTROL=1): the same race in a second browser that keeps vsync and the frame-rate limit (as a
+            # player's screen), right after the uncapped one; info only. Long frames compared: over 60 ms and over 100 ms per race.
+            if VSYNC_B:
+                rv = race_bench(t, 'v' + tag[1:], br=VSYNC_B)
+                if rv: log(f"VSYNC CONTROL {t} {tag}: uncapped fps {r['fps']:.0f} over60 {sum(1 for L in r['long'] if L['ms'] >= 60)} over100 {r['over100']} worst {r['worst']} | capped fps {rv['fps']:.0f} over60 {sum(1 for L in rv['long'] if L['ms'] >= 60)} over100 {rv['over100']} worst {rv['worst']}")
             gate(f'{nm} memory flat, no page errors', r['geometriesStart'] == r['geometriesEnd'] and not r['errors'], f"geometries {r['geometriesStart']} -> {r['geometriesEnd']}; {'; '.join(r['errors'])[:160]}")
         if PROFILE:
             r = race_bench(t, 'profiled', prof=True)

@@ -22,12 +22,14 @@ jobs:
         working-directory: game
         # b51: two clean race benches per track, one profiled, and the controls (see perf_gpu.py)
         env:
-          PERF_REPEAT: '6'
+          PERF_REPEAT: '5'
           PERF_PROFILE: '0'
           PERF_LADDER: '0'
           # b78 (owner 22:33): every race bench traced; what ran inside each main-thread task over 80 ms
           PERF_TRACE: '0'
-          PERF_FIN_COLD: '2'
+          PERF_FIN_COLD: '0'
+          # b78 control: each race again in a browser with vsync and the frame-rate limit kept (a player's screen)
+          PERF_VSYNC_CONTROL: '1'
           PERF_TRACKS: valentine,village,lny
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
