@@ -1,0 +1,24 @@
+=== static rc=0 0s
+static check: PASS over 1013 lines
+=== config rc=0 0s
+config check: PASS (32 select captions, 78 race lines)
+=== ride_props rc=0 10s
+ride props: PASS (31 of 31 rides clear by 5 mm, their camera by 4 mm and in sight of the kart)
+=== track rc=1 3s
+FAIL easter/A floor share 6%
+FAIL easter/B floor share 6%
+FAIL difficulty order 1:village 16.7 2:workshop 19.6 3:easter 9.2 4:lny 25.6 5:valentine 42.1 6:nye 51.9 7:halloween 34.7 8:ice 48.6
+track check: FAIL (243 of 246)
+summary: 1 village A 37.3s B 36.5s glass 34% Rmin 0.10u DI 16.7 | 2 workshop A 39.5s B 40.7s glass 20% Rmin 0.10u DI 19.6 | 3 easter A 39.3s B 37.6s glass 94% Rmin 0.10u DI 9.2 | 4 lny A 40.4s B 42.0s glass 21% Rmin 0.09u DI 25.6 | 5 valentine A 36.5s B 36.0s glass 33% Rmin 0.09u DI 42.1 | 6 nye A 36.8s B 36.4s glass 32% Rmin 0.09u DI 51.9 | 7 halloween A 39.4s B 41.9s glass 28% Rmin 0.09u DI 34.7 | 8 ice A 36.8s B 40.4s glass 13% Rmin 0.09u DI 48.6
+=== moves rc=0 0s
+mutation hold: caught (1 checks fail)
+mutation stick: caught (1 checks fail)
+mutation wind: caught (3 checks fail)
+moves mutation: PASS (3 of 3 caught)
+=== flow rc=1 1s
+=== journey rc=1 0s
+=== camera_props_1 rc=0 669s
+PASS village/A: 944 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.5 mm, hard-arm snaps 4
+PASS workshop/A: 1198 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 5.7 mm, hard-arm snaps 6
+camera props: PASS (2 of 2)
+=== SUITE DONE
