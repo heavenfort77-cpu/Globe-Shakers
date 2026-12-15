@@ -557,7 +557,7 @@ function setPaused(v) { if (race.phase === 'done' && v) return; paused = v; $('p
 const hud = { teach: $('teach'), teachKey: $('teachKey'), teachWhy: $('teachWhy'), place: $('place'), lap: $('lap'), clock: $('clock'), item: $('item'), call: $('call'), big: $('big'), warn: $('warn'), debug: $('debug'), gate: $('gate') };
 const surfBar = $('surf').firstElementChild, kidEl = $('kid');
 // the Kid's frame table (art/kid/race_frames.py); the panel stays hidden if it fails to load
-// b55: the Kid's voice (owner 2026-12-12, his clips made in Google AI Studio, assets/voice/<call>_<n>.mp3, one per line
+// b55: the Kid's voice (owner 2026-12-12; designed with the Qwen3-TTS voice-design model from a written description, not Google AI Studio; assets/voice/<call>_<n>.mp3, one per line
 // of RACE_CALLS, silence trimmed and loudness-matched to -16 LUFS). Fetched while loading, decoded once when sound starts.
 const VOICE = {}, VOICE_RAW = {};
 // b67: only this globe's start line is fetched (the other seven globes' start lines are not needed here)

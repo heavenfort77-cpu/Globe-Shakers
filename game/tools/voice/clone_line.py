@@ -1,5 +1,5 @@
-# b66: voices a new Kid line in the owner's Kid voice by cloning his own clips (assets/voice, made by him in Google AI
-# Studio) with Qwen3-TTS-12Hz-0.6B-Base (Apache 2.0). Runs on a CI runner (.github/workflows/voice.yml), not the session.
+# b66: voices a new Kid line in the Kid voice by cloning the original Kid clips (assets/voice, designed with the Qwen3-TTS
+# voice-design model from a written description; owner 2026-12-15: not Google AI Studio) with Qwen3-TTS-12Hz-0.6B-Base (Apache 2.0). Runs on a CI runner (.github/workflows/voice.yml), not the session.
 # Each take is kept only if Whisper (faster-whisper base.en) hears the words; loudness matched to his clips.
 # Usage: python3 clone_line.py <out_dir> [lines.json] [shard] [shards]   (b66: select_lines.json = key -> caption,
 # from config.js CAPTIONS; a shard takes every shards-th line so CI jobs run side by side)

@@ -688,7 +688,7 @@ export const RAMPS = { village: [0.47, 0.86], workshop: [0.5], easter: [0.6], ln
 
 // b67 (owner 2026-12-14 01:51: more lines so they don't repeat, name who and where, the moments the race has now, kid
 // suitable, outdated lines out): the Kid's race lines, one list per moment, voiced as assets/voice/<key>_<n>.mp3 (n from 1).
-// Lines first in a list are his own Google AI Studio clips where he made one; the rest are cloned from his clips
+// Lines first in a list are the original Kid clips (Qwen3-TTS voice design from a written description) where one exists; the rest are cloned from those clips
 // (tools/voice). Every line: 8 words or fewer, simple words, roasts aim at the toys' driving, never at bodies, looks or the
 // player (claude/TONE.md); tests/config_check.mjs fails a banned word. Which moment plays: race.js CALL_OF and PRIO.
 // b67: moments that come often are called only every Nth time (3 races at fast speed: tilt was called 26 times, BOOST 9)
