@@ -1,0 +1,18 @@
+PASS phone: surf prompt shown
+PASS phone: grip prompt shown
+PASS phone: b62 no LEAP prompt
+FAIL phone: race slows to about 0.3 while a prompt is up: inside 0.07, outside 0.41 race s per real s
+PASS phone: prompts name this device's controls
+PASS phone: the named button pulses
+PASS phone: skills done are remembered
+PASS phone: memory survives a reload
+PASS phone: no page errors
+PASS laptop: surf prompt shown
+PASS laptop: grip prompt shown
+PASS laptop: b62 no LEAP prompt
+PASS laptop: race slows to about 0.3 while a prompt is up
+PASS laptop: prompts name this device's controls
+PASS laptop: skills done are remembered
+PASS laptop: memory survives a reload
+PASS laptop: no page errors
+teach test: FAIL (16 of 17)
