@@ -22,12 +22,15 @@ jobs:
         working-directory: game
         # b51: two clean race benches per track, one profiled, and the controls (see perf_gpu.py)
         env:
-          PERF_REPEAT: '2'
+          PERF_REPEAT: '3'
           PERF_PROFILE: '1'
           PERF_LADDER: '1'
-          PERF_HIDE_LADDER: boost,karts
+          # b77: Valentine r2 p95 22.1 ms in run 68 (18.6 in run 67): b77's effects on and off in the same job, Valentine
+          PERF_HIDE_LADDER: fx,none,fx
+          PERF_HIDE_TRACK: valentine
+          PERF_FIN_COLD: '1'
           # b71: Valentine's drive-through shop measured beside the usual heaviest scenes (lny is the same-run reference)
-          PERF_TRACKS: lny,village,valentine
+          PERF_TRACKS: valentine,lny
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
