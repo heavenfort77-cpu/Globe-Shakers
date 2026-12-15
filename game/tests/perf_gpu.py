@@ -195,7 +195,7 @@ with sync_playwright() as p:
     for sz in KID_SIZES:
         touch = sz.endswith('t'); w, h, dpr = sz.rstrip('t').split('x'); w, h, dpr = int(w), int(h), float(dpr)
         for t in KID_TRACKS:
-            for hold in (0, 1):
+            for hold in ((0, 1) if os.environ.get('PERF_KID_HOLD', '1') == '1' else (0,)):
                 tag = f"kid_{sz}_{'hold' if hold else 'split'}"; r = race_bench(t, tag, extra='&kidhold=1' if hold else '', w=w, h=h, dpr=dpr, touch=touch)
                 if r is None: continue
                 res[f'kidrace_{t}_{tag}'] = r
@@ -260,6 +260,7 @@ for k, r in res.items():
         for part in ('kid', 'noKid'):
             q = r.get(part) or {}
             print(f"KID {k} {part}: {q.get('frames')} frames, fps {q.get('fps')}, p50 {q.get('p50')}, p95 {q.get('p95')}, worst {q.get('worst')}, cpu p50 {q.get('cpuP50')} p95 {q.get('cpuP95')}, gpu p50 {q.get('gpuP50')} p95 {q.get('gpuP95')} ({q.get('gpuFrames')} gpu frames)")
+        for sn, sv in (r.get('sections') or {}).items(): print(f"KIDSEC {k} {sn}: kid mean {sv['kidMean']} max {sv['kidMax']} | noKid mean {sv['noKidMean']} max {sv['noKidMax']}")
         print(f"KID {k} all: calls {r['calls']}, tris {r['triangles']}, screen {r['screen']}, pixelRatio {r['pixelRatio']}, worst {r['worst']}, gpu {r['gpu'][:60]}")
 print(f"perf gate: {sum(g['pass'] for g in res['gates'])} of {len(res['gates'])} pass")
 sys.exit(1 if fails else 0)

@@ -619,7 +619,11 @@ function clockText(t) { const m = Math.floor(t / 60), s = t - m * 60; return m +
 function showError(e) { console.error(e); hud.big.textContent = 'Error: ' + e.message; paused = true; }
 // b50 bench (race.html?bench=1): plays itself on the default tier (locked), settles 6 s after the start, then times
 // 20 s of real frames on this device and shows the numbers on screen. Frame times go in a preallocated array.
-const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, kidChanged: false, prevCpu: 0, rt: new Float32Array(16), rm: new Float32Array(16), rc: new Float32Array(16), rs: new Int16Array(16), re: new Array(16).fill(''), ri: 0, kf: new Uint8Array(6000) };
+const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, kidChanged: false, prevCpu: 0, rt: new Float32Array(16), rm: new Float32Array(16), rc: new Float32Array(16), rs: new Int16Array(16), re: new Array(16).fill(''), ri: 0, kf: new Uint8Array(6000), fc: 0, ft: 0, sk: new Float64Array(8), sn: new Float64Array(8), mk: new Float64Array(8), mn: new Float64Array(8), nk: 0, nn: 0 };
+// b79m: loop section timestamps of this frame (bench only): entry, sim done, sound+teach done, karts+track done, Kid+room+camera
+// done, main render done, Kid pass done, HUD done. Sections: 0 before the loop ran (rAF time to entry), 1 sim, 2 teach+narrate+
+// sound, 3 karts+track pieces, 4 Kid+room+camera, 5 main render (CPU), 6 Kid render pass (CPU), 7 HUD+teach card
+const BTS = new Float64Array(8), BSEC = ['beforeLoop', 'sim', 'teachSound', 'kartsTrack', 'kidRoomCamera', 'renderMain', 'renderKid', 'hud'];
 // b51: GPU time of each frame's passes (EXT_disjoint_timer_query_webgl2, bench only): a ring of 8 queries read back
 // a few frames later, never waited on
 // b79m: each query also carries whether the Kid was in the scene that frame (k), copied to dk when read back
@@ -648,6 +652,7 @@ function benchDone() {
   for (const [name, want] of [['kid', 1], ['noKid', 0]]) { const d = part(BEN.d, BEN.kf, BEN.n, want), c = part(BEN.cpu, BEN.kf, BEN.n, want), g = part(GQ.d, GQ.dk, GQ.n, want), sd = d.reduce((q, v) => q + v, 0);
     BEN.result[name] = { frames: d.length, fps: sd ? +(d.length / (sd / 1000)).toFixed(1) : 0, p50: pct(d, 0.5), p95: pct(d, 0.95), worst: +(d[d.length - 1] || 0).toFixed(1), cpuP50: pct(c, 0.5), cpuP95: pct(c, 0.95), gpuFrames: g.length, gpuP50: pct(g, 0.5), gpuP95: pct(g, 0.95) }; }
   BEN.result.kidHold = KID_HOLD;
+  BEN.result.sections = {}; for (let i = 0; i < 8; i++) BEN.result.sections[BSEC[i]] = { kidMean: BEN.nk ? +(BEN.sk[i] / BEN.nk).toFixed(2) : 0, kidMax: +BEN.mk[i].toFixed(1), noKidMean: BEN.nn ? +(BEN.sn[i] / BEN.nn).toFixed(2) : 0, noKidMax: +BEN.mn[i].toFixed(1) };
   BEN.result.heapMB = performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : -1;
   const r = BEN.result, ok = r.fps >= 55 && r.p95 <= 20 && r.worst <= 100;
   $('resTitle').textContent = 'Bench: ' + (ok ? 'PASS' : 'FAIL');
@@ -692,8 +697,10 @@ function benchFrame(dt, cpu) {
       BEN.long.push(rec); }
     BEN.rt[BEN.ri] = BEN.t; BEN.rm[BEN.ri] = dt * 1000; BEN.rc[BEN.ri] = cpu; BEN.rs[BEN.ri] = BEN.steps; BEN.re[BEN.ri] = race.evN ? race.events[0].type : ''; BEN.ri = (BEN.ri + 1) % 16;
     BEN.prevCpu = cpu;
-    if (renderer.info.render.calls > BEN.calls) BEN.calls = renderer.info.render.calls;
-    if (renderer.info.render.triangles > BEN.tris) BEN.tris = renderer.info.render.triangles;
+    // b79m: calls and triangles of both passes (renderer.info resets per render: the Kid pass alone was counted before)
+    if (BEN.fc > BEN.calls) BEN.calls = BEN.fc;
+    if (BEN.ft > BEN.tris) BEN.tris = BEN.ft;
+    { const k = kidIn, S = k ? BEN.sk : BEN.sn, M = k ? BEN.mk : BEN.mn; for (let i = 0; i < 8; i++) { const v = i === 0 ? BTS[0] - BEN.rafNow : (i === 6 && !k ? 0 : BTS[i] - BTS[i - 1 - (i === 1 ? 0 : 0)]); S[i] += v; if (v > M[i]) M[i] = v; } if (k) BEN.nk++; else BEN.nn++; }
     if (BEN.t >= 20) { BEN.phase = 3; benchDone(); }
   }
 }
@@ -1086,6 +1093,7 @@ function drawHud(now) {
 function loop(now) {
   requestAnimationFrame(loop);
   try {
+    if (BEN.on) BTS[0] = performance.now();
     const dt = (now - last) / 1000; last = now; dtDraw = Math.min(dt, R.maxFrame);
     if (paused || contextLost || portraitBlock) return;
     // b64 test-only: ?stopat=T holds the race at race time T (same-moment stills across views)
@@ -1116,6 +1124,7 @@ function loop(now) {
     }
     if (held && !hintOpen && !filmHold) hitStopT = Math.max(0, hitStopT - Math.min(dt, R.maxFrame) * ts);
     if (steps) tapSurf = false;
+    if (BEN.on) BTS[1] = performance.now();
     teachStep(p, Math.min(dt, R.maxFrame));
     narrate(now);
     if (soundReady) {
@@ -1126,7 +1135,9 @@ function loop(now) {
       if (hits > sndHits) play('bump'); sndHits = hits;
       if (p.finished && !sndFin) play('finish'); sndFin = p.finished;
     }
+    if (BEN.on) BTS[2] = performance.now();
     drawKarts(FAST ? 1 : Math.min(1, acc / R.step)); drawGates(); drawCurrents(); drawRings(); drawArrows(now); drawMark();
+    if (BEN.on) BTS[3] = performance.now();
     // the Kid's tilt: the room outside leans the other way; a Globe Shake swings it wildly (GDD 4 and 8)
     shakeT = race.shake.phase ? shakeT + dtDraw : 0;
     room.rotation.z = race.tilt.x * Math.PI / 180 + (race.shake.phase ? Math.sin(shakeT * 14) * 0.15 : 0);
@@ -1169,15 +1180,18 @@ function loop(now) {
     kidOff = kidE > 0;
     drawKid();
     if (kidE > 0) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidIn = false; }
+    if (BEN.on) BTS[4] = performance.now();
     const gqi = BEN.on ? gqBegin() : -1;
     renderer.render(scene, camera); frames++;
-    if (kidIn && KS.overProps) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidOver, camera); renderer.autoClear = true; }
-    if (BEN.on) { gqEnd(gqi); gqPoll(); }
+    if (BEN.on) { BTS[5] = performance.now(); BEN.fc = renderer.info.render.calls; BEN.ft = renderer.info.render.triangles; }
+    if (kidIn && KS.overProps) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(kidOver, camera); renderer.autoClear = true; if (BEN.on) { BEN.fc += renderer.info.render.calls; BEN.ft += renderer.info.render.triangles; } }
+    if (BEN.on) { BTS[6] = performance.now(); gqEnd(gqi); gqPoll(); }
     drawHud(now); drawTeach(p);
+    if (BEN.on) BTS[7] = performance.now();
     if (p.finished && resultsShownAt < 0) { resultsShownAt = now; if (FIN.on && !BEN.on) showFinish(now); if (FIN.prefetchNext && !prefetched) { prefetched = true; prefetchNext(); } }
     if (finUp) finishTick(now);
     else if (!FIN.on && resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > FIN.resultsMaxT * 1000)) showResults();
-    if (BEN.on && BEN.phase < 3) { BEN.steps = steps; benchFrame(dt, performance.now() - now); BEN.kidChanged = false; }
+    if (BEN.on && BEN.phase < 3) { BEN.steps = steps; BEN.rafNow = now; benchFrame(dt, performance.now() - now); BEN.kidChanged = false; }
     if (DEBUG && frames % 30 === 0) setText('debug', 'calls ' + renderer.info.render.calls + '  tris ' + renderer.info.render.triangles + '  ratio ' + pixelRatio.toFixed(2));
   } catch (e) { showError(e); }
 }
