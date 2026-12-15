@@ -1,0 +1,66 @@
+# Full check suite on GitHub's Linux runners (owner rule: heavy work runs on CI runners, never on the small session machine;
+# owner 2026-12-15 20:28 "why is it so slow?"). Runs only on a push to a branch named suite-*. Eight jobs side by side,
+# each runs its share of tests/run_all.sh (SUITE_ONLY), with the software GPU (swiftshader) as on the session machine.
+# Results come back as commits on branches ci-out-<trigger branch>-<shard> (suite.log and out/), whatever the outcome; the
+# jobs are green even when checks fail: read every suite.log, never trust the tick. Shares balanced from suite77 times.
+name: suite
+on:
+  push:
+    branches: ["suite-*"]
+permissions:
+  contents: write
+jobs:
+  suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 1
+            lists: camera_props_1,journey,flow,static,config,moves,track,ride_props
+          - shard: 2
+            lists: camera_props_2,race_page,results_board
+          - shard: 3
+            lists: camera_props_3,results_board_mut,finish
+          - shard: 4
+            lists: camera_props_4,controls,start_view,start_view_control,retired_words
+          - shard: 5
+            lists: teach
+          - shard: 6
+            lists: track_stills,sling_knock_fx_mut,retired_words_mut
+          - shard: 7
+            lists: sling_knock_fx,load_resize,load_resize_mut,ring_stills,load_film,load_film_mut,dome_sim,sound,knock_page
+          - shard: 8
+            lists: narrator,audio_unlock,gate_rule,gate_rule_near,gate_rule_passr,learn_controls,boost,fall_call,overtake,fairness,knock_report,hill_report
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install
+        working-directory: game
+        run: |
+          npm ci --no-audit --no-fund
+          pip install playwright==1.63.0 numpy opencv-python-headless
+          test -x /usr/bin/google-chrome && /usr/bin/google-chrome --version
+      - name: serve the game and run this share of the suite
+        working-directory: game
+        env:
+          SUITE_ONLY: ${{ matrix.lists }}
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          sleep 2
+          OUT="$RUNNER_TEMP/suite" bash tests/run_all.sh || true
+      - name: return results to branch ci-out-<branch>-<shard>
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/suite" && cd "$RUNNER_TEMP/suite"
+          test -f suite.log || echo "no results" > suite.log
+          echo "commit ${{ github.sha }} run ${{ github.run_number }} shard ${{ matrix.shard }} lists ${{ matrix.lists }}" > run.txt
+          git init -q && git checkout -q -b "ci-out-${{ github.ref_name }}-${{ matrix.shard }}" && git add -A
+          git -c user.name=heavenfort77-cpu -c user.email=344901505+heavenfort77-cpu@users.noreply.github.com commit -q -m "suite run ${{ github.run_number }} shard ${{ matrix.shard }} on ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "ci-out-${{ github.ref_name }}-${{ matrix.shard }}"
