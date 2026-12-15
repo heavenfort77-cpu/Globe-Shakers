@@ -619,16 +619,17 @@ function clockText(t) { const m = Math.floor(t / 60), s = t - m * 60; return m +
 function showError(e) { console.error(e); hud.big.textContent = 'Error: ' + e.message; paused = true; }
 // b50 bench (race.html?bench=1): plays itself on the default tier (locked), settles 6 s after the start, then times
 // 20 s of real frames on this device and shows the numbers on screen. Frame times go in a preallocated array.
-const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, kidChanged: false, prevCpu: 0, rt: new Float32Array(16), rm: new Float32Array(16), rc: new Float32Array(16), rs: new Int16Array(16), re: new Array(16).fill(''), ri: 0 };
+const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, kidChanged: false, prevCpu: 0, rt: new Float32Array(16), rm: new Float32Array(16), rc: new Float32Array(16), rs: new Int16Array(16), re: new Array(16).fill(''), ri: 0, kf: new Uint8Array(6000) };
 // b51: GPU time of each frame's passes (EXT_disjoint_timer_query_webgl2, bench only): a ring of 8 queries read back
 // a few frames later, never waited on
-const GQ = { gl: renderer.getContext(), ext: null, q: [], st: new Int8Array(8), w: 0, n: 0, d: new Float32Array(6000) };
+// b79m: each query also carries whether the Kid was in the scene that frame (k), copied to dk when read back
+const GQ = { gl: renderer.getContext(), ext: null, q: [], st: new Int8Array(8), w: 0, n: 0, d: new Float32Array(6000), k: new Uint8Array(8), dk: new Uint8Array(6000) };
 if (BENCH) { GQ.ext = GQ.gl.getExtension('EXT_disjoint_timer_query_webgl2'); if (GQ.ext) for (let i = 0; i < 8; i++) GQ.q.push(GQ.gl.createQuery()); }
-function gqBegin() { if (!GQ.ext || BEN.phase !== 2 || GQ.st[GQ.w]) return -1; GQ.gl.beginQuery(GQ.ext.TIME_ELAPSED_EXT, GQ.q[GQ.w]); return GQ.w; }
+function gqBegin() { if (!GQ.ext || BEN.phase !== 2 || GQ.st[GQ.w]) return -1; GQ.gl.beginQuery(GQ.ext.TIME_ELAPSED_EXT, GQ.q[GQ.w]); GQ.k[GQ.w] = kidIn ? 1 : 0; return GQ.w; }
 function gqEnd(i) { if (i < 0) return; GQ.gl.endQuery(GQ.ext.TIME_ELAPSED_EXT); GQ.st[i] = 1; GQ.w = (i + 1) % 8; }
 function gqPoll() {
   if (!GQ.ext) return; const gl = GQ.gl, dis = gl.getParameter(GQ.ext.GPU_DISJOINT_EXT);
-  for (let i = 0; i < 8; i++) if (GQ.st[i] && gl.getQueryParameter(GQ.q[i], gl.QUERY_RESULT_AVAILABLE)) { if (!dis && GQ.n < GQ.d.length) GQ.d[GQ.n++] = gl.getQueryParameter(GQ.q[i], gl.QUERY_RESULT) / 1e6; GQ.st[i] = 0; }
+  for (let i = 0; i < 8; i++) if (GQ.st[i] && gl.getQueryParameter(GQ.q[i], gl.QUERY_RESULT_AVAILABLE)) { if (!dis && GQ.n < GQ.d.length) { GQ.dk[GQ.n] = GQ.k[i]; GQ.d[GQ.n++] = gl.getQueryParameter(GQ.q[i], gl.QUERY_RESULT) / 1e6; } GQ.st[i] = 0; }
 }
 // what happened this frame, for the long-frame log (b51 diagnosis): logic steps run, Kid panel frame change, events
 function benchDone() {
@@ -640,10 +641,18 @@ function benchDone() {
   BEN.result.cpuP95 = +(c[Math.floor(BEN.n * 0.95)] || 0).toFixed(2); BEN.result.cpuWorst = +(c[BEN.n - 1] || 0).toFixed(2); BEN.result.long = BEN.long;
   const gq = Array.from(GQ.d.subarray(0, GQ.n)).sort((x, y) => x - y);
   BEN.result.gpuFrames = GQ.n; BEN.result.gpuP50 = +(gq[Math.floor(GQ.n * 0.5)] || 0).toFixed(2); BEN.result.gpuP95 = +(gq[Math.floor(GQ.n * 0.95)] || 0).toFixed(2); BEN.result.hide = HIDE.join(',');
+  // b79m (player report 2026-12-16: about 27 fps "mainly when the kid comes into view"): the same numbers split by
+  // whether the Kid was in the scene that frame (kid) or not (noKid); frame time, CPU time in the loop, GPU time
+  const part = (src, flags, n, want) => { const v = []; for (let i = 0; i < n; i++) if (flags[i] === want) v.push(src[i]); v.sort((x, y) => x - y); return v; };
+  const pct = (v, q) => +(v[Math.floor(v.length * q)] || 0).toFixed(2);
+  for (const [name, want] of [['kid', 1], ['noKid', 0]]) { const d = part(BEN.d, BEN.kf, BEN.n, want), c = part(BEN.cpu, BEN.kf, BEN.n, want), g = part(GQ.d, GQ.dk, GQ.n, want), sd = d.reduce((q, v) => q + v, 0);
+    BEN.result[name] = { frames: d.length, fps: sd ? +(d.length / (sd / 1000)).toFixed(1) : 0, p50: pct(d, 0.5), p95: pct(d, 0.95), worst: +(d[d.length - 1] || 0).toFixed(1), cpuP50: pct(c, 0.5), cpuP95: pct(c, 0.95), gpuFrames: g.length, gpuP50: pct(g, 0.5), gpuP95: pct(g, 0.95) }; }
+  BEN.result.kidHold = KID_HOLD;
   BEN.result.heapMB = performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : -1;
   const r = BEN.result, ok = r.fps >= 55 && r.p95 <= 20 && r.worst <= 100;
   $('resTitle').textContent = 'Bench: ' + (ok ? 'PASS' : 'FAIL');
   $('resList').innerHTML = ['fps ' + r.fps + ' (need 55)', 'p95 frame ' + r.p95 + ' ms (need 20)', 'worst frame ' + r.worst + ' ms (need 100), over 100 ms: ' + r.over100, 'draw calls ' + r.calls + ', triangles ' + r.triangles,
+    'Kid in view: ' + r.kid.frames + ' frames, ' + r.kid.fps + ' fps, p95 ' + r.kid.p95 + ' ms, CPU p95 ' + r.kid.cpuP95 + ', GPU p95 ' + r.kid.gpuP95, 'Kid not in view: ' + r.noKid.frames + ' frames, ' + r.noKid.fps + ' fps, p95 ' + r.noKid.p95 + ' ms, CPU p95 ' + r.noKid.cpuP95 + ', GPU p95 ' + r.noKid.gpuP95,
     'track ' + r.track + ', screen ' + r.screen + ', pixel ratio ' + r.pixelRatio, 'GPU: ' + r.gpu].map((t) => '<li>' + t.replace(/</g, '') + '</li>').join('');
   $('results').style.display = 'flex'; resultsOpen = true;
 }
@@ -662,6 +671,10 @@ function applyHide() {
     else if (h === 'boost') { noBoost = true; streaks.visible = false; camera.fov = BASE_FOV; camera.updateProjectionMatrix(); }
     // b77 bench-only: the slingshot ribbons, knock flash and hit-stop all off (same-run control for the b77 cost)
     else if (h === 'fx') { SR.on = false; KFL.on = false; G.hitStop = 0; }
+    // b79m bench-only: the Kid's fuzz shells off (meshes whose material has lay > 0), or his clearcoat eyes off
+    else if ((h === 'kidfuzz' || h === 'kideye') && KID) KID.root.traverse((o) => { if (!o.isMesh) return;
+      if (h === 'kidfuzz' && o.material.uniforms && o.material.uniforms.lay && o.material.uniforms.lay.value > 0) o.visible = false;
+      if (h === 'kideye' && o.material.isMeshPhysicalMaterial) o.visible = false; });
   }
 }
 function benchFrame(dt, cpu) {
@@ -669,7 +682,7 @@ function benchFrame(dt, cpu) {
   BEN.t += dt;
   if (BEN.phase === 1) { if (BEN.t >= 6) { BEN.phase = 2; BEN.t = 0; BEN.n = 0; BEN.mem0 = renderer.info.memory.geometries; applyHide(); } return; }
   if (BEN.phase === 2) {
-    if (BEN.n < BEN.d.length) { BEN.d[BEN.n] = dt * 1000; BEN.cpu[BEN.n] = cpu; BEN.n++; }
+    if (BEN.n < BEN.d.length) { BEN.d[BEN.n] = dt * 1000; BEN.cpu[BEN.n] = cpu; BEN.kf[BEN.n] = kidIn ? 1 : 0; BEN.n++; }
     // a frame over 20 ms: when it came, its CPU time in the loop, and what this frame did (strings only on long frames)
     // b62 measurement: the first 40 frames over 20 ms as before, and every frame over 50 ms after that (up to 200), each
     // over 100 ms with the frames of the 200 ms before it (ring of the last 16: time, ms, cpu, sim steps, first event)

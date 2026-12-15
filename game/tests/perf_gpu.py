@@ -17,7 +17,12 @@ ALLOW_SOFT = '--allow-software' in sys.argv
 ARGS = ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--disable-gpu-vsync', '--disable-frame-rate-limit'] if not ALLOW_SOFT else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 SETTLE, TIMED = 6000, 20000
 # race tracks measured on the real GPU: the heaviest by triangles (b50 headless counts) and the village
-RACE_TRACKS = os.environ.get('PERF_TRACKS', 'lny,village').split(',')
+RACE_TRACKS = [t for t in os.environ.get('PERF_TRACKS', 'lny,village').split(',') if t]
+# b79m (player report 2026-12-16: about 27 fps "mainly when the kid comes into view"): PERF_KID lists screen sizes as
+# WxHxDPR, a trailing t = touch phone (e.g. 800x305x2.625t); for each size and each PERF_KID_TRACKS globe, one normal race
+# (frames split by Kid in view or not) and one with kidhold=1 (Kid on screen all race). Numbers are INFO lines, not gated.
+KID_SIZES = [x for x in os.environ.get('PERF_KID', '').split(',') if x]
+KID_TRACKS = [t for t in os.environ.get('PERF_KID_TRACKS', 'village').split(',') if t]
 # b51 measurement (env): PERF_REPEAT clean race benches per track (noise band inside one run, every one gated);
 # PERF_PROFILE=1 adds one more race per track under the V8 sampling profiler (causes; its numbers are not gated);
 # PERF_LADDER=1 adds controls: the reference scene again at the end (VM drift), and the village race with the select
@@ -148,8 +153,8 @@ with sync_playwright() as p:
     pg.screenshot(path=OUT.replace('.json', '.png'))
     # b51: close the select page before the races (it kept animating in its own window through every race bench up to run 5)
     pg.close()
-    def race_bench(t, tag, prof=False, extra=''):
-        rp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); rerr = []; rp.on('pageerror', lambda e: rerr.append(str(e)))
+    def race_bench(t, tag, prof=False, extra='', w=1920, h=1080, dpr=1, touch=False):
+        rp = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=dpr, has_touch=touch, is_mobile=touch); rerr = []; rp.on('pageerror', lambda e: rerr.append(str(e)))
         rp.on('console', lambda m: log('race console ' + m.type + ': ' + m.text[:200]) if m.type in ('error', 'warning') else None)
         try:
             rp.goto(BASE + f'/race.html?track={t}&bench=1{extra}', wait_until='domcontentloaded', timeout=120000); log(f'race {t} {tag} DOM ready')
@@ -187,6 +192,17 @@ with sync_playwright() as p:
         if PROFILE:
             r = race_bench(t, 'profiled', prof=True)
             if r: res['race_' + t + '_profiled'] = r
+    for sz in KID_SIZES:
+        touch = sz.endswith('t'); w, h, dpr = sz.rstrip('t').split('x'); w, h, dpr = int(w), int(h), float(dpr)
+        for t in KID_TRACKS:
+            for hold in (0, 1):
+                tag = f"kid_{sz}_{'hold' if hold else 'split'}"; r = race_bench(t, tag, extra='&kidhold=1' if hold else '', w=w, h=h, dpr=dpr, touch=touch)
+                if r is None: continue
+                res[f'kidrace_{t}_{tag}'] = r
+        # b79m: with PERF_KID_HIDE (e.g. kidfuzz,kideye), one kidhold race per part hidden, at this size on the first globe
+        for hp in [x for x in os.environ.get('PERF_KID_HIDE', '').split(',') if x]:
+            t = KID_TRACKS[0]; tag = f'kid_{sz}_hide-{hp}'; r = race_bench(t, tag, extra=f'&kidhold=1&hide={hp}', w=w, h=h, dpr=dpr, touch=touch)
+            if r: res[f'kidrace_{t}_{tag}'] = r
     # b69 finish banner (owner 2026-12-14 09:42): frames from 1 s before the banner to 4 s after it, in a cup race played to the
     # end by the autopilot (fast=1: one race step per drawn frame). Every frame over 50 ms is listed with its time from the
     # banner. b69c: the banner's first paint and its blur effects cost 160-420 ms frames in 2 of 5 cold runs (perf-b69b
@@ -239,5 +255,11 @@ json.dump(res, open(OUT, 'w'), indent=1)
 for g in res['gates']: print(('PASS ' if g['pass'] else 'FAIL ') + g['gate'] + ': ' + g['detail'])
 for k, r in res.items():
     if k.startswith(('race_', 'hide_', 'ladder_')) and isinstance(r, dict): print(f"INFO {k}: fps {r['fps']}, p95 {r['p95']}, worst {r['worst']}, cpu p95 {r.get('cpuP95')}, gpu p50 {r.get('gpuP50', '-')} p95 {r.get('gpuP95', '-')} ({r.get('gpuFrames', '-')} frames), calls {r['calls']}, tris {r['triangles']}")
+for k, r in res.items():
+    if k.startswith('kidrace_') and isinstance(r, dict):
+        for part in ('kid', 'noKid'):
+            q = r.get(part) or {}
+            print(f"KID {k} {part}: {q.get('frames')} frames, fps {q.get('fps')}, p50 {q.get('p50')}, p95 {q.get('p95')}, worst {q.get('worst')}, cpu p50 {q.get('cpuP50')} p95 {q.get('cpuP95')}, gpu p50 {q.get('gpuP50')} p95 {q.get('gpuP95')} ({q.get('gpuFrames')} gpu frames)")
+        print(f"KID {k} all: calls {r['calls']}, tris {r['triangles']}, screen {r['screen']}, pixelRatio {r['pixelRatio']}, worst {r['worst']}, gpu {r['gpu'][:60]}")
 print(f"perf gate: {sum(g['pass'] for g in res['gates'])} of {len(res['gates'])} pass")
 sys.exit(1 if fails else 0)
