@@ -55,6 +55,9 @@
   body.fin #finish { transform: translate(-50%, 0); opacity: 1; }
   /* b69b warm-up: drawn once at 1% during loading so its first real paint does not cost a frame (cold, before: 161-171 ms, run perf-b69b probe 2) */
   body.finwarm #finish { transform: translate(-50%, 0); opacity: .01; transition: none; }
+  /* b76b: the result board too (cause: perf-b76 run 66 cold browser 1, 214 ms frame 3.8 s after the banner = the board's
+     first paint; removed by drawing it once here, filled, and by a sharp outline instead of a blurred shadow) */
+  body.finwarm #results { display: flex !important; opacity: .01; pointer-events: none; }
   /* b69c: no blur filter or text glow (cause of 297-325 ms frames 0.8 s after the banner in 2 of 5 cold real-GPU runs; without them 0 of 4, run perf-b69b probe 5);
      the shadow is a sharp copy of the ribbon shape behind it */
   #finish::before { content: ''; position: absolute; inset: 0; transform: translateY(4px); background: #3a0a10aa; clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%); }
@@ -73,7 +76,7 @@
   /* b76 result board (owner 11:04 "very bare, should be with theme of globe"): dark card framed and headed in the globe's
      own colour (--gb, text --gt), medal badges for the podium, the rider's colour dot, cup points; two columns of four on
      short screens (phones sideways) */
-  .resCard { position: relative; background: #1c120c; color: #fff7ec; border: 3px solid var(--gb, #b8323c); padding: 0; min-width: min(560px, 94vw); max-height: 94vh; box-shadow: 0 6px 30px #0008; }
+  .resCard { position: relative; background: #1c120c; color: #fff7ec; border: 3px solid var(--gb, #b8323c); padding: 0; min-width: min(560px, 94vw); max-height: 94vh; box-shadow: 0 0 0 3px #0006; }
   .resHead { display: flex; justify-content: space-between; gap: 12px; padding: 7px 16px; background: var(--gb, #b8323c); color: var(--gt, #fff); font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
   .resCard h2 { margin: 10px 16px 6px; font-size: 22px; }
   .resList { list-style: none; margin: 0 12px 8px; padding: 0; display: grid; gap: 3px; }

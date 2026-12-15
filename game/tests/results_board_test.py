@@ -31,7 +31,8 @@ with sync_playwright() as p:
     url = B + 'race.html?cup=' + ','.join(CUP) + '&n=0&driver=santa&vehicle=sleigh&auto=1&fast=8&hints=0&teach=0&tier=lock&film=0&finbanner=0'
     tot = {}
     for n, g in enumerate(CUP):
-        pg.goto(url); pg.wait_for_function("getComputedStyle(document.getElementById('results')).display === 'flex'", timeout=900000, polling=1000)
+        # the race's own results-open state (the board is also shown at 1% for three frames in the load warm-up, b76b)
+        pg.goto(url); pg.wait_for_function("window.__race && __race.motion().resultsOpen && getComputedStyle(document.getElementById('results')).display === 'flex'", timeout=900000, polling=1000)
         bd = pg.evaluate(BOARD)
         if OUT: pg.screenshot(path=f'{OUT}/board {n + 1} {g}.png')
         check(f'race {n + 1} {g}: board in the globe colour with its name and "Race {n + 1} of 3"', bd['gb'] == BASE[g] and bd['globe'] == NAME[g] and bd['round'] == f'Race {n + 1} of 3', str({k: bd[k] for k in ('gb', 'globe', 'round')}))

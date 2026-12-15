@@ -1115,6 +1115,9 @@ buildGates(); nextGate.visible = false; curKey = -1; drawCurrents();
 // b69b: the finish banner painted once at 1% with real text (every place word's glyphs), held two frames, then hidden;
 // window.__finWarm counts the frames it was on screen (the proof that the warm-up ran)
 $('finT').textContent = RT.finish; $('finP').textContent = RT.place.replace('{p}', ORD.slice(1).join(' ')); $('finS').textContent = RT.globeOf.replace('{n}', 1).replace('{m}', 3) + '  \u00b7  ' + RT.tapResults + ' ' + RT.keyResults;
+// b76b: the result board is filled once now (this race's karts, its globe's colours) so its first paint happens under the warm-up
+{ const ks = race.karts.slice().sort((a, b) => a.place - b.place), list = $('resList'); themeCard(TRACK); $('resGlobe').textContent = (GLOBES.find((x) => x.id === TRACK) || GLOBES[0]).name;
+  for (let i = 0; i < ks.length; i++) list.appendChild(resRow(ks[i], i + 1, '+' + R.cupPoints[i])); }
 document.body.classList.add('finwarm'); window.__finWarm = 0;
 requestAnimationFrame(() => { window.__finWarm++; requestAnimationFrame(() => { window.__finWarm++; requestAnimationFrame(() => { window.__finWarm++; document.body.classList.remove('finwarm'); }); }); });
 // b75: the loading film ends with the loading: faded out over the race (b75d), then stopped and its file let go (no decoder
