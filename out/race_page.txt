@@ -1,0 +1,2 @@
+counts: peak draw calls 46, peak triangles 167410; stills at race time start 2.2s, floor 8.1s, glass 16.0s, shake 27.0s, ceiling 29.1s, lap2 50.2s
+race page: PASS (8 of 8)

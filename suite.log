@@ -1,0 +1,16 @@
+=== race_page rc=0 530s
+race page: PASS (8 of 8)
+=== camera_props_2 rc=0 543s
+PASS ice/A: 864 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 5.1 mm, hard-arm snaps 7
+PASS nye/B: 1003 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.5 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== results_board rc=1 355s
+PASS race 3: buttons on screen without scrolling
+PASS race 3: "Cup standings" button shown
+PASS cup board: totals equal the three boards' points
+PASS cup board: 8 rows, most points first, player marked, a place column per globe
+PASS cup board: title names the player's cup place; the race list is gone and the table shows (as seen, not just flagged)
+FAIL cup board: the whole table and the buttons on screen without scrolling, nothing overlapping: 
+PASS no page errors
+results board: FAIL (19 of 20)
+=== SUITE DONE
