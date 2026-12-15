@@ -544,6 +544,17 @@ export const DOME = {
   knockCam: 0.004,
   // b65a: seconds the camera jolt takes to settle
   knockCamTime: 0.35,
+  // b77 (owner 2026-12-15 16:02 "do it"): when a tilt knock hits the player the race holds for this many seconds
+  // (hit-stop; the race clock stops with it, so times and results are unchanged; 0 = off)
+  hitStop: 0.05,
+  // b77: the player's kart flashes white on that knock: on/off, seconds, and size of the white glow (metres)
+  knockFlash: { on: true, time: 0.14, size: 0.011, colour: '#ffffff' },
+  // b77 (owner 16:02 "do it"): twin ribbons in the rider's colour trail every kart from its rear corners while its
+  // slingshot holds (b77 sample: one wide band read as a painted road line): on/off, points kept, metres between points
+  // (points x gap = length; short, so the player's ends well before the chase camera), each ribbon's width at the kart
+  // (tapers to a point), metres from the kart's centre line, lift off the floor, opacity at the kart (fades to 0 at the
+  // tail), seconds the tail takes to shrink away after
+  slingRibbon: { on: true, points: 10, gap: 0.0008, width: 0.0007, apart: 0.0011, lift: 0.0012, opacity: 0.9, tail: 0.3 },
   // b64 (owner 2026-12-13 11:25): the player starts from a random grid slot each race (off = last, as before)
   gridRandom: true,
   // b64 (owner 2026-12-13 11:25 "blue-ring ride on a timer"): on/off for the ring opening on a beat (off = always open).
