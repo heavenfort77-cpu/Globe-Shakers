@@ -189,7 +189,8 @@ function drawBoost(p, dt) {
   const want = !p.hop && !p.air && !p.finished && race.phase === 'race' ? Math.min(1, Math.max(0, (sp - BF.start) / (BF.full - BF.start))) : 0;
   bfx.amt += (want - bfx.amt) * Math.min(1, dt / (want > bfx.amt ? BF.rise : BF.fall));
   if (bfx.amt < 0.01 && want === 0) bfx.amt = 0;
-  const fov = BASE_FOV + BF.fovAdd * bfx.amt;
+  // b77 film-only (?cine=1): a wider lens for stills (__cine.fov, degrees), so the Kid at the rim sits further back (owner 16:02, cover)
+  const fov = CINE && window.__cine && window.__cine.fov ? window.__cine.fov : BASE_FOV + BF.fovAdd * bfx.amt;
   if (Math.abs(fov - camera.fov) > 0.02) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const on = bfx.amt > 0;
   if (streaks.visible !== on) streaks.visible = on;
@@ -375,6 +376,30 @@ const youTex = new THREE.CanvasTexture(youCv); youTex.colorSpace = THREE.SRGBCol
 const youSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: youTex, depthTest: false, depthWrite: false, sizeAttenuation: false, transparent: true }));
 youSpr.scale.set(R.you.size * 1.6, R.you.size, 1); youSpr.renderOrder = 10; youSpr.matrixAutoUpdate = false; youSpr.visible = R.you.on; scene.add(youSpr);
 const kartObjs = [];
+// b77 (owner 16:02 "do it"): slingshot ribbons, one per kart, made once and kept (pooled): a strip of SR.points pairs of
+// vertices whose head follows the kart while its slingshot holds; the tail shrinks away after. Idle ribbons leave the scene.
+// The rider's colour, its opacity fading to 0 along the strip (b77 sample: additive washed out on the sand and read as a
+// painted line). Bounds cover the whole globe (never unculled).
+const SR = G.slingRibbon, ribMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+const ribs = [];
+for (let i = 0; i < 8; i++) {
+  const geo = new THREE.BufferGeometry(), pos = new THREE.BufferAttribute(new Float32Array(SR.points * 12), 3), col = new THREE.BufferAttribute(new Float32Array(SR.points * 16), 4), idx = [];
+  pos.setUsage(THREE.DynamicDrawUsage); col.setUsage(THREE.DynamicDrawUsage);
+  // two strips: vertices 4 per point (left ribbon's two edges, then the right ribbon's)
+  for (let j = 0; j < SR.points - 1; j++) for (const o of [0, 2]) { const a = 4 * j + o; idx.push(a, a + 1, a + 4, a + 1, a + 5, a + 4); }
+  geo.setAttribute('position', pos); geo.setAttribute('color', col); geo.setIndex(idx);
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, TC.domeLift, 0), TC.globeR * 2);
+  const mesh = new THREE.Mesh(geo, ribMat); mesh.matrixAutoUpdate = false; mesh.renderOrder = 2;
+  // pts: ring of points (x, y, z, side x, y, z, normal x, y, z), head = newest; n = points in use; cut = tail points owed
+  ribs.push({ mesh, pos, col, pts: new Float32Array(SR.points * 9), head: 0, n: 0, cut: 0, on: false, c: new THREE.Color() });
+}
+function ribbonReset() { for (const r of ribs) { r.n = 0; r.cut = 0; r.on = false; r.mesh.removeFromParent(); } }
+// b77: the white knock flash on the player's kart, one glow card made once (radial texture drawn once)
+const KFL = G.knockFlash, flashTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.45, 'rgba(255,255,255,0.85)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const flashSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, color: KFL.colour, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true, toneMapped: false }));
+flashSpr.scale.setScalar(KFL.size); flashSpr.renderOrder = 3;
+let flashT = 0, hitStopT = 0, hitStopN = 0, flashN = 0, ribbonMax = 0, heldFrames = 0, ribbonLead = 0;
 // soft contact shadows: one instanced draw for all karts
 const shadowGeo = new THREE.PlaneGeometry(R.kartHalfW * 2 * KA.shadowW, R.kartHalfL * 2 * KA.shadowL).rotateX(-Math.PI / 2);
 shadowGeo.computeBoundingSphere(); shadowGeo.boundingSphere.center.set(0, TC.domeLift, 0); shadowGeo.boundingSphere.radius = TC.globeR * 1.2;
@@ -388,6 +413,9 @@ function makeKarts() {
   // kept, not rebuilt: reset what a rebuild used to reset (interpolation start, visibility)
   for (let i = 0; i < race.karts.length; i++) { const k = race.karts[i], o = kartObjs[i]; o.pp.set(k.p[0], k.p[1], k.p[2]); o.pf.set(k.f[0], k.f[1], k.f[2]); o.g.visible = true; }
   shadows.count = race.karts.length;
+  // b77: ribbons and the flash are kept across races: reset them (points, tail, scene membership) and set rider colours
+  ribbonReset(); for (let i = 0; i < race.karts.length; i++) ribs[i].c.set((DRIVERS.find((d) => d.id === race.karts[i].driver) || {}).colour || '#ffd23f');
+  flashT = 0; hitStopT = 0; flashSpr.removeFromParent();
 }
 makeKarts();
 
@@ -768,6 +796,52 @@ const camPos = new THREE.Vector3(), camUp = new THREE.Vector3(0, 1, 0), camLook 
 // b72 spring arm: where the arm starts (the player's kart top) and its current length as a share of the full arm
 const camPiv = new THREE.Vector3(); let camArmF = 1, camLiftV = 0, camSnapN = 0;  // camSnapN: frames the hard arm had to stop the smoothed camera (test hook arm())
 // FRAME-START
+// b77: one kart's ribbon (Pi, Lf, N are the kart's drawn place and axes, set by drawKarts just before)
+function drawRibbon(r, k) {
+  const on = k.flingT > 0 && !k.finished;
+  if (!on && r.n === 0) return;
+  const P9 = r.pts, M = SR.points;
+  if (on) {
+    if (!r.on) { r.on = true; r.n = 0; r.cut = 0; if (!r.mesh.parent) scene.add(r.mesh); }
+    // the head follows the kart; fixed points are laid every SR.gap along the path behind it (not one per frame, so the
+    // length is SR.points x SR.gap at any frame rate: b77 sample, slow frames spread the points and the trail grew)
+    if (r.n < 2) { r.n = 2; r.head = 0; for (let o = 0; o <= 9; o += 9) { P9[o] = Pi.x; P9[o + 1] = Pi.y; P9[o + 2] = Pi.z; P9[o + 3] = Lf.x; P9[o + 4] = Lf.y; P9[o + 5] = Lf.z; P9[o + 6] = N.x; P9[o + 7] = N.y; P9[o + 8] = N.z; } }
+    let q = ((r.head + 1) % M) * 9, d = Math.hypot(Pi.x - P9[q], Pi.y - P9[q + 1], Pi.z - P9[q + 2]);
+    // a kart further ahead than the whole trail (a long frame, or fast test mode): start the trail one length behind it
+    if (d > (M - 1) * SR.gap) { const t = 1 - (M - 1) * SR.gap / d; P9[q] += (Pi.x - P9[q]) * t; P9[q + 1] += (Pi.y - P9[q + 1]) * t; P9[q + 2] += (Pi.z - P9[q + 2]) * t; d = (M - 1) * SR.gap; }
+    for (let g = 0; d >= SR.gap && g < M; g++) {
+      const h = r.head * 9, t = SR.gap / d;
+      P9[h] = P9[q] + (Pi.x - P9[q]) * t; P9[h + 1] = P9[q + 1] + (Pi.y - P9[q + 1]) * t; P9[h + 2] = P9[q + 2] + (Pi.z - P9[q + 2]) * t;
+      P9[h + 3] = Lf.x; P9[h + 4] = Lf.y; P9[h + 5] = Lf.z; P9[h + 6] = N.x; P9[h + 7] = N.y; P9[h + 8] = N.z;
+      q = h; r.head = (r.head + M - 1) % M; r.n = Math.min(M, r.n + 1); d -= SR.gap;
+    }
+    if (d > ribbonLead) ribbonLead = d;
+    const h = r.head * 9;
+    P9[h] = Pi.x; P9[h + 1] = Pi.y; P9[h + 2] = Pi.z; P9[h + 3] = Lf.x; P9[h + 4] = Lf.y; P9[h + 5] = Lf.z; P9[h + 6] = N.x; P9[h + 7] = N.y; P9[h + 8] = N.z;
+  } else {
+    // the slingshot ended: the tail shrinks away over SR.tail s
+    r.on = false; r.cut += dtDraw * M / SR.tail; const c = Math.floor(r.cut); r.cut -= c; r.n = Math.max(0, r.n - c);
+    if (r.n < 2) { r.n = 0; r.mesh.removeFromParent(); return; }
+  }
+  if (r.n > ribbonMax) ribbonMax = r.n;
+  const pa = r.pos.array, ca = r.col.array, w = SR.width * 0.5, L = SR.lift, D = SR.apart, last = Math.max(1, r.n - 1);
+  for (let j = 0; j < r.n; j++) {
+    const s = ((r.head + j) % M) * 9, f = 1 - j / last, ww = w * f, v = 12 * j, u = 16 * j;
+    const bx = P9[s] + P9[s + 6] * L, by = P9[s + 1] + P9[s + 7] * L, bz = P9[s + 2] + P9[s + 8] * L, sx = P9[s + 3], sy = P9[s + 4], sz = P9[s + 5];
+    // left ribbon edges at +D +- ww, right ribbon edges at -D +- ww along the kart's side axis
+    for (let q = 0; q < 4; q++) { const o = (q < 2 ? D : -D) + (q % 2 ? -ww : ww), x = 3 * q, c = 4 * q;
+      pa[v + x] = bx + sx * o; pa[v + x + 1] = by + sy * o; pa[v + x + 2] = bz + sz * o;
+      ca[u + c] = r.c.r; ca[u + c + 1] = r.c.g; ca[u + c + 2] = r.c.b; ca[u + c + 3] = SR.opacity * f; }
+  }
+  r.pos.needsUpdate = true; r.col.needsUpdate = true; r.mesh.geometry.setDrawRange(0, 12 * (r.n - 1));
+}
+// b77: the knock flash: the glow card over the player's kart fades out over KFL.time
+function drawFlash() {
+  flashT = Math.max(0, flashT - dtDraw);
+  if (flashT <= 0) { flashSpr.removeFromParent(); return; }
+  if (!flashSpr.parent) scene.add(flashSpr);
+  flashSpr.position.copy(Pi).addScaledVector(N, KFL.size * 0.25); flashSpr.material.opacity = flashT / KFL.time;
+}
 function drawKarts(a) {
   shadows.instanceMatrix.needsUpdate = true;
   for (let i = 0; i < race.karts.length; i++) {
@@ -780,6 +854,8 @@ function drawKarts(a) {
     if (k.air && !k.hop) Fi.set(k.vel[0], k.vel[1], k.vel[2]).normalize();
     Lf.crossVectors(N, Fi).normalize(); F.crossVectors(Lf, N);
     o.g.matrix.makeBasis(Lf, N, F); o.g.matrix.setPosition(Pi); o.g.matrixWorldNeedsUpdate = true;
+    if (SR.on) drawRibbon(ribs[i], k);
+    if (i === race.player && flashT > 0) drawFlash();
     // contact shadow on the surface under the kart (hidden in the air)
     if (k.air || !o.g.visible) M4.makeScale(0, 0, 0); else { M4.copy(o.g.matrix); P.copy(N).multiplyScalar(LIFT); M4.elements[12] += P.x; M4.elements[13] += P.y; M4.elements[14] += P.z; }
     shadows.setMatrixAt(i, M4);
@@ -818,7 +894,9 @@ function handleEvents() {
     if (pr > evPr && nth === 0 && (key === 'start' ? START_KEY : RACE_CALLS[key]) && (key !== 'knock' || ev.other >= 20)) { evPr = pr; evBest = key; evOther = ev.other; }
     if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
     // b65a: the tilt knock hits the player: bump sound and a camera jolt scaled by how square-on the shove came (0-150)
-    else if (ev.type === 'knock' && ev.other >= 20) { play('bump'); knockT = G.knockCamTime; knockA = ev.other / 100; knockN++; }
+    else if (ev.type === 'knock' && ev.other >= 20) { play('bump'); knockT = G.knockCamTime; knockA = ev.other / 100; knockN++;
+      // b77: hit-stop (the race holds G.hitStop s) and the white flash on the player's kart
+      if (G.hitStop > 0) { hitStopT = G.hitStop; hitStopN++; } if (KFL.on) { flashT = KFL.time; flashN++; } }
     else if (ev.kart === race.player && (ev.type === 'fall' || ev.type === 'missGate' || ev.type === 'ride')) play(ev.type === 'ride' ? 'hop' : 'fall');
     else if (ev.kart === race.player && ev.type === 'fling') play('surf');
     else if (ev.kart === race.player && ev.type === 'flake') play('gate');
@@ -999,21 +1077,26 @@ function loop(now) {
     // b56: while the controls card is up the grid is drawn but the race clock does not run
     // b60: a skill prompt slows the race (and the Kid, the snow and the camera ease with it)
     const ts = teach.skill ? TCH.slow : 1; dtDraw *= ts;
-    if (!hintOpen && !filmHold) acc += Math.min(dt, R.maxFrame) * ts;
-    if (FAST) acc = R.step * FAST;
+    // b77: a frame that starts in a hit-stop is held: the race clock does not run (the camera jolt, the Kid and the snow
+    // still draw); the hold counts down after the frame, so even a slow frame holds once (sling_knock_fx_test line 3)
+    const held = hitStopT > 0;
+    if (!hintOpen && !filmHold && !held) acc += Math.min(dt, R.maxFrame) * ts;
+    if (FAST && !held) acc = R.step * FAST;
     const p = race.karts[race.player];
     input.steer = keys.ArrowLeft || keys.KeyA ? 1 : keys.ArrowRight || keys.KeyD ? -1 : steerVal;
     input.go = touchMode || keys.ArrowUp || keys.KeyW ? 1 : 0;
     input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf || tapSurf); input.grip = !!(keys.KeyS || keys.ArrowDown || btnGrip);
     if (p.finished) input.auto = true;
     let steps = 0;
-    while (acc >= R.step && steps < 8) {
+    if (held) heldFrames++;
+    while (!held && hitStopT <= 0 && acc >= R.step && steps < 8) {
       if (SHAKE_AT >= 0 && Math.abs(race.t - SHAKE_AT) < R.step / 2 && !race.shake.phase && race.shake.used < G.shakeMax) startShake(race, race.player);
       for (let i = 0; i < race.karts.length; i++) { const k = race.karts[i], o = kartObjs[i]; o.pp.set(k.p[0], k.p[1], k.p[2]); o.pf.set(k.f[0], k.f[1], k.f[2]); }
       const g0 = p.gate;
       stepDome(race, input); handleEvents(); acc -= R.step; steps++;
       if (p.gate !== g0) play('gate');
     }
+    if (held && !hintOpen && !filmHold) hitStopT = Math.max(0, hitStopT - Math.min(dt, R.maxFrame) * ts);
     if (steps) tapSurf = false;
     teachStep(p, Math.min(dt, R.maxFrame));
     narrate(now);
@@ -1025,7 +1108,7 @@ function loop(now) {
       if (hits > sndHits) play('bump'); sndHits = hits;
       if (p.finished && !sndFin) play('finish'); sndFin = p.finished;
     }
-    drawKarts(FAST ? 1 : acc / R.step); drawGates(); drawCurrents(); drawRings(); drawArrows(now); drawMark();
+    drawKarts(FAST ? 1 : Math.min(1, acc / R.step)); drawGates(); drawCurrents(); drawRings(); drawArrows(now); drawMark();
     // the Kid's tilt: the room outside leans the other way; a Globe Shake swings it wildly (GDD 4 and 8)
     shakeT = race.shake.phase ? shakeT + dtDraw : 0;
     room.rotation.z = race.tilt.x * Math.PI / 180 + (race.shake.phase ? Math.sin(shakeT * 14) * 0.15 : 0);
@@ -1082,6 +1165,9 @@ function loop(now) {
 }
 // FRAME-END
 // warm-up under the loading text: every shader and texture is compiled and uploaded before the first frame
+// b77: every ribbon and the knock flash join the scene for the warm-up (their shaders, buffers and texture upload now);
+// they leave again after the warm-up draws below
+for (const r of ribs) { r.mesh.geometry.setDrawRange(0, 12); scene.add(r.mesh); } scene.add(flashSpr);
 ART.warm(renderer); renderer.compile(scene, camera);
 // draw every hidden piece once (both route lines, the next-gate mark, the hop dot) so none uploads mid-race; then restore
 // b64: the downhill snow box too (hidden until the first tilt; its first draw uploaded mid-race: geometries 59 -> 60, a
@@ -1097,6 +1183,7 @@ renderer.render(scene, camera);
 // 101 ms frame). Proof: geometries do not change during the race (perf_gpu memory flat)
 camera.position.set(0, TC.domeLift + R.warmBack * 0.3, R.warmBack); camera.lookAt(0, TC.domeLift * 0.5, 0); camera.updateMatrixWorld();
 renderer.render(scene, camera);
+ribbonReset(); flashSpr.removeFromParent();
 // b54: the Kid's layer drawn once with his mittens in, so his shaders and textures are ready before the race
 // b55: the Kid drawn once exactly as in play (a level camera, his real place outside the glass, his floor cut-out), so
 // his shaders, textures and meshes are uploaded now; proof: geometries and textures do not change at his first tell
@@ -1179,7 +1266,9 @@ window.__race = {
   restart,
   // b49: sound state, and the loudest sample of each effect (proves none rendered silent)
   // b65a: tilt knocks the player felt on this page, and the largest camera jolt drawn (m)
-  knock: () => ({ n: knockN, jolt: knockMax }),
+  knock: () => ({ n: knockN, jolt: knockMax, hitStops: hitStopN, flashes: flashN, held: heldFrames, flashOn: !!flashSpr.parent }),
+  // b77: slingshot ribbons: how many are in the scene now, and the most points any one has drawn
+  ribbons: () => ({ inScene: ribs.reduce((a, r) => a + (r.mesh.parent ? 1 : 0), 0), maxPoints: ribbonMax, lead: ribbonLead, gap: SR.gap }),
   sound: () => ({ voices: Object.values(VOICE).reduce((n, l) => n + l.filter(Boolean).length, 0), voicePeakMin: +Math.min(...Object.values(VOICE).flatMap((l) => l.map((b) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return m; }))).toFixed(3), voiceCount, ready: soundReady, ctx: actx ? actx.state : 'none', song: music ? music.src.split('/').pop() : '', playing: !!music && !music.paused, time: music ? music.currentTime : 0, musicOn,
     peaks: Object.fromEntries(Object.entries(SND).map(([n, b]) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return [n, +m.toFixed(3)]; })) }),
   // b50: hit counts per kart (prop hits and kart bumps, as episodes)
@@ -1216,5 +1305,5 @@ window.__race = {
   start: () => ({ you: youSpr.visible, me: race.player, cam: [camera.position.x, camera.position.y, camera.position.z], karts: race.karts.map((k) => [k.p[0], k.p[1], k.p[2]]) }),
   shop: () => ({ meshes: fadeMats.length, alpha: shopA, inside: shopIn }),
   motion: () => ({ me: race.player, plap: race.karts[race.player].lap, karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
-  hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished })),
+  hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished, finishT: k.finishT })),
 };
