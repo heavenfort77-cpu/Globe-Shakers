@@ -657,6 +657,8 @@ function applyHide() {
     // b64 ladder: each downhill view off on its own
     else if (h === 'mark') DV.mark = false; else if (h === 'slide') { DV.slide = false; if (slidePts) slidePts.visible = false; } else if (h === 'roll') DV.roll = false;
     else if (h === 'boost') { noBoost = true; streaks.visible = false; camera.fov = BASE_FOV; camera.updateProjectionMatrix(); }
+    // b77 bench-only: the slingshot ribbons, knock flash and hit-stop all off (same-run control for the b77 cost)
+    else if (h === 'fx') { SR.on = false; KFL.on = false; G.hitStop = 0; }
   }
 }
 function benchFrame(dt, cpu) {
