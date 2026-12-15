@@ -1,0 +1,23 @@
+=== finish rc=0 473s
+PASS 1366x768: banner inside the screen
+PASS 1366x768: the Kid caption sits clear of the banner
+PASS 1366x768: race buttons hidden after the finish
+PASS 1366x768: next globe (ice) song and start line fetched during the banner
+PASS 1366x768: with no press the results come by themselves
+PASS 1366x768: results offer the next globe
+PASS 1366x768: no page errors
+finish test: PASS (26 of 26)
+=== camera_props_3 rc=0 704s
+PASS lny/A: 1098 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 3.1 mm, hard-arm snaps 14
+PASS valentine/A: 807 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 8.2 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== results_board_mut rc=0 435s
+PASS race 3: buttons on screen without scrolling
+PASS race 3: "Cup standings" button shown
+FAIL cup board: totals equal the three boards' points: board {'Santa (you)': 28, 'Lion Dancer': 21, 'Jack Frost': 18, 'Easter Bunny': 16, 'Elf': 12, 'Cupid': 10, "Jack-o'-Lantern": 6, 'Father Time': 3} vs boards {'Jack Frost': 18, 'Santa (you)': 28, 'Easter Bunny': 16, 'Lion Dancer': 21, 'Elf': 12, 'Father Time': 5, "Jack-o'-Lantern": 6, 'Cupid': 11}
+PASS cup board: 8 rows, most points first, player marked, a place column per globe
+PASS cup board: title names the player's cup place; the race list is gone and the table shows (as seen, not just flagged)
+FAIL cup board: the whole table and the buttons on screen without scrolling, nothing overlapping: 
+PASS no page errors
+results board mutation: PASS (4 points/totals lines fail)
+=== SUITE DONE
