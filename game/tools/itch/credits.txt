@@ -2,11 +2,11 @@ GLOBE SHAKERS GP - credits and licences
 
 Made for Jamference 6 (theme: Tiny Worlds; restriction: witty narrator).
 
-Game design, direction, music prompts and voice takes: heavenfort77-cpu
+Game design, direction and music prompts: heavenfort77-cpu
 Code, 3D models (built in code), track layouts, rivals' driving, sound effects (made in code), loading film: Claude (Anthropic), working with the owner
 The Kid's race lines: written with Claude Haiku (Anthropic)
 Music (9 songs): made by the owner with Google Gemini
-The Kid's voice: made by the owner in Google AI Studio; extra takes cloned with Qwen3-TTS (Apache 2.0) and checked with faster-whisper (MIT)
+The Kid's voice: AI-generated with Qwen3-TTS (Apache 2.0) by Claude, working with the owner: designed from a written description only (an eight-year-old girl commentating like an over-the-top sports announcer; no real person's voice), then cloned onto every line; each take checked with faster-whisper (MIT)
 
 Libraries shipped in this game
 - three.js r187 - MIT licence, Copyright 2010-2026 three.js authors (full text below)
