@@ -33,6 +33,9 @@ const BENCH = Q.get('bench') === '1';
 const CUP = (Q.get('cup') || '').split(',').filter(Boolean), CUP_N = Math.max(0, Math.min(CUP.length - 1, +Q.get('n') || 0));
 const TRACK = Q.get('track') || CUP[CUP_N] || 'village', AUTO = Q.get('auto') === '1' || BENCH, FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
 let STOP_AT = Q.has('stopat') ? +Q.get('stopat') : -1;
+// b75 film-only (?cine=1, never in play): the loading-screen cutscene tool (tools/film_cutscene.py) directs the camera
+// relative to the player's kart through window.__cine = { back, up, side, look, ease } (world units, 1/s)
+const CINE = Q.get('cine') === '1';
 // b72 test only (camlog=1): camera and player position every drawn frame, for the camera-vs-props audit (no allocation per frame)
 const CAMLOG = Q.get('camlog') === '1' ? new Float32Array(8 * 30000) : null; let camLogN = 0;
 const SHAKE_AT = Q.has('shake') ? +Q.get('shake') : -1, LOCK_TIER = Q.get('tier') === 'lock' || BENCH;
@@ -688,6 +691,9 @@ function setSurf(sw) { shown.surf = sw; surfBar.style.width = sw + '%'; }
 let last = performance.now(), acc = 0, slowT = 0, frames = 0, evBest = '', evPr = 0, shakeT = 0, dtDraw = 0, camReady = false;
 // b65a: tilt knock camera jolt (seconds left, strength) and its scratch vector
 let knockT = 0, knockA = 0, knockN = 0, knockMax = 0; const KJ = new THREE.Vector3();
+// b75 film-only cutscene camera (cineCamera): its vectors, made once
+const cinePos = new THREE.Vector3(), CN = new THREE.Vector3(), CF = new THREE.Vector3(), CS = new THREE.Vector3(), CT = new THREE.Vector3(), CP = new THREE.Vector3();
+let cineIn = false;
 const camPos = new THREE.Vector3(), camUp = new THREE.Vector3(0, 1, 0), camLook = new THREE.Vector3(), Pi = new THREE.Vector3(), Fi = new THREE.Vector3();
 // b72 spring arm: where the arm starts (the player's kart top) and its current length as a share of the full arm
 const camPiv = new THREE.Vector3(); let camArmF = 1, camLiftV = 0, camSnapN = 0;  // camSnapN: frames the hard arm had to stop the smoothed camera (test hook arm())
@@ -753,6 +759,17 @@ function narrate(now) {
     nextLine = lines[i % lines.length]; lastCall = now; callUntil = now + Math.max(R.callShow, d + 0.3) * 1000;
   }
   evBest = ''; evPr = 0; evOther = -1;
+}
+// b75 film-only: the cutscene camera, eased toward its spot beside the player's drawn kart (no allocation)
+function cineCamera(p) {
+  // the kart is drawn inside the room, which the Kid tilts: its place and axes are taken into world space
+  const c = window.__cine, g = kartObjs[race.player].g; g.updateWorldMatrix(true, false);
+  const W = g.parent.matrixWorld;
+  CN.set(p.n[0], p.n[1], p.n[2]).transformDirection(W); CF.set(p.f[0], p.f[1], p.f[2]).transformDirection(W); CS.crossVectors(CF, CN).normalize();
+  CT.setFromMatrixPosition(g.matrixWorld);
+  CP.copy(CT).addScaledVector(CF, -c.back).addScaledVector(CN, c.up).addScaledVector(CS, c.side);
+  if (!cineIn || c.snap) { cinePos.copy(CP); cineIn = true; } else cinePos.lerp(CP, 1 - Math.exp(-c.ease * dtDraw));
+  camera.position.copy(cinePos); camera.up.copy(CN); camera.lookAt(CT.addScaledVector(CF, c.look).addScaledVector(CN, c.lookUp || 0));
 }
 // the Kid's panel: his eyes turn toward the side the globe will lean (tell 1), then both mittens reach in and grip
 // (tell 2), then the tilt; a Globe Shake plays his approved shake. Frames from the approved model (kid_atlas).
@@ -953,6 +970,7 @@ function loop(now) {
     // b72: the spring arm last, after the knock jolt, so nothing moves the camera back into a prop
     if (CAMG) armCamera(dtDraw);
     camera.up.copy(camUp); camera.lookAt(camLook);
+    if (CINE && window.__cine) cineCamera(p);
     if (CAMLOG && camLogN < 30000 && race.phase !== 'countdown') { const pk = kartObjs[race.player].g.matrix.elements, o = camLogN * 8; CAMLOG[o] = camera.position.x; CAMLOG[o + 1] = camera.position.y; CAMLOG[o + 2] = camera.position.z; CAMLOG[o + 3] = pk[12]; CAMLOG[o + 4] = pk[13]; CAMLOG[o + 5] = pk[14]; CAMLOG[o + 6] = race.t; CAMLOG[o + 7] = race.karts[race.player].hop ? 1 : 0; camLogN++; }
     if (shopBox && fadeMats.length) fadeShop(p, dtDraw);
     drawBoost(p, dtDraw);
