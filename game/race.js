@@ -474,6 +474,15 @@ function setEngine(rate, vol) { engineRate = rate; engineSrc.playbackRate.setTar
 // b56: the controls card holds the first race of a visit before the countdown (not in auto, bench or fast runs; hints=0 skips)
 // b57 (owner): only on the player's very first race; remembered on this device (hints=1 shows it again)
 let hintsSeen = false; try { hintsSeen = localStorage.getItem('gsgp.hintsSeen') === '1'; } catch (e) { hintsSeen = false; }
+// b75d: true while the race waits for the loading film's first full play (its clock held, like the controls card)
+let filmHold = false;
+function endFilm() {
+  if (endFilm.done) return; endFilm.done = true; filmHold = false; window.__filmEnded = null; hud0(''); last = performance.now();
+  const film = $('loadFilm'), out = R.loadFilm.fadeOut; document.body.classList.remove('film');
+  film.style.pointerEvents = 'none'; film.style.setProperty('--f', out + 's'); film.classList.remove('on');
+  setTimeout(() => { film.pause(); film.removeAttribute('src'); film.load(); film.hidden = true; }, out * 1000 + 50);
+  if (hintOpen) $('hints').style.display = 'flex';
+}
 let hintOpen = R.firstRaceHints && !AUTO && !FAST && Q.get('hints') !== '0' && (!hintsSeen || Q.get('hints') === '1');
 function closeHints() { if (!hintOpen) return; hintOpen = false; $('hints').style.display = 'none'; last = performance.now(); try { localStorage.setItem('gsgp.hintsSeen', '1'); } catch (e) { /* storage blocked: shown again next visit */ } }
 // b60: first-race skill prompts (TEACH). taught: skills already done on this device (localStorage, try/catch);
@@ -502,6 +511,7 @@ if (CUP.length && CUP_N < CUP.length - 1) {
 if (CUP.length) initSound();
 addEventListener('keydown', (e) => {
   initSound();
+  if (filmHold) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); endFilm(); } return; }
   if (hintOpen) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); closeHints(); } return; }
   if (e.repeat) { if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); return; }
   if (e.code === 'KeyP' || e.code === 'Escape') { setPaused(!paused); return; }
@@ -692,7 +702,7 @@ let last = performance.now(), acc = 0, slowT = 0, frames = 0, evBest = '', evPr 
 // b65a: tilt knock camera jolt (seconds left, strength) and its scratch vector
 let knockT = 0, knockA = 0, knockN = 0, knockMax = 0; const KJ = new THREE.Vector3();
 // b75 film-only cutscene camera (cineCamera): its vectors, made once
-const cinePos = new THREE.Vector3(), CN = new THREE.Vector3(), CF = new THREE.Vector3(), CS = new THREE.Vector3(), CT = new THREE.Vector3(), CP = new THREE.Vector3();
+const cinePos = new THREE.Vector3(), cineF = new THREE.Vector3(), cineN = new THREE.Vector3(), CN = new THREE.Vector3(), CF = new THREE.Vector3(), CS = new THREE.Vector3(), CT = new THREE.Vector3(), CP = new THREE.Vector3();
 let cineIn = false;
 const camPos = new THREE.Vector3(), camUp = new THREE.Vector3(0, 1, 0), camLook = new THREE.Vector3(), Pi = new THREE.Vector3(), Fi = new THREE.Vector3();
 // b72 spring arm: where the arm starts (the player's kart top) and its current length as a share of the full arm
@@ -765,7 +775,11 @@ function cineCamera(p) {
   // the kart is drawn inside the room, which the Kid tilts: its place and axes are taken into world space
   const c = window.__cine, g = kartObjs[race.player].g; g.updateWorldMatrix(true, false);
   const W = g.parent.matrixWorld;
-  CN.set(p.n[0], p.n[1], p.n[2]).transformDirection(W); CF.set(p.f[0], p.f[1], p.f[2]).transformDirection(W); CS.crossVectors(CF, CN).normalize();
+  CN.set(p.n[0], p.n[1], p.n[2]).transformDirection(W); CF.set(p.f[0], p.f[1], p.f[2]).transformDirection(W);
+  // b75d (owner 09:04 "jarring"): the heading and up the camera works from turn smoothly (c.turn, 1/s), so a sharp turn of
+  // the kart does not whip the shot round
+  if (!cineIn || c.snap) { cineF.copy(CF); cineN.copy(CN); } else { const u = 1 - Math.exp(-(c.turn || 6) * dtDraw); cineF.lerp(CF, u).normalize(); cineN.lerp(CN, u).normalize(); }
+  CF.copy(cineF); CN.copy(cineN); CS.crossVectors(CF, CN).normalize();
   CT.setFromMatrixPosition(g.matrixWorld);
   CP.copy(CT).addScaledVector(CF, -c.back).addScaledVector(CN, c.up).addScaledVector(CS, c.side);
   if (!cineIn || c.snap) { cinePos.copy(CP); cineIn = true; } else cinePos.lerp(CP, 1 - Math.exp(-c.ease * dtDraw));
@@ -901,8 +915,9 @@ function drawHud(now) {
   const sw = Math.round(p.surf / G.surfMax * 100);
   if (sw !== shown.surf) setSurf(sw);
   setText('call', nextLine); setOpacity('call', now < callUntil);
-  const cd = race.phase === 'countdown' ? DIGITS[Math.min(3, Math.ceil(-race.t))] : race.t < 0.8 ? 'GO!' : race.shake.phase === 1 ? 'SHAKE!' : '';
-  if (cd !== shown.big && cd && cd !== 'SHAKE!') play(cd === 'GO!' ? 'go' : 'beep');
+  // b75d: while the race waits for the loading film the skip hint stands where the countdown will be (no digit, no beep)
+  const cd = filmHold ? (touchMode ? RT.filmSkipTap : RT.filmSkipKey) : race.phase === 'countdown' ? DIGITS[Math.min(3, Math.ceil(-race.t))] : race.t < 0.8 ? 'GO!' : race.shake.phase === 1 ? 'SHAKE!' : '';
+  if (cd !== shown.big && cd && cd !== 'SHAKE!' && !filmHold) play(cd === 'GO!' ? 'go' : 'beep');
   setText('big', cd);
   setOpacity('warn', 0);
 }
@@ -918,7 +933,7 @@ function loop(now) {
     // b56: while the controls card is up the grid is drawn but the race clock does not run
     // b60: a skill prompt slows the race (and the Kid, the snow and the camera ease with it)
     const ts = teach.skill ? TCH.slow : 1; dtDraw *= ts;
-    if (!hintOpen) acc += Math.min(dt, R.maxFrame) * ts;
+    if (!hintOpen && !filmHold) acc += Math.min(dt, R.maxFrame) * ts;
     if (FAST) acc = R.step * FAST;
     const p = race.karts[race.player];
     input.steer = keys.ArrowLeft || keys.KeyA ? 1 : keys.ArrowRight || keys.KeyD ? -1 : steerVal;
@@ -1039,10 +1054,14 @@ buildGates(); nextGate.visible = false; curKey = -1; drawCurrents();
 $('finT').textContent = RT.finish; $('finP').textContent = RT.place.replace('{p}', ORD.slice(1).join(' ')); $('finS').textContent = RT.globeOf.replace('{n}', 1).replace('{m}', 3) + '  \u00b7  ' + RT.tapResults + ' ' + RT.keyResults;
 document.body.classList.add('finwarm'); window.__finWarm = 0;
 requestAnimationFrame(() => { window.__finWarm++; requestAnimationFrame(() => { window.__finWarm++; requestAnimationFrame(() => { window.__finWarm++; document.body.classList.remove('finwarm'); }); }); });
-hud0('');
-// b75: the loading film ends with the loading: stopped and its file let go (no decoder kept during the race)
-{ const film = $('loadFilm'); window.__raceReady = true; film.pause(); film.removeAttribute('src'); film.load(); film.hidden = true; document.body.classList.remove('film'); }
-if (hintOpen) $('hints').style.display = 'flex';
+// b75: the loading film ends with the loading: faded out over the race (b75d), then stopped and its file let go (no decoder
+// kept during the race). b75d: on a device that has not seen it to the end, the race waits for it (tap / Enter skips)
+window.__raceReady = true;
+{ const film = $('loadFilm'); let seen = false; try { seen = localStorage.getItem('gsgp.filmSeen') === '1'; } catch (e) { /* storage blocked */ }
+  if (R.loadFilm.on && R.loadFilm.watchOnce && !seen && !AUTO && !FAST && Q.get('film') !== '0' && film.getAttribute('src') && !film.error) {
+    filmHold = true; window.__filmEnded = endFilm; hud0(touchMode ? RT.filmSkipTap : RT.filmSkipKey);
+    film.style.pointerEvents = 'auto'; film.addEventListener('pointerdown', (e) => { e.preventDefault(); endFilm(); }, { once: true });
+  } else endFilm(); }
 checkPortrait(); addEventListener('resize', checkPortrait); addEventListener('orientationchange', checkPortrait);
 requestAnimationFrame(loop);
 

@@ -13,20 +13,27 @@ ARGS = [a for i, a in enumerate(sys.argv) if a != '--scout' and (i == 0 or sys.a
 OUT = ARGS[1]; W = int(ARGS[2]) if len(ARGS) > 2 else 960; H = int(ARGS[3]) if len(ARGS) > 3 else 540
 if SCOUT: W, H = 320, 180
 # shot: name, race time from, race time to (s), camera (world units: back along the kart's heading, up its normal, side to its
-# right; look = aim this far ahead of the kart; ease = how fast the camera follows, 1/s)
+# right; look = aim this far ahead of the kart; ease = how fast the camera follows, turn = how fast it turns with the
+# kart, both 1/s)
 SHOTS = [
+    # b75d (owner 09:06 "santa look like he was thrown in and the whole thing cut before anything could be learn"): each
+    # move has a lead-in showing its cue, the key moment is slowed (slow: race-time spans and playback rate), and the
+    # camera starts PRE s before each shot so it is settled, not snapped on
     # the Kid tips the globe (eyes 11.8 s, mittens 12.4 s, tip 13.0 s): side on, so he fills the top of the shot
-    ('tip', 11.6, 13.4, {'back': 0.002, 'up': 0.006, 'side': 0.018, 'look': 0.008, 'lookUp': 0.002, 'ease': 14}),
-    # GRIP on the tipped floor (from 16.9 s): close side on while the kart winds up
-    ('grip', 16.5, 18.05, {'back': 0.004, 'up': 0.005, 'side': 0.012, 'look': 0.008, 'lookUp': 0.002, 'ease': 14}),
-    # SLINGSHOT (18.1 s): raised behind and to the side, over the rival right behind it; a little lag as the kart shoots away
-    ('sling', 18.08, 20.0, {'back': 0.011, 'up': 0.012, 'side': 0.011, 'look': 0.02, 'lookUp': 0.0, 'ease': 9}),
-    # BOOST (BOOSTING from 28.6 s): close chase, held tight at boost speed
-    ('boost', 27.7, 30.2, {'back': 0.009, 'up': 0.0045, 'side': -0.005, 'look': 0.02, 'lookUp': 0.002, 'ease': 22}),
+    ('tip', 11.5, 13.5, {'back': 0.002, 'up': 0.006, 'side': 0.018, 'look': 0.008, 'lookUp': 0.002, 'ease': 8, 'turn': 4}),
+    # GRIP on the tipped floor (from 16.9 s), the fill rising; the last half second before the release slowed
+    ('grip', 16.3, 18.12, {'back': 0.004, 'up': 0.005, 'side': 0.012, 'look': 0.008, 'lookUp': 0.002, 'ease': 8, 'turn': 4, 'slow': [(17.6, 18.12, 0.5)]}),
+    # SLINGSHOT (18.13 s): close chase, a little high to clear the rival behind, keeping up so the sleigh stays big; the
+    # release slowed, then full speed
+    ('sling', 18.12, 19.8, {'back': 0.010, 'up': 0.008, 'side': 0.004, 'look': 0.02, 'lookUp': 0.0, 'ease': 16, 'turn': 5, 'slow': [(18.12, 18.7, 0.4)]}),
+    # BOOST: "Boost ready" from 29.7 s (the blue bar full), BOOSTING from 30.7 s; the boost at 28.7 s came straight off a
+    # snow ride's landing and read as the sleigh thrown in
+    ('boost', 29.5, 32.6, {'back': 0.009, 'up': 0.0045, 'side': -0.005, 'look': 0.02, 'lookUp': 0.002, 'ease': 10, 'turn': 4}),
 ]
+PRE = 0.8
 INIT = ("window.__cb = null; window.__film = false; const RAF = window.requestAnimationFrame.bind(window);"
         "window.requestAnimationFrame = (f) => { if (!window.__film) return RAF(f); window.__cb = f; return 1; };")
-TICK = """([cine, save]) => { window.__cine = cine; window.__now += 1000 / 30; const f = window.__cb; window.__cb = null; if (f) f(window.__now);
+TICK = """([cine, save, rate]) => { window.__cine = cine; window.__now += 1000 / 30 * rate; const f = window.__cb; window.__cb = null; if (f) f(window.__now);
   const s = __race.state(); const out = { t: +s.t.toFixed(3), item: document.getElementById('item').textContent, kid: __race.kid().inScene, tilt: s.tilt, shake: s.shake };
   if (save) out.jpg = document.querySelector('canvas').toDataURL('image/jpeg', 0.92); return out; }"""
 last = max(s[2] for s in SHOTS)
@@ -44,16 +51,18 @@ with sync_playwright() as p:
     if SCOUT:
         seen, t, prevKey = [], -9, None
         while t <= SCOUT:
-            st = pg.evaluate(TICK, [None, False]); t = st['t']
+            st = pg.evaluate(TICK, [None, False, 1]); t = st['t']
             key = (st['item'].split(' ')[0], st['tilt'], st['kid'], st['shake'])
             if key != prevKey: seen.append(f"{t:6.2f} item {key[0]:11} tilt {key[1]:5} kid {key[2]!s:5} shake {key[3]}"); prevKey = key
         print('\n'.join(seen)); b.close(); raise SystemExit(0)
     log, t, n, prev = {}, -9, 0, None
     while t <= last:
-        shot = next((s for s in SHOTS if s[1] <= t <= s[2]), None)
-        cine = dict(shot[3], snap=(shot is not prev)) if shot else None
-        st = pg.evaluate(TICK, [cine, bool(shot)])
-        if shot:
+        shot = next((s for s in SHOTS if s[1] - PRE <= t <= s[2]), None); save = bool(shot) and t >= shot[1]
+        cine = {k: v for k, v in shot[3].items() if k != 'slow'} if shot else None
+        if cine: cine['snap'] = shot is not prev
+        rate = next((r for a, b, r in (shot[3].get('slow', []) if shot else []) if a <= t < b), 1)
+        st = pg.evaluate(TICK, [cine, save, rate])
+        if save:
             d = f'{OUT}/{shot[0]}'; os.makedirs(d, exist_ok=True); k = len(log.get(shot[0], []))
             open(f'{d}/f{k:05d}.jpg', 'wb').write(base64.b64decode(st.pop('jpg').split(',', 1)[1]))
             log.setdefault(shot[0], []).append({'n': n, 'tAt': t, **st})

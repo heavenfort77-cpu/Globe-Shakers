@@ -182,7 +182,12 @@ export const RACE = {
   // sample approved 08:30 "ok"): the film loops on the race's loading screen and ends when the race is ready. on: switch;
   // files in assets/video (tools/film_cutscene.py + tools/cutscene_encode.py); phone file on touch screens or narrower than
   // phoneUnder px
-  loadFilm: { on: true, desktop: 'cutscene_desktop', phone: 'cutscene_phone', phoneUnder: 900 },
+  // b75d (owner 09:04 "the video was not insert smooth. it was jarring"): it fades in once it is really playing and fades out
+  // when the race is ready (s)
+  loadFilm: { on: true, desktop: 'cutscene_desktop', phone: 'cutscene_phone', phoneUnder: 900, fadeIn: 0.5, fadeOut: 0.6,
+    // b75d (owner 09:06 "the whole thing cut before anything could be learn"): on a device that has not seen it play to
+    // the end, the race waits for it (or a tap / Enter to skip); after that it only plays while loading
+    watchOnce: true },
   // b72: when even the shortest arm ends in a prop (the kart right beside one, e.g. landing a ride), the camera rises along
   // its up direction in camArmStep steps, at most this far (world units), until it is clear
   camLiftMax: 0.024,
@@ -709,6 +714,9 @@ export const SHOP_FADE = {
 };
 // b69: every finish and results string the player sees (tests/config_check.mjs checks the keys are used and exist)
 export const RACE_TEXT = {
+  // b75d: shown above the loading film while the race waits for it (keyboard, touch)
+  filmSkipKey: 'Press Enter to skip',
+  filmSkipTap: 'Tap to skip',
   finish: 'FINISH!',
   // {p} is the place: 1st, 2nd ...
   // the Kid already says "Top of the tree" when you win, so the banner does not repeat it

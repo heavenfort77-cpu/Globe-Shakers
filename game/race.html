@@ -17,7 +17,8 @@
   #call { left: 50%; top: 56px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fff; color: #3a2416; font-size: 18px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .2s; }
   #big { left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 72px; font-weight: 900; }
   /* b75 loading film: whole screen, letterboxed (16:9 film on any screen), under the portrait notice; "Loading..." moves to the top */
-  #loadFilm { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #1c120c; z-index: 6; }
+  #loadFilm { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #1c120c; z-index: 6; opacity: 0; transition: opacity var(--f, .5s) ease; pointer-events: none; }
+  #loadFilm.on { opacity: 1; }
   #loadFilm[hidden] { display: none; }
   body.film #big { z-index: 7; top: 10px; transform: translateX(-50%); font-size: 18px !important; text-shadow: 0 1px 3px #000; }
   /* b60: the first-race skill prompt (TEACH), and the button it points at pulsing on phones */
@@ -95,7 +96,7 @@
 <div class="hud" id="item">-</div>
 <div class="hud" id="call"></div>
 <div class="hud" id="big"></div>
-<video id="loadFilm" muted loop playsinline preload="auto" hidden></video>
+<video id="loadFilm" muted playsinline preload="auto" hidden></video>
 <div class="hud" id="teach"><b id="teachKey"></b><span id="teachWhy"></span></div>
 <div class="hud" id="warn">! INCOMING</div>
 <div class="hud" id="debug"></div>
@@ -124,6 +125,11 @@ const v = document.getElementById('loadFilm'), F = RACE.loadFilm;
 if (F.on && !window.__raceReady) {
   v.onerror = () => { v.hidden = true; document.body.classList.remove('film'); };
   v.src = 'assets/video/' + (matchMedia('(pointer: coarse)').matches || innerWidth < F.phoneUnder ? F.phone : F.desktop) + '.mp4';
+  // b75d: shown from its first real frame, faded in (no blank box, no pop)
+  v.style.setProperty('--f', F.fadeIn + 's'); v.addEventListener('playing', () => v.classList.add('on'), { once: true });
+  // b75d: played to the end once marks it seen on this device; then it starts over, unless the race is waiting for it
+  v.addEventListener('ended', () => { try { localStorage.setItem('gsgp.filmSeen', '1'); } catch (e) { /* storage blocked */ }
+    if (window.__filmEnded) window.__filmEnded(); else { v.currentTime = 0; v.play().catch(() => {}); } });
   v.hidden = false; document.body.classList.add('film'); v.play().catch(() => {});
 }
 </script>
