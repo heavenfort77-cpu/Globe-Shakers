@@ -8,11 +8,11 @@ BASE, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 # eyes only from 11.8 s, mittens from 12.4 s; camera ahead of the pack looking back at it and the Kid behind
 # owner 2026-12-15 16:02: Santa must show over the sleigh (camera higher, looking down over its front) and the Kid further
 # back, like his rim-peek gif (wider lens, fov in degrees; the game's is 68)
-TIMES = [13.0, 13.25]
+# cover v4 (owner 2026-12-15 16:02: Santa must show over the sleigh, the Kid further back, like his rim-peek gif): camera
+# ahead of the pack, higher, wider lens (fov in degrees; the game's is 68), race time 13.0 s
+TIMES = [13.0]
 CAMS = {
     'wideA': {'back': -0.012, 'up': 0.0065, 'side': 0.005, 'look': 0.0, 'lookUp': 0.004, 'fov': 84},
-    'wideB': {'back': -0.014, 'up': 0.0075, 'side': 0.004, 'look': 0.0, 'lookUp': 0.0045, 'fov': 92},
-    'wideC': {'back': -0.011, 'up': 0.0085, 'side': 0.006, 'look': 0.0, 'lookUp': 0.003, 'fov': 96},
 }
 INIT = ("window.__cb = null; window.__film = false; const RAF = window.requestAnimationFrame.bind(window);"
         "window.requestAnimationFrame = (f) => { if (!window.__film) return RAF(f); window.__cb = f; return 1; };")

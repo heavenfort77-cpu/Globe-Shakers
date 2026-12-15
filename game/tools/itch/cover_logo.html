@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+<!-- itch cover v4 (owner 2026-12-15): bg.png = cover_frames.py wideA frame at 13.0 s; render 630 x 500 with Playwright -->
+/* the game's own wordmark (index.html .wm, b66), sized for a 630 x 500 cover */
+html,body{margin:0;width:630px;height:500px;overflow:hidden;background:#000}
+#bg{position:absolute;inset:0;background:url(bg.png) 50% 50%/cover}
+#bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,12,18,0) 62%,rgba(30,12,18,.35) 100%)}
+.wm{position:absolute;left:0;right:0;bottom:34px;text-align:center;line-height:.86;font-family:'Arial Black','Segoe UI Black',system-ui,sans-serif;font-weight:900;letter-spacing:.02em;transform:rotate(-3deg)}
+.wm .l1,.wm .l2{display:inline;font-size:58px;color:#fff3e6;-webkit-text-stroke:.06em #b3122a;paint-order:stroke fill;text-shadow:0 .06em 0 #7a0c1c,0 .12em 0 #4a0a12,0 .16em .2em rgba(0,0,0,.45)}
+.wm .l2{margin-left:.25em}
+.wm .gp{display:inline-block;margin-left:.3em;vertical-align:.3em;padding:.06em .42em .1em;border-radius:.5em;font-size:34px;color:#472632;background:linear-gradient(#ffe08a,#f2c14e 55%,#c8902a);box-shadow:0 .08em 0 #8a5a1e,0 .14em .3em rgba(0,0,0,.4);transform:rotate(4deg)}
+</style></head><body><div id="bg"></div><div class="wm"><span class="l1">GLOBE</span><span class="l2">SHAKERS</span><span class="gp">GP</span></div></body></html>
