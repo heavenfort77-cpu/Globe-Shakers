@@ -22,7 +22,7 @@ jobs:
         working-directory: game
         # b51: two clean race benches per track, one profiled, and the controls (see perf_gpu.py)
         env:
-          PERF_REPEAT: '5'
+          PERF_REPEAT: '14'
           PERF_PROFILE: '0'
           PERF_LADDER: '0'
           # b78 (owner 22:33): every race bench traced; what ran inside each main-thread task over 80 ms
