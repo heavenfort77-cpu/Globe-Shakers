@@ -21,8 +21,15 @@ RACE_TRACKS = [t for t in os.environ.get('PERF_TRACKS', 'lny,village').split(','
 # b79m (player report 2026-12-16: about 27 fps "mainly when the kid comes into view"): PERF_KID lists screen sizes as
 # WxHxDPR, a trailing t = touch phone (e.g. 800x305x2.625t); for each size and each PERF_KID_TRACKS globe, one normal race
 # (frames split by Kid in view or not) and one with kidhold=1 (Kid on screen all race). Numbers are INFO lines, not gated.
-KID_SIZES = [x for x in os.environ.get('PERF_KID', '').split(',') if x]
-KID_TRACKS = [t for t in os.environ.get('PERF_KID_TRACKS', 'village').split(',') if t]
+# b79k gate (owner 2026-12-16 08:45 "whenever kid appear the frame rate not to spike"): by default every run measures the
+# Kid at phone, laptop-1080p and 1440p sizes on three globes; each split race is gated (Kid-in-view p95 <= 20 ms, worst
+# frame of his first 0.5 s on screen <= 25 ms, calls and triangles of both passes in budget), and a size or globe on the
+# required list that was not measured is a FAIL (a check that did not run is not a pass)
+KID_REQUIRED_SIZES = ['1920x1080x1', '2560x1440x1', '800x305x2.625t']
+KID_REQUIRED_TRACKS = ['workshop', 'village', 'lny']
+KID_SIZES = [x for x in os.environ.get('PERF_KID', ','.join(KID_REQUIRED_SIZES)).split(',') if x]
+KID_TRACKS = [t for t in os.environ.get('PERF_KID_TRACKS', ','.join(KID_REQUIRED_TRACKS)).split(',') if t]
+KID_P95, KID_APPEAR = 20, 25
 # b51 measurement (env): PERF_REPEAT clean race benches per track (noise band inside one run, every one gated);
 # PERF_PROFILE=1 adds one more race per track under the V8 sampling profiler (causes; its numbers are not gated);
 # PERF_LADDER=1 adds controls: the reference scene again at the end (VM drift), and the village race with the select
@@ -195,10 +202,15 @@ with sync_playwright() as p:
     for sz in KID_SIZES:
         touch = sz.endswith('t'); w, h, dpr = sz.rstrip('t').split('x'); w, h, dpr = int(w), int(h), float(dpr)
         for t in KID_TRACKS:
-            for hold in ((0, 1) if os.environ.get('PERF_KID_HOLD', '1') == '1' else (0,)):
+            for hold in ((0, 1) if os.environ.get('PERF_KID_HOLD', '0') == '1' else (0,)):
                 tag = f"kid_{sz}_{'hold' if hold else 'split'}"; r = race_bench(t, tag, extra='&kidhold=1' if hold else '', w=w, h=h, dpr=dpr, touch=touch)
                 if r is None: continue
                 res[f'kidrace_{t}_{tag}'] = r
+                if not hold:
+                    kq, ap = r.get('kid') or {}, r.get('kidAppear') or {}
+                    gate(f'Kid {t} {sz} in-view p95 <= {KID_P95} ms', kq.get('frames', 0) >= 30 and kq['p95'] <= KID_P95, f"{kq.get('p95')} ms over {kq.get('frames', 0)} Kid frames (no-Kid p95 {(r.get('noKid') or {}).get('p95')})")
+                    gate(f'Kid {t} {sz} appears without a spike (worst of first 0.5 s <= {KID_APPEAR} ms)', ap.get('n', 0) >= 1 and ap['worst'] <= KID_APPEAR, f"worst {ap.get('worst')} ms over {ap.get('n', 0)} appearances")
+                    gate(f'Kid {t} {sz} calls < 500, tris < 0.5M', r['calls'] < 500 and r['triangles'] < 500000, f"{r['calls']} calls, {r['triangles']} tris")
         # b79m: with PERF_KID_HIDE (e.g. kidfuzz,kideye), one kidhold race per part hidden, at this size on the first globe
         for hp in [x for x in os.environ.get('PERF_KID_HIDE', '').split(',') if x]:
             t = KID_TRACKS[0]; tag = f'kid_{sz}_hide-{hp}'; r = race_bench(t, tag, extra=f'&kidhold=1&hide={hp}', w=w, h=h, dpr=dpr, touch=touch)
@@ -238,6 +250,8 @@ with sync_playwright() as p:
     for part in (['none'] + os.environ['PERF_HIDE_LADDER'].split(',')) if os.environ.get('PERF_HIDE_LADDER') else []:
         r = race_bench(HIDE_TRACK, 'hide-' + part, extra='' if part == 'none' else '&hide=' + part)
         if r: res['hide_' + part] = r
+    miss = [f'{t} {sz}' for sz in KID_REQUIRED_SIZES for t in KID_REQUIRED_TRACKS if f'kidrace_{t}_kid_{sz}_split' not in res]
+    gate('Kid coverage: every required size and globe measured', not miss, 'missing: ' + ', '.join(miss) if miss else f'{len(KID_REQUIRED_SIZES) * len(KID_REQUIRED_TRACKS)} of {len(KID_REQUIRED_SIZES) * len(KID_REQUIRED_TRACKS)}')
     if LADDER:
         # control 1: the select page open and idle in another window during a village race (the old arrangement)
         sp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); sp.goto(BASE + '/index.html?skipintro=1&norace=1&tier=medium', wait_until='domcontentloaded')
