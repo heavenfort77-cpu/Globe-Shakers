@@ -1,0 +1,12 @@
+SUITE (one job per list): 10 of 10 lists clean
+OK   race_page: rc=0 1462s, FAIL lines 0
+OK   kid_cover_village: rc=0 536s, FAIL lines 0
+OK   kid_cover_workshop: rc=0 691s, FAIL lines 0
+OK   kid_cover_ice: rc=0 507s, FAIL lines 0
+OK   kid_cover_nye: rc=0 671s, FAIL lines 0
+OK   kid_cover_lny: rc=0 567s, FAIL lines 0
+OK   kid_cover_valentine: rc=0 437s, FAIL lines 0
+OK   kid_cover_easter: rc=0 565s, FAIL lines 0
+OK   kid_cover_halloween: rc=0 506s, FAIL lines 0
+OK   kid_cover_mut: rc=0 1464s, FAIL lines 0
+PASS every list returned

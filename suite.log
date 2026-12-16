@@ -1,0 +1,86 @@
+=== race_page rc=0 1462s
+race page: PASS (8 of 8)
+=== SUITE DONE
+=== kid_cover_village rc=0 536s
+PASS village held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1498, "covered": 61, "share": 0.0407, "floorHidden": 4, "propCovered": 57, "propShare": 0.0382, "kidSeen": 9842}
+PASS village held: no page errors: 
+PASS village shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1404, "covered": 116, "share": 0.0826, "floorHidden": 74, "propCovered": 42, "propShare": 0.0316, "kidSeen": 8902}
+PASS village shake: no page errors: 
+PASS village between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.097, -1.752, 0.998829], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.81}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS village between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_workshop rc=0 691s
+PASS workshop held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1249, "covered": 598, "share": 0.4788, "floorHidden": 582, "propCovered": 16, "propShare": 0.024, "kidSeen": 6116}
+PASS workshop held: no page errors: 
+PASS workshop shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1568, "covered": 1565, "share": 0.9981, "floorHidden": 1562, "propCovered": 3, "propShare": 0.5, "kidSeen": 6488}
+PASS workshop shake: no page errors: 
+PASS workshop between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.1, -1.15, 0.999517], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.03}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS workshop between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_ice rc=0 507s
+PASS ice held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1999, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 10397}
+PASS ice held: no page errors: 
+PASS ice shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2108, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 11432}
+PASS ice shake: no page errors: 
+PASS ice between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.128, -1.368, 0.999463], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -14.01}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS ice between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_nye rc=0 671s
+PASS nye held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1372, "covered": 444, "share": 0.3236, "floorHidden": 34, "propCovered": 410, "propShare": 0.3064, "kidSeen": 5021}
+PASS nye held: no page errors: 
+PASS nye shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1261, "covered": 442, "share": 0.3505, "floorHidden": 66, "propCovered": 376, "propShare": 0.3146, "kidSeen": 5157}
+PASS nye shake: no page errors: 
+PASS nye between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.485, -2.507, 0.998006], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.31}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS nye between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_lny rc=0 567s
+PASS lny held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1610, "covered": 463, "share": 0.2876, "floorHidden": 449, "propCovered": 14, "propShare": 0.0121, "kidSeen": 12470}
+PASS lny held: no page errors: 
+PASS lny shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1507, "covered": 815, "share": 0.5408, "floorHidden": 789, "propCovered": 26, "propShare": 0.0362, "kidSeen": 9264}
+PASS lny shake: no page errors: 
+PASS lny between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.176, -0.886, 0.999707], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.51}, "eyes": {"eyePixels": 425, "covered": 425, "share": 1, "floorHidden": 425, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS lny between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_valentine rc=0 437s
+PASS valentine held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1923, "covered": 51, "share": 0.0265, "floorHidden": 0, "propCovered": 51, "propShare": 0.0265, "kidSeen": 11363}
+PASS valentine held: no page errors: 
+PASS valentine shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 3071, "covered": 1, "share": 0.0003, "floorHidden": 0, "propCovered": 1, "propShare": 0.0003, "kidSeen": 11669}
+PASS valentine shake: no page errors: 
+PASS valentine between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.05, -1.594, 0.999081], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 13.06}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS valentine between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_easter rc=0 565s
+PASS easter held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2197, "covered": 48, "share": 0.0218, "floorHidden": 0, "propCovered": 48, "propShare": 0.0218, "kidSeen": 13213}
+PASS easter held: no page errors: 
+PASS easter shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2001, "covered": 52, "share": 0.026, "floorHidden": 0, "propCovered": 52, "propShare": 0.026, "kidSeen": 13553}
+PASS easter shake: no page errors: 
+PASS easter between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-1.117, -1.559, 0.998223], "model": true, "shot": false, "inScene": true, "upright": false, "reach": 1, "grip": 1, "gx": 11.26}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS easter between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_halloween rc=0 506s
+PASS halloween held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1373, "covered": 639, "share": 0.4654, "floorHidden": 604, "propCovered": 35, "propShare": 0.0455, "kidSeen": 5911}
+PASS halloween held: no page errors: 
+PASS halloween shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1276, "covered": 968, "share": 0.7586, "floorHidden": 960, "propCovered": 8, "propShare": 0.0253, "kidSeen": 3663}
+PASS halloween shake: no page errors: 
+PASS halloween between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.223, -1.122, 0.999639], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -14.06}, "eyes": {"eyePixels": 4, "covered": 4, "share": 1, "floorHidden": 4, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS halloween between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_mut rc=0 1464s
+PASS workshop held: no page errors: 
+PASS workshop shake: no page errors: 
+PASS lny held: no page errors: 
+PASS lny shake: no page errors: 
+PASS nye held: no page errors: 
+PASS nye shake: no page errors: 
+PASS mutation caught (kidfade=0: props hide his eyes somewhere, the check sees it): eyes hidden past the line in 3 of 8 cases: workshop shake 0.7185, nye held 0.9589, nye shake 0.9202
+kid cover mutation: PASS (9 of 9)
+=== SUITE DONE
+=== SUITE DONE
