@@ -22,10 +22,16 @@ jobs:
         working-directory: game
         # b51: two clean race benches per track, one profiled, and the controls (see perf_gpu.py)
         env:
-          PERF_REPEAT: '2'
+          # perf-b79m3: name the b79k Kid-frame CPU cost: lny race profiled (no Kid control), Kid at 1080p on lny and workshop
+          # (split + held), held with each part off, and one held race profiled
+          PERF_TRACKS: 'lny'
+          PERF_REPEAT: '1'
           PERF_PROFILE: '1'
-          PERF_LADDER: '1'
-          PERF_HIDE_LADDER: boost,karts
+          PERF_KID: '1920x1080x1'
+          PERF_KID_TRACKS: 'lny,workshop'
+          PERF_KID_HOLD: '1'
+          PERF_KID_HIDE: 'kidall,propstencil,kidfuzz,kideye'
+          PERF_KID_PROFILE: '1'
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
