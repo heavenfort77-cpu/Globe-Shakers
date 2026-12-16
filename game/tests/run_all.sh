@@ -56,4 +56,6 @@ run load_resize_mut python3 -I tests/load_resize_test.py --mutate
 # b79k: no prop over the Kid (every globe, held and shaking) and its mutation (kidover=0)
 run kid_cover python3 -I tests/kid_cover_test.py
 run kid_cover_mut python3 -I tests/kid_cover_test.py village,workshop,lny --mutate
+# b79w: the Kid upside down with the view (b58 check, was outside the suite)
+run kid_flip python3 -I tests/kid_flip.py /tmp/kid_flip_out
 echo "=== SUITE DONE" >> $L

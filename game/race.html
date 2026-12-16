@@ -37,9 +37,6 @@
   #surf i { display: block; height: 100%; width: 0; background: #7fe0ff; }
   /* b48: the Kid's warning panel shows the approved Kid (art/kid, owner 2026-12-12 "the grab by kid must show like this"):
      frames rendered from his model by art/kid/race_frames.py; eyes turn first, then both mittens reach in and grip */
-  #kid { left: 50%; top: 46px; width: min(320px, 28vw, 53vh); aspect-ratio: 16 / 9; transform: translate(-50%, -115%); opacity: 0; border-radius: 14px; border: 3px solid #fff; box-shadow: 0 4px 10px #0009;
-         background: #5a3020 url(assets/tex/kid_atlas.jpg) 0 0 / 800% 600% no-repeat; transition: transform .12s ease-out, opacity .12s; }
-  #kid.on { transform: translate(-50%, 0); opacity: 1; }
   /* b56: controls card before the first race sets off (owner 2026-12-12); keyboard or touch lines by device */
   #hints { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000a; z-index: 6; }
   #hints .card { max-width: min(560px, 94vw); max-height: 94vh; padding: 12px 18px; }
@@ -138,7 +135,7 @@
 <div class="hud" id="gate"></div>
 <div class="hud" id="hillmark"><div>&#x25B2;</div></div>
 <div class="hud" id="surf"><i></i></div>
-<div class="hud" id="kid"></div>
+
 <div class="pad" id="steerPad"><div id="steerKnob"></div></div>
 <div class="btn" id="btnItem">BOOST</div>
 <div class="btn" id="btnGrip">GRIP</div>
@@ -148,7 +145,7 @@
 <ul class="kb"><li><b>Left / Right</b> or <b>A / D</b> steer, <b>Up</b> or <b>W</b> go</li><li>Hold <b>S</b> or <b>Down</b> = GRIP while the globe tips; let go facing downhill: SLINGSHOT, your fastest boost (the longer you hold, the bigger)</li><li><b>Shift</b> = BOOST: a short burst from the blue bar (riding downhill and gates fill it)</li><li>Drive through a blue ring: the snow current carries you</li><li>Drive between the glowing lanterns next (props line the road). Watch the Kid: eyes, then mittens, then the globe tips</li><li><b>P</b> or <b>Esc</b> pause and help</li></ul>
 <ul class="tch"><li><b>Left thumb</b> steers; your kart drives itself</li><li>Hold <b>GRIP</b> while the globe tips; let go facing downhill (it turns green): SLINGSHOT, your fastest boost (the more yellow, the bigger)</li><li><b>BOOST</b>: a short burst from the blue bar (riding downhill and gates fill it)</li><li>Drive through a blue ring: the snow current carries you</li><li>Drive between the glowing lanterns next (props line the road). Watch the Kid: eyes, then mittens, then the globe tips</li><li><b>II</b> pause and help</li></ul>
 <button id="btnGo">Start race</button><span class="alt">or press Space or Enter</span></div></div>
-<div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Shift = BOOST, hold S or Down = GRIP, P pause, M music on/off.<br>Phone: left thumb steers, it drives itself; GRIP and BOOST buttons on the right.<br>Follow the road the props line; drive between each pair of lanterns in order (the glowing pair is next). Hold GRIP while the globe tips to wind up, let go facing downhill to slingshot: the fastest, longest boost. Grip also stops sliding and keeps you on the glass. BOOST spends the blue bar on a short burst; riding downhill and gates fill it. Drive through a blue ring and the snow current carries you through the air: steer to catch the snowflakes. Watch the Kid: his eyes turn to the side first, then his mittens grab the globe, then it tilts.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button><button id="btnMusic">Music: on</button><button id="btnKidOver">Kid: over the houses</button></div></div>
+<div id="pausecard"><div class="card"><h2>Paused</h2><p>Arrows or A/D steer, Up or W go, Shift = BOOST, hold S or Down = GRIP, P pause, M music on/off.<br>Phone: left thumb steers, it drives itself; GRIP and BOOST buttons on the right.<br>Follow the road the props line; drive between each pair of lanterns in order (the glowing pair is next). Hold GRIP while the globe tips to wind up, let go facing downhill to slingshot: the fastest, longest boost. Grip also stops sliding and keeps you on the glass. BOOST spends the blue bar on a short burst; riding downhill and gates fill it. Drive through a blue ring and the snow current carries you through the air: steer to catch the snowflakes. Watch the Kid: his eyes turn to the side first, then his mittens grab the globe, then it tilts.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button><button id="btnMusic">Music: on</button></div></div>
 <div id="finish"><div class="rib"><b id="finT">FINISH!</b><span id="finP"></span><i id="finS"></i></div></div>
 <div id="results"><div class="card resCard" id="resCard"><div class="resHead"><span id="resGlobe"></span><span id="resRound"></span></div><h2 id="resTitle">Results</h2><ol id="resList" class="resList"></ol><div id="cupBoard" hidden><table id="cupTable" class="cupTable"></table></div><div class="resBtns"><button id="btnCup" style="display:none"></button><a id="toNext" style="display:none"><button id="toNextBtn">Next globe</button></a><button id="btnAgain">Race again</button><a id="toSelect" href="index.html" style="display:none"><button>Pick globes</button></a></div></div></div>
 <script>

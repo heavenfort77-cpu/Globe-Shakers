@@ -14,7 +14,7 @@ with sync_playwright() as p:
     for (w, h) in SIZES:
         for name, url, cond in [('eyes', BASE, "__race.state().tilt==='eyes' && __race.kid().gx !== 0 && Math.abs(__race.kid().gx) > 6 && __race.kid().inScene"),
                                 ('grip', BASE, "__race.state().tilt==='hand' && __race.kid().grip > 0.55 && __race.kid().inScene"),
-                                ('shake', BASE + '&shake=8', "__race.state().shake===1 && __race.kid().reach > 0.9 && (__race.kid().inScene || (!__race.kid().upright && document.getElementById('kid').classList.contains('on')))")]:
+                                ('shake', BASE + '&shake=8', "__race.state().shake===1 && __race.kid().reach > 0.9 && __race.kid().inScene")]:
             pg = b.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             pg.goto(url); pg.wait_for_function('window.__race', timeout=240000)
             c0 = pg.evaluate('__race.counts()')
@@ -24,7 +24,7 @@ with sync_playwright() as p:
                 k = pg.evaluate('__race.kid()'); st = pg.evaluate('__race.state()')
                 pg.evaluate("document.getElementById('pausecard').style.display='none'")
                 f = f'{OUT}/kid_{name}_{w}x{h}.png'; pg.screenshot(path=f)
-                ok(k['shot'] and k['model'] and (k['inScene'] or (not k['upright'] and pg.evaluate("document.getElementById('kid').classList.contains('on')"))), f'{w}x{h} {name}: Kid in the scene (reach {k["reach"]:.2f}, grip {k["grip"]:.2f}, gx {k["gx"]}) -> {os.path.basename(f)}')
+                ok(k['shot'] and k['model'] and k['inScene'], f'{w}x{h} {name}: Kid in the scene (reach {k["reach"]:.2f}, grip {k["grip"]:.2f}, gx {k["gx"]}) -> {os.path.basename(f)}')
             except Exception as e:
                 ok(False, f'{w}x{h} {name}: condition not reached ({str(e)[:80]})')
             c1 = pg.evaluate('__race.counts()')

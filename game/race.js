@@ -208,7 +208,7 @@ function drawBoost(p, dt) {
   streaks.instanceMatrix.needsUpdate = true;
 }
 const kE = new THREE.Vector3(), kE2 = new THREE.Vector3(), kidM = new THREE.Matrix4(), kidS = new THREE.Matrix4(), kidQ = new THREE.Quaternion(), kUp = new THREE.Vector3(), kH = new THREE.Vector3(0, 0, -1), kV = new THREE.Vector3(), kX = new THREE.Vector3(), kP = new THREE.Vector3();
-let KID_KEEP = false, kidTell = false, kidE = 0, kidIn = false, kidUp = true, kidOff = false;
+let KID_KEEP = !!KS.keep, kidRest = false, kidTell = false, kidE = 0, kidIn = false, kidUp = true, kidOff = false;
 let kidVisRT = null;
 // b79k (owner 2026-12-16: "the kid must be outside the globe" / "whenever kid appear the frame rate not to spike"): one pass.
 // Order: a depth-only disc at the globe's floor (renderOrder -3: the floor edge hides his lower part), then the Kid
@@ -597,16 +597,15 @@ $('btnPause').addEventListener('click', () => setPaused(!paused));
 $('btnResume').addEventListener('click', () => setPaused(false));
 $('btnGo').addEventListener('click', closeHints);
 $('btnMusic').addEventListener('click', () => setMusicOn(!musicOn)); setMusicOn(musicOn);
-// b55: compare the Kid drawn over the houses (no prop hides his eyes) with the Kid hidden by them (owner to choose)
-function setKidOver(v) { KS.overProps = v; setPropStencil(v); $('btnKidOver').textContent = v ? 'Kid: over the houses' : 'Kid: behind the houses'; }
-$('btnKidOver').addEventListener('click', () => setKidOver(!KS.overProps)); setKidOver(KS.overProps);
+// b55 / b79w: props skip the Kid's pixels when `overProps` (owner chose: no prop covers him; ?kidover=0 is test-only)
+setPropStencil(KS.overProps);
 $('btnRestart2').addEventListener('click', () => { setPaused(false); restart(); });
 $('btnAgain').addEventListener('click', () => restart());
 function setPaused(v) { if (race.phase === 'done' && v) return; paused = v; $('pausecard').style.display = v ? 'flex' : 'none'; if (!v) last = performance.now(); syncMusic(); }
 
 // ---------- HUD, the Kid's tells and the narrator placeholder (DOM written only on change) ----------
 const hud = { teach: $('teach'), teachKey: $('teachKey'), teachWhy: $('teachWhy'), place: $('place'), lap: $('lap'), clock: $('clock'), item: $('item'), call: $('call'), big: $('big'), warn: $('warn'), debug: $('debug'), gate: $('gate') };
-const surfBar = $('surf').firstElementChild, kidEl = $('kid');
+const surfBar = $('surf').firstElementChild;
 // the Kid's frame table (art/kid/race_frames.py); the panel stays hidden if it fails to load
 // b55: the Kid's voice (owner 2026-12-12, his clips made in Google AI Studio, assets/voice/<call>_<n>.mp3, one per line
 // of RACE_CALLS, silence trimmed and loudness-matched to -16 LUFS). Fetched while loading, decoded once when sound starts.
@@ -614,7 +613,7 @@ const VOICE = {}, VOICE_RAW = {};
 // b67: only this globe's start line is fetched (the other seven globes' start lines are not needed here)
 await Promise.all(Object.entries(RACE_CALLS).filter(([k]) => !k.startsWith('start_') || k === 'start_' + TRACK).flatMap(([k, lines]) => lines.map((_, i) => fetch('assets/voice/' + k + '_' + (i + 1) + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { (VOICE_RAW[k] || (VOICE_RAW[k] = []))[i] = b; }).catch((e) => console.error('voice ' + k + '_' + (i + 1) + ' failed: ' + e.message)))));
 decodeVoices();
-let KF = null; try { KF = await (await fetch('assets/tex/kid_atlas.json')).json(); } catch (e) { console.error('Kid frames failed: ' + e.message); }
+// b79w: the old small Kid panel (kid_atlas, b48) is gone: the 3D Kid is the only tell (owner 12-12: no small strip)
 const btnEls = [$('btnItem'), $('btnGrip')];
 const shown = { teach: -1, teachKey: '', teachWhy: '', wind: -1, btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
@@ -639,7 +638,7 @@ function clockText(t) { const m = Math.floor(t / 60), s = t - m * 60; return m +
 function showError(e) { console.error(e); hud.big.textContent = 'Error: ' + e.message; paused = true; }
 // b50 bench (race.html?bench=1): plays itself on the default tier (locked), settles 6 s after the start, then times
 // 20 s of real frames on this device and shows the numbers on screen. Frame times go in a preallocated array.
-const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, kidChanged: false, prevCpu: 0, rt: new Float32Array(16), rm: new Float32Array(16), rc: new Float32Array(16), rs: new Int16Array(16), re: new Array(16).fill(''), ri: 0, kf: new Uint8Array(6000), fc: 0, ft: 0, sk: new Float64Array(8), sn: new Float64Array(8), mk: new Float64Array(8), mn: new Float64Array(8), nk: 0, nn: 0, kPrev: false, kT0: -1, appN: 0, appWorst: 0 };
+const BEN = { on: BENCH, phase: 0, t: 0, n: 0, d: new Float32Array(6000), cpu: new Float32Array(6000), calls: 0, tris: 0, mem0: 0, result: null, long: [], steps: 0, prevCpu: 0, rt: new Float32Array(16), rm: new Float32Array(16), rc: new Float32Array(16), rs: new Int16Array(16), re: new Array(16).fill(''), ri: 0, kf: new Uint8Array(6000), fc: 0, ft: 0, sk: new Float64Array(8), sn: new Float64Array(8), mk: new Float64Array(8), mn: new Float64Array(8), nk: 0, nn: 0, kPrev: false, kT0: -1, appN: 0, appWorst: 0 };
 // b79m: loop section timestamps of this frame (bench only): entry, sim done, sound+teach done, karts+track done, Kid+room+camera
 // done, main render done, Kid pass done, HUD done. Sections: 0 before the loop ran (rAF time to entry), 1 sim, 2 teach+narrate+
 // sound, 3 karts+track pieces, 4 Kid+room+camera, 5 main render (CPU), 6 Kid render pass (CPU), 7 HUD+teach card
@@ -699,8 +698,8 @@ function applyHide() {
     // b79m bench-only: the Kid's fuzz shells off, or his eyes off (b79k: by merged mesh)
     // b79m3 bench-only: the Kid not drawn (his logic still runs), or props drawn without the stencil test (Kid writes none)
     else if (h === 'kidall' && KID) { for (const m of KID.drawn) m.visible = false; }
-    // b79m4 bench-only: between appearances the Kid stays in the scene, sunk below the floor edge (kept warm on the GPU)
-    else if (h === 'kidkeep' && KID) KID_KEEP = true;
+    // b79w bench-only control: the Kid removed from the scene between tells again (the b79k behaviour run 82 measured)
+    else if (h === 'kidnokeep' && KID) KID_KEEP = false;
     else if (h === 'propstencil') setPropStencil(false);
     else if ((h === 'kidfuzz' || h === 'kideye') && KID) for (const m of KID.drawn) { if (h === 'kidfuzz' ? m.userData.shell : m.name === 'kidEyes') m.visible = false; }
   }
@@ -718,7 +717,7 @@ function benchFrame(dt, cpu) {
     // b62 measurement: the first 40 frames over 20 ms as before, and every frame over 50 ms after that (up to 200), each
     // over 100 ms with the frames of the 200 ms before it (ring of the last 16: time, ms, cpu, sim steps, first event)
     if (dt > 0.02 && (BEN.long.length < 40 || (dt > 0.05 && BEN.long.length < 200))) { const p = race.karts[race.player]; let ev = ''; for (let e = 0; e < race.evN; e++) ev += race.events[e].type + ' ';
-      const rec = { t: +BEN.t.toFixed(2), ms: +(dt * 1000).toFixed(1), cpu: +cpu.toFixed(1), prevCpu: +BEN.prevCpu.toFixed(1), steps: BEN.steps, kid: BEN.kidChanged, tilt: race.tilt.phase, shake: race.shake.phase, hop: p.hop, air: p.air, ev: ev.trim() };
+      const rec = { t: +BEN.t.toFixed(2), ms: +(dt * 1000).toFixed(1), cpu: +cpu.toFixed(1), prevCpu: +BEN.prevCpu.toFixed(1), steps: BEN.steps, tilt: race.tilt.phase, shake: race.shake.phase, hop: p.hop, air: p.air, ev: ev.trim() };
       if (dt > 0.1) { rec.before = []; for (let j = 1; j <= 16; j++) { const q = (BEN.ri - j + 16) % 16; if (BEN.rt[q] > 0 && BEN.t - BEN.rt[q] <= 0.2) rec.before.push([+BEN.rt[q].toFixed(3), +BEN.rm[q].toFixed(1), +BEN.rc[q].toFixed(1), BEN.rs[q], BEN.re[q]]); } }
       BEN.long.push(rec); }
     BEN.rt[BEN.ri] = BEN.t; BEN.rm[BEN.ri] = dt * 1000; BEN.rc[BEN.ri] = cpu; BEN.rs[BEN.ri] = BEN.steps; BEN.re[BEN.ri] = race.evN ? race.events[0].type : ''; BEN.ri = (BEN.ri + 1) % 16;
@@ -830,10 +829,6 @@ function restart() {
 }
 
 // style writers, called only when the value changed (the caller compares against shown)
-function setKidFrame(f) {
-  shown.kf = f; BEN.kidChanged = true; const rows = Math.ceil(Object.keys(KF.frames).length / KF.cols);
-  kidEl.style.backgroundPosition = (f % KF.cols) / (KF.cols - 1) * 100 + '% ' + Math.floor(f / KF.cols) / (rows - 1) * 100 + '%';
-}
 function setSurf(sw) { shown.surf = sw; surfBar.style.width = sw + '%'; }
 
 // ---------- per-frame drawing ----------
@@ -981,12 +976,9 @@ function cineCamera(p) {
   camera.position.copy(cinePos); camera.up.copy(CN); camera.lookAt(CT.addScaledVector(CF, c.look).addScaledVector(CN, c.lookUp || 0));
 }
 // the Kid's panel: his eyes turn toward the side the globe will lean (tell 1), then both mittens reach in and grip
-// (tell 2), then the tilt; a Globe Shake plays his approved shake. Frames from the approved model (kid_atlas).
+// (tell 2), then the tilt; a Globe Shake plays his approved shake (approved poses, art/kid/race_frames.py).
 function drawKid() {
   const tl = race.tilt, sh = race.shake.phase === 1, warn = KID_HOLD || sh || tl.phase === 'eyes' || tl.phase === 'hand' || tl.phase === 'tilt';
-  // b55: with the approved model loaded the Kid stands outside the real glass (placeKid) and the small panel stays hidden
-  const kidState = warn && KF && !KID ? 'on' : '';
-  if (shown.kid !== kidState) { shown.kid = kidState; kidEl.className = 'hud' + (kidState ? ' on' : ''); }
   if (!warn) { shown.mitOn = 0; return; }
   // where the lean points on screen: the horizontal lean direction in the camera's right axis
   B.set(1, 0, 0).applyQuaternion(camera.quaternion); Up.set(0, 1, 0).applyQuaternion(camera.quaternion);
@@ -1009,16 +1001,7 @@ function drawKid() {
       q.reach = reach; q.grip = grip; q.low = 14 * grip; q.lid = -9 * reach; q.roll = 0; q.sx = 0; q.sy = 0;
     }
     KID.pose(q);
-    return;
   }
-  let f;
-  if (sh) f = KF.frames['shake' + (Math.floor(race.t * 2.6 * KF.shakeN) % KF.shakeN)];
-  else if (tl.phase === 'eyes') f = KF.frames['glance_' + (u < -0.6 ? 'L' : u < -0.2 ? 'l' : u > 0.6 ? 'R' : u > 0.2 ? 'r' : 'c')];
-  else {
-    const side = u < -0.3 ? 'L' : u > 0.3 ? 'R' : 'c', step = tl.phase === 'hand' ? Math.min(KF.grabSteps - 1, Math.floor((1 - tl.t / G.handLead) * KF.grabSteps)) : KF.grabSteps - 1;
-    f = KF.frames['grab_' + side + step];
-  }
-  if (f !== shown.kf) setKidFrame(f);
 }
 // b54: the Kid's layer. His camera keeps the approved framing; on wide screens it zooms in toward a 16:9 width
 // (`cover`), and `lift` moves him up the screen so the player's kart and the track stay in view below him. Narrow
@@ -1040,7 +1023,10 @@ function placeKid(e) {
   // his front reaches kidBox.max.z (his units) toward us: put it KS.gap beyond the glass at his eye height
   const eyeY = KS.eyeH - down, r = Math.sqrt(Math.max(0, TC.globeR * TC.globeR - (eyeY - TC.domeLift) ** 2)) + KS.gap + kidBox.max.z * sc;
   // origin: the floor's centre upright; turned, the point below the globe's centre along his up by the same distance
-  kP.set(0, TC.domeLift * w, 0).addScaledVector(kUp, -TC.domeLift * w).addScaledVector(kH, r).addScaledVector(kUp, -down - (1 - ee) * KS.enter);
+  // b79w: between tells (KS.keep, e = 0) he sinks by his whole height plus `keepUnder`, so no part of him rises past the
+  // floor edge (kid_cover_test 'between': sinking by `enter` alone left 5,400-16,000 of his pixels on screen)
+  const under = e === 0 ? kidBox.max.y * sc + KS.keepUnder : 0;
+  kP.set(0, TC.domeLift * w, 0).addScaledVector(kUp, -TC.domeLift * w).addScaledVector(kH, r).addScaledVector(kUp, -down - (1 - ee) * KS.enter - under);
   // basis: his +z faces back toward the globe's centre, +y the room's up
   kV.copy(kH).negate(); kX.crossVectors(kUp, kV).normalize(); kV.crossVectors(kX, kUp);
   kidM.makeBasis(kX, kUp, kV); kidQ.setFromRotationMatrix(kidM); KID.setKey(kidQ);
@@ -1204,6 +1190,8 @@ function loop(now) {
     else if (kidOff) { camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
     kidOff = kidE > 0;
     drawKid();
+    // b79w: kept in the scene between tells (KS.keep), sunk and unseen, in his rest pose (set once per gap)
+    if (KID_KEEP && KID && kidE === 0 && !kidRest) { KID.pose({}); kidRest = true; } else if (kidE > 0) kidRest = false;
     if (kidE > 0 || (KID_KEEP && KID)) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidCut.removeFromParent(); kidIn = false; }
     if (BEN.on) BTS[4] = performance.now();
     const gqi = BEN.on ? gqBegin() : -1;
@@ -1215,7 +1203,7 @@ function loop(now) {
     if (p.finished && resultsShownAt < 0) { resultsShownAt = now; if (FIN.on && !BEN.on) showFinish(now); if (FIN.prefetchNext && !prefetched) { prefetched = true; prefetchNext(); } }
     if (finUp) finishTick(now);
     else if (!FIN.on && resultsShownAt >= 0 && !resultsOpen && !BEN.on && (race.phase === 'done' || now - resultsShownAt > FIN.resultsMaxT * 1000)) showResults();
-    if (BEN.on && BEN.phase < 3) { BEN.steps = steps; BEN.rafNow = now; benchFrame(dt, performance.now() - now); BEN.kidChanged = false; }
+    if (BEN.on && BEN.phase < 3) { BEN.steps = steps; BEN.rafNow = now; benchFrame(dt, performance.now() - now); }
     if (DEBUG && frames % 30 === 0) setText('debug', 'calls ' + renderer.info.render.calls + '  tris ' + renderer.info.render.triangles + '  ratio ' + pixelRatio.toFixed(2));
   } catch (e) { showError(e); }
 }

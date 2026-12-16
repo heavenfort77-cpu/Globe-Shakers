@@ -180,9 +180,5 @@ export function makeKid(gltf, felt, knit, eyeT, renderer) {
   function setKey(q) { key.copy(key0).applyQuaternion(q); bk.copy(bk0).applyQuaternion(q); }
   // FRAME-END
   pose({});
-  return { root, pose, setKey, env, materials: mats, drawn, eyeMat, eyeBake: [mcW, mcB] };
+  return { root, pose, setKey, materials: mats, drawn };
 }
-
-// The approved shot (art/kid/index.html, not close): camera at (0.2, 0.55, 10.4) looking at (0, 2.35, 0), fov 44,
-// the kid at the origin. These numbers place the kid relative to the race camera the same way.
-export const KID_CAM = { pos: [0.2, 0.55, 10.4], look: [0, 2.35, 0], fov: 44 };

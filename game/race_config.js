@@ -258,6 +258,13 @@ export const KID_SHOT = {
   // true: no prop ever covers him (only the globe's floor edge hides his lower part); false: props hide him naturally
   // (b55 measured on village: his eyes 6-16% visible in a typical tell, under half in 4-6 of 6 tells)
   overProps: true,
+  // b79w (owner 2026-12-16 10:52 "solve the frame rate issue, that is of upmost importance"; 10:54 "kid must be outside the
+  // globe for shaking"): true = between tells he stays in the scene, sunk below the floor edge and unseen, in his rest
+  // pose. Run 82 (same job, 1080p): re-added at each tell his frames ran p95 30.9 ms and 55-64 ms as he appeared;
+  // kept in the scene 16.7-18.0 ms and 24.8-33.8 ms (never drawn at all: 17.8-18.2 and 27.6-29.2)
+  keep: true,
+  // b79w: how far below the floor edge his top stays between tells (units; his eyes are 0.14 above the floor in a tell)
+  keepUnder: 0.03,
   gap: 0.004,
   enter: 0.2,
   // seconds to rise in and sink out
