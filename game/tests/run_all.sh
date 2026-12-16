@@ -58,4 +58,7 @@ run kid_cover python3 -I tests/kid_cover_test.py
 run kid_cover_mut python3 -I tests/kid_cover_test.py village,workshop,lny --mutate
 # b79w: the Kid upside down with the view (b58 check, was outside the suite)
 run kid_flip python3 -I tests/kid_flip.py /tmp/kid_flip_out
+# b79c: steering and GRIP held through tilts and a shake are read every frame (phone two touches, laptop keys) + mutation
+run control_hold python3 -I tests/control_hold_test.py
+run control_hold_mut python3 -I tests/control_hold_test.py phone,laptop --mutate
 echo "=== SUITE DONE" >> $L

@@ -1305,6 +1305,8 @@ window.__race = {
   track: TRACK,
   // b67: line keys the Kid said, oldest first (up to 64)
   said: () => { const n = Math.min(saidN, 64), out = []; for (let j = saidN - n; j < saidN; j++) out.push(SAID[j % 64]); return out; },
+  // b79c test hook (read-only): what the race read from the controls this frame, and whether the sim's player kart is gripping
+  input: () => ({ steer: input.steer, grip: input.grip, surf: input.surf, auto: !!input.auto, gripIn: !!race.karts[race.player].gripIn, hop: !!race.karts[race.player].hop, air: !!race.karts[race.player].air, paused, touch: touchMode }),
   state: () => ({ teach: teach.skill, taught: Object.keys(taught).join(','), teachCount: teach.count, teachDone: teach.doneN, hints: hintOpen, portrait: portraitBlock, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
   counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length }),
   contacts: () => ({ jolt: race.phys.contacts, props: race.phys.props, putBacks: race.putBacks }),
