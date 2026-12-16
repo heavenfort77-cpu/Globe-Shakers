@@ -22,10 +22,12 @@ jobs:
         working-directory: game
         # b51: two clean race benches per track, one profiled, and the controls (see perf_gpu.py)
         env:
-          PERF_REPEAT: '2'
-          PERF_PROFILE: '1'
-          PERF_LADDER: '1'
-          PERF_HIDE_LADDER: boost,karts
+          # perf-b79m5: kept Kid vs kept + never culled, split races, 1080p and 1440p on lny and village (coverage line fails by design)
+          PERF_TRACKS: ''
+          PERF_REPEAT: '1'
+          PERF_KID: '1920x1080x1,2560x1440x1'
+          PERF_KID_TRACKS: 'lny,village'
+          PERF_KID_SPLIT_HIDE: 'kidnocull'
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
