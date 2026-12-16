@@ -252,7 +252,9 @@ function placeFade() {
 // FRAME-END
 function setupFade() {
   collectProps();
-  if (KS.fade && KS.fade.on) for (const m of PROP_MATS) addFade(m);
+  // installed whenever KS.fade exists; `on` only decides whether play turns it on (placeFade), so kidfade=0 keeps the
+  // test hook's floor-only render working (b79e: suite run 4 mutation saw 0 of 8 with the shader not installed)
+  if (KS.fade) for (const m of PROP_MATS) addFade(m);
 }
 const kidQPose = { gx: 0, gy: 0, lid: 0, low: 0, reach: 0, grip: 0, roll: 0, sx: 0, sy: 0 };
 
