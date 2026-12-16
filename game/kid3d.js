@@ -61,8 +61,9 @@ const FSM = FS.replace('uniform vec3 c0,c1,c2,c3,key,bk;', 'uniform vec3 RC[24],
 // reads the two pictures by his own-space normal: albedo x (white - black) + black. Lit in his own space, like his felt.
 const VSE = `attribute vec4 color;attribute float pid;uniform mat4 P[16];varying vec2 vU;varying vec3 vC,vK;
 void main(){vU=uv;vC=color.rgb;mat4 pm=P[int(pid+.5)];vK=normalize(mat3(pm)*normal);gl_Position=projectionMatrix*viewMatrix*modelMatrix*pm*vec4(position,1.);}`;
-const FSE = `uniform sampler2D map,mcW,mcB;varying vec2 vU;varying vec3 vC,vK;
-void main(){vec2 m=vK.xy*.49+.5;vec3 A=texture2D(mcW,m).rgb,B=texture2D(mcB,m).rgb,al=texture2D(map,vU).rgb*vC;gl_FragColor=vec4(al*(A-B)+B,1.);
+// mono (test hooks only): flat magenta, so a check can count exactly which of his eye pixels are on screen
+const FSE = `uniform sampler2D map,mcW,mcB;uniform float mono;varying vec2 vU;varying vec3 vC,vK;
+void main(){if(mono>.5){gl_FragColor=vec4(1.,0.,1.,1.);return;}vec2 m=vK.xy*.49+.5;vec3 A=texture2D(mcW,m).rgb,B=texture2D(mcB,m).rgb,al=texture2D(map,vU).rgb*vC;gl_FragColor=vec4(al*(A-B)+B,1.);
 #include <colorspace_fragment>
 }`;
 
@@ -151,7 +152,7 @@ export function makeKid(gltf, felt, knit, eyeT, renderer) {
     return rt;
   };
   const mcW = bake('#ffffff'), mcB = bake('#000000');
-  const eyeMat = new T.ShaderMaterial({ vertexShader: VSE, fragmentShader: FSE, uniforms: { P: PU, map: { value: eyeT }, mcW: { value: mcW.texture }, mcB: { value: mcB.texture } } });
+  const eyeMat = new T.ShaderMaterial({ vertexShader: VSE, fragmentShader: FSE, uniforms: { P: PU, map: { value: eyeT }, mcW: { value: mcW.texture }, mcB: { value: mcB.texture }, mono: { value: 0 } } });
   const eyes = new T.Mesh(merge(nodes.filter((d) => d.eye), []), eyeMat); eyes.name = 'kidEyes'; drawn.push(eyes);
   for (const m of drawn) { m.matrixAutoUpdate = false; m.frustumCulled = true; root.add(m); }
   // part matrices for this pose: current root-space matrix x rest inverse; a part of a hidden hand collapses to nothing
@@ -180,5 +181,5 @@ export function makeKid(gltf, felt, knit, eyeT, renderer) {
   function setKey(q) { key.copy(key0).applyQuaternion(q); bk.copy(bk0).applyQuaternion(q); }
   // FRAME-END
   pose({});
-  return { root, pose, setKey, materials: mats, drawn };
+  return { root, pose, setKey, materials: mats, drawn, eyeMat };
 }

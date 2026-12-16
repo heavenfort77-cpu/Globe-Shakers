@@ -29,7 +29,8 @@ if (Q.has('kidturn')) KS.turnWithView = Q.get('kidturn') === '1';
 const KID_HOLD = Q.get('kidhold') === '1';
 // b79s test-only (stall ladder R2): the race runs (logic, HUD, sound) but the 3D scene is never drawn
 const NO_RENDER = Q.get('norender') === '1';
-if (Q.has('kidover')) KS.overProps = Q.get('kidover') === '1';
+// b79f test-only: kidfade=0 turns the face fade off (for same-moment comparisons)
+if (Q.has('kidfade')) KS.fade = { ...KS.fade, on: Q.get('kidfade') === '1' };
 const BENCH = Q.get('bench') === '1';
 // b66: from the select scene, ?cup=a,b,c&n=i runs the three picked globes in order (race i of 3)
 const CUP = (Q.get('cup') || '').split(',').filter(Boolean), CUP_N = Math.max(0, Math.min(CUP.length - 1, +Q.get('n') || 0));
@@ -55,8 +56,7 @@ const $ = (id) => document.getElementById(id);
 // ---------- renderer, scene, camera ----------
 // b51 test-only: race.html?bench=1&hide=<part,...> hides parts for the GPU ladder (msaa turns off antialiasing)
 const HIDE = BENCH ? (Q.get('hide') || '').split(',').filter(Boolean) : [];
-// b79k: stencil on: the Kid marks his pixels so props skip them (one pass; was a second render of the Kid)
-const renderer = new THREE.WebGLRenderer({ antialias: !HIDE.includes('msaa'), powerPreference: 'high-performance', stencil: true });
+const renderer = new THREE.WebGLRenderer({ antialias: !HIDE.includes('msaa'), powerPreference: 'high-performance' });
 let pixelRatio = Math.min(devicePixelRatio || 1, R.pixelRatio);
 renderer.setPixelRatio(pixelRatio); renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -212,37 +212,47 @@ function drawBoost(p, dt) {
 const kE = new THREE.Vector3(), kE2 = new THREE.Vector3(), kidM = new THREE.Matrix4(), kidS = new THREE.Matrix4(), kidQ = new THREE.Quaternion(), kUp = new THREE.Vector3(), kH = new THREE.Vector3(0, 0, -1), kV = new THREE.Vector3(), kX = new THREE.Vector3(), kP = new THREE.Vector3();
 let KID_KEEP = !!KS.keep, kidRest = false, kidTell = false, kidE = 0, kidIn = false, kidUp = true, kidOff = false;
 let kidVisRT = null;
-// b79k (owner 2026-12-16: "the kid must be outside the globe" / "whenever kid appear the frame rate not to spike"): one pass.
-// Order: a depth-only disc at the globe's floor (renderOrder -3: the floor edge hides his lower part), then the Kid
-// (-2, writes stencil 1 where he shows), then the race. With `overProps` the globe's props (interior, shop shell, border)
-// skip stencil-1 pixels, so no prop covers him; karts, glass and snow draw over him as nearer things do: he reads as
-// outside the glass. His felt shader needs no lights; his eyes read a baked picture of their two lights (kid3d.js).
-// Was: a second scene drawn after the race with its own lights (2.3-4.4 ms CPU per Kid frame, run 79).
-const kidCut = new THREE.Group();
+// b79k/b79f (owner 2026-12-16: "the kid must be outside the globe", "whenever kid appear the frame rate not to spike", "it
+// must not look unnatural"): the Kid is drawn in the race's one pass with ordinary depth, outside the glass: the floor
+// edge hides his lower part, props, karts, glass and snow in front of him cover him, and props fade where they cross his
+// face (KS.fade, below). His felt shader needs no lights; his eyes read a baked picture of their two lights (kid3d.js).
+// Was: a second scene drawn after the race with its own lights (2.3-4.4 ms CPU per Kid frame, run 79), then a stencil
+// mask that kept props off him (b79k-b79v: he read as inside the globe; removed in the clean-up).
+// The props that fade: every material in the scene except the Kid's, the karts' (and their shadows, ribbons and speed
+// lines), sprites, the glass and the snow. Collected once from the scene before his first appearance (everything is
+// built by then; restart keeps the same materials).
 const PROP_MATS = [];
-if (KID) {
-  const cut = new THREE.MeshBasicMaterial({ colorWrite: false });
-  const fl = new THREE.Mesh(new THREE.CircleGeometry(TC.globeR, 64), cut); fl.rotation.x = -Math.PI / 2; fl.renderOrder = -3;
-  kidCut.add(fl);
-  for (const m of KID.drawn) { m.renderOrder = m.userData.shell ? -1.9 : -2; const mt = m.material; mt.stencilRef = 1; mt.stencilFunc = THREE.AlwaysStencilFunc; mt.stencilZPass = THREE.ReplaceStencilOp; }
-}
-// props that skip his pixels when `overProps` (stencil state only: no shader change, no recompile). b79k kid_cover_test
-// found a list of named props too narrow (ride tubes and rings, the room table, Valentine's and Easter pieces covered
-// him): so every material in the scene skips him except the karts and their shadows, ribbons and speed lines, sprites,
-// the glass and the snow (owner's choice: glass and karts over him). Collected from the scene once, before his first
-// appearance (everything is built by then; restart keeps the same materials).
-let propsCollected = false;
 function collectProps() {
-  propsCollected = true; PROP_MATS.length = 0;
+  PROP_MATS.length = 0;
   const kartRoots = new Set(kartObjs.map((k) => k.g));
   const isKart = (o) => { for (let p = o; p; p = p.parent) if (kartRoots.has(p)) return true; return o === shadows; };
-  scene.traverse((o) => { if (!(o.isMesh || o.isInstancedMesh) || o.isSprite) return; if (KID && (KID.root === o || KID.drawn.includes(o) || kidCut.children.includes(o))) return;
+  scene.traverse((o) => { if (!(o.isMesh || o.isInstancedMesh) || o.isSprite) return; if (KID && (KID.root === o || KID.drawn.includes(o))) return;
     if (o === glass || o === streaks || isKart(o)) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m !== ribMat && !PROP_MATS.includes(m)) PROP_MATS.push(m); });
 }
-function setPropStencil(on) {
-  if (on && !propsCollected) collectProps();
-  for (const m of PROP_MATS) { m.stencilWrite = on; m.stencilRef = 1; m.stencilFunc = THREE.NotEqualStencilFunc; m.stencilFail = m.stencilZFail = m.stencilZPass = THREE.KeepStencilOp; }
-  if (KID) for (const m of KID.drawn) m.material.stencilWrite = on;
+// b79f: props that cross his face fade there (KS.fade): a screen ellipse around his eyes, set each frame from where his
+// eyes project; inside it a prop keeps a Bayer-dithered share of its pixels (kfKeep at the centre, all at the rim).
+// Injected once into every prop material (the same list as above); no extra draw, no stencil, no blending
+const KFU = { kfC: { value: new THREE.Vector2() }, kfR: { value: new THREE.Vector3(1, 1, 1) }, kfOn: { value: 0 }, kfKeep: { value: KS.fade ? KS.fade.keep : 1 }, kfAbove: { value: KS.fade ? KS.fade.above : 0 } };
+// the vertex part passes each point's world height (kfWy); a pixel fades only above `above` (floor and road stay solid)
+const KF_VS = '#include <project_vertex>\n  { vec4 kfP = vec4(transformed, 1.0);\n  #ifdef USE_INSTANCING\n  kfP = instanceMatrix * kfP;\n  #endif\n  kfWy = (modelMatrix * kfP).y; }\n';
+const KF_SRC = 'uniform vec2 kfC; uniform vec3 kfR; uniform float kfOn, kfKeep, kfAbove; varying float kfWy;\nconst float KFB[16] = float[16](0.03, 0.53, 0.16, 0.66, 0.78, 0.28, 0.91, 0.41, 0.22, 0.72, 0.09, 0.59, 0.97, 0.47, 0.84, 0.34);\nvoid main() {\n  if (kfOn > 0.5 && kfWy > kfAbove) { vec2 kd = (gl_FragCoord.xy - kfC) / vec2(kfR.x, gl_FragCoord.y > kfC.y ? kfR.y : kfR.z); float kq = dot(kd, kd); if (kq < 1.0) { float kk = mix(kfKeep, 1.0, smoothstep(0.45, 1.0, kq)); int ki = int(mod(gl_FragCoord.x, 4.0)) + 4 * int(mod(gl_FragCoord.y, 4.0)); if (KFB[ki] >= kk) discard; } }\n';
+function addFade(m) {
+  if (m.userData.kidFade) return; m.userData.kidFade = true;
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); Object.assign(sh.uniforms, KFU); sh.fragmentShader = sh.fragmentShader.replace('void main() {', KF_SRC); sh.vertexShader = 'varying float kfWy;\n' + sh.vertexShader.replace('#include <project_vertex>', KF_VS); };
+  const pk = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => pk() + '|kidfade'; m.needsUpdate = true;
+}
+const kfA = new THREE.Vector3(), kfB = new THREE.Vector3(), kfS = new THREE.Vector2();
+// FRAME-START (only while he shows)
+function placeFade() {
+  kfA.set(0, kidEye.y, kidEye.z).applyMatrix4(kidM).project(camera); kfB.copy(kidEye).applyMatrix4(kidM).project(camera); renderer.getDrawingBufferSize(kfS);
+  const cx = (kfA.x * 0.5 + 0.5) * kfS.x, cy = (kfA.y * 0.5 + 0.5) * kfS.y, d = Math.hypot((kfB.x - kfA.x) * 0.5 * kfS.x, (kfB.y - kfA.y) * 0.5 * kfS.y) || 1;
+  KFU.kfC.value.set(cx, cy); KFU.kfR.value.set(d * KS.fade.rx, d * KS.fade.ry, d * KS.fade.ryDown); KFU.kfOn.value = kfA.z < 1 ? 1 : 0;
+}
+// FRAME-END
+function setupFade() {
+  collectProps();
+  if (KS.fade && KS.fade.on) for (const m of PROP_MATS) addFade(m);
 }
 const kidQPose = { gx: 0, gy: 0, lid: 0, low: 0, reach: 0, grip: 0, roll: 0, sx: 0, sy: 0 };
 
@@ -599,8 +609,8 @@ $('btnPause').addEventListener('click', () => setPaused(!paused));
 $('btnResume').addEventListener('click', () => setPaused(false));
 $('btnGo').addEventListener('click', closeHints);
 $('btnMusic').addEventListener('click', () => setMusicOn(!musicOn)); setMusicOn(musicOn);
-// b55 / b79w: props skip the Kid's pixels when `overProps` (owner chose: no prop covers him; ?kidover=0 is test-only)
-setPropStencil(KS.overProps);
+// b79f: the props that fade where they cross the Kid's face (karts and track pieces exist by now)
+setupFade();
 $('btnRestart2').addEventListener('click', () => { setPaused(false); restart(); });
 $('btnAgain').addEventListener('click', () => restart());
 function setPaused(v) { if (race.phase === 'done' && v) return; paused = v; $('pausecard').style.display = v ? 'flex' : 'none'; if (!v) last = performance.now(); syncMusic(); }
@@ -698,14 +708,6 @@ function applyHide() {
     // b77 bench-only: the slingshot ribbons, knock flash and hit-stop all off (same-run control for the b77 cost)
     else if (h === 'fx') { SR.on = false; KFL.on = false; G.hitStop = 0; }
     // b79m bench-only: the Kid's fuzz shells off, or his eyes off (b79k: by merged mesh)
-    // b79m3 bench-only: the Kid not drawn (his logic still runs), or props drawn without the stencil test (Kid writes none)
-    else if (h === 'kidall' && KID) { for (const m of KID.drawn) m.visible = false; }
-    // b79w bench-only control: the Kid removed from the scene between tells again (the b79k behaviour run 82 measured)
-    else if (h === 'kidnokeep' && KID) KID_KEEP = false;
-    // b79m5 bench-only: the Kid's meshes never frustum-culled (test: does culling while he is sunk let him go cold?)
-    else if (h === 'kidnocull' && KID) { for (const m of KID.drawn) m.frustumCulled = false; }
-    else if (h === 'propstencil') setPropStencil(false);
-    else if ((h === 'kidfuzz' || h === 'kideye') && KID) for (const m of KID.drawn) { if (h === 'kidfuzz' ? m.userData.shell : m.name === 'kidEyes') m.visible = false; }
   }
 }
 function benchFrame(dt, cpu) {
@@ -825,7 +827,7 @@ async function prefetchNext() {
 }
 function restart() {
   race.phys.destroy(); race = newRace(); buildGates();
-  kidE = 0; if (kidIn) { KID.root.removeFromParent(); kidCut.removeFromParent(); kidIn = false; }
+  kidE = 0; if (kidIn) { KID.root.removeFromParent(); kidIn = false; }
   if (kidOff) { kidOff = false; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; finUp = false; finAt = -1; allHomeAt = -1; document.body.classList.remove('fin'); input.auto = AUTO; lastCall = -99; callUntil = 0;
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
@@ -1052,7 +1054,8 @@ function placeKid(e) {
     kE2.copy(camera.position).addScaledVector(kV, dist).sub(kE); kP.add(kE2); kidM.setPosition(kP);
   }
   KID.root.matrix.copy(kidM); KID.root.matrixWorldNeedsUpdate = true;
-  if (!kidIn) { if (KS.overProps && !propsCollected) setPropStencil(true); scene.add(KID.root, kidCut); kidIn = true; }
+  KFU.kfOn.value = 0; if (e > 0 && KS.fade && KS.fade.on) placeFade();
+  if (!kidIn) { scene.add(KID.root); kidIn = true; }
 }
 // b60: which skills the screen cues right now (the same cues the HUD shows)
 function teachCue(k, p) {
@@ -1197,7 +1200,7 @@ function loop(now) {
     drawKid();
     // b79w: kept in the scene between tells (KS.keep), sunk and unseen, in his rest pose (set once per gap)
     if (KID_KEEP && KID && kidE === 0 && !kidRest) { KID.pose({}); kidRest = true; } else if (kidE > 0) kidRest = false;
-    if (kidE > 0 || (KID_KEEP && KID)) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidCut.removeFromParent(); kidIn = false; }
+    if (kidE > 0 || (KID_KEEP && KID)) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidIn = false; KFU.kfOn.value = 0; }
     if (BEN.on) BTS[4] = performance.now();
     const gqi = BEN.on ? gqBegin() : -1;
     if (!NO_RENDER) renderer.render(scene, camera); frames++;
@@ -1239,9 +1242,9 @@ ribbonReset(); flashSpr.removeFromParent();
 if (KID) {
   camera.position.set(0, 0.02, 0.1); camera.lookAt(0, 0.03, -1); camera.updateMatrixWorld(); camUp.set(0, 1, 0);
   KID.pose({ reach: 1, grip: 0.5 }); placeKid(1); KID.root.updateMatrixWorld(true);
-  // b79k: one pass; stencil is GL state, so the pause-card switch (overProps) needs no second compile
+  // b79k: one pass (his materials and the faded props compile here)
   renderer.compile(scene, camera); renderer.render(scene, camera); window.__kidWarm = renderer.info.render.calls;
-  KID.root.removeFromParent(); kidCut.removeFromParent(); kidIn = false; KID.pose({});
+  KID.root.removeFromParent(); kidIn = false; KID.pose({});
   camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
 }
 buildGates(); nextGate.visible = false; curKey = -1; drawCurrents();
@@ -1325,28 +1328,29 @@ window.__race = {
   // b50: hit counts per kart (prop hits and kart bumps, as episodes)
   bench: () => BEN.result,
   // b53: the player's moves (loop, snow ride, grip) and how many each kart made
-  // b55 test hook: share of the Kid's outline not hidden by the globe's props and floor, from the current camera
-  // (a small mask render; built on first use, not part of play)
-  // b79k test hook: with `overProps`, which drawn pixels of the Kid does anything other than karts (and their shadows,
-  // ribbons, speed lines, sprites), the glass, the snow and the floor edge cover? Renders (1) the Kid alone with the floor
-  // disc on black, (2) the scene with only those hidden; a Kid pixel that differs is covered. Names the opaque objects that cover most (by hiding
-  // each once). Not part of play.
+  // b79c test hook: how much of the Kid's eyes is on screen as play draws it (props covering him, the face fade on):
+  // his eyes drawn flat magenta (1) alone and (2) in the scene with karts (and their shadows, ribbons, speed lines),
+  // sprites, the glass and the snow hidden; an eye pixel of (1) that is not magenta in (2) is covered. Not part of play.
   kidCover: () => {
     if (!kidIn) return null;
+    const em = KID.eyeMat, w = 240, h = Math.round(240 / camera.aspect), rt = new THREE.WebGLRenderTarget(w, h), A = new Uint8Array(w * h * 4), B = new Uint8Array(w * h * 4), bg = scene.background;
     const isKart = (o) => { for (let p = o; p; p = p.parent) if (kartObjs.some((k) => k.g === p)) return true; return o === shadows; };
-    const w = 240, h = Math.round(240 / camera.aspect), rt = new THREE.WebGLRenderTarget(w, h, { stencilBuffer: true }), A = new Uint8Array(w * h * 4), B = new Uint8Array(w * h * 4), bg = scene.background;
-    const opaque = [], hidden = []; scene.traverse((o) => { if ((o.isMesh || o.isPoints || o.isSprite || o.isInstancedMesh) && o.visible) { const m = o.material; const kid = KID.drawn.includes(o) || kidCut.children.includes(o);
-      if (!kid && (o.isPoints || o.isSprite || o === glass || o === streaks || m === ribMat || isKart(o))) { hidden.push(o); o.visible = false; } else if (!kid) opaque.push(o); } });
+    const hid = [], others = [];
+    scene.traverse((o) => { if (!(o.isMesh || o.isPoints || o.isSprite || o.isInstancedMesh) || !o.visible || KID.drawn.includes(o)) return;
+      if (o.isPoints || o.isSprite || o === glass || o === streaks || o.material === ribMat || isKart(o)) { hid.push(o); o.visible = false; } else others.push(o); });
     const draw = (buf) => { renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf); };
-    scene.background = null; for (const o of opaque) o.visible = false; draw(B); for (const o of opaque) o.visible = true; draw(A);
-    const kidPx = [], cov = []; for (let i = 0; i < w * h; i++) { const j = i * 4; if (B[j] + B[j + 1] + B[j + 2] > 0) { kidPx.push(i); if (Math.abs(A[j] - B[j]) + Math.abs(A[j + 1] - B[j + 1]) + Math.abs(A[j + 2] - B[j + 2]) > 12) cov.push(i); } }
-    const by = [];
-    if (cov.length) for (const o of opaque) { o.visible = false; draw(A); o.visible = true; let n = 0; for (const i of cov) { const j = i * 4; if (Math.abs(A[j] - B[j]) + Math.abs(A[j + 1] - B[j + 1]) + Math.abs(A[j + 2] - B[j + 2]) <= 12) n++; }
-      if (n) by.push({ name: o.name || o.type, mat: o.material.type + '#' + o.material.id, stencil: !!o.material.stencilWrite, n }); }
-    for (const o of hidden) o.visible = true; scene.background = bg; renderer.setRenderTarget(null); rt.dispose();
-    by.sort((x, y) => y.n - x.n);
-    return { kidPixels: kidPx.length, covered: cov.length, share: kidPx.length ? +(cov.length / kidPx.length).toFixed(4) : 0, by: by.slice(0, 6) };
+    // the face fade's ellipse is in screen pixels: scale it to this small target for the two renders, then put it back
+    renderer.getDrawingBufferSize(kfS); const sx = w / kfS.x, sy = h / kfS.y, c0 = KFU.kfC.value.clone(), r0 = KFU.kfR.value.clone();
+    KFU.kfC.value.set(c0.x * sx, c0.y * sy); KFU.kfR.value.set(r0.x * sx, r0.y * sy, r0.z * sy);
+    em.uniforms.mono.value = 1; scene.background = null; for (const o of others) o.visible = false; draw(B); for (const o of others) o.visible = true; draw(A); em.uniforms.mono.value = 0;
+    KFU.kfC.value.copy(c0); KFU.kfR.value.copy(r0);
+    for (const o of hid) o.visible = true; scene.background = bg; renderer.setRenderTarget(null); rt.dispose();
+    const mag = (X, j) => X[j] > 200 && X[j + 1] < 60 && X[j + 2] > 200; let eyePx = 0, cov = 0;
+    for (let i = 0; i < w * h; i++) { const j = i * 4; if (mag(B, j)) { eyePx++; if (!mag(A, j)) cov++; } }
+    return { eyePixels: eyePx, covered: cov, share: eyePx ? +(cov / eyePx).toFixed(4) : 0 };
   },
+  // b55 test hook: share of the Kid's outline not hidden by the globe's props and floor, from the current camera
+  // (a small mask render; built on first use, not part of play)
   kidVis: () => {
     if (!kidIn) return null;
     const w = 200, h = Math.round(200 / camera.aspect), rt = kidVisRT || (kidVisRT = new THREE.WebGLRenderTarget(w, h)), buf = new Uint8Array(w * h * 4);

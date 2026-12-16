@@ -255,9 +255,16 @@ export const KID_SHOT = {
   // his lower lids this far above the globe's floor (units): the floor edge hides everything of him below, like the
   // approved rim
   lidAbove: 0.004,
-  // true: no prop ever covers him (only the globe's floor edge hides his lower part); false: props hide him naturally
-  // (b55 measured on village: his eyes 6-16% visible in a typical tell, under half in 4-6 of 6 tells)
-  overProps: true,
+  // b79f (owner 2026-12-16 16:06 "but not as black shaded", then "it must not look unnatural and must look as if he is
+  // outside globe"; ~16:45 chose look A, keep 0.2, over a stronger 0.06): props cover him as they physically would; where
+  // a prop crosses his face it fades to a soft screen-door see-through so the tell stays readable (the usual camera-
+  // occluder fade). Tried before: no prop over him (b79k: read as inside the globe), props over all of him (eyes more
+  // than half hidden in ~80% of tells on all 8 globes at eye heights 0.14-0.30), props over all but his eyes (b79v: eyes
+  // looked cut out). on/off; share of a prop's pixels kept at the centre of his face (0..1); the face ellipse's half
+  // width and half height as multiples of the distance from between his eyes to one eye on screen (ry above his eyes,
+  // ryDown below: the floor edge hides him there); above: only prop pixels higher than this above the globe floor fade
+  // (units: floor, road and low markers never do)
+  fade: { on: true, keep: 0.2, rx: 2.6, ry: 1.9, ryDown: 0.8, above: 0.01 },
   // b79w (owner 2026-12-16 10:52 "solve the frame rate issue, that is of upmost importance"; 10:54 "kid must be outside the
   // globe for shaking"): true = between tells he stays in the scene, sunk below the floor edge and unseen, in his rest
   // pose. Run 82 (same job, 1080p): re-added at each tell his frames ran p95 30.9 ms and 55-64 ms as he appeared;
