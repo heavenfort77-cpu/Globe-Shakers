@@ -14,7 +14,10 @@ from playwright.sync_api import sync_playwright
 
 BASE, OUT = sys.argv[1].rstrip('/'), sys.argv[2]
 ALLOW_SOFT = '--allow-software' in sys.argv
-ARGS = ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--disable-gpu-vsync', '--disable-frame-rate-limit'] if not ALLOW_SOFT else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+# owner 2026-12-16 ~14:00 (run 77: capped 0 frames over 60 ms in 42 races, uncapped 16): the gate measures capped at the
+# display rate like players (vsync on, frame limit on); PERF_UNCAPPED=1 measures uncapped for the stall hunt (information)
+UNCAPPED = os.environ.get('PERF_UNCAPPED') == '1'
+ARGS = (['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] + (['--disable-gpu-vsync', '--disable-frame-rate-limit'] if UNCAPPED else [])) if not ALLOW_SOFT else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 SETTLE, TIMED = 6000, 20000
 # race tracks measured on the real GPU: the heaviest by triangles (b50 headless counts) and the village
 RACE_TRACKS = [t for t in os.environ.get('PERF_TRACKS', 'lny,village').split(',') if t]
