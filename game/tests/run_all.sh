@@ -54,8 +54,15 @@ run sling_knock_fx_mut python3 -I tests/sling_knock_fx_test.py --mutate
 run load_resize python3 -I tests/load_resize_test.py
 run load_resize_mut python3 -I tests/load_resize_test.py --mutate
 # b79k: no prop over the Kid (every globe, held and shaking) and its mutation (kidover=0)
-run kid_cover python3 -I tests/kid_cover_test.py
-run kid_cover_mut python3 -I tests/kid_cover_test.py village,workshop,lny --mutate
+run kid_cover_village python3 -I tests/kid_cover_test.py village
+run kid_cover_workshop python3 -I tests/kid_cover_test.py workshop
+run kid_cover_ice python3 -I tests/kid_cover_test.py ice
+run kid_cover_nye python3 -I tests/kid_cover_test.py nye
+run kid_cover_lny python3 -I tests/kid_cover_test.py lny
+run kid_cover_valentine python3 -I tests/kid_cover_test.py valentine
+run kid_cover_easter python3 -I tests/kid_cover_test.py easter
+run kid_cover_halloween python3 -I tests/kid_cover_test.py halloween
+run kid_cover_mut python3 -I tests/kid_cover_test.py village,workshop,lny,nye held,shake --mutate
 # b79w: the Kid upside down with the view (b58 check, was outside the suite)
 run kid_flip python3 -I tests/kid_flip.py /tmp/kid_flip_out
 # b79c: steering and GRIP held through tilts and a shake are read every frame (phone two touches, laptop keys) + mutation

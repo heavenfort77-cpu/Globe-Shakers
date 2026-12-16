@@ -1,8 +1,9 @@
 # Full check suite on GitHub's Linux runners (owner rule: heavy work runs on CI runners, never on the small session machine;
-# owner 2026-12-15 20:28 "why is it so slow?"). Runs only on a push to a branch named suite-*. Eight jobs side by side,
-# each runs its share of tests/run_all.sh (SUITE_ONLY), with the software GPU (swiftshader) as on the session machine.
-# Results come back as commits on branches ci-out-<trigger branch>-<shard> (suite.log and out/), whatever the outcome; the
-# jobs are green even when checks fail: read every suite.log, never trust the tick. Shares balanced from suite77 times.
+# owner 2026-12-15 20:28 "why is it so slow?"; 2026-12-16 "using all git hub access"). Runs on a push to a branch named suite-*.
+# One job per check list: a first job reads the lists from tests/run_all.sh (new checks are never missed), each list runs
+# in its own job (up to 20 at once) with the software GPU (swiftshader) as on the session machine, and a merge job
+# (tests/suite_merge.py) returns one suite.log + summary.txt + out/ on ci-out-<branch>; a list that did not return is a
+# FAIL. Jobs are green even when checks fail: read summary.txt, never trust the tick.
 name: suite
 on:
   push:
@@ -10,29 +11,22 @@ on:
 permissions:
   contents: write
 jobs:
+  lists:
+    runs-on: ubuntu-latest
+    outputs:
+      names: ${{ steps.l.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "names=$(python3 -c "import json; print(json.dumps([l.split()[1] for l in open('game/tests/run_all.sh') if l.startswith('run ')]))")" >> "$GITHUB_OUTPUT"
   suite:
+    needs: lists
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - shard: 1
-            lists: camera_props_1,journey,flow,static,config,moves,track,ride_props
-          - shard: 2
-            lists: camera_props_2,race_page,results_board
-          - shard: 3
-            lists: camera_props_3,results_board_mut,finish
-          - shard: 4
-            lists: camera_props_4,controls,start_view,start_view_control,retired_words
-          - shard: 5
-            lists: teach
-          - shard: 6
-            lists: track_stills,sling_knock_fx_mut,retired_words_mut
-          - shard: 7
-            lists: sling_knock_fx,load_resize,load_resize_mut,ring_stills,load_film,load_film_mut,dome_sim,sound,knock_page
-          - shard: 8
-            lists: narrator,audio_unlock,gate_rule,gate_rule_near,gate_rule_passr,learn_controls,boost,fall_call,overtake,fairness,knock_report,hill_report
+        list: ${{ fromJson(needs.lists.outputs.names) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,17 +46,31 @@ jobs:
       - name: serve the game and run this share of the suite
         working-directory: game
         env:
-          SUITE_ONLY: ${{ matrix.lists }}
+          SUITE_ONLY: ${{ matrix.list }}
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
           OUT="$RUNNER_TEMP/suite" bash tests/run_all.sh || true
-      - name: return results to branch ci-out-<branch>-<shard>
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: suite-${{ matrix.list }}
+          path: ${{ runner.temp }}/suite
+          if-no-files-found: warn
+  merge:
+    needs: suite
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/parts
+      - name: one suite.log and summary, returned to branch ci-out-<branch>
         run: |
-          mkdir -p "$RUNNER_TEMP/suite" && cd "$RUNNER_TEMP/suite"
-          test -f suite.log || echo "no results" > suite.log
-          echo "commit ${{ github.sha }} run ${{ github.run_number }} shard ${{ matrix.shard }} lists ${{ matrix.lists }}" > run.txt
-          git init -q && git checkout -q -b "ci-out-${{ github.ref_name }}-${{ matrix.shard }}" && git add -A
-          git -c user.name=heavenfort77-cpu -c user.email=344901505+heavenfort77-cpu@users.noreply.github.com commit -q -m "suite run ${{ github.run_number }} shard ${{ matrix.shard }} on ${{ github.sha }}"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "ci-out-${{ github.ref_name }}-${{ matrix.shard }}"
+          python3 -I game/tests/suite_merge.py game/tests/run_all.sh "$RUNNER_TEMP/parts" "$RUNNER_TEMP/res"
+          cd "$RUNNER_TEMP/res"
+          echo "commit ${{ github.sha }} run ${{ github.run_number }}" > run.txt
+          git init -q && git checkout -q -b "ci-out-${{ github.ref_name }}" && git add -A
+          git -c user.name=heavenfort77-cpu -c user.email=344901505+heavenfort77-cpu@users.noreply.github.com commit -q -m "suite run ${{ github.run_number }} on ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "ci-out-${{ github.ref_name }}"
