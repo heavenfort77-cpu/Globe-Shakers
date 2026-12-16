@@ -1332,6 +1332,10 @@ window.__race = {
   // b79c test hook: how much of the Kid's eyes is on screen as play draws it (props covering him, the face fade on):
   // his eyes drawn flat magenta (1) alone and (2) in the scene with karts (and their shadows, ribbons, speed lines),
   // sprites, the glass and the snow hidden; an eye pixel of (1) that is not magenta in (2) is covered. Not part of play.
+  // b79e (owner 2026-12-16: keep the floor hiding him as it physically does; the check counts props only): (3) the same
+  // scene with every faded surface above KS.fade.above removed (fade ellipse huge, keep 0) leaves only the floor and what
+  // the fade never touches: eye pixels it hides are floorHidden; props are judged on the rest (propShare). kidSeen: pixels
+  // the whole Kid changes in that scene in play colours (drawn vs not drawn; owner: count what a player sees).
   kidCover: () => {
     if (!kidIn) return null;
     const em = KID.eyeMat, w = 240, h = Math.round(240 / camera.aspect), rt = new THREE.WebGLRenderTarget(w, h), A = new Uint8Array(w * h * 4), B = new Uint8Array(w * h * 4), bg = scene.background;
@@ -1343,12 +1347,17 @@ window.__race = {
     // the face fade's ellipse is in screen pixels: scale it to this small target for the two renders, then put it back
     renderer.getDrawingBufferSize(kfS); const sx = w / kfS.x, sy = h / kfS.y, c0 = KFU.kfC.value.clone(), r0 = KFU.kfR.value.clone();
     KFU.kfC.value.set(c0.x * sx, c0.y * sy); KFU.kfR.value.set(r0.x * sx, r0.y * sy, r0.z * sy);
-    em.uniforms.mono.value = 1; scene.background = null; for (const o of others) o.visible = false; draw(B); for (const o of others) o.visible = true; draw(A); em.uniforms.mono.value = 0;
+    em.uniforms.mono.value = 1; scene.background = null; for (const o of others) o.visible = false; draw(B); for (const o of others) o.visible = true; draw(A);
+    const F = new Uint8Array(w * h * 4), on0 = KFU.kfOn.value, k0 = KFU.kfKeep.value;
+    KFU.kfOn.value = 1; KFU.kfKeep.value = 0; KFU.kfR.value.set(1e6, 1e6, 1e6); draw(F); KFU.kfOn.value = on0; KFU.kfKeep.value = k0; em.uniforms.mono.value = 0;
     KFU.kfC.value.copy(c0); KFU.kfR.value.copy(r0);
+    const S1 = new Uint8Array(w * h * 4), S0 = new Uint8Array(w * h * 4); draw(S1); for (const m of KID.drawn) m.visible = false; draw(S0); for (const m of KID.drawn) m.visible = true;
+    let kidSeen = 0; for (let j = 0; j < S1.length; j += 4) if (Math.abs(S1[j] - S0[j]) + Math.abs(S1[j + 1] - S0[j + 1]) + Math.abs(S1[j + 2] - S0[j + 2]) > 12) kidSeen++;
     for (const o of hid) o.visible = true; scene.background = bg; renderer.setRenderTarget(null); rt.dispose();
-    const mag = (X, j) => X[j] > 200 && X[j + 1] < 60 && X[j + 2] > 200; let eyePx = 0, cov = 0;
-    for (let i = 0; i < w * h; i++) { const j = i * 4; if (mag(B, j)) { eyePx++; if (!mag(A, j)) cov++; } }
-    return { eyePixels: eyePx, covered: cov, share: eyePx ? +(cov / eyePx).toFixed(4) : 0 };
+    const mag = (X, j) => X[j] > 200 && X[j + 1] < 60 && X[j + 2] > 200; let eyePx = 0, cov = 0, floorPx = 0, propPx = 0;
+    for (let i = 0; i < w * h; i++) { const j = i * 4; if (!mag(B, j)) continue; eyePx++; if (!mag(A, j)) cov++; if (!mag(F, j)) floorPx++; else if (!mag(A, j)) propPx++; }
+    const open = eyePx - floorPx;
+    return { eyePixels: eyePx, covered: cov, share: eyePx ? +(cov / eyePx).toFixed(4) : 0, floorHidden: floorPx, propCovered: propPx, propShare: open ? +(propPx / open).toFixed(4) : 0, kidSeen };
   },
   // b55 test hook: share of the Kid's outline not hidden by the globe's props and floor, from the current camera
   // (a small mask render; built on first use, not part of play)

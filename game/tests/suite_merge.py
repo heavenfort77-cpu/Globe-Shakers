@@ -5,6 +5,8 @@
 import os, re, sys, shutil
 RUN, SRC, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 names = [l.split()[1] for l in open(RUN) if l.startswith('run ')]
+# a run limited by "[lists: ...]" in the commit message: judge only the lists that were asked for (LISTS env, JSON)
+if os.environ.get('LISTS'): import json; names = [n for n in names if n in json.loads(os.environ['LISTS'])]
 os.makedirs(os.path.join(OUT, 'out'), exist_ok=True)
 log, rows, missing = [], [], []
 for n in names:

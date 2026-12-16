@@ -18,7 +18,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: l
-        run: echo "names=$(python3 -c "import json; print(json.dumps([l.split()[1] for l in open('game/tests/run_all.sh') if l.startswith('run ')]))")" >> "$GITHUB_OUTPUT"
+        # a head commit message with "[lists: a,b*,c]" runs only those lists; otherwise all (tests/suite_lists.py)
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: echo "names=$(python3 -I game/tests/suite_lists.py game/tests/run_all.sh)" >> "$GITHUB_OUTPUT"
   suite:
     needs: lists
     runs-on: ubuntu-24.04
@@ -58,7 +61,7 @@ jobs:
           path: ${{ runner.temp }}/suite
           if-no-files-found: warn
   merge:
-    needs: suite
+    needs: [lists, suite]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -67,6 +70,8 @@ jobs:
         with:
           path: ${{ runner.temp }}/parts
       - name: one suite.log and summary, returned to branch ci-out-<branch>
+        env:
+          LISTS: ${{ needs.lists.outputs.names }}
         run: |
           python3 -I game/tests/suite_merge.py game/tests/run_all.sh "$RUNNER_TEMP/parts" "$RUNNER_TEMP/res"
           cd "$RUNNER_TEMP/res"

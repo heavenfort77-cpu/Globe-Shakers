@@ -21,7 +21,9 @@ with sync_playwright() as p:
     want = [('start', 2), ('floor', 8), ('glass', 16), ('shake', 26.8), ('ceiling', 29), ('lap2', 50)]
     kidshot = False
     t0 = time.time()
-    while time.time() - t0 < 900:
+    # waits for the race to finish (phase done); the wall-clock cap is only a safety stop (b79e: GitHub runners need
+    # about 15-20 min here, the old 900 s cap ended a race at t=108.9 s before the player crossed the line)
+    while time.time() - t0 < 2700:
         s = st(); c = cn(); maxc = max(maxc, c['calls']); maxt = max(maxt, c['triangles']); layouts.add(s['layout']); phases.add(s['phase'])
         if s['shake']: phases.add('shake%d' % s['shake'])
         phases.add('kid-' + s['tilt'])
