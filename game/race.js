@@ -697,6 +697,9 @@ function applyHide() {
     // b77 bench-only: the slingshot ribbons, knock flash and hit-stop all off (same-run control for the b77 cost)
     else if (h === 'fx') { SR.on = false; KFL.on = false; G.hitStop = 0; }
     // b79m bench-only: the Kid's fuzz shells off, or his eyes off (b79k: by merged mesh)
+    // b79m3 bench-only: the Kid not drawn (his logic still runs), or props drawn without the stencil test (Kid writes none)
+    else if (h === 'kidall' && KID) { for (const m of KID.drawn) m.visible = false; }
+    else if (h === 'propstencil') setPropStencil(false);
     else if ((h === 'kidfuzz' || h === 'kideye') && KID) for (const m of KID.drawn) { if (h === 'kidfuzz' ? m.userData.shell : m.name === 'kidEyes') m.visible = false; }
   }
 }
