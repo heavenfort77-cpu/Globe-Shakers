@@ -1,0 +1,7 @@
+PASS village held: at least 60% of his eyes on screen: {"eyePixels": 1503, "covered": 66, "share": 0.0439}
+PASS village held: no page errors: 
+PASS village shake: at least 60% of his eyes on screen: {"eyePixels": 1336, "covered": 448, "share": 0.3353}
+PASS village shake: no page errors: 
+PASS village between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.097, -1.76, 0.998822], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.81}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS village between: no page errors: 
+kid cover: PASS (6 of 6)

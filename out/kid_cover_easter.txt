@@ -1,0 +1,7 @@
+PASS easter held: at least 60% of his eyes on screen: {"eyePixels": 2200, "covered": 58, "share": 0.0264}
+PASS easter held: no page errors: 
+PASS easter shake: at least 60% of his eyes on screen: {"eyePixels": 1961, "covered": 37, "share": 0.0189}
+PASS easter shake: no page errors: 
+PASS easter between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-1.117, -1.558, 0.998225], "model": true, "shot": false, "inScene": true, "upright": false, "reach": 1, "grip": 1, "gx": 11.26}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS easter between: no page errors: 
+kid cover: PASS (6 of 6)

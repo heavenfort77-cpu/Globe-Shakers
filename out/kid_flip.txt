@@ -1,0 +1,6 @@
+offs [['U', [0.006, -3.507, 1.00181], -2.7], ['U', [0.017, -3.9, 1.002038], -2.4], ['U', [0.097, -6.996, 1.003832], -2.1], ['U', [-0.125, 1.571, 0.998868], -1.9]]
+PASS not-upright samples: 47 (need 20)
+PASS eyes on screen when not upright: 100% of 47
+PASS eyes on screen when upright: 99% of 292
+PASS no page errors:  
+kid flip (village): PASS (4 of 4)

@@ -1,0 +1,7 @@
+PASS valentine held: at least 60% of his eyes on screen: {"eyePixels": 1925, "covered": 52, "share": 0.027}
+PASS valentine held: no page errors: 
+PASS valentine shake: at least 60% of his eyes on screen: {"eyePixels": 2677, "covered": 1, "share": 0.0004}
+PASS valentine shake: no page errors: 
+PASS valentine between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.049, -1.55, 0.999119], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 13.05}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS valentine between: no page errors: 
+kid cover: PASS (6 of 6)

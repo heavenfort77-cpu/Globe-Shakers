@@ -1,0 +1,7 @@
+FAIL workshop held: at least 60% of his eyes on screen: {"eyePixels": 1220, "covered": 592, "share": 0.4852}
+PASS workshop held: no page errors: 
+FAIL workshop shake: at least 60% of his eyes on screen: {"eyePixels": 1540, "covered": 1391, "share": 0.9032}
+PASS workshop shake: no page errors: 
+PASS workshop between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.099, -1.14, 0.999518], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.07}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS workshop between: no page errors: 
+kid cover: FAIL (4 of 6)

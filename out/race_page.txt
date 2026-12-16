@@ -1,0 +1,4 @@
+FAIL race finished {"teach": "", "taught": "", "teachCount": {"surf": 0, "grip": 0}, "teachDone": 0, "hints": false, "portrait": false, "phase": "race", "t": 108.89999999999509, "layout": "B", "shake": 0, "shakes": 1, "tilt": "wait", "player": 1, "finished": 7, "laps": [3, 3, 2, 3, 3, 3, 3, 3]}
+FAIL every phase reached ['countdown', 'kid-eyes', 'kid-hand', 'kid-tilt', 'kid-wait', 'race', 'shake1', 'shake2']
+counts: peak draw calls 46, peak triangles 183530; stills at race time start 2.1s, floor 8.0s, glass 16.0s, shake 26.8s, ceiling 29.1s, lap2 50.0s
+race page: FAIL (6 of 8)

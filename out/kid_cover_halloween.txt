@@ -1,0 +1,7 @@
+FAIL halloween held: at least 60% of his eyes on screen: {"eyePixels": 1368, "covered": 636, "share": 0.4649}
+PASS halloween held: no page errors: 
+FAIL halloween shake: at least 60% of his eyes on screen: {"eyePixels": 1266, "covered": 919, "share": 0.7259}
+PASS halloween shake: no page errors: 
+FAIL halloween between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.225, -1.106, 0.999648], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -14.18}, "eyes": {"eyePixels": 8, "covered": 8, "share": 1}}
+PASS halloween between: no page errors: 
+kid cover: FAIL (3 of 6)
