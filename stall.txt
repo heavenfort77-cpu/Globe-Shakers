@@ -1,0 +1,26 @@
+STALL LADDER (capped like players): frames over 25 / 50 / 100 ms per 1000 frames, all repeats summed
+macos-15 R0: 8868 frames  >25 217.75  >50 0.34  >100 0.00
+macos-15 R1: 10712 frames  >25 9.34  >50 0.65  >100 0.00
+macos-15 R2: 9548 frames  >25 128.72  >50 1.36  >100 0.42
+macos-15 R3: 10746 frames  >25 6.42  >50 0.84  >100 0.00
+macos-15 R4: 10755 frames  >25 4.74  >50 0.56  >100 0.09
+FAIL jobs missing: macos-14-1, macos-14-2, macos-14-3
+
+job macos-15-1: order R0,R1,R2,R3,R4
+  R0: 2783 frames, p95 33.5, worst 73.8, >25 809, >50 2, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R1: 3590 frames, p95 18.0, worst 40.6, >25 21, >50 0, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R2: 3227 frames, p95 33.0, worst 72.4, >25 368, >50 3, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R3: 3590 frames, p95 18.7, worst 61.2, >25 17, >50 2, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R4: 3592 frames, p95 18.8, worst 82.4, >25 6, >50 1, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+job macos-15-2: order R4,R3,R2,R1,R0
+  R4: 3587 frames, p95 18.1, worst 83.1, >25 18, >50 1, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R3: 3583 frames, p95 18.2, worst 52.7, >25 23, >50 1, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R2: 3247 frames, p95 32.9, worst 133.4, >25 351, >50 3, >100 2, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R1: 3569 frames, p95 18.7, worst 95.6, >25 36, >50 1, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R0: 2860 frames, p95 33.6, worst 41.8, >25 749, >50 0, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+job macos-15-3: order R2,R0,R4,R1,R3
+  R2: 3074 frames, p95 33.3, worst 139.3, >25 510, >50 7, >100 2, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R0: 3225 frames, p95 32.7, worst 67.0, >25 373, >50 1, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R4: 3576 frames, p95 18.8, worst 127.5, >25 27, >50 4, >100 1, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R1: 3553 frames, p95 18.7, worst 81.8, >25 43, >50 6, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
+  R3: 3573 frames, p95 18.7, worst 59.3, >25 29, >50 6, >100 0, errors 0, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirt
