@@ -33,6 +33,11 @@ KID_REQUIRED_TRACKS = ['workshop', 'village', 'lny']
 KID_SIZES = [x for x in os.environ.get('PERF_KID', ','.join(KID_REQUIRED_SIZES)).split(',') if x]
 KID_TRACKS = [t for t in os.environ.get('PERF_KID_TRACKS', ','.join(KID_REQUIRED_TRACKS)).split(',') if t]
 KID_P95, KID_APPEAR = 20, 25
+# split gate (owner 2026-12-16 14:24 "it takes about an hour. even using git hub?"): PERF_PART picks what one job measures,
+# so the workflow runs them as parallel Mac jobs and a merge job joins them (tests/perf_merge.py adds the coverage line).
+# all (default, one job as before) | base (select shelf and play, races, ladders) | kid (Kid races, sizes from PERF_KID) | finish
+PART = os.environ.get('PERF_PART', 'all')
+DO_BASE, DO_KID, DO_FIN = PART in ('all', 'base'), PART in ('all', 'kid'), PART in ('all', 'finish')
 # b51 measurement (env): PERF_REPEAT clean race benches per track (noise band inside one run, every one gated);
 # PERF_PROFILE=1 adds one more race per track under the V8 sampling profiler (causes; its numbers are not gated);
 # PERF_LADDER=1 adds controls: the reference scene again at the end (VM drift), and the village race with the select
@@ -139,28 +144,29 @@ with sync_playwright() as p:
     pg.wait_for_function('window.__ready', timeout=120000); log('ref ready'); pg.evaluate(RECORDER); pg.wait_for_timeout(SETTLE)
     pg.evaluate('window.__rec.start()'); pg.wait_for_timeout(TIMED); res['ref'] = pg.evaluate('window.__rec.stop()'); log('ref measured: ' + json.dumps(res['ref']))
 
-    pg.goto(BASE + '/index.html?skipintro=1&norace=1&tier=medium', wait_until='domcontentloaded'); pg.wait_for_function('window.__game && window.__game.ready', timeout=180000); log('select scene ready')
-    pg.evaluate(RECORDER)
-    for scene in ('shelf', 'play'):
-        m0 = pg.evaluate('window.__game.info()')
-        if scene == 'play': pg.evaluate(BOT)
-        pg.wait_for_timeout(SETTLE); pg.evaluate('window.__rec.start()')
-        peak = pg.evaluate("""(ms) => new Promise(r => { const pk = {calls: 0, tris: 0}, end = performance.now() + ms;
-          const f = () => { const i = window.__game.info(); pk.calls = Math.max(pk.calls, i.calls); pk.tris = Math.max(pk.tris, i.tris);
-          if (performance.now() < end) requestAnimationFrame(f); else r(pk); }; f(); })""", TIMED)
-        r = pg.evaluate('window.__rec.stop()'); r.update(peak); m1 = pg.evaluate('window.__game.info()')
-        r['memory'] = [m0['geometries'], m1['geometries'], m0['textures'], m1['textures'], m0['programs'], m1['programs']]
-        res[scene] = r; log(scene + ' measured: ' + json.dumps(r))
-        ref = res['ref']['fps']
-        gate(f'{scene} fps >= 55 and >= 0.9 x ref', r['fps'] >= 55 and r['fps'] >= 0.9 * ref, f"{r['fps']:.1f} fps (ref {ref:.1f})")
-        gate(f'{scene} p95 <= 20 ms', r['p95'] <= 20, f"{r['p95']:.1f} ms")
-        gate(f'{scene} worst <= 100 ms', r['worst'] <= 100, f"{r['worst']:.1f} ms, {r['over100']} frames over 100 ms")
-        gate(f'{scene} calls < 500, tris < 0.5M', r['calls'] < 500 and r['tris'] < 500000, f"{r['calls']} calls, {r['tris']} tris")
-        if scene == 'play': gate('memory flat over play', m0['geometries'] == m1['geometries'] and m0['textures'] == m1['textures'], str(r['memory']))
-    pg.evaluate('window.__botOn = false')
-    res['tier'] = pg.evaluate('window.__game.tier'); res['errors'] = errs + pg.evaluate('window.__game.errors')
-    gate('no page errors, tier stayed medium', not res['errors'] and res['tier'] == 'medium', f"tier {res['tier']}; {'; '.join(res['errors'])[:200]}")
-    pg.screenshot(path=OUT.replace('.json', '.png'))
+    if DO_BASE:
+        pg.goto(BASE + '/index.html?skipintro=1&norace=1&tier=medium', wait_until='domcontentloaded'); pg.wait_for_function('window.__game && window.__game.ready', timeout=180000); log('select scene ready')
+        pg.evaluate(RECORDER)
+        for scene in ('shelf', 'play'):
+            m0 = pg.evaluate('window.__game.info()')
+            if scene == 'play': pg.evaluate(BOT)
+            pg.wait_for_timeout(SETTLE); pg.evaluate('window.__rec.start()')
+            peak = pg.evaluate("""(ms) => new Promise(r => { const pk = {calls: 0, tris: 0}, end = performance.now() + ms;
+              const f = () => { const i = window.__game.info(); pk.calls = Math.max(pk.calls, i.calls); pk.tris = Math.max(pk.tris, i.tris);
+              if (performance.now() < end) requestAnimationFrame(f); else r(pk); }; f(); })""", TIMED)
+            r = pg.evaluate('window.__rec.stop()'); r.update(peak); m1 = pg.evaluate('window.__game.info()')
+            r['memory'] = [m0['geometries'], m1['geometries'], m0['textures'], m1['textures'], m0['programs'], m1['programs']]
+            res[scene] = r; log(scene + ' measured: ' + json.dumps(r))
+            ref = res['ref']['fps']
+            gate(f'{scene} fps >= 55 and >= 0.9 x ref', r['fps'] >= 55 and r['fps'] >= 0.9 * ref, f"{r['fps']:.1f} fps (ref {ref:.1f})")
+            gate(f'{scene} p95 <= 20 ms', r['p95'] <= 20, f"{r['p95']:.1f} ms")
+            gate(f'{scene} worst <= 100 ms', r['worst'] <= 100, f"{r['worst']:.1f} ms, {r['over100']} frames over 100 ms")
+            gate(f'{scene} calls < 500, tris < 0.5M', r['calls'] < 500 and r['tris'] < 500000, f"{r['calls']} calls, {r['tris']} tris")
+            if scene == 'play': gate('memory flat over play', m0['geometries'] == m1['geometries'] and m0['textures'] == m1['textures'], str(r['memory']))
+        pg.evaluate('window.__botOn = false')
+        res['tier'] = pg.evaluate('window.__game.tier'); res['errors'] = errs + pg.evaluate('window.__game.errors')
+        gate('no page errors, tier stayed medium', not res['errors'] and res['tier'] == 'medium', f"tier {res['tier']}; {'; '.join(res['errors'])[:200]}")
+        pg.screenshot(path=OUT.replace('.json', '.png'))
     # b51: close the select page before the races (it kept animating in its own window through every race bench up to run 5)
     pg.close()
     def race_bench(t, tag, prof=False, extra='', w=1920, h=1080, dpr=1, touch=False):
@@ -189,7 +195,7 @@ with sync_playwright() as p:
         r = rp.evaluate('window.__race.bench()'); r['errors'] = rerr; log(f'race {t} {tag} measured: ' + json.dumps({k: v for k, v in r.items() if k != 'long'}))
         if tag == 'r1': rp.screenshot(path=OUT.replace('.json', f'_race_{t}.png'))
         rp.close(); return r
-    for t in RACE_TRACKS:
+    for t in (RACE_TRACKS if DO_BASE else []):
         for i in range(REPEAT):
             tag = f'r{i + 1}'; r = race_bench(t, tag)
             if r is None: continue
@@ -202,7 +208,7 @@ with sync_playwright() as p:
         if PROFILE:
             r = race_bench(t, 'profiled', prof=True)
             if r: res['race_' + t + '_profiled'] = r
-    for sz in KID_SIZES:
+    for sz in (KID_SIZES if DO_KID else []):
         touch = sz.endswith('t'); w, h, dpr = sz.rstrip('t').split('x'); w, h, dpr = int(w), int(h), float(dpr)
         for t in KID_TRACKS:
             for hold in ((0, 1) if os.environ.get('PERF_KID_HOLD', '0') == '1' else (0,)):
@@ -248,23 +254,24 @@ with sync_playwright() as p:
         gate(f'finish banner {tag} p95 <= 20 ms', fr['p95'] <= 20, f"{fr['p95']} ms over {fr['frames']} frames (1 s before to 4 s after)")
         gate(f'finish banner {tag} worst <= 100 ms, warm-up ran, no page errors', fr['worst'] <= 100 and fr['warm'] == 3 and not ferr, f"{fr['worst']} ms, {fr['over100']} over 100 ms, warm-up frames {fr['warm']}; long frames [ms from banner, ms]: {[x for x in fr['long'] if x[0] >= -1000]}; {'; '.join(ferr)[:160]}")
     launch = lambda: p.chromium.launch(args=ARGS, headless=ALLOW_SOFT, **({'executable_path': '/usr/bin/google-chrome'} if ALLOW_SOFT else {}))
-    try:
-        finish_gate('this browser', *finish_run('banner', '', b))
-        for i in range(FIN_COLD):
-            bc = launch(); finish_gate(f'cold {i + 1}', *finish_run(f'cold_{i + 1}', '', bc)); bc.close()
-        if os.environ.get('PERF_FIN_LADDER'):
-            for tag, extra in (('nobanner', '&finbanner=0'), ('noprefetch', '&finprefetch=0')):
-                bc = launch(); finish_run(tag, extra, bc); bc.close()
-    except Exception as e:
-        gate('finish banner measured', False, str(e).split(chr(10))[0][:200])
+    if DO_FIN:
+        try:
+            finish_gate('this browser', *finish_run('banner', '', b))
+            for i in range(FIN_COLD):
+                bc = launch(); finish_gate(f'cold {i + 1}', *finish_run(f'cold_{i + 1}', '', bc)); bc.close()
+            if os.environ.get('PERF_FIN_LADDER'):
+                for tag, extra in (('nobanner', '&finbanner=0'), ('noprefetch', '&finprefetch=0')):
+                    bc = launch(); finish_run(tag, extra, bc); bc.close()
+        except Exception as e:
+            gate('finish banner measured', False, str(e).split(chr(10))[0][:200])
     # b51 GPU ladder (env PERF_HIDE_LADDER=part,...): the village race with one part hidden at a time, GPU time per
     # frame by timer query; 'none' first as the same-session baseline. Info only, not gated.
-    for part in (['none'] + os.environ['PERF_HIDE_LADDER'].split(',')) if os.environ.get('PERF_HIDE_LADDER') else []:
+    for part in (['none'] + os.environ['PERF_HIDE_LADDER'].split(',')) if os.environ.get('PERF_HIDE_LADDER') and DO_BASE else []:
         r = race_bench(HIDE_TRACK, 'hide-' + part, extra='' if part == 'none' else '&hide=' + part)
         if r: res['hide_' + part] = r
     miss = [f'{t} {sz}' for sz in KID_REQUIRED_SIZES for t in KID_REQUIRED_TRACKS if f'kidrace_{t}_kid_{sz}_split' not in res]
-    gate('Kid coverage: every required size and globe measured', not miss, 'missing: ' + ', '.join(miss) if miss else f'{len(KID_REQUIRED_SIZES) * len(KID_REQUIRED_TRACKS)} of {len(KID_REQUIRED_SIZES) * len(KID_REQUIRED_TRACKS)}')
-    if LADDER:
+    if PART == 'all': gate('Kid coverage: every required size and globe measured', not miss, 'missing: ' + ', '.join(miss) if miss else f'{len(KID_REQUIRED_SIZES) * len(KID_REQUIRED_TRACKS)} of {len(KID_REQUIRED_SIZES) * len(KID_REQUIRED_TRACKS)}')
+    if LADDER and DO_BASE:
         # control 1: the select page open and idle in another window during a village race (the old arrangement)
         sp = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1); sp.goto(BASE + '/index.html?skipintro=1&norace=1&tier=medium', wait_until='domcontentloaded')
         sp.wait_for_function('window.__game && window.__game.ready', timeout=180000); log('ladder: select page open')

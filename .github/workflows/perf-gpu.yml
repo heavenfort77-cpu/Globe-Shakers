@@ -1,6 +1,9 @@
 # Real-GPU frame-rate gate (owner rules 24-25). Runs only on a push to branch perf-run or perf-* (b50), so ordinary pushes never spend Mac minutes.
 # Results come back as a commit on branch ci-out-<trigger branch> (b51: one results branch per trigger, so parallel runs keep their own) (perf.json, perf.txt, perf.png), whatever the outcome.
 # The job is green even when gates fail: count the FAIL lines in perf.txt, never trust the tick.
+# Split (owner 2026-12-16 14:24 "it takes about an hour. even using git hub?"): five Mac jobs side by side (PERF_PART: base,
+# the Kid at each size, finish banner), each with its own reference scene; a merge job joins them (tests/perf_merge.py:
+# every part returned, Kid coverage) and returns one perf.txt on ci-out-<branch>, with each part's files in its folder.
 name: perf-gpu
 on:
   push:
@@ -10,7 +13,16 @@ permissions:
 jobs:
   perf:
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: base, part: base, kid: '' }
+          - { name: kid-1080, part: kid, kid: '1920x1080x1' }
+          - { name: kid-1440, part: kid, kid: '2560x1440x1' }
+          - { name: kid-phone, part: kid, kid: '800x305x2.625t' }
+          - { name: finish, part: finish, kid: '' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,6 +38,8 @@ jobs:
           PERF_PROFILE: '1'
           PERF_LADDER: '1'
           PERF_HIDE_LADDER: boost,karts
+          PERF_PART: ${{ matrix.part }}
+          PERF_KID: ${{ matrix.kid }}
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
@@ -33,11 +47,27 @@ jobs:
           python -I tests/perf_gpu.py http://127.0.0.1:8765 "$RUNNER_TEMP/perf.json" 2>&1 | tee "$RUNNER_TEMP/perf.txt"
           echo "exit=${PIPESTATUS[0]}" >> "$RUNNER_TEMP/perf.txt"
           exit 0
-      - name: return results to branch ci-out-perf
+      - name: keep this part's results for the merge
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-${{ matrix.name }}
+          path: ${{ runner.temp }}/perf*
+          if-no-files-found: warn
+  merge:
+    needs: perf
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/parts
+      - name: join the parts and return them to branch ci-out-<branch>
         run: |
-          mkdir -p "$RUNNER_TEMP/res" && cd "$RUNNER_TEMP/res"
-          cp "$RUNNER_TEMP"/perf* . 2>/dev/null || echo "no results" > perf.txt
+          python3 -I game/tests/perf_merge.py "$RUNNER_TEMP/parts" "$RUNNER_TEMP/res" base,kid-1080,kid-1440,kid-phone,finish | tee "$RUNNER_TEMP/merge.txt"
+          cp -r "$RUNNER_TEMP"/parts/* "$RUNNER_TEMP/res/" 2>/dev/null || true
+          cd "$RUNNER_TEMP/res"
           echo "commit ${{ github.sha }} run ${{ github.run_number }}" > run.txt
           git init -q && git checkout -q -b "ci-out-${{ github.ref_name }}" && git add -A
           git -c user.name=heavenfort77-cpu -c user.email=344901505+heavenfort77-cpu@users.noreply.github.com commit -q -m "perf run ${{ github.run_number }} on ${{ github.sha }}"
