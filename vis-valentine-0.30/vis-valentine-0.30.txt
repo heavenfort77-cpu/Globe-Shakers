@@ -1,0 +1,10 @@
+t    4.3  visible 0.05 of him, eyes 0.05 (eye pixels 1816), he would cover 0.58 of the screen
+t   14.6  visible 0.00 of him, eyes 0.00 (eye pixels 999), he would cover 0.42 of the screen
+t   21.9  visible 0.00 of him, eyes 0.00 (eye pixels 0), he would cover 0.43 of the screen
+t   30.1  visible 0.45 of him, eyes 0.00 (eye pixels 231), he would cover 0.28 of the screen
+t   39.2  visible 0.60 of him, eyes 0.47 (eye pixels 1883), he would cover 0.55 of the screen
+t   51.0  visible 0.11 of him, eyes 0.00 (eye pixels 920), he would cover 0.44 of the screen
+t   52.6  visible 0.36 of him, eyes 0.30 (eye pixels 1624), he would cover 0.44 of the screen
+t   62.2  visible 0.00 of him, eyes 0.00 (eye pixels 1329), he would cover 0.56 of the screen
+valentine 800x305: 8 tells; visible share median 0.11, min 0.00, max 0.60; under 0.3 in 5 of 8; eyes median 0.00, eyes under half seen in 8 of 8; errors []
+JSON {"track": "valentine", "size": "800x305", "eye": "0.30", "tells": [{"seen": 411, "all": 8892, "share": 0.046, "screen": 0.585, "eyes": 0.047, "eyesOnScreen": 1816}, {"seen": 25, "all": 6436, "share": 0.004, "screen": 0.423, "eyes": 0, "eyesOnScreen": 999}, {"seen": 0, "all": 6593, "share": 0, "screen": 0.434, "eyes": 0, "eyesOnScreen": 0}, {"seen": 1902, "all": 4216, "share": 0.451, "screen": 0.277, "eyes": 0, "eyesOnScreen": 231}, {"seen": 4992, "all": 8367, "share": 0.597, "screen": 0.55, "eyes": 0.471, "eyesOnScreen": 1883}, {"seen": 707, "all": 6663, "share": 0.106, "screen": 0.438, "eyes": 0, "eyesOnScreen": 920}, {"seen": 2418, "all": 6633, "share": 0.365, "screen": 0.436, "eyes": 0.3, "eyesOnScreen": 1624}, {"seen": 1, "all": 8438, "share": 0, "screen": 0.555, "eyes": 0, "eyesOnScreen": 1329}], "errors": []}

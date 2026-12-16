@@ -1,0 +1,10 @@
+t    4.2  visible 0.43 of him, eyes 0.41 (eye pixels 986), he would cover 0.61 of the screen
+t   13.8  visible 0.10 of him, eyes 0.00 (eye pixels 775), he would cover 0.30 of the screen
+t   17.6  visible 0.12 of him, eyes 0.01 (eye pixels 834), he would cover 0.64 of the screen
+t   32.3  visible 0.05 of him, eyes 0.04 (eye pixels 691), he would cover 0.32 of the screen
+t   40.3  visible 0.09 of him, eyes 0.04 (eye pixels 734), he would cover 0.54 of the screen
+t   48.8  visible 0.12 of him, eyes 0.06 (eye pixels 663), he would cover 0.41 of the screen
+t   60.1  visible 0.09 of him, eyes 0.17 (eye pixels 907), he would cover 0.42 of the screen
+t   70.6  visible 0.12 of him, eyes 0.19 (eye pixels 827), he would cover 0.50 of the screen
+lny 800x305: 8 tells; visible share median 0.12, min 0.05, max 0.43; under 0.3 in 7 of 8; eyes median 0.06, eyes under half seen in 8 of 8; errors []
+JSON {"track": "lny", "size": "800x305", "eye": "0.14", "tells": [{"seen": 4023, "all": 9257, "share": 0.435, "screen": 0.609, "eyes": 0.412, "eyesOnScreen": 986}, {"seen": 476, "all": 4517, "share": 0.105, "screen": 0.297, "eyes": 0.001, "eyesOnScreen": 775}, {"seen": 1147, "all": 9666, "share": 0.119, "screen": 0.636, "eyes": 0.007, "eyesOnScreen": 834}, {"seen": 243, "all": 4814, "share": 0.05, "screen": 0.317, "eyes": 0.036, "eyesOnScreen": 691}, {"seen": 780, "all": 8265, "share": 0.094, "screen": 0.544, "eyes": 0.037, "eyesOnScreen": 734}, {"seen": 768, "all": 6237, "share": 0.123, "screen": 0.41, "eyes": 0.06, "eyesOnScreen": 663}, {"seen": 565, "all": 6338, "share": 0.089, "screen": 0.417, "eyes": 0.17, "eyesOnScreen": 907}, {"seen": 915, "all": 7607, "share": 0.12, "screen": 0.5, "eyes": 0.192, "eyesOnScreen": 827}], "errors": []}

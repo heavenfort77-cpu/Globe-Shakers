@@ -1,0 +1,10 @@
+t    4.2  visible 0.21 of him, eyes 0.09 (eye pixels 1557), he would cover 0.58 of the screen
+t   14.1  visible 0.71 of him, eyes 0.52 (eye pixels 666), he would cover 0.40 of the screen
+t   26.1  visible 0.33 of him, eyes 0.45 (eye pixels 686), he would cover 0.53 of the screen
+t   38.4  visible 0.25 of him, eyes 0.03 (eye pixels 1645), he would cover 0.53 of the screen
+t   48.3  visible 0.38 of him, eyes 0.42 (eye pixels 1333), he would cover 0.51 of the screen
+t   65.6  visible 0.14 of him, eyes 0.06 (eye pixels 1608), he would cover 0.50 of the screen
+t   75.4  visible 0.22 of him, eyes 0.53 (eye pixels 908), he would cover 0.54 of the screen
+t   85.8  visible 0.04 of him, eyes 0.00 (eye pixels 532), he would cover 0.53 of the screen
+workshop 800x305: 8 tells; visible share median 0.25, min 0.04, max 0.71; under 0.3 in 5 of 8; eyes median 0.42, eyes under half seen in 6 of 8; errors []
+JSON {"track": "workshop", "size": "800x305", "eye": "0.30", "tells": [{"seen": 1838, "all": 8803, "share": 0.209, "screen": 0.579, "eyes": 0.092, "eyesOnScreen": 1557}, {"seen": 4352, "all": 6131, "share": 0.71, "screen": 0.403, "eyes": 0.515, "eyesOnScreen": 666}, {"seen": 2668, "all": 8009, "share": 0.333, "screen": 0.527, "eyes": 0.452, "eyesOnScreen": 686}, {"seen": 2038, "all": 8082, "share": 0.252, "screen": 0.532, "eyes": 0.025, "eyesOnScreen": 1645}, {"seen": 2950, "all": 7720, "share": 0.382, "screen": 0.508, "eyes": 0.422, "eyesOnScreen": 1333}, {"seen": 1025, "all": 7587, "share": 0.135, "screen": 0.499, "eyes": 0.06, "eyesOnScreen": 1608}, {"seen": 1842, "all": 8258, "share": 0.223, "screen": 0.543, "eyes": 0.531, "eyesOnScreen": 908}, {"seen": 343, "all": 8119, "share": 0.042, "screen": 0.534, "eyes": 0, "eyesOnScreen": 532}], "errors": []}

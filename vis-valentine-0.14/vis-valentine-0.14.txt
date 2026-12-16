@@ -1,0 +1,26 @@
+t    4.2  visible 0.07 of him, eyes 0.33 (eye pixels 1195), he would cover 0.79 of the screen
+t    5.9  visible 0.63 of him, eyes 0.56 (eye pixels 1387), he would cover 0.63 of the screen
+t   24.5  visible 0.03 of him, eyes 0.05 (eye pixels 754), he would cover 0.48 of the screen
+t   27.6  visible 0.01 of him, eyes 0.00 (eye pixels 792), he would cover 0.52 of the screen
+t   36.1  visible 0.38 of him, eyes 0.06 (eye pixels 839), he would cover 0.33 of the screen
+t   55.3  visible 0.05 of him, eyes 0.03 (eye pixels 888), he would cover 0.47 of the screen
+t   66.0  visible 0.31 of him, eyes 0.43 (eye pixels 960), he would cover 0.70 of the screen
+Traceback (most recent call last):
+  File "/home/runner/work/Globe-Shakers/Globe-Shakers/game/tests/kid_visibility.py", line 17, in <module>
+    pg.wait_for_function(f"__race.kid().shot && __race.kid().inScene && __race.kid().grip > 0.4 && __race.state().t > {last + 1.5}", timeout=600000, polling=30)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 12809, in wait_for_function
+    self._sync(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_page.py", line 1153, in wait_for_function
+    return await self._main_frame.wait_for_function(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_frame.py", line 941, in wait_for_function
+    await self._channel.send("waitForFunction", self._timeout, params)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 600000ms exceeded.

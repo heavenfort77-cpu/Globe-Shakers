@@ -1,0 +1,10 @@
+t    4.2  visible 0.54 of him, eyes 0.58 (eye pixels 1088), he would cover 0.61 of the screen
+t   16.0  visible 0.32 of him, eyes 0.26 (eye pixels 855), he would cover 0.63 of the screen
+t   25.1  visible 0.16 of him, eyes 0.03 (eye pixels 708), he would cover 0.45 of the screen
+t   36.4  visible 0.25 of him, eyes 0.07 (eye pixels 783), he would cover 0.48 of the screen
+t   38.1  visible 0.12 of him, eyes 0.01 (eye pixels 518), he would cover 0.38 of the screen
+t   45.3  visible 0.51 of him, eyes 0.55 (eye pixels 1156), he would cover 0.69 of the screen
+t   57.0  visible 0.07 of him, eyes 0.01 (eye pixels 561), he would cover 0.36 of the screen
+t   68.4  visible 0.53 of him, eyes 0.58 (eye pixels 983), he would cover 0.59 of the screen
+halloween 800x305: 8 tells; visible share median 0.32, min 0.07, max 0.54; under 0.3 in 4 of 8; eyes median 0.26, eyes under half seen in 5 of 8; errors []
+JSON {"track": "halloween", "size": "800x305", "eye": "0.14", "tells": [{"seen": 5019, "all": 9268, "share": 0.542, "screen": 0.61, "eyes": 0.578, "eyesOnScreen": 1088}, {"seen": 3029, "all": 9576, "share": 0.316, "screen": 0.63, "eyes": 0.263, "eyesOnScreen": 855}, {"seen": 1073, "all": 6875, "share": 0.156, "screen": 0.452, "eyes": 0.031, "eyesOnScreen": 708}, {"seen": 1840, "all": 7367, "share": 0.25, "screen": 0.485, "eyes": 0.072, "eyesOnScreen": 783}, {"seen": 689, "all": 5829, "share": 0.118, "screen": 0.383, "eyes": 0.006, "eyesOnScreen": 518}, {"seen": 5303, "all": 10437, "share": 0.508, "screen": 0.687, "eyes": 0.553, "eyesOnScreen": 1156}, {"seen": 367, "all": 5425, "share": 0.068, "screen": 0.357, "eyes": 0.009, "eyesOnScreen": 561}, {"seen": 4758, "all": 8987, "share": 0.529, "screen": 0.591, "eyes": 0.584, "eyesOnScreen": 983}], "errors": []}
