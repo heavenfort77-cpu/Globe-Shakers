@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>stall ladder R0: empty page</title></head>
+<body style="margin:0;background:#2a1d18">
+<script>
+// b79s stall ladder rung R0: a page that does nothing but run requestAnimationFrame (the browser and machine alone)
+window.__ready = true; (function f() { requestAnimationFrame(f); })();
+</script>
+</body></html>

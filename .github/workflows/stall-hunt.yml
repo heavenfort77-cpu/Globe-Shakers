@@ -1,0 +1,63 @@
+# b79s stall hunt (owner 2026-12-16 14:47: hunt the random stalls themselves, "using all git hub access"): the stall ladder
+# (tests/stall_ladder.py, capped like players) on two Mac runner images x 3 repeats in parallel, rung order rotated per
+# repeat; a merge job returns one table (tests/stall_merge.py) and every job's files on ci-out-<branch>. Push stall-*.
+name: stall-hunt
+on:
+  push:
+    branches: ["stall-*"]
+permissions:
+  contents: write
+jobs:
+  ladder:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, rep: 1, order: 'R0,R1,R2,R3,R4' }
+          - { os: macos-15, rep: 2, order: 'R4,R3,R2,R1,R0' }
+          - { os: macos-15, rep: 3, order: 'R2,R0,R4,R1,R3' }
+          - { os: macos-14, rep: 1, order: 'R0,R1,R2,R3,R4' }
+          - { os: macos-14, rep: 2, order: 'R4,R3,R2,R1,R0' }
+          - { os: macos-14, rep: 3, order: 'R2,R0,R4,R1,R3' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install the browser
+        run: pip install playwright==1.63.0 && python -m playwright install chromium
+      - name: serve the game and climb the ladder
+        working-directory: game
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          sleep 2
+          set +e
+          mkdir -p "$RUNNER_TEMP/out"
+          python -I tests/stall_ladder.py http://127.0.0.1:8765 "$RUNNER_TEMP/out/ladder.json" "${{ matrix.order }}" 2>&1 | tee "$RUNNER_TEMP/out/ladder.txt"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ladder-${{ matrix.os }}-${{ matrix.rep }}
+          path: ${{ runner.temp }}/out/*
+  merge:
+    needs: ladder
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/parts
+      - name: one table, returned to branch ci-out-<branch>
+        run: |
+          mkdir -p "$RUNNER_TEMP/res"
+          python3 -I game/tests/stall_merge.py "$RUNNER_TEMP/parts" "$RUNNER_TEMP/res/stall.txt" macos-15-1,macos-15-2,macos-15-3,macos-14-1,macos-14-2,macos-14-3
+          cp -r "$RUNNER_TEMP"/parts/* "$RUNNER_TEMP/res/" 2>/dev/null || true
+          cd "$RUNNER_TEMP/res"
+          echo "commit ${{ github.sha }} run ${{ github.run_number }}" > run.txt
+          git init -q && git checkout -q -b "ci-out-${{ github.ref_name }}" && git add -A
+          git -c user.name=heavenfort77-cpu -c user.email=344901505+heavenfort77-cpu@users.noreply.github.com commit -q -m "stall ladder run ${{ github.run_number }} on ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "ci-out-${{ github.ref_name }}"

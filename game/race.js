@@ -27,6 +27,8 @@ if (Q.has('kideye')) KS.eyeH = +Q.get('kideye');
 if (Q.has('kidturn')) KS.turnWithView = Q.get('kidturn') === '1';
 // b58 test-only: kidhold=1 keeps his tell up all race (mittens in), to sample every camera angle
 const KID_HOLD = Q.get('kidhold') === '1';
+// b79s test-only (stall ladder R2): the race runs (logic, HUD, sound) but the 3D scene is never drawn
+const NO_RENDER = Q.get('norender') === '1';
 if (Q.has('kidover')) KS.overProps = Q.get('kidover') === '1';
 const BENCH = Q.get('bench') === '1';
 // b66: from the select scene, ?cup=a,b,c&n=i runs the three picked globes in order (race i of 3)
@@ -1198,7 +1200,7 @@ function loop(now) {
     if (kidE > 0 || (KID_KEEP && KID)) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidCut.removeFromParent(); kidIn = false; }
     if (BEN.on) BTS[4] = performance.now();
     const gqi = BEN.on ? gqBegin() : -1;
-    renderer.render(scene, camera); frames++;
+    if (!NO_RENDER) renderer.render(scene, camera); frames++;
     if (BEN.on) { BTS[5] = performance.now(); BEN.fc = renderer.info.render.calls; BEN.ft = renderer.info.render.triangles; }
     if (BEN.on) { BTS[6] = performance.now(); gqEnd(gqi); gqPoll(); }
     drawHud(now); drawTeach(p);
