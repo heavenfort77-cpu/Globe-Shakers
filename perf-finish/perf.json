@@ -1,0 +1,155 @@
+{
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+ "gates": [
+  {
+   "gate": "real GPU",
+   "pass": true,
+   "detail": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)"
+  },
+  {
+   "gate": "finish banner this browser p95 <= 20 ms",
+   "pass": true,
+   "detail": "17.7 ms over 300 frames (1 s before to 4 s after)"
+  },
+  {
+   "gate": "finish banner this browser worst <= 100 ms, warm-up ran, no page errors",
+   "pass": true,
+   "detail": "31.9 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; "
+  },
+  {
+   "gate": "finish banner cold 1 p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.7 ms over 298 frames (1 s before to 4 s after)"
+  },
+  {
+   "gate": "finish banner cold 1 worst <= 100 ms, warm-up ran, no page errors",
+   "pass": true,
+   "detail": "35.9 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; "
+  },
+  {
+   "gate": "finish banner cold 2 p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.6 ms over 300 frames (1 s before to 4 s after)"
+  },
+  {
+   "gate": "finish banner cold 2 worst <= 100 ms, warm-up ran, no page errors",
+   "pass": true,
+   "detail": "19.4 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; "
+  },
+  {
+   "gate": "finish banner cold 3 p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.9 ms over 300 frames (1 s before to 4 s after)"
+  },
+  {
+   "gate": "finish banner cold 3 worst <= 100 ms, warm-up ran, no page errors",
+   "pass": true,
+   "detail": "20.2 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; "
+  },
+  {
+   "gate": "finish banner cold 4 p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.9 ms over 298 frames (1 s before to 4 s after)"
+  },
+  {
+   "gate": "finish banner cold 4 worst <= 100 ms, warm-up ran, no page errors",
+   "pass": true,
+   "detail": "32.7 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; "
+  }
+ ],
+ "caps": {
+  "EXT_disjoint_timer_query_webgl2": true,
+  "KHR_parallel_shader_compile": true,
+  "WEBGL_debug_renderer_info": true
+ },
+ "ref": {
+  "frames": 1181,
+  "fps": 58.95213944851554,
+  "p95": 18.200000000000728,
+  "worst": 183.09999999999854,
+  "over100": 2
+ },
+ "finish_banner": {
+  "frames": 300,
+  "p95": 17.7,
+  "worst": 31.9,
+  "over100": 0,
+  "long": [],
+  "prefetch": {
+   "globe": "ice",
+   "files": 2,
+   "done": 2
+  },
+  "warm": 3
+ },
+ "finish_cold_1": {
+  "frames": 298,
+  "p95": 18.7,
+  "worst": 35.9,
+  "over100": 0,
+  "long": [
+   [
+    -18677,
+    73.2
+   ],
+   [
+    -18624,
+    53.4
+   ],
+   [
+    -9896,
+    89.3
+   ]
+  ],
+  "prefetch": {
+   "globe": "ice",
+   "files": 2,
+   "done": 2
+  },
+  "warm": 3
+ },
+ "finish_cold_2": {
+  "frames": 300,
+  "p95": 18.6,
+  "worst": 19.4,
+  "over100": 0,
+  "long": [],
+  "prefetch": {
+   "globe": "ice",
+   "files": 2,
+   "done": 2
+  },
+  "warm": 3
+ },
+ "finish_cold_3": {
+  "frames": 300,
+  "p95": 18.9,
+  "worst": 20.2,
+  "over100": 0,
+  "long": [
+   [
+    -9885,
+    64.8
+   ]
+  ],
+  "prefetch": {
+   "globe": "ice",
+   "files": 2,
+   "done": 2
+  },
+  "warm": 3
+ },
+ "finish_cold_4": {
+  "frames": 298,
+  "p95": 18.9,
+  "worst": 32.7,
+  "over100": 0,
+  "long": [],
+  "prefetch": {
+   "globe": "ice",
+   "files": 2,
+   "done": 2
+  },
+  "warm": 3
+ }
+}
