@@ -1,6 +1,6 @@
 # b60 gate (owner 2026-12-13: teach the three skills; prompts in the first race with slow motion). Headless, the
 # autopilot drives (test-only teach=1 turns the prompts on with auto=1). Per device (phone 800x305 touch, laptop
-# 1366x768): every skill's prompt shows; the race runs at about TEACH.slow while one is up; the prompt names this
+# 1366x768): every skill's prompt shows; the race keeps its normal speed while one is up (b79t; was TEACH.slow); the prompt names this
 # device's key or button (and the phone button pulses); a skill done is remembered and not prompted again on reload.
 # Usage (from game/, server on 8765): python3 -I tests/teach_test.py [seconds] [phone,laptop]
 import json, sys
@@ -9,7 +9,9 @@ LIM = float(sys.argv[1]) if len(sys.argv) > 1 else 90
 URL = 'http://127.0.0.1:8765/race.html?track=village&driver=santa&vehicle=sleigh&tier=lock&auto=1&hints=0'
 JS = """() => { const S = window.__tt = { seen: {}, texts: {}, pulse: {}, inT: 0, inR: 0, outT: 0, outR: 0 }; let lastT = null, lastR = null;
   const f = () => { const s = window.__race.state(), now = performance.now();
-    if (lastT !== null && s.phase === 'race') { const dT = s.t - lastT, dR = (now - lastR) / 1000; if (dR > 0 && dR < 1.5) { if (s.teach) { S.inT += dT; S.inR += dR; } else { S.outT += dT; S.outR += dR; } } }
+    // b79t: race time per frame time as the game counts it (each frame capped at RACE.maxFrame 0.05 s), so a slow test
+    // machine does not read as a slow-motion race
+    if (lastT !== null && s.phase === 'race') { const dT = s.t - lastT, dR = Math.min((now - lastR) / 1000, 0.05); if (dR > 0) { if (s.teach) { S.inT += dT; S.inR += dR; } else { S.outT += dT; S.outR += dR; } } }
     lastT = s.t; lastR = now;
     if (s.teach) { S.seen[s.teach] = (S.seen[s.teach] || 0) + 1; const t = document.getElementById('teachKey').textContent; (S.texts[s.teach] = S.texts[s.teach] || []).includes(t) || S.texts[s.teach].push(t);
       const b = { surf: 'btnItem', grip: 'btnGrip' }[s.teach]; if (document.getElementById(b).classList.contains('teach')) S.pulse[s.teach] = true; }
@@ -31,7 +33,8 @@ with sync_playwright() as p:
         for k in skills: check(f'{name}: {k} prompt shown', S['seen'].get(k, 0) > 0, f"frames {S['seen']}, counts {st['teachCount']}")
         check(f'{name}: b62 no LEAP prompt', not S['seen'].get('leap'), str(S['seen']))
         rin = S['inT'] / S['inR'] if S['inR'] else 0; rout = S['outT'] / S['outR'] if S['outR'] else 0
-        check(f'{name}: race slows to about 0.3 while a prompt is up', S['inR'] > 0.5 and rout > 0 and 0.2 <= rin / rout <= 0.4, f'inside {rin:.2f}, outside {rout:.2f} race s per real s')
+        # b79t (owner 2026-12-16 07:53 "remove the slow motion for learning"): the race keeps its normal speed while a prompt is up
+        check(f'{name}: race keeps normal speed while a prompt is up', S['inR'] > 0.5 and rout > 0 and 0.9 <= rin / rout <= 1.1, f'inside {rin:.2f}, outside {rout:.2f} race s per capped frame s')
         allt = ' '.join(t for v in S['texts'].values() for t in v)
         want, wrong = (('Tap', 'Hold GRIP'), ('SPACE', 'SHIFT', 'Hold S')) if touch else (('Press', 'Hold S'), ('Tap', 'Hold GRIP'))
         check(f"{name}: prompts name this device's controls", any(x in allt for x in want) and not any(x in allt for x in wrong), allt)

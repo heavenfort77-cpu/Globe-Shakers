@@ -289,13 +289,12 @@ export const KID_SHOT = {
 // b58 (owner 2026-12-12: the boosts are not felt): while the player is faster than top speed (BOOST, slingshot)
 // the view widens, snow streaks rush past and a whoosh plays. All [team].
 // b60 (owner 2026-12-13: "there nothing that teach the three skill"; chose prompts in the first race, slow motion):
-// the first time BOOST or GRIP can be used, time slows and a big prompt shows the key or button; normal speed comes
-// back once the player does it (or the chance passes, and it comes again next time). Each is taught once per device.
+// the first time BOOST or GRIP can be used, a big prompt shows the key or button; b79t (owner 2026-12-16 07:53 "remove the
+// slow motion for learning"): the race no longer slows while a prompt is up (TEACH.slow deleted). The prompt goes
+// away once the player does it (or the chance passes, and it comes again next time). Each is taught once per device.
 export const TEACH = {
   on: true,
-  // race speed while a prompt is up (share of normal)
-  slow: 0.3,
-  // longest a prompt keeps the slow motion (real seconds); then the race goes on and the prompt waits for the next chance
+  // longest a prompt stays up (real seconds); then it waits for the next chance
   maxReal: 6,
   // GRIP: the prompt says "let go" once the fill reaches this share
   letGo: 0.5,

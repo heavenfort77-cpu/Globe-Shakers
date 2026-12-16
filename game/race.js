@@ -1101,12 +1101,10 @@ function loop(now) {
     // tier: step the pixel ratio down if frames stay slow (owner rule 31)
     if (!LOCK_TIER) { slowT = dt > 0.02 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2 && pixelRatio > 0.8) { pixelRatio = Math.max(0.8, pixelRatio - 0.2); renderer.setPixelRatio(pixelRatio); if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; if (slideSnow) slideSnow.uniforms.vh.value = innerHeight * pixelRatio; slowT = 0; } }
     // b56: while the controls card is up the grid is drawn but the race clock does not run
-    // b60: a skill prompt slows the race (and the Kid, the snow and the camera ease with it)
-    const ts = teach.skill ? TCH.slow : 1; dtDraw *= ts;
     // b77: a frame that starts in a hit-stop is held: the race clock does not run (the camera jolt, the Kid and the snow
     // still draw); the hold counts down after the frame, so even a slow frame holds once (sling_knock_fx_test line 3)
     const held = hitStopT > 0;
-    if (!hintOpen && !filmHold && !held) acc += Math.min(dt, R.maxFrame) * ts;
+    if (!hintOpen && !filmHold && !held) acc += Math.min(dt, R.maxFrame);
     if (FAST && !held) acc = R.step * FAST;
     const p = race.karts[race.player];
     input.steer = keys.ArrowLeft || keys.KeyA ? 1 : keys.ArrowRight || keys.KeyD ? -1 : steerVal;
@@ -1122,7 +1120,7 @@ function loop(now) {
       stepDome(race, input); handleEvents(); acc -= R.step; steps++;
       if (p.gate !== g0) play('gate');
     }
-    if (held && !hintOpen && !filmHold) hitStopT = Math.max(0, hitStopT - Math.min(dt, R.maxFrame) * ts);
+    if (held && !hintOpen && !filmHold) hitStopT = Math.max(0, hitStopT - Math.min(dt, R.maxFrame));
     if (steps) tapSurf = false;
     if (BEN.on) BTS[1] = performance.now();
     teachStep(p, Math.min(dt, R.maxFrame));
