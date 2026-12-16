@@ -1,0 +1,7 @@
+PASS lny held: at least 60% of his eyes on screen: {"eyePixels": 1603, "covered": 463, "share": 0.2888}
+PASS lny held: no page errors: 
+FAIL lny shake: at least 60% of his eyes on screen: {"eyePixels": 1510, "covered": 787, "share": 0.5212}
+PASS lny shake: no page errors: 
+FAIL lny between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.172, -0.887, 0.999713], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.59}, "eyes": {"eyePixels": 423, "covered": 423, "share": 1}}
+PASS lny between: no page errors: 
+kid cover: FAIL (4 of 6)

@@ -1,0 +1,7 @@
+PASS nye held: at least 60% of his eyes on screen: {"eyePixels": 1362, "covered": 438, "share": 0.3216}
+PASS nye held: no page errors: 
+PASS nye shake: at least 60% of his eyes on screen: {"eyePixels": 1263, "covered": 443, "share": 0.3508}
+PASS nye shake: no page errors: 
+PASS nye between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.404, -2.108, 0.998468], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.36}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS nye between: no page errors: 
+kid cover: PASS (6 of 6)

@@ -1,0 +1,7 @@
+PASS ice held: at least 60% of his eyes on screen: {"eyePixels": 2003, "covered": 0, "share": 0}
+PASS ice held: no page errors: 
+PASS ice shake: at least 60% of his eyes on screen: {"eyePixels": 2236, "covered": 2, "share": 0.0009}
+PASS ice shake: no page errors: 
+PASS ice between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.129, -1.364, 0.999464], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -14.09}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS ice between: no page errors: 
+kid cover: PASS (6 of 6)

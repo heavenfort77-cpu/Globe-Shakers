@@ -1,0 +1,349 @@
+=== static rc=0 0s
+static check: PASS over 1023 lines
+=== SUITE DONE
+=== config rc=0 0s
+config check: PASS (32 select captions, 78 race lines)
+=== SUITE DONE
+=== ride_props rc=0 12s
+ride props: PASS (31 of 31 rides clear by 5 mm, their camera by 4 mm and in sight of the kart)
+=== SUITE DONE
+=== track rc=1 4s
+FAIL easter/A floor share 6%
+FAIL easter/B floor share 6%
+FAIL difficulty order 1:village 16.7 2:workshop 19.6 3:easter 9.2 4:lny 25.6 5:valentine 42.1 6:nye 51.9 7:halloween 34.7 8:ice 48.6
+track check: FAIL (243 of 246)
+summary: 1 village A 37.3s B 36.5s glass 34% Rmin 0.10u DI 16.7 | 2 workshop A 39.5s B 40.7s glass 20% Rmin 0.10u DI 19.6 | 3 easter A 39.3s B 37.6s glass 94% Rmin 0.10u DI 9.2 | 4 lny A 40.4s B 42.0s glass 21% Rmin 0.09u DI 25.6 | 5 valentine A 36.5s B 36.0s glass 33% Rmin 0.09u DI 42.1 | 6 nye A 36.8s B 36.4s glass 32% Rmin 0.09u DI 51.9 | 7 halloween A 39.4s B 41.9s glass 28% Rmin 0.09u DI 34.7 | 8 ice A 36.8s B 40.4s glass 13% Rmin 0.09u DI 48.6
+=== SUITE DONE
+=== dome_sim rc=0 50s
+landings moved by a bump in the same step (reported, not failed): 0
+dome race sim: PASS (18 of 18) in 49.6 s
+=== SUITE DONE
+=== moves rc=0 0s
+mutation hold: caught (1 checks fail)
+mutation stick: caught (1 checks fail)
+mutation wind: caught (3 checks fail)
+moves mutation: PASS (3 of 3 caught)
+=== SUITE DONE
+=== gate_rule rc=0 19s
+bots: gate-timeout put-backs 66, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL bots had 66 gate-timeout put-backs
+FAIL hand-steering player had 11 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== SUITE DONE
+=== gate_rule_near rc=0 22s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 22 (on the route line after driving through the gate: 0; on the line after passing it off the route: 3) (18 races, all karts)
+FAIL hand-steering player had 11 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (3 of 4 pass)
+=== SUITE DONE
+=== gate_rule_passr rc=0 26s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 2104 (on the route line after driving through the gate: 2063; on the line after passing it off the route: 1) (18 races, all karts)
+FAIL 2063 pick-ups of karts that drove through their gate on the route line
+FAIL hand-steering player had 11 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== SUITE DONE
+=== learn_controls rc=0 23s
+learn controls gate: PASS (0 failing)
+=== SUITE DONE
+=== boost rc=0 9s
+boost gate: PASS (0 failing)
+=== SUITE DONE
+=== fall_call rc=0 14s
+fall call gate: PASS
+=== SUITE DONE
+=== overtake rc=0 23s
+291 overtaken calls in 48 races (6.1 a race); passer distance median 0.008, p90 0.047 (camera 0.03 behind, globe radius 0.28)
+  plain pass nearby (<= 0.08): 246 (85%)
+  passer riding a snow current or in the air: 38 (13%)
+  passer far away (> 0.08): 2 (1%)
+overtake call gate: PASS (0 calls in a Shake or the player's air)
+=== SUITE DONE
+=== fairness rc=0 12s
+=== SUITE DONE
+=== knock_report rc=0 6s
+=== SUITE DONE
+=== hill_report rc=0 7s
+=== SUITE DONE
+=== flow rc=1 144s
+=== SUITE DONE
+=== narrator rc=0 967s
+PASS lny: every line said is a current line: []
+PASS easter: the first line names the globe: ["start_easter", "tilt", "passedBy_santa"]
+PASS easter: every line said is a current line: []
+PASS cup race (from the flow): voices loaded and every line said is heard: voices 71, said 4, started 4, ctx running
+PASS a pass names the rider: 9 named of 9 passes
+PASS at least four kinds of moment called: boost, knock, lastLap, lose, passed, passedBy, ride, shake, slingshot, start, tilt, win
+PASS no page errors
+narrator: 10 of 10 pass
+=== SUITE DONE
+=== journey rc=0 334s
+PASS his line plays (voice clip started)
+PASS then HOW (three globes), in order
+PASS the race opens with the cup, rider and ride
+PASS results offer the next globe (2 of 3)
+PASS results offer picking globes again
+PASS globe 2 of the cup is the ice palace
+PASS no page errors on the whole journey
+journey: 11 of 11 pass
+=== SUITE DONE
+=== race_page rc=0 1067s
+race page: PASS (8 of 8)
+=== SUITE DONE
+=== sound rc=0 78s
+sound: PASS (18 of 18)
+=== SUITE DONE
+=== audio_unlock rc=0 37s
+PASS phone touch: after one touch the sound runs (context running, song playing True, at 1.73 s)
+PASS phone touch: no page errors 
+PASS laptop key: after one key press the sound runs (context running, song playing True, at 2.34 s)
+PASS laptop key: no page errors 
+audio unlock: PASS (4 of 4)
+=== SUITE DONE
+=== controls rc=1 823s
+=== SUITE DONE
+=== knock_page rc=0 166s
+knock page: PASS (2 of 2)
+=== SUITE DONE
+=== teach rc=1 1828s
+=== SUITE DONE
+=== finish rc=1 823s
+PASS 1366x768: banner inside the screen
+PASS 1366x768: the Kid caption sits clear of the banner
+PASS 1366x768: race buttons hidden after the finish
+PASS 1366x768: next globe (ice) song and start line fetched during the banner
+PASS 1366x768: with no press the results come by themselves
+PASS 1366x768: results offer the next globe
+PASS 1366x768: no page errors
+finish test: FAIL (25 of 26)
+=== SUITE DONE
+=== camera_props_1 rc=0 1811s
+PASS village/A: 978 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.5 mm, hard-arm snaps 4
+PASS workshop/A: 1232 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 5.8 mm, hard-arm snaps 5
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_2 rc=0 1168s
+PASS ice/A: 896 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 5.2 mm, hard-arm snaps 7
+PASS nye/B: 1036 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.2 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_3 rc=0 1222s
+PASS lny/A: 1149 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 3.1 mm, hard-arm snaps 15
+PASS valentine/A: 821 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 8.3 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_4 rc=0 1626s
+PASS easter/A: 1211 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 1000.0 mm, hard-arm snaps 0
+PASS halloween/B: 1111 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 9.3 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== ring_stills rc=0 246s
+PASS no page errors []
+PASS ring look seen: shut
+PASS ring look seen: countdown
+PASS ring look seen: open
+ring stills: 4 of 4 pass
+=== SUITE DONE
+=== retired_words rc=0 249s
+PASS desktop race page, scripts off: 3 visible texts
+PASS desktop race loading: 4 visible texts
+PASS desktop race film wait: 10 visible texts
+PASS desktop race card / start: 31 visible texts
+PASS desktop mid-race: 6 visible texts
+PASS desktop title: 4 visible texts
+PASS desktop select: 13 visible texts
+retired words: PASS (14 of 14)
+=== SUITE DONE
+=== load_film rc=1 66s
+PASS phone first visit: race clock runs after the film
+PASS phone second visit: no wait, film ends with the loading (gone within its fade)
+PASS phone: no page errors
+PASS phone: a tap skips the wait, the film goes and the race clock runs
+PASS desktop: the desktop file, faded in
+PASS desktop: "Press Enter to skip", Enter skips, the race clock runs
+FAIL film blocked: the race still loads with no wait, film hidden, no page errors: {'vis': False, 'on': False, 'src': '', 't': 0, 'dur': 0, 'paused': True, 'w': 0, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -3, 'phase': 'countdown'} 
+load film: FAIL (11 of 12)
+=== SUITE DONE
+=== results_board rc=1 1057s
+PASS race 3: buttons on screen without scrolling
+PASS race 3: "Cup standings" button shown
+PASS cup board: totals equal the three boards' points
+PASS cup board: 8 rows, most points first, player marked, a place column per globe
+PASS cup board: title names the player's cup place; the race list is gone and the table shows (as seen, not just flagged)
+FAIL cup board: the whole table and the buttons on screen without scrolling, nothing overlapping: 
+PASS no page errors
+results board: FAIL (19 of 20)
+=== SUITE DONE
+=== start_view rc=0 309s
+PASS valentine seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 23: at the start no kart stands between the camera and the player, YOU marker on
+start view: PASS (17 of 17)
+=== SUITE DONE
+=== start_view_control rc=0 251s
+FAIL valentine seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0209 (12 deg)']; marker True; errors []
+FAIL nye seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0211 (12 deg)']; marker True; errors []
+FAIL nye seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0213 (12 deg)']; marker True; errors []
+FAIL halloween seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0210 (12 deg)']; marker True; errors []
+FAIL halloween seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0212 (12 deg)']; marker True; errors []
+FAIL ice seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0212 (13 deg)']; marker True; errors []
+FAIL ice seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0208 (14 deg)']; marker True; errors []
+start view control: PASS (14 of 16 fail with the old camera)
+=== SUITE DONE
+=== load_film_mut rc=0 104s
+PASS phone first visit: race clock runs after the film
+FAIL phone second visit: no wait, film ends with the loading (gone within its fade): {'vis': True, 'on': True, 'src': 'assets/video/cutscene_phone.mp4', 't': 0, 'dur': 8.8, 'paused': True, 'w': 800, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -2.72, 'phase': 'countdown'}
+PASS phone: no page errors
+PASS phone: a tap skips the wait, the film goes and the race clock runs
+PASS desktop: the desktop file, faded in
+PASS desktop: "Press Enter to skip", Enter skips, the race clock runs
+FAIL film blocked: the race still loads with no wait, film hidden, no page errors: {'vis': False, 'on': False, 'src': '', 't': 0, 'dur': 0, 'paused': True, 'w': 0, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -3, 'phase': 'countdown'} 
+load film mutation: PASS (2 of 2 caught)
+=== SUITE DONE
+=== retired_words_mut rc=0 252s
+FAIL desktop race page, scripts off: 4 visible texts, retired: ['DIV: LEAP']
+FAIL desktop race loading: 5 visible texts, retired: ['DIV: LEAP']
+FAIL desktop race film wait: 12 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP']
+FAIL desktop race card / start: 34 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP']
+FAIL desktop mid-race: 10 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP']
+PASS desktop title: 4 visible texts
+PASS desktop select: 13 visible texts
+retired words mutation: PASS (10 of 10 race-page looks caught)
+=== SUITE DONE
+=== results_board_mut rc=0 545s
+PASS race 3: buttons on screen without scrolling
+PASS race 3: "Cup standings" button shown
+FAIL cup board: totals equal the three boards' points: board {'Santa (you)': 28, 'Jack Frost': 19, 'Lion Dancer': 19, 'Elf': 16, 'Easter Bunny': 12, 'Cupid': 11, "Jack-o'-Lantern": 9, 'Father Time': 0} vs boards {'Santa (you)': 28, 'Jack Frost': 19, 'Elf': 16, "Jack-o'-Lantern": 9, 'Lion Dancer': 19, 'Easter Bunny': 12, 'Cupid': 11, 'Father Time': 3}
+PASS cup board: 8 rows, most points first, player marked, a place column per globe
+PASS cup board: title names the player's cup place; the race list is gone and the table shows (as seen, not just flagged)
+FAIL cup board: the whole table and the buttons on screen without scrolling, nothing overlapping: 
+PASS no page errors
+results board mutation: PASS (4 points/totals lines fail)
+=== SUITE DONE
+=== sling_knock_fx_mut rc=0 854s
+FAIL every knock on the player starts one hit-stop
+FAIL every knock on the player flashes once
+FAIL the hold covers at least one frame per hit-stop
+FAIL a slingshot drew a ribbon (8+ points), laid by distance
+PASS no ribbon or flash left in the scene after the race
+PASS no page errors
+sling knock fx (mutated): FAIL (2 of 6)
+=== SUITE DONE
+=== load_resize rc=0 47s
+PASS no page errors
+PASS the race opens
+PASS snow sized for the screen after the last resize (305 vs 305)
+load resize: PASS (3 of 3)
+=== SUITE DONE
+=== load_resize_mut rc=0 34s
+FAIL no page errors  ["Cannot access 'snow' before initialization", "Cannot access 'snow' before initialization"]
+PASS the race opens
+PASS snow sized for the screen after the last resize (305 vs 305)
+load resize (mutated): FAIL (2 of 3)
+=== SUITE DONE
+=== kid_cover_village rc=0 478s
+PASS village held: at least 60% of his eyes on screen: {"eyePixels": 1505, "covered": 61, "share": 0.0405}
+PASS village held: no page errors: 
+PASS village shake: at least 60% of his eyes on screen: {"eyePixels": 1374, "covered": 193, "share": 0.1405}
+PASS village shake: no page errors: 
+PASS village between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.089, -1.691, 0.998888], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.83}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS village between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_workshop rc=0 414s
+FAIL workshop held: at least 60% of his eyes on screen: {"eyePixels": 1222, "covered": 596, "share": 0.4877}
+PASS workshop held: no page errors: 
+FAIL workshop shake: at least 60% of his eyes on screen: {"eyePixels": 1571, "covered": 1568, "share": 0.9981}
+PASS workshop shake: no page errors: 
+PASS workshop between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.098, -1.13, 0.999522], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.11}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS workshop between: no page errors: 
+kid cover: FAIL (4 of 6)
+=== SUITE DONE
+=== kid_cover_ice rc=0 428s
+PASS ice held: at least 60% of his eyes on screen: {"eyePixels": 2003, "covered": 0, "share": 0}
+PASS ice held: no page errors: 
+PASS ice shake: at least 60% of his eyes on screen: {"eyePixels": 2236, "covered": 2, "share": 0.0009}
+PASS ice shake: no page errors: 
+PASS ice between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.129, -1.364, 0.999464], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -14.09}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS ice between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_nye rc=0 480s
+PASS nye held: at least 60% of his eyes on screen: {"eyePixels": 1362, "covered": 438, "share": 0.3216}
+PASS nye held: no page errors: 
+PASS nye shake: at least 60% of his eyes on screen: {"eyePixels": 1263, "covered": 443, "share": 0.3508}
+PASS nye shake: no page errors: 
+PASS nye between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.404, -2.108, 0.998468], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.36}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS nye between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_lny rc=0 522s
+PASS lny held: at least 60% of his eyes on screen: {"eyePixels": 1603, "covered": 463, "share": 0.2888}
+PASS lny held: no page errors: 
+FAIL lny shake: at least 60% of his eyes on screen: {"eyePixels": 1510, "covered": 787, "share": 0.5212}
+PASS lny shake: no page errors: 
+FAIL lny between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.172, -0.887, 0.999713], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.59}, "eyes": {"eyePixels": 423, "covered": 423, "share": 1}}
+PASS lny between: no page errors: 
+kid cover: FAIL (4 of 6)
+=== SUITE DONE
+=== kid_cover_valentine rc=0 658s
+PASS valentine held: at least 60% of his eyes on screen: {"eyePixels": 1940, "covered": 52, "share": 0.0268}
+PASS valentine held: no page errors: 
+PASS valentine shake: at least 60% of his eyes on screen: {"eyePixels": 3123, "covered": 0, "share": 0}
+PASS valentine shake: no page errors: 
+PASS valentine between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.05, -1.595, 0.99908], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 13.07}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS valentine between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_easter rc=0 730s
+PASS easter held: at least 60% of his eyes on screen: {"eyePixels": 2204, "covered": 33, "share": 0.015}
+PASS easter held: no page errors: 
+PASS easter shake: at least 60% of his eyes on screen: {"eyePixels": 1922, "covered": 35, "share": 0.0182}
+PASS easter shake: no page errors: 
+PASS easter between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-1.107, -1.573, 0.998222], "model": true, "shot": false, "inScene": true, "upright": false, "reach": 1, "grip": 1, "gx": 11.22}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0}}
+PASS easter between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_halloween rc=0 507s
+FAIL halloween held: at least 60% of his eyes on screen: {"eyePixels": 1374, "covered": 640, "share": 0.4658}
+PASS halloween held: no page errors: 
+FAIL halloween shake: at least 60% of his eyes on screen: {"eyePixels": 1273, "covered": 969, "share": 0.7612}
+PASS halloween shake: no page errors: 
+FAIL halloween between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.225, -1.092, 0.999657], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -14.29}, "eyes": {"eyePixels": 18, "covered": 18, "share": 1}}
+PASS halloween between: no page errors: 
+kid cover: FAIL (3 of 6)
+=== SUITE DONE
+=== kid_cover_mut rc=0 1887s
+PASS workshop held: no page errors: 
+PASS workshop shake: no page errors: 
+PASS lny held: no page errors: 
+PASS lny shake: no page errors: 
+PASS nye held: no page errors: 
+PASS nye shake: no page errors: 
+PASS mutation caught (kidfade=0: props hide his eyes somewhere, the check sees it): eyes hidden past the line in 5 of 8 cases: workshop held 0.5234, workshop shake 0.9449, lny shake 0.6158, nye held 0.9583, nye shake 0.9197
+kid cover mutation: PASS (9 of 9)
+=== SUITE DONE
+=== kid_flip rc=0 622s
+PASS not-upright samples: 82 (need 20)
+PASS eyes on screen when not upright: 100% of 82
+PASS eyes on screen when upright: 96% of 263
+PASS no page errors:  
+kid flip (village): PASS (4 of 4)
+=== SUITE DONE
+=== control_hold rc=0 667s
+PASS phone (two touches: steer + GRIP): controls held every frame through 2 tilts and a shake: 0 frames off of 456 sampled to race t 20.0; first []
+PASS phone: no page errors: 
+PASS laptop (keys: Left + S): controls held every frame through 2 tilts and a shake: 0 frames off of 409 sampled to race t 19.5; first []
+PASS laptop: no page errors: 
+control hold: PASS (4 of 4)
+=== SUITE DONE
+=== control_hold_mut rc=0 674s
+PASS phone (two touches: steer + GRIP) mutation caught (one dropped GRIP is seen): 339 frames off of 461; first [{"t": 5.23, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.28, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.33, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}]
+PASS phone: no page errors: 
+PASS laptop (keys: Left + S) mutation caught (one dropped GRIP is seen): 7 frames off of 410; first [{"t": 5.08, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.13, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.18, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}]
+PASS laptop: no page errors: 
+control hold mutation: PASS (4 of 4)
+=== SUITE DONE
+=== SUITE DONE
