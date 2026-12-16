@@ -41,3 +41,5 @@ if MUT:
     check('mutation caught (kidfade=0: props hide his eyes somewhere, the check sees it)', len(hit) > 0, f'eyes hidden past the line in {len(hit)} of {len(mut)} cases: ' + ', '.join(f'{t} {n} {sh}' for t, n, sh in hit))
 n = sum(checks)
 print(f"kid cover{' mutation' if MUT else ''}: {'PASS' if n == len(checks) else 'FAIL'} ({n} of {len(checks)})")
+# b79d: the exit code carries the result (suite run 3 showed FAIL lines with exit 0, so run_all counted the list clean)
+sys.exit(0 if n == len(checks) else 1)

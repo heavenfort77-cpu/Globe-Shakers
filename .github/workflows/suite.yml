@@ -39,7 +39,7 @@ jobs:
         working-directory: game
         run: |
           npm ci --no-audit --no-fund
-          pip install playwright==1.63.0 numpy opencv-python-headless
+          pip install playwright==1.63.0 numpy opencv-python-headless pillow
           # suite run 1: narrator, flow and journey use Playwright's own Chromium (the rest use /usr/bin/google-chrome)
           python -m playwright install --with-deps chromium
           test -x /usr/bin/google-chrome && /usr/bin/google-chrome --version

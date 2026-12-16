@@ -14,7 +14,8 @@ for n in names:
     text = open(f).read().rstrip('\n'); log.append(text)
     m = re.search(r'=== ' + re.escape(n) + r' rc=(\d+) (\d+)s', text); rc, secs = (int(m.group(1)), int(m.group(2))) if m else (-1, 0)
     nfail = sum(1 for l in text.split('\n') if l.startswith('FAIL'))
-    rows.append(f"{'OK  ' if rc == 0 and nfail == 0 else 'FAIL'} {n}: rc={rc} {secs}s, FAIL lines {nfail}")
+    # the exit code is the verdict: mutation and control lists print FAIL lines for the broken build they test (b79d)
+    rows.append(f"{'OK  ' if rc == 0 else 'FAIL'} {n}: rc={rc} {secs}s, FAIL lines {nfail}")
     o = os.path.join(d, 'out', n + '.txt')
     if os.path.exists(o): shutil.copy(o, os.path.join(OUT, 'out', n + '.txt'))
 bad = [r for r in rows if not r.startswith('OK')]
