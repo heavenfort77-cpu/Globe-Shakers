@@ -1,0 +1,55 @@
+# b79v (owner 2026-12-16 ~15:20: "Props cover him, test heights"): how much of the Kid's eyes props and the floor hide
+# during his tells with natural depth, at three eye heights, on all 8 globes, phone size: 24 Linux jobs in parallel
+# (software GPU is fine for what covers what), tests/kid_visibility.py; merge (tests/kid_vis_merge.py) -> ci-out-<branch>.
+name: kid-vis
+on:
+  push:
+    branches: ["kidvis-*"]
+permissions:
+  contents: write
+jobs:
+  vis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [village, workshop, ice, nye, lny, valentine, easter, halloween]
+        eye: ['0.14', '0.22', '0.30']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.63.0
+      - name: measure
+        working-directory: game
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          sleep 2
+          mkdir -p "$RUNNER_TEMP/out"
+          python -I tests/kid_visibility.py ${{ matrix.track }} 800x305 8 ${{ matrix.eye }} 2>&1 | tee "$RUNNER_TEMP/out/vis-${{ matrix.track }}-${{ matrix.eye }}.txt" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vis-${{ matrix.track }}-${{ matrix.eye }}
+          path: ${{ runner.temp }}/out/*
+  merge:
+    needs: vis
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/parts
+      - name: one table, returned to branch ci-out-<branch>
+        run: |
+          mkdir -p "$RUNNER_TEMP/res"
+          python3 -I game/tests/kid_vis_merge.py "$RUNNER_TEMP/parts" "$RUNNER_TEMP/res/vis.txt"
+          cp -r "$RUNNER_TEMP"/parts/* "$RUNNER_TEMP/res/" 2>/dev/null || true
+          cd "$RUNNER_TEMP/res"
+          echo "commit ${{ github.sha }} run ${{ github.run_number }}" > run.txt
+          git init -q && git checkout -q -b "ci-out-${{ github.ref_name }}" && git add -A
+          git -c user.name=heavenfort77-cpu -c user.email=344901505+heavenfort77-cpu@users.noreply.github.com commit -q -m "kid vis run ${{ github.run_number }} on ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "ci-out-${{ github.ref_name }}"
