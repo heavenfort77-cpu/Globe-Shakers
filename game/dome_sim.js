@@ -5,7 +5,7 @@ import { RACE as R, DOME as G, RACE_DRIVERS, RACE_VEHICLES, RACE_CLASSES } from 
 // b72: the ride arcs chosen clear of every prop (tools/ride_picks.mjs writes this file)
 import { RIDE_PICKS } from './ride_picks.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
-import { buildLayout, surfaceAt, WALL, meridianTo, S_TOP } from './track_geom.js';
+import { buildLayout, surfaceAt, WALL } from './track_geom.js';
 
 // small seeded random, so a race can be replayed exactly in tests
 function rng(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -130,16 +130,16 @@ export function createDomeRace(opts) {
     const l = [n[1] * f[2] - n[2] * f[1], n[2] * f[0] - n[0] * f[2], n[0] * f[1] - n[1] * f[0]];
     surfaceAt(rt.pos[i3] + l[0] * side * 0.006, rt.pos[i3 + 1] + l[1] * side * 0.006, rt.pos[i3 + 2] + l[2] * side * 0.006, S);
     race.karts.push({
-      i, driver: roster[i].driver, vehicle: roster[i].vehicle, isPlayer: !!roster[i].player, dr, ve, cl,
+      i, driver: roster[i].driver, vehicle: roster[i].vehicle, isPlayer: !!roster[i].player, dr, cl,
       skill: R.skills[roster[i].player ? opts.playerSkill || 'pro' : R.rivalSkill], wob: 0,
       // b65c: steering lag: what the kart saw (angle to its aim point) and how far it had turned, REACT_N steps kept
       react: G.reactOn ? (roster[i].player ? R.skills[opts.playerSkill || 'pro'].react ?? 0 : G.rivalReact[roster[i].driver] ?? R.skills[R.rivalSkill].react ?? 0) : 0,
       angBuf: new Float32Array(REACT_N), yawBuf: new Float32Array(REACT_N), bufI: 0, bufN: 0, yaw: 0, fd: [...f],
       p: [S.x, S.y, S.z], n: [S.nx, S.ny, S.nz], f, vel: [0, 0, 0], s: S.s, air: false, airT: 0,
-      p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0, vCap: 0,
+      p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0,
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
-      gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, hopD: 0, rideD: 0, rideO: 0,
+      gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
       flakeMask: 0, rides: 0,
       hop: false, hopI: 0, hopFrom: 0, hopT: 0, hopSp: 0,
     });
@@ -382,7 +382,7 @@ export function ringOpenIn(race, c) {
 function startRide(race, k, tp, sp) {
   const c = race.route.currents[k.curReady];
   if (k.i === race.player) race.ringUsed[race.layout][k.curReady] = 1;
-  k.hopCur = k.curReady; k.hopD = c.P; k.rideD = 0; k.rideO = 0; k.flakeMask = 0;
+  k.hopCur = k.curReady; k.rideD = 0; k.rideO = 0; k.flakeMask = 0;
   k.hopT = Math.max(G.curTMin, Math.min(G.curTMax, c.D / Math.max(sp, 0.5 * tp) * G.curPace));
   k.hopSp = Math.min(sp, tp * R.boostCap); k.hopFrom = k.ri; k.hopI = c.k;
   k.hop = true; k.air = true; k.airT = 0; k.curReady = -1; k.rides++; k.wind = 0; k.prevGrip = false;

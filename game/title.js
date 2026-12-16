@@ -116,7 +116,7 @@ intro.addEventListener('pointerdown', onTap); title.addEventListener('pointerdow
 addEventListener('keydown', (e) => { if (state.phase === 'done' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ' || state.phase === 'logo') { e.stopImmediatePropagation(); onTap(); } }, true);
 addEventListener('gs:ready', () => { state.ready = true; if (state.phase === 'title') setTap(); if (SKIP) { state.phase = 'title'; start(); } });
 addEventListener('resize', () => { if (state.phase === 'logo') fitLogo(); });
-window.__title = { get phase() { return state.phase; }, get ready() { return state.ready; }, drawAt(t) { fitLogo(); drawLogo(t); }, get length() { return T.end; } };
+window.__title = { get phase() { return state.phase; }, get ready() { return state.ready; } };
 
 if (SKIP) { intro.style.display = 'none'; title.style.display = 'none'; state.phase = 'skip'; }
 else if (Q.get('logostill') !== null) { state.phase = 'still'; fitLogo(); drawLogo(+Q.get('logostill')); }

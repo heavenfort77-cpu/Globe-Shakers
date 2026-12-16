@@ -25,7 +25,7 @@ for (let i = 0; i < 60; i++) {
 const sFloor = lo, [fx, fy] = centreAt(lo);
 const a0 = Math.atan2(-ny0, -nx), a1 = Math.atan2(fy - T.domeLift, fx);  // fillet arc from the floor contact to the glass contact
 const phiC = a1, sFillet = sFloor + T.filletR * (a1 - a0);
-export const WALL = { sFloor, sFillet, phiC, fx, fy, a0 };
+export const WALL = { sFloor, sFillet, phiC, fx };
 
 // closest point of the globe's drivable surface (floor, fillet, glass up to the top) to a world point:
 // out = { x, y, z, nx, ny, nz, s, dist } where n points to the drivable side and dist is the signed height above it
@@ -40,7 +40,7 @@ export function surfaceAt(x, y, z, out) {
   // glass candidate
   let ph = Math.atan2(y - T.domeLift, rho); if (ph < phiC) ph = phiC; if (ph > Math.PI / 2) ph = Math.PI / 2;
   pr = T.globeR * Math.cos(ph); py = T.domeLift + T.globeR * Math.sin(ph); d = Math.hypot(rho - pr, y - py);
-  if (d < bd) { br = pr; by = py; bn = [-Math.cos(ph), -Math.sin(ph)]; bs = sFillet + T.globeR * (ph - phiC); bd = d; }
+  if (d < bd) { br = pr; by = py; bn = [-Math.cos(ph), -Math.sin(ph)]; bs = sFillet + T.globeR * (ph - phiC); }
   out.x = br * cx; out.y = by; out.z = br * cz; out.nx = bn[0] * cx; out.ny = bn[1]; out.nz = bn[0] * cz; out.s = bs;
   out.dist = (x - out.x) * out.nx + (y - out.y) * out.ny + (z - out.z) * out.nz;
   return out;
@@ -69,7 +69,7 @@ export function meridianTo(s, out) {
 }
 
 // unrolled [x, z, h] (units) to world position and road normal
-export function toWorld(x, z, h, outP, outN) {
+function toWorld(x, z, h, outP, outN) {
   const s = Math.hypot(x, z) * T.unit, th = Math.atan2(z, x), c = Math.cos(th), sn = Math.sin(th);
   const [rho, y, nr, ny] = meridian(s), hw = h * T.unit;
   outP[0] = rho * c + hw * nr * c; outP[1] = y + hw * ny; outP[2] = rho * sn + hw * nr * sn;
@@ -77,7 +77,7 @@ export function toWorld(x, z, h, outP, outN) {
 }
 
 // control points of one layout: A, or A with B's section swapped in
-export function layoutPoints(track, layout) {
+function layoutPoints(track, layout) {
   if (layout === 'A') return track.A;
   const b = track.B;
   return track.A.slice(0, b.from + 1).concat(b.pts, track.A.slice(b.to));

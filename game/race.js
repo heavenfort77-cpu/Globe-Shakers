@@ -354,10 +354,10 @@ const markEl = document.getElementById('hillmark'), mark = { visible: false }, m
 let markCol = -1, markAng = 999, markX = -1, markY = -1;
 function drawMark() {
   const p = race.karts[race.player], g = race.g;
-  let on = DV.mark && race.phase === 'race' && !p.finished && !p.air && !p.hop && p.s <= WALL.sFloor && !race.shake.phase, sl = 0;
+  let on = DV.mark && race.phase === 'race' && !p.finished && !p.air && !p.hop && p.s <= WALL.sFloor && !race.shake.phase;
   if (on) {
     N.set(p.n[0], p.n[1], p.n[2]); B.set(g[0], g[1], g[2]).addScaledVector(N, -(g[0] * p.n[0] + g[1] * p.n[1] + g[2] * p.n[2]));
-    sl = B.length() / (G.gravity * HILL_SIN); on = sl >= DV.markMin;
+    on = B.length() / (G.gravity * HILL_SIN) >= DV.markMin;
   }
   if (mark.visible !== on) { mark.visible = on; markEl.style.display = on ? 'block' : 'none'; }
   if (!on) return;
@@ -544,7 +544,9 @@ function setMusicOn(v) { musicOn = v; try { localStorage.setItem('gsgp_music', v
 // ---------- controls: keyboard and touch (left thumb steers, it drives itself) ----------
 // b56: the controls card holds the first race of a visit before the countdown (not in auto, bench or fast runs; hints=0 skips)
 // b57 (owner): only on the player's very first race; remembered on this device (hints=1 shows it again)
-let hintsSeen = false; try { hintsSeen = localStorage.getItem('gsgp.hintsSeen') === '1'; } catch (e) { hintsSeen = false; }
+let hintsSeen = false;
+// storage blocked: the card shows, as on a first visit
+try { hintsSeen = localStorage.getItem('gsgp.hintsSeen') === '1'; } catch (e) { }
 // b75d: true while the race waits for the loading film's first full play (its clock held, like the controls card)
 let filmHold = false;
 function endFilm() {
@@ -982,7 +984,7 @@ function cineCamera(p) {
   if (!cineIn || c.snap) { cinePos.copy(CP); cineIn = true; } else cinePos.lerp(CP, 1 - Math.exp(-c.ease * dtDraw));
   camera.position.copy(cinePos); camera.up.copy(CN); camera.lookAt(CT.addScaledVector(CF, c.look).addScaledVector(CN, c.lookUp || 0));
 }
-// the Kid's panel: his eyes turn toward the side the globe will lean (tell 1), then both mittens reach in and grip
+// the Kid's tell: his eyes turn toward the side the globe will lean (tell 1), then both mittens reach in and grip
 // (tell 2), then the tilt; a Globe Shake plays his approved shake (approved poses, art/kid/race_frames.py).
 function drawKid() {
   const tl = race.tilt, sh = race.shake.phase === 1, warn = KID_HOLD || sh || tl.phase === 'eyes' || tl.phase === 'hand' || tl.phase === 'tilt';
@@ -1243,7 +1245,7 @@ if (KID) {
   camera.position.set(0, 0.02, 0.1); camera.lookAt(0, 0.03, -1); camera.updateMatrixWorld(); camUp.set(0, 1, 0);
   KID.pose({ reach: 1, grip: 0.5 }); placeKid(1); KID.root.updateMatrixWorld(true);
   // b79k: one pass (his materials and the faded props compile here)
-  renderer.compile(scene, camera); renderer.render(scene, camera); window.__kidWarm = renderer.info.render.calls;
+  renderer.compile(scene, camera); renderer.render(scene, camera);
   KID.root.removeFromParent(); kidIn = false; KID.pose({});
   camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
 }
@@ -1314,7 +1316,6 @@ window.__race = {
   input: () => ({ steer: input.steer, grip: input.grip, surf: input.surf, auto: !!input.auto, gripIn: !!race.karts[race.player].gripIn, hop: !!race.karts[race.player].hop, air: !!race.karts[race.player].air, paused, touch: touchMode }),
   state: () => ({ teach: teach.skill, taught: Object.keys(taught).join(','), teachCount: teach.count, teachDone: teach.doneN, hints: hintOpen, portrait: portraitBlock, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
   counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length }),
-  contacts: () => ({ jolt: race.phys.contacts, props: race.phys.props, putBacks: race.putBacks }),
   restart,
   // b49: sound state, and the loudest sample of each effect (proves none rendered silent)
   // b65a: tilt knocks the player felt on this page, and the largest camera jolt drawn (m)
@@ -1378,7 +1379,6 @@ window.__race = {
   arm: () => ({ f: camArmF, snaps: camSnapN }),
   // b75e test hook, read-only: the YOU marker and the camera's place (start view check)
   start: () => ({ you: youSpr.visible, me: race.player, cam: [camera.position.x, camera.position.y, camera.position.z], karts: race.karts.map((k) => [k.p[0], k.p[1], k.p[2]]) }),
-  shop: () => ({ meshes: fadeMats.length, alpha: shopA, inside: shopIn }),
   motion: () => ({ me: race.player, plap: race.karts[race.player].lap, karts: race.karts.map((k) => [k.p[0], k.p[2], k.finished]), finUp, finFor: finUp ? (performance.now() - finAt) / 1000 : -1, resultsOpen, phase: race.phase }),
   hits: () => race.karts.map((k) => ({ driver: k.driver, prop: k.propHits, kart: k.kartHits, lap: k.lap, finished: k.finished, finishT: k.finishT })),
 };

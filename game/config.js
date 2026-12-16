@@ -316,10 +316,8 @@ export const TEXT = {
   barSpeed: 'Top speed',
   barTurn: 'Turning',
   barAccel: 'Acceleration',
-  home: 'Home globe',
   homeRide: '(home ride)',
   error: 'Something broke. Reload the page.',
-  weightWord: ' weight',
   // b67 (owner 2026-12-14 01:51: "the one word description tell nothing to a player"): what a ride's class does in the race
   // (race_config RACE_CLASSES: fast top 1.04 turn 0.88, balanced 1.0 / 1.0, nimble top 0.97 turn 1.12); drivers have their own card
   classCard: { Fast: 'Fast: the highest top speed, but wide turns.', Balanced: 'Balanced: normal top speed and turning.', Nimble: 'Nimble: the tightest turns, a little less top speed.' },

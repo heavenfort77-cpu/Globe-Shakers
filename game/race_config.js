@@ -11,8 +11,6 @@ export const RACE = {
   countdown: 3,
   // b56 (owner 2026-12-12): show the controls card before the first race of a visit sets off (off: straight to the countdown)
   firstRaceHints: true,
-  // karts in a race: 1 player plus 7 rivals (GDD 3)
-  karts: 8,
 
   // ---- driving [start] ----
   // seconds from stop to top speed at base weight
@@ -21,12 +19,6 @@ export const RACE = {
   coastMul: 0.6,
   // heading change at full lock (rad/s) for a balanced vehicle
   steerRate: 1.7,
-  // grip: radius a kart can take flat out at top speed (matches TRACK_CONFIG.fullSpeedR)
-  fullSpeedR: 0.078,
-  // speed lost per second per rad/s of steering beyond grip
-  scrub: 0.035,
-  // half the width and the length of a kart, for hits and item pickups
-  kartR: 0.0028,
   // kart collision box: half width, half height and half length as drawn (race.js body plus rider, 4.6 x 5 x 6.4 mm)
   kartHalfW: 0.0023,
   kartHalfH: 0.0025,
@@ -41,10 +33,6 @@ export const RACE = {
   bumpFriction: 0.2,
   // mass of a weight-1.0 kart in the scaled world (kg); heavy drivers weigh more and shove harder
   kartMass: 400,
-  // rail wall height above the road (world units)
-  railHeight: 0.008,
-  // seconds for a sideways shove from a bump to fade
-  pushDecay: 0.18,
   // fastest sideways shove a bump can give (world units per second)
   maxShove: 0.03,
   // velocity change (world units per second) below which a kart counts as untouched by Jolt this step
@@ -60,90 +48,19 @@ export const RACE = {
   physPositionSteps: 6,
   // share of speed lost per step of a side bump (a side bump shoves sideways; it does not stop the kart)
   sideRub: 0.01,
-  // off the tarmac (snow): top speed share
-  offroadCap: 0.55,
-  // how far past the road edge a kart can go before a rail bounces it or it falls
-  edgeMargin: 0.006,
-  // speed kept after a rail bounce
-  railBounce: 0.7,
-  // put-back by the Kid: seconds lost, and how far back along the road the kart is set down
+  // put-back by the Kid: seconds lost
   putBackTime: 2.0,
   // b64 (owner 2026-12-13 16:30): seconds a new place must hold before the Kid calls an overtake either way [team]
   callHold: 1.0,
-  putBackBack: 0.02,
   // all boosts together never exceed this multiple of base top speed (GDD 3)
   boostCap: 1.4,
 
-  // ---- drift boost ----
-  // steering multiplier while drifting
-  driftTurn: 1.3,
-  // drift time for the small and the big boost
-  driftT1: 0.8,
-  driftT2: 1.6,
-  // boost size (multiple of top speed) and length for the small and big drift boost
-  driftBoost1: [1.2, 0.6],
-  driftBoost2: [1.28, 1.0],
-  // ---- rocket start: go pressed within this window around GO ----
-  rocketWindow: 0.3,
-  rocketBoost: [1.3, 1.0],
-  // ---- slipstream: close behind another kart for slipTime fills it ----
-  slipDist: 0.04,
-  slipSide: 0.008,
-  slipTime: 1.0,
-  slipBoost: [1.12, 1.0],
-  // ---- jumps: ramp kick (normal speed per unit forward speed), pull back to the road, trick boost ----
-  rampKick: 0.35,
-  gravity: 0.25,
-  trickBoost: [1.22, 0.8],
-  // spin of a jump trick (s)
-  trickTime: 0.45,
-
-  // ---- items (GDD 5) ----
-  // item box rows as share of a lap; boxes per row; seconds before a box comes back
-  boxRows: [0.28, 0.66],
-  boxPerRow: 4,
-  boxRespawn: 2.0,
-  // a hit: spin time and the speed share kept
-  hitSpin: 1.0,
-  hitKeep: 0.3,
-  // seconds an attack is shown to its target before it can land (fairness rule: at least 0.4 s)
-  tell: 0.4,
-  snowball: { speed: 2.0, life: 3.0, hitR: 0.0045 },
-  robin: { speed: 1.6, life: 5.0, hitR: 0.0045, turn: 0.6 },
-  lights: { life: 15, hitR: 0.004, back: 0.012 },
-  cocoa: [1.3, 1.5],
-  hook: { range: 0.25, boost: [1.35, 1.2] },
-  bauble: { life: 10 },
-  firecracker: { fuse: 0.5, gap: 0.5, bangs: 3, radius: 0.012 },
-  // item odds by place band [front, middle, back]: snowball, robin, lights, cocoa, hook, bauble, firecracker
-  odds: [[30, 5, 25, 10, 5, 25, 0], [20, 15, 15, 15, 15, 10, 10], [5, 25, 5, 20, 20, 5, 20]],
-  // Globe Shake: chance per box for anyone (GDD 4), most per race, warning, ceiling run, landing boost
-  shakeChance: 0.025,
-  shakeMax: 2,
-  shakeWarn: 1.5,
-  shakeCeiling: 5.0,
-  shakeBoost: [1.25, 1.5],
-  // ceiling road: unrolled radius (units of the floor radius) and width (units)
-  ceilingR: 3.2,
-  ceilingW: 0.16,
-
-  // ---- rivals (path-following stand-in, ADR 0001 fallback) ----
-  // how far ahead a rival looks for bends (world units)
-  aiLook: 0.05,
-  // how strongly a rival takes the inside line (share of half the road width)
-  aiLine: 0.45,
-  // passing (batch 44, owner: karts bundle and jam at the start): a rival that closes on a kart within this distance
-  // ahead pulls out beside it, leaving this side gap
-  aiPassLook: 0.022,
-  aiPassGap: 0.003,
-  // steering gains: lateral error and heading error
-  aiKd: 60,
-  aiKpsi: 3.0,
-  // bot skill profiles: grip share used, steering wobble, drifts, items. Rivals drive as 'rival' (all drive to win, GDD 9,
+  // ---- bots ----
+  // bot skill profiles: grip share used, steering wobble, items (uses the moves: snowflakes, BOOST, GRIP). Rivals drive as 'rival' (all drive to win, GDD 9,
   // but a fresh player must be able to finish top 4 in the village, GDD 14); the others are for test sweeps
   rivalSkill: 'rival',
   // b65c: react = seconds of steering lag for the test bots that stand in for the player (rivals use DOME.rivalReact)
-  skills: { rival: { grip: 0.76, wobble: 0.16, drift: true, items: true, react: 0.35 }, pro: { grip: 0.93, wobble: 0, drift: true, items: true, react: 0.25 }, novice: { grip: 0.8, wobble: 0.35, drift: false, items: false, react: 0.4 }, fair: { grip: 0.87, wobble: 0.15, drift: true, items: true, react: 0.32 } },
+  skills: { rival: { grip: 0.76, wobble: 0.16, items: true, react: 0.35 }, pro: { grip: 0.93, wobble: 0, items: true, react: 0.25 }, novice: { grip: 0.8, wobble: 0.35, items: false, react: 0.4 }, fair: { grip: 0.87, wobble: 0.15, items: true, react: 0.32 } },
 
   // ---- narrator placeholder captions (GDD 8): shortest gap between lines (s), caption time on screen ----
   callGap: 3.0,
@@ -212,8 +129,8 @@ export const RACE = {
   // near and far planes (world units)
   near: 0.001,
   far: 1.2,
-  // colours: room, road, kerb, rail, ceiling road, item box, snowball, robin, lights trap, glass
-  colours: { room: '#2a1d18', road: '#5b5f66', kerb1: '#c8323c', kerb2: '#f4f4f4', rail: '#d9dde6', ceiling: '#7f6aa8', box: '#ffd54a', snowball: '#ffffff', robin: '#d8452e', lights: '#5ee07a', glass: '#cfe6ff', bang: '#ffb347', warn: '#ff3b30' },
+  // colours: room, glass
+  colours: { room: '#2a1d18', glass: '#cfe6ff' },
 };
 
 // b48: the approved riders and vehicles in the race (kart_art.js, assets/karts.json from tools/build_karts.mjs).
@@ -326,7 +243,6 @@ export const TEACH = {
   gripTurnWhy: 'Let go when the floor runs downhill ahead: the slingshot flies fastest that way',
   // b62: why line under "let go": the slingshot is the fastest, longest boost
   gripGoWhy: 'The fuller it winds, the faster and longer you fly',
-  done: 'Nice!',
 };
 export const BOOST_FX = {
   // speed (share of top) where the effect starts, and where it is full
@@ -683,32 +599,26 @@ export const BORDER = {
 
 export const RACE_DRIVERS = {
   santa: { weight: 1.4, accel: 0.92, shove: 1.5 },
-  elf: { weight: 1.0, accel: 1.0, twoItems: true },
-  frost: { weight: 1.0, accel: 1.0, driftTurn: 1.12 },
-  time: { weight: 1.4, accel: 0.92, shieldHits: 2 },
-  lion: { weight: 1.0, accel: 1.0, bangs: 5 },
-  cupid: { weight: 0.75, accel: 1.1, moreHooks: true },
-  bunny: { weight: 0.75, accel: 1.1, turn: 1.08, noOffroad: true },
-  jack: { weight: 1.4, accel: 0.92, bigTraps: true },
+  elf: { weight: 1.0, accel: 1.0 },
+  frost: { weight: 1.0, accel: 1.0 },
+  time: { weight: 1.4, accel: 0.92 },
+  lion: { weight: 1.0, accel: 1.0 },
+  cupid: { weight: 0.75, accel: 1.1 },
+  bunny: { weight: 0.75, accel: 1.1, turn: 1.08 },
+  jack: { weight: 1.4, accel: 0.92 },
 };
-// class: top speed and turning multiples; quirk fields as named in GDD 6
+// class: top speed and turning multiples (RACE_CLASSES)
 export const RACE_VEHICLES = {
-  sleigh: { cls: 'fast', iceGrip: true },
-  tincar: { cls: 'nimble', wallKeep: true },
-  skate: { cls: 'balanced', rocket: 1.15 },
-  rocket: { cls: 'fast', boostLen: 1.25 },
-  dragon: { cls: 'fast', slip: 1.3 },
-  choco: { cls: 'balanced', startItem: true },
-  egg: { cls: 'nimble', recover: 0.6 },
-  cauldron: { cls: 'balanced', trick: 1.3 },
+  sleigh: { cls: 'fast' },
+  tincar: { cls: 'nimble' },
+  skate: { cls: 'balanced' },
+  rocket: { cls: 'fast' },
+  dragon: { cls: 'fast' },
+  choco: { cls: 'balanced' },
+  egg: { cls: 'nimble' },
+  cauldron: { cls: 'balanced' },
 };
 export const RACE_CLASSES = { fast: { top: 1.04, turn: 0.88 }, balanced: { top: 1.0, turn: 1.0 }, nimble: { top: 0.97, turn: 1.12 } };
-// item ids in the odds order, and their HUD labels
-export const ITEMS = ['snowball', 'robin', 'lights', 'cocoa', 'hook', 'bauble', 'firecracker', 'shake'];
-export const ITEM_LABELS = { snowball: 'Snowball', robin: 'Robin', lights: 'Tangled lights', cocoa: 'Hot cocoa', hook: 'Candy-cane hook', bauble: 'Bauble', firecracker: 'Firecrackers', shake: 'GLOBE SHAKE' };
-
-// Ramps per track, as a share of the lap where the kicker ends (jump tricks need something to jump off).
-export const RAMPS = { village: [0.47, 0.86], workshop: [0.5], easter: [0.6], lny: [0.35], valentine: [0.55], nye: [0.6], halloween: [0.3], ice: [0.45] };
 
 // b67 (owner 2026-12-14 01:51: more lines so they don't repeat, name who and where, the moments the race has now, kid
 // suitable, outdated lines out): the Kid's race lines, one list per moment, voiced as assets/voice/<key>_<n>.mp3 (n from 1).

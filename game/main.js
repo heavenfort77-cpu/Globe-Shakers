@@ -401,9 +401,9 @@ const CAM = { r0p: new THREE.Vector3().fromArray(C.camRows[0][0]), r0l: new THRE
 const spot = { table: C.tableSpots.map((p) => new THREE.Vector3().fromArray(p)), globe: new THREE.Vector3().fromArray(C.tableSpots[0]), driver: new THREE.Vector3().fromArray(C.driverSpot), vehicle: new THREE.Vector3().fromArray(C.vehicleSpot), top: new THREE.Vector3() };
 spot.top.copy(spot.globe).y += yc + C.globeR + 0.16;
 CAM.gl.copy(spot.globe).y += yc - 0.04; CAM.gp.copy(CAM.gl).add(V.a.set(0, 0.1, 0.5));
-const G = C.grab, GT = G.reach + G.grip + G.carry + G.release + G.exit;
+const G = C.grab;
 const H = C.hop, HT = H.rise + H.hover + H.snap;
-const E = C.enter, ET = G.reach + G.grip + E.carry + E.shrink + E.push;
+const E = C.enter;
 
 function ease(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
 function seg(t, a, d) { return ease((t - a) / d); }
@@ -411,7 +411,6 @@ function arc(out, a, b, u, h) { out.lerpVectors(a, b, u); out.y += h * 4 * u * (
 function setGrip(g) { for (let i = 0; i < grips.length; i++) grips[i].morphTargetInfluences[0] = 1 - g; }
 function handHome(out) { return camera.localToWorld(out.fromArray(C.handHome)); }
 function list() { return LISTS[S.stage] || null; }
-function itemPos(it) { return it.g.position; }
 
 // ---------------- starting an action (called from events) ----------------
 function startGrab(kind, it, to, camTo) {
@@ -534,14 +533,14 @@ const music = new Audio('assets/music/glass_top_pole_position.mp3'); music.loop 
 // b66: not fetched while the shelf loads; the song streams from the title tap
 music.preload = 'none';
 // the Kid never talks over himself: one line at a time, the next waits in a short queue; the song dips while he speaks
-const talk = { src: null, queue: [], line: '', endAt: 0, said: [], voiced: 0 };
+const talk = { src: null, queue: [], line: '', said: [], voiced: 0 };
 const flow = { started: false, line: 0, raceUrl: '' };
 function say(key, queue) {
   if (queue && talk.src) { talk.queue.push(key); return; }
   if (talk.src) { const o = talk.src; talk.src = null; o.onended = null; o.stop(); }
   const b = actx && actx.state === 'running' ? VBUF[key] : null;
   showCaption(key, b ? b.duration + 0.4 : 0); talk.line = key; talk.said.push(key);
-  if (!b) { talk.endAt = performance.now() + 1600; setTimeout(lineDone, 1600); return; }
+  if (!b) { setTimeout(lineDone, 1600); return; }
   const src = actx.createBufferSource(); src.buffer = b; src.connect(voiceOut); src.onended = lineDone; talk.src = src; src.start(); talk.voiced++;
   if (flow.line === 0) music.volume = FL.musicVol * FL.duck;
 }
@@ -823,7 +822,6 @@ window.__game = {
   get errors() { return errors.slice(); }, get baked() { return BAKED; }, get tier() { return tier; }, get camRow() { return S.rowB; }, get warm() { return { ...warmInfo }; }, get dof() { return DOF.on; },
   // b66: the Kid's story so far (keys said in order, how many were voiced, sound state)
   get talk() { return { said: talk.said.slice(), voiced: talk.voiced, ctx: actx ? actx.state : 'none', line: talk.line }; },
-  dbg: Q.has('debug') ? { handPivot, setGrip, leftHand, globes, drivers, vehicles, place, camera, scene, renderer } : null,
   info() { const r = renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures, programs: r.programs ? r.programs.length : 0 }; },
   select(i) { if (!act.kind) { S.focus = i; updateHud(); } grabFocused(); }, back: goBack, again, go: goCup, chip(k) { if (S.slots[k] >= 0) unpick(S.slots[k]); },
   // focused globe's height on screen as a share of the screen height (projected bounding sphere)
