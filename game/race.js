@@ -208,7 +208,7 @@ function drawBoost(p, dt) {
   streaks.instanceMatrix.needsUpdate = true;
 }
 const kE = new THREE.Vector3(), kE2 = new THREE.Vector3(), kidM = new THREE.Matrix4(), kidS = new THREE.Matrix4(), kidQ = new THREE.Quaternion(), kUp = new THREE.Vector3(), kH = new THREE.Vector3(0, 0, -1), kV = new THREE.Vector3(), kX = new THREE.Vector3(), kP = new THREE.Vector3();
-let kidTell = false, kidE = 0, kidIn = false, kidUp = true, kidOff = false;
+let KID_KEEP = false, kidTell = false, kidE = 0, kidIn = false, kidUp = true, kidOff = false;
 let kidVisRT = null;
 // b79k (owner 2026-12-16: "the kid must be outside the globe" / "whenever kid appear the frame rate not to spike"): one pass.
 // Order: a depth-only disc at the globe's floor (renderOrder -3: the floor edge hides his lower part), then the Kid
@@ -649,7 +649,7 @@ const BTS = new Float64Array(8), BSEC = ['beforeLoop', 'sim', 'teachSound', 'kar
 // b79m: each query also carries whether the Kid was in the scene that frame (k), copied to dk when read back
 const GQ = { gl: renderer.getContext(), ext: null, q: [], st: new Int8Array(8), w: 0, n: 0, d: new Float32Array(6000), k: new Uint8Array(8), dk: new Uint8Array(6000) };
 if (BENCH) { GQ.ext = GQ.gl.getExtension('EXT_disjoint_timer_query_webgl2'); if (GQ.ext) for (let i = 0; i < 8; i++) GQ.q.push(GQ.gl.createQuery()); }
-function gqBegin() { if (!GQ.ext || BEN.phase !== 2 || GQ.st[GQ.w]) return -1; GQ.gl.beginQuery(GQ.ext.TIME_ELAPSED_EXT, GQ.q[GQ.w]); GQ.k[GQ.w] = kidIn ? 1 : 0; return GQ.w; }
+function gqBegin() { if (!GQ.ext || BEN.phase !== 2 || GQ.st[GQ.w]) return -1; GQ.gl.beginQuery(GQ.ext.TIME_ELAPSED_EXT, GQ.q[GQ.w]); GQ.k[GQ.w] = kidE > 0 ? 1 : 0; return GQ.w; }
 function gqEnd(i) { if (i < 0) return; GQ.gl.endQuery(GQ.ext.TIME_ELAPSED_EXT); GQ.st[i] = 1; GQ.w = (i + 1) % 8; }
 function gqPoll() {
   if (!GQ.ext) return; const gl = GQ.gl, dis = gl.getParameter(GQ.ext.GPU_DISJOINT_EXT);
@@ -699,6 +699,8 @@ function applyHide() {
     // b79m bench-only: the Kid's fuzz shells off, or his eyes off (b79k: by merged mesh)
     // b79m3 bench-only: the Kid not drawn (his logic still runs), or props drawn without the stencil test (Kid writes none)
     else if (h === 'kidall' && KID) { for (const m of KID.drawn) m.visible = false; }
+    // b79m4 bench-only: between appearances the Kid stays in the scene, sunk below the floor edge (kept warm on the GPU)
+    else if (h === 'kidkeep' && KID) KID_KEEP = true;
     else if (h === 'propstencil') setPropStencil(false);
     else if ((h === 'kidfuzz' || h === 'kideye') && KID) for (const m of KID.drawn) { if (h === 'kidfuzz' ? m.userData.shell : m.name === 'kidEyes') m.visible = false; }
   }
@@ -708,10 +710,10 @@ function benchFrame(dt, cpu) {
   BEN.t += dt;
   if (BEN.phase === 1) { if (BEN.t >= 6) { BEN.phase = 2; BEN.t = 0; BEN.n = 0; BEN.mem0 = renderer.info.memory.geometries; applyHide(); } return; }
   if (BEN.phase === 2) {
-    if (BEN.n < BEN.d.length) { BEN.d[BEN.n] = dt * 1000; BEN.cpu[BEN.n] = cpu; BEN.kf[BEN.n] = kidIn ? 1 : 0; BEN.n++; }
+    if (BEN.n < BEN.d.length) { BEN.d[BEN.n] = dt * 1000; BEN.cpu[BEN.n] = cpu; BEN.kf[BEN.n] = kidE > 0 ? 1 : 0; BEN.n++; }
     // b79k: each time the Kid appears, the worst frame of his first 0.5 s (owner 08:45: no spike when he appears)
-    if (kidIn && !BEN.kPrev) { BEN.kT0 = BEN.t; BEN.appN++; } BEN.kPrev = kidIn;
-    if (kidIn && BEN.t - BEN.kT0 <= 0.5 && dt * 1000 > BEN.appWorst) BEN.appWorst = dt * 1000;
+    if (kidE > 0 && !BEN.kPrev) { BEN.kT0 = BEN.t; BEN.appN++; } BEN.kPrev = kidE > 0;
+    if (kidE > 0 && BEN.t - BEN.kT0 <= 0.5 && dt * 1000 > BEN.appWorst) BEN.appWorst = dt * 1000;
     // a frame over 20 ms: when it came, its CPU time in the loop, and what this frame did (strings only on long frames)
     // b62 measurement: the first 40 frames over 20 ms as before, and every frame over 50 ms after that (up to 200), each
     // over 100 ms with the frames of the 200 ms before it (ring of the last 16: time, ms, cpu, sim steps, first event)
@@ -724,7 +726,7 @@ function benchFrame(dt, cpu) {
     // b79m: calls and triangles of both passes (renderer.info resets per render: the Kid pass alone was counted before)
     if (BEN.fc > BEN.calls) BEN.calls = BEN.fc;
     if (BEN.ft > BEN.tris) BEN.tris = BEN.ft;
-    { const k = kidIn, S = k ? BEN.sk : BEN.sn, M = k ? BEN.mk : BEN.mn; for (let i = 0; i < 8; i++) { const v = i === 0 ? BTS[0] - BEN.rafNow : (i === 6 && !k ? 0 : BTS[i] - BTS[i - 1 - (i === 1 ? 0 : 0)]); S[i] += v; if (v > M[i]) M[i] = v; } if (k) BEN.nk++; else BEN.nn++; }
+    { const k = kidE > 0, S = k ? BEN.sk : BEN.sn, M = k ? BEN.mk : BEN.mn; for (let i = 0; i < 8; i++) { const v = i === 0 ? BTS[0] - BEN.rafNow : (i === 6 && !k ? 0 : BTS[i] - BTS[i - 1 - (i === 1 ? 0 : 0)]); S[i] += v; if (v > M[i]) M[i] = v; } if (k) BEN.nk++; else BEN.nn++; }
     if (BEN.t >= 20) { BEN.phase = 3; benchDone(); }
   }
 }
@@ -1049,7 +1051,8 @@ function placeKid(e) {
   // view shows him upside down (owner's flip)
   camera.updateMatrixWorld();
   kE.set(0, kidEye.y, kidEye.z).applyMatrix4(kidM); kE2.copy(kE).project(camera);
-  if (kE2.z > 1 || Math.abs(kE2.x) > KS.inView || Math.abs(kE2.y) > KS.inView) {
+  // (only while he is showing: e > 0 always in play; b79m4 kidkeep calls it with e = 0 to keep him sunk and unseen)
+  if (e > 0 && (kE2.z > 1 || Math.abs(kE2.x) > KS.inView || Math.abs(kE2.y) > KS.inView)) {
     const tx = kE2.z > 1 ? 0 : Math.max(-KS.inView, Math.min(KS.inView, kE2.x)), ty = kE2.z > 1 ? KS.inView * 0.5 : Math.max(-KS.inView, Math.min(KS.inView, kE2.y));
     kV.set(tx, ty, 0.5).unproject(camera).sub(camera.position).normalize();
     // the ray leaves the glass sphere at t: |o + t v - c| = R, o inside
@@ -1201,7 +1204,7 @@ function loop(now) {
     else if (kidOff) { camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
     kidOff = kidE > 0;
     drawKid();
-    if (kidE > 0) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidCut.removeFromParent(); kidIn = false; }
+    if (kidE > 0 || (KID_KEEP && KID)) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidCut.removeFromParent(); kidIn = false; }
     if (BEN.on) BTS[4] = performance.now();
     const gqi = BEN.on ? gqBegin() : -1;
     renderer.render(scene, camera); frames++;

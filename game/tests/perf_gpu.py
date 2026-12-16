@@ -211,6 +211,11 @@ with sync_playwright() as p:
                     gate(f'Kid {t} {sz} in-view p95 <= {KID_P95} ms', kq.get('frames', 0) >= 30 and kq['p95'] <= KID_P95, f"{kq.get('p95')} ms over {kq.get('frames', 0)} Kid frames (no-Kid p95 {(r.get('noKid') or {}).get('p95')})")
                     gate(f'Kid {t} {sz} appears without a spike (worst of first 0.5 s <= {KID_APPEAR} ms)', ap.get('n', 0) >= 1 and ap['worst'] <= KID_APPEAR, f"worst {ap.get('worst')} ms over {ap.get('n', 0)} appearances")
                     gate(f'Kid {t} {sz} calls < 500, tris < 0.5M', r['calls'] < 500 and r['triangles'] < 500000, f"{r['calls']} calls, {r['triangles']} tris")
+        # b79m4: PERF_KID_SPLIT_HIDE (e.g. kidall,kidkeep): split races (he comes and goes) with that switch, every globe
+        for hp in [x for x in os.environ.get('PERF_KID_SPLIT_HIDE', '').split(',') if x]:
+            for t in KID_TRACKS:
+                tag = f'kid_{sz}_split-{hp}'; r = race_bench(t, tag, extra=f'&hide={hp}', w=w, h=h, dpr=dpr, touch=touch)
+                if r: res[f'kidrace_{t}_{tag}'] = r
         # b79m3: PERF_KID_PROFILE=1 adds one kidhold race under the V8 sampling profiler at this size on the first globe
         if os.environ.get('PERF_KID_PROFILE') == '1':
             r = race_bench(KID_TRACKS[0], f'kid_{sz}_profiled', prof=True, extra='&kidhold=1', w=w, h=h, dpr=dpr, touch=touch)
