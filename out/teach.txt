@@ -1,0 +1,18 @@
+PASS phone: surf prompt shown
+PASS phone: grip prompt shown
+PASS phone: b62 no LEAP prompt
+PASS phone: race keeps normal speed while a prompt is up
+PASS phone: prompts name this device's controls
+PASS phone: the named button pulses
+PASS phone: skills done are remembered
+PASS phone: memory survives a reload
+PASS phone: no page errors
+PASS laptop: surf prompt shown
+PASS laptop: grip prompt shown
+PASS laptop: b62 no LEAP prompt
+PASS laptop: race keeps normal speed while a prompt is up
+PASS laptop: prompts name this device's controls
+PASS laptop: skills done are remembered
+PASS laptop: memory survives a reload
+PASS laptop: no page errors
+teach test: PASS (17 of 17)

@@ -1,0 +1,3 @@
+PASS village/A: 973 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.6 mm, hard-arm snaps 5
+PASS workshop/A: 1215 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 5.7 mm, hard-arm snaps 7
+camera props: PASS (2 of 2)
