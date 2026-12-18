@@ -1133,7 +1133,7 @@ function loop(now) {
     if (FAST && !held) acc = R.step * FAST;
     const p = race.karts[race.player];
     input.steer = keys.ArrowLeft || keys.KeyA ? 1 : keys.ArrowRight || keys.KeyD ? -1 : steerVal;
-    input.go = touchMode || keys.ArrowUp || keys.KeyW ? 1 : 0;
+    input.go = touchMode || R.keyAutoGo || keys.ArrowUp || keys.KeyW ? 1 : 0;
     input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf || tapSurf); input.grip = !!(keys.KeyS || keys.ArrowDown || btnGrip);
     if (p.finished) input.auto = true;
     let steps = 0;

@@ -101,6 +101,9 @@ export const RACE = {
   // phoneUnder px
   // b75d (owner 09:04 "the video was not insert smooth. it was jarring"): it fades in once it is really playing and fades out
   // when the race is ready (s)
+  // b80c (owner 2026-12-18 18:10: his kart "was stuck in place" on the laptop: with keys it only went while Up or W was held):
+  // true = the keyboard kart drives itself like the phone kart; false = hold Up or W to go
+  keyAutoGo: true,
   // b75e (owner 09:40): cause: on the grid the chase camera (camBack 0.032) sits among the karts lined up behind the
   // player, so they fill the foreground. During the countdown the camera is this close behind (back) and this high (up)
   // over the player's own kart, then eases out to the normal chase over `blend` s after GO (slowly: owner 09:43)

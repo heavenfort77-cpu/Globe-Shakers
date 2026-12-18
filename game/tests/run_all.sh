@@ -28,6 +28,8 @@ run hill_report node tests/hill_report.mjs
 run flow python3 -I tests/flow_test.py $B/index.html $OUT/out/flow_strip.png
 run pick_focus python3 -I tests/pick_focus_test.py $B/index.html
 run pick_focus_mut python3 -I tests/pick_focus_test.py $B/index.html --mutate
+run key_go python3 -I tests/key_go_test.py $B/
+run key_go_mut python3 -I tests/key_go_test.py $B/ --mutate
 run narrator python3 -I tests/narrator_test.py
 run journey python3 -I tests/journey_test.py $B/
 run race_page python3 -I tests/race_page_test.py $OUT/out/race_page/
