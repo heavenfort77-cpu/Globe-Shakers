@@ -291,6 +291,9 @@ export const TEXT = {
   putBack: 'Put back',
   go: 'Race these 3',
   raceN: 'Race ',
+  // b80b (owner 2026-12-18 "nothing say there is 8"): the focused globe's number out of all globes, on its detail line while picking
+  globeN: 'Globe ',
+  globeOf: ' of ',
   emptySlot: 'empty',
   cupUp: '▲ ',
   cupDown: '▼ ',
