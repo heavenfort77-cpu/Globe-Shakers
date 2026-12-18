@@ -1,0 +1,18 @@
+PASS village seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS village: YOU marker still shows 1 s after GO, gone by 5 s
+PASS village seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS workshop seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS workshop seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS easter seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS easter seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS lny seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS lny seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS valentine seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS valentine seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 23: at the start no kart stands between the camera and the player, YOU marker on
+start view: PASS (17 of 17)

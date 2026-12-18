@@ -1,0 +1,7 @@
+boost: sling 1.40x 0.30 s, surf 1.20x 0.82 s
+mutation hold: caught (1 checks fail)
+boost: sling 1.40x 1.60 s, surf 1.20x 0.82 s
+mutation stick: caught (1 checks fail)
+boost: sling 1.00x 0.00 s, surf 1.20x 0.82 s
+mutation wind: caught (3 checks fail)
+moves mutation: PASS (3 of 3 caught)

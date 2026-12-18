@@ -1,0 +1,9 @@
+village santa: 77 mm
+workshop elf: 86 mm
+ice frost: 100 mm
+nye time: 76 mm
+lny lion: 88 mm
+valentine cupid: 91 mm
+easter bunny: 85 mm
+halloween jack: 87 mm
+key go test: 8 of 8 pass
