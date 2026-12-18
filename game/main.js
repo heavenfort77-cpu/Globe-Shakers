@@ -500,11 +500,13 @@ function onPointerUp(e) {
   const dx = e.clientX - S.downX;
   if (Math.abs(dx) > C.swipePx) { moveFocus(dx < 0 ? 1 : -1); return; }
   const i = pickAt(e.clientX, e.clientY); if (i < 0) return;
-  if (i === S.focus) grabFocused(); else { S.focus = i; updateHud(); }
+  // b80: a globe the focus may not rest on (a picked one on the table while picking) is sent back by the tap itself
+  if (i === S.focus) grabFocused(); else if (focusOk(i)) { S.focus = i; updateHud(); } else unpick(i);
 }
 function onPointerMove(e) {
   if (e.pointerType !== 'mouse' || act.kind) return;
-  const i = pickAt(e.clientX, e.clientY); if (i >= 0 && i !== S.focus) { S.focus = i; updateHud(); }
+  // b80 (player report 2026-12-18): the mouse passing over a picked globe on the table must not take the focus off the shelf
+  const i = pickAt(e.clientX, e.clientY); if (i >= 0 && i !== S.focus && focusOk(i)) { S.focus = i; updateHud(); }
 }
 // EVENT-END
 
