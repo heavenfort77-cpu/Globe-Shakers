@@ -1,0 +1,3 @@
+SUITE (one job per list): 1 of 1 lists clean
+OK   teach: rc=0 1823s, FAIL lines 0
+PASS every list returned

@@ -1,0 +1,11 @@
+=== teach rc=0 1823s
+PASS laptop: grip prompt shown
+PASS laptop: b62 no LEAP prompt
+PASS laptop: race keeps normal speed while a prompt is up
+PASS laptop: prompts name this device's controls
+PASS laptop: skills done are remembered
+PASS laptop: memory survives a reload
+PASS laptop: no page errors
+teach test: FAIL (18 of 19)
+=== SUITE DONE
+=== SUITE DONE
