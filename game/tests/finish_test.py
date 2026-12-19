@@ -29,6 +29,19 @@ with sync_playwright() as p:
         m0 = pg.evaluate('window.__race.motion()'); t0 = pg.evaluate('window.__race.state().t')
         check(f'{tag}: a press {early[0]:.2f} s after the banner (guard {GUARD} s) does not skip it', early[0] < GUARD and not early[1], early)
         check(f'{tag}: banner up when the player finishes, results not yet', m0['finUp'] and not m0['resultsOpen'], {k: m0[k] for k in ('finUp', 'resultsOpen', 'finFor')})
+        # b81d: cause: the boxes were read after the 1 race-second wait below plus several page reads: 4.4-4.6 wall s after the
+        # banner at 1366x768 (local b80 4.40, b81 4.56/4.59), next to the game's own results time (~5 s once all are home), so a
+        # slower machine read them after the results had taken the banner away (runner suite runs 10, 11; local b81 run 1: banner
+        # at y -169) / removed by: read them first, while the banner is up, 0.6 s after it (its slide-in is 0.45 s), and fail if the
+        # results were already open when they were read
+        pg.wait_for_function('window.__race.motion().finFor >= 0.6', timeout=120000, polling=50)
+        fr, cr = rect(pg, '#finish'), rect(pg, '#call')
+        mR = pg.evaluate('window.__race.motion()'); stR = {k: mR[k] for k in ('finUp', 'resultsOpen', 'finFor')}
+        print(f'INFO {tag}: when the boxes are read: {stR}', flush=True)
+        check(f'{tag}: the boxes are read while the banner is up (results not open)', mR['finUp'] and not mR['resultsOpen'], stR)
+        check(f'{tag}: banner inside the screen', inside(fr, w, h), [fr, stR])
+        callOn = pg.evaluate("getComputedStyle(document.getElementById('call')).opacity") != '0'
+        check(f'{tag}: the Kid caption sits clear of the banner', apart(fr, cr) and inside(cr, w, h), [fr, cr, callOn, stR])
         warm = pg.evaluate('window.__finWarm')
         check(f'{tag}: the banner was painted once during loading (warm-up frames 3)', warm == 3, warm)
         fx = pg.evaluate("[getComputedStyle(document.querySelector('#finish .rib')).filter, getComputedStyle(finT).textShadow, getComputedStyle(finP).textShadow, getComputedStyle(finS).textShadow]")
@@ -41,10 +54,6 @@ with sync_playwright() as p:
         m1 = pg.evaluate('window.__race.motion()')
         moved = [((a[0] - c[0]) ** 2 + (a[1] - c[1]) ** 2) ** 0.5 > 0.01 for a, c in zip(m0['karts'], m1['karts'])]
         check(f'{tag}: every kart keeps driving behind the banner (home or not)', all(moved), [round(((a[0]-c[0])**2+(a[1]-c[1])**2)**0.5, 3) for a, c in zip(m0['karts'], m1['karts'])])
-        fr, cr = rect(pg, '#finish'), rect(pg, '#call')
-        check(f'{tag}: banner inside the screen', inside(fr, w, h), fr)
-        callOn = pg.evaluate("getComputedStyle(document.getElementById('call')).opacity") != '0'
-        check(f'{tag}: the Kid caption sits clear of the banner', apart(fr, cr) and inside(cr, w, h), [fr, cr, callOn])
         btn = pg.evaluate("[...document.querySelectorAll('.btn,.pad')].filter(e=>e.offsetParent).length")
         check(f'{tag}: race buttons hidden after the finish', btn == 0, btn)
         if OUT and tap: pg.screenshot(path=f'{OUT}/finish_{tag}.png')
