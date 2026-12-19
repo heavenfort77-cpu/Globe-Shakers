@@ -60,7 +60,10 @@ with sync_playwright() as p:
         pg = b.new_page(viewport={'width': 1366, 'height': 768})
         pg.goto(URL + ('&speedfx=0' if mode == 'off' and not MUT else '')); pg.wait_for_function('window.__race && window.__race.speedfx', timeout=300000)
         pg.wait_for_function("window.__race.state().phase === 'countdown' || window.__race.state().phase === 'race'", timeout=300000); pg.wait_for_timeout(500)
-        fd[mode] = floor_detail(pg.locator('canvas').first.screenshot()); pg.close()
+        # b81c: the page's overlays hidden and a page screenshot taken (an element screenshot waits for the canvas to be
+        # "stable" and timed out on the GitHub runner: suite run 10, the check never measured)
+        pg.evaluate("() => { const c = document.querySelector('canvas'); document.querySelectorAll('body *').forEach((e) => { if (e !== c && !e.contains(c)) e.style.visibility = 'hidden'; }); }")
+        fd[mode] = floor_detail(pg.screenshot(timeout=120000)); pg.close()
     print(f"INFO floor detail: high-pass std of floor pixels on {fd['on'][0]:.2f} ({fd['on'][1]} px), off {fd['off'][0]:.2f} ({fd['off'][1]} px)", flush=True)
     check('floor detail reaches the floor pixels (>= 1.3x the fine detail with it on)', fd['off'][0] > 0 and fd['on'][0] >= 1.3 * fd['off'][0], f"on {fd['on'][0]:.2f}, off {fd['off'][0]:.2f}")
     b.close()
