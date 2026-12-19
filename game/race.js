@@ -93,12 +93,17 @@ const IN_MAT = { matte: new THREE.MeshStandardMaterial({ vertexColors: true, rou
 // b81 S2 (owner 2026-12-20 00:46, "no sense of speed"): fine felt grain and sparkle on the globe floor near the camera, so
 // the ground streams past. Injected once into the interior materials (no texture, no extra draw). Props (above floorTop or
 // not facing up) keep their look; the detail fades out with camera distance so the far floor does not shimmer
+// b81 fix: the floor is the snow mound (TRACK_CONFIG.mound, 16 mm high at the centre, 2 mm at the rim), so "floor" is a pixel
+// at or under the mound's height at its radius plus floorTop, facing up (sample 1 used one height, 0.004: no floor matched)
 if (SFX.floor) {
-  const f6 = (v) => v.toFixed(6);
-  const SF_FN = 'varying vec3 sfW; varying float sfNy;\nfloat sfH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
+  const f6 = (v) => v.toFixed(6), MD = TC.mound;
+  let moundGl = 'float sfMound(float r) { ';
+  for (let i = 1; i < MD.length; i++) moundGl += `if (r <= ${f6(MD[i][0])}) return ${f6(MD[i - 1][1])} + ${f6(MD[i][1] - MD[i - 1][1])} * (r - ${f6(MD[i - 1][0])}) / ${f6(MD[i][0] - MD[i - 1][0])}; `;
+  moundGl += `return ${f6(MD[MD.length - 1][1])}; }\n`;
+  const SF_FN = 'varying vec3 sfW; varying float sfNy;\nfloat sfH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' + moundGl +
     'float sfN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sfH(i), sfH(i + vec2(1.0, 0.0)), f.x), mix(sfH(i + vec2(0.0, 1.0)), sfH(i + vec2(1.0, 1.0)), f.x), f.y); }\n';
   const SF_APPLY = `#include <color_fragment>
-  { float sfK = (1.0 - smoothstep(${f6(SFX.floorNear)}, ${f6(SFX.floorFar)}, length(vViewPosition))) * step(sfW.y, ${f6(SFX.floorTop)}) * smoothstep(0.75, 0.92, sfNy);
+  { float sfK = (1.0 - smoothstep(${f6(SFX.floorNear)}, ${f6(SFX.floorFar)}, length(vViewPosition))) * step(sfW.y, sfMound(length(sfW.xz)) + ${f6(SFX.floorTop)}) * smoothstep(0.75, 0.92, sfNy);
     if (sfK > 0.0) { float sfG = sfN(sfW.xz / ${f6(SFX.floorFine)}) * 0.6 + sfN(sfW.xz / ${f6(SFX.floorCoarse)}) * 0.4; diffuseColor.rgb *= 1.0 + ${f6(SFX.floorGrain)} * (sfG - 0.5) * 2.0 * sfK;
       vec2 sfC = sfW.xz / ${f6(SFX.floorSparkCell)}; float sfS = step(${f6(1 - SFX.floorSparkShare)}, sfH(floor(sfC) + 17.0)) * (1.0 - smoothstep(0.12, 0.45, length(fract(sfC) - 0.5)));
       diffuseColor.rgb += ${f6(SFX.floorSpark)} * sfK * sfS; } }`;
@@ -252,14 +257,15 @@ const sprPts = SFX.spray ? (() => {
   g.setAttribute('age', new THREE.BufferAttribute(sprAge, 1).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, TC.domeLift, 0), TC.globeR * 1.2);
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
-    uniforms: { vh: { value: innerHeight * pixelRatio }, size: { value: SFX.spraySize }, op: { value: SFX.sprayOpacity }, sq: { value: look.sq }, c0: { value: new THREE.Color(look.c[0]) }, c1: { value: new THREE.Color(look.c[1]) }, c2: { value: new THREE.Color(look.c[2]) } },
+    uniforms: { vh: { value: innerHeight * pixelRatio }, size: { value: SFX.spraySize }, op: { value: SFX.sprayOpacity }, sq: { value: look.sq }, rim: { value: SFX.sprayRim }, c0: { value: new THREE.Color(look.c[0]) }, c1: { value: new THREE.Color(look.c[1]) }, c2: { value: new THREE.Color(look.c[2]) } },
     vertexShader: `attribute float age, seed; uniform float vh, size; uniform vec3 c0, c1, c2; varying vec3 vC; varying float vA;
       void main() { vA = age; vC = seed < 0.34 ? c0 : seed < 0.67 ? c1 : c2; vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_PointSize = age >= 1.0 ? 0.0 : min(size * (1.0 - 0.45 * age) * (0.7 + seed * 0.6) * projectionMatrix[1][1] * vh * 0.5 / max(-mv.z, 0.002), 20.0); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform float op, sq; varying vec3 vC; varying float vA;
-      void main() { if (vA >= 1.0) discard; vec2 d = gl_PointCoord - 0.5; float a;
-        if (sq > 0.5) a = step(max(abs(d.x), abs(d.y)), 0.3); else { float r = length(d); if (r > 0.5) discard; a = smoothstep(0.5, 0.18, r); }
-        gl_FragColor = vec4(vC, op * a * (1.0 - vA * vA));
+    fragmentShader: `uniform float op, sq, rim; varying vec3 vC; varying float vA;
+      void main() { if (vA >= 1.0) discard; vec2 d = gl_PointCoord - 0.5; float a, e;
+        if (sq > 0.5) { e = max(abs(d.x), abs(d.y)); a = step(e, 0.3); e /= 0.3; } else { e = length(d); if (e > 0.5) discard; a = smoothstep(0.5, 0.3, e); e /= 0.5; }
+        // b81: a darker rim, so white flakes read against the white snow
+        gl_FragColor = vec4(vC * mix(1.0, rim, smoothstep(0.45, 0.9, e)), op * a * (1.0 - vA * vA));
         #include <colorspace_fragment>
       }` });
   const pts = new THREE.Points(g, m); pts.matrixAutoUpdate = false; pts.renderOrder = 3; pts.visible = false; scene.add(pts); return pts;

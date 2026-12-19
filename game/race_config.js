@@ -303,9 +303,11 @@ export const SPEED_FX = {
   sprayLifeMax: 0.45,
   spraySize: 0.0009,
   sprayOpacity: 0.95,
+  // brightness of a flake's rim (share of its colour): darker rims let white spray read against white snow
+  sprayRim: 0.55,
   // the globe's own spray: three colours and the flake shape (0 round, 1 square: confetti, leaves, paper)
   sprayLook: {
-    village: { c: ['#ffffff', '#eef6ff', '#dfeaf5'], sq: 0 },
+    village: { c: ['#ffffff', '#dceaf7', '#c4d6ea'], sq: 0 },
     workshop: { c: ['#e8c48c', '#d4a56a', '#f3dcb0'], sq: 1 },
     ice: { c: ['#ffffff', '#cfefff', '#a9dcf5'], sq: 0 },
     nye: { c: ['#ffd84a', '#ff5fa2', '#58c7ff'], sq: 1 },
@@ -327,8 +329,8 @@ export const SPEED_FX = {
   // the detail fades out between these camera distances (world units), so far floor does not shimmer
   floorNear: 0.03,
   floorFar: 0.09,
-  // the floor is surface below this world height and facing up (props keep their look)
-  floorTop: 0.004,
+  // the floor is surface at most this far above the snow mound (TRACK_CONFIG.mound) and facing up (props keep their look)
+  floorTop: 0.0008,
   // S3 camera at speed: on/off; extra field of view at full speed share (degrees; the boost's own widening adds on top)
   cam: true,
   camFov: 7,

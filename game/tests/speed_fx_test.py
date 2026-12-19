@@ -46,6 +46,23 @@ with sync_playwright() as p:
         check(f'{name}: swoosh is a named effect', 'swoosh' in snd.get('peaks', {}), str(list(snd.get('peaks', {}))))
         check(f'{name}: no page errors', not errs, '; '.join(errs)[:300])
         ctx.close()
+    # b81 fix: the floor detail must reach the floor's pixels (sample 1 installed the shader but matched no floor; the line above
+    # passed). Laptop size, on the grid (camera close over the kart), same build with speedfx on and off: fine detail of floor
+    # pixels only (bright, unsaturated, 4 px from any prop edge, lower 55% of the view; high-pass std, 4 px blur) must be at least
+    # 1.3x with it on (film frames village seed 5: 1.4-2.4x on the floor; a detail that misses the floor gives about 1.0x)
+    import numpy as np, cv2
+    def floor_detail(png):
+        im = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR); hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        m = cv2.erode(((hsv[..., 2] > 170) & (hsv[..., 1] < 40)).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0; m[:int(im.shape[0] * 0.45)] = False
+        return float((g - cv2.GaussianBlur(g, (0, 0), 4))[m].std()) if m.sum() > 5000 else 0.0, int(m.sum())
+    fd = {}
+    for mode in ('on', 'off'):
+        pg = b.new_page(viewport={'width': 1366, 'height': 768})
+        pg.goto(URL + ('&speedfx=0' if mode == 'off' and not MUT else '')); pg.wait_for_function('window.__race && window.__race.speedfx', timeout=300000)
+        pg.wait_for_function("window.__race.state().phase === 'countdown' || window.__race.state().phase === 'race'", timeout=300000); pg.wait_for_timeout(500)
+        fd[mode] = floor_detail(pg.locator('canvas').first.screenshot()); pg.close()
+    print(f"INFO floor detail: high-pass std of floor pixels on {fd['on'][0]:.2f} ({fd['on'][1]} px), off {fd['off'][0]:.2f} ({fd['off'][1]} px)", flush=True)
+    check('floor detail reaches the floor pixels (>= 1.3x the fine detail with it on)', fd['off'][0] > 0 and fd['on'][0] >= 1.3 * fd['off'][0], f"on {fd['on'][0]:.2f}, off {fd['off'][0]:.2f}")
     b.close()
 for ok, msg in checks: print(('PASS ' if ok else 'FAIL ') + msg)
 n = sum(c[0] for c in checks)
