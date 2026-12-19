@@ -63,7 +63,13 @@ with sync_playwright() as p:
         # b81c: the page's overlays hidden and a page screenshot taken (an element screenshot waits for the canvas to be
         # "stable" and timed out on the GitHub runner: suite run 10, the check never measured)
         pg.evaluate("() => { const c = document.querySelector('canvas'); document.querySelectorAll('body *').forEach((e) => { if (e !== c && !e.contains(c)) e.style.visibility = 'hidden'; }); }")
-        fd[mode] = floor_detail(pg.screenshot(timeout=120000)); pg.close()
+        # b81e: the runner sometimes captured an empty frame (suite run 11: 0 floor pixels on one page, 499k on the other): up to
+        # 5 shots 0.3 s apart until the floor mask has pixels; none in 5 = 0 px, which fails the line below
+        for _ in range(5):
+            fd[mode] = floor_detail(pg.screenshot(timeout=120000))
+            if fd[mode][1] > 5000: break
+            pg.wait_for_timeout(300)
+        pg.close()
     print(f"INFO floor detail: high-pass std of floor pixels on {fd['on'][0]:.2f} ({fd['on'][1]} px), off {fd['off'][0]:.2f} ({fd['off'][1]} px)", flush=True)
     check('floor detail reaches the floor pixels (>= 1.3x the fine detail with it on)', fd['off'][0] > 0 and fd['on'][0] >= 1.3 * fd['off'][0], f"on {fd['on'][0]:.2f}, off {fd['off'][0]:.2f}")
     b.close()
