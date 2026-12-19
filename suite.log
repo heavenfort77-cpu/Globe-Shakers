@@ -1,0 +1,123 @@
+=== static rc=0 0s
+static check: PASS over 1110 lines
+=== SUITE DONE
+=== config rc=0 0s
+config check: PASS (32 select captions, 78 race lines)
+=== SUITE DONE
+=== ride_props rc=0 13s
+ride props: PASS (31 of 31 rides clear by 5 mm, their camera by 4 mm and in sight of the kart)
+=== SUITE DONE
+=== track rc=1 3s
+FAIL easter/A floor share 6%
+FAIL easter/B floor share 6%
+FAIL difficulty order 1:village 16.7 2:workshop 19.6 3:easter 9.2 4:lny 25.6 5:valentine 42.1 6:nye 51.9 7:halloween 34.7 8:ice 48.6
+track check: FAIL (243 of 246)
+summary: 1 village A 37.3s B 36.5s glass 34% Rmin 0.10u DI 16.7 | 2 workshop A 39.5s B 40.7s glass 20% Rmin 0.10u DI 19.6 | 3 easter A 39.3s B 37.6s glass 94% Rmin 0.10u DI 9.2 | 4 lny A 40.4s B 42.0s glass 21% Rmin 0.09u DI 25.6 | 5 valentine A 36.5s B 36.0s glass 33% Rmin 0.09u DI 42.1 | 6 nye A 36.8s B 36.4s glass 32% Rmin 0.09u DI 51.9 | 7 halloween A 39.4s B 41.9s glass 28% Rmin 0.09u DI 34.7 | 8 ice A 36.8s B 40.4s glass 13% Rmin 0.09u DI 48.6
+=== SUITE DONE
+=== dome_sim rc=0 66s
+landings moved by a bump in the same step (reported, not failed): 0
+dome race sim: PASS (18 of 18) in 65.5 s
+=== SUITE DONE
+=== moves rc=0 1s
+mutation hold: caught (1 checks fail)
+mutation stick: caught (1 checks fail)
+mutation wind: caught (3 checks fail)
+moves mutation: PASS (3 of 3 caught)
+=== SUITE DONE
+=== gate_rule rc=0 15s
+bots: gate-timeout put-backs 66, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL bots had 66 gate-timeout put-backs
+FAIL hand-steering player had 11 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== SUITE DONE
+=== gate_rule_near rc=0 19s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 22 (on the route line after driving through the gate: 0; on the line after passing it off the route: 3) (18 races, all karts)
+FAIL hand-steering player had 11 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (3 of 4 pass)
+=== SUITE DONE
+=== learn_controls rc=0 17s
+learn controls gate: PASS (0 failing)
+=== SUITE DONE
+=== boost rc=0 8s
+boost gate: PASS (0 failing)
+=== SUITE DONE
+=== fall_call rc=0 14s
+fall call gate: PASS
+=== SUITE DONE
+=== overtake rc=0 14s
+291 overtaken calls in 48 races (6.1 a race); passer distance median 0.008, p90 0.047 (camera 0.03 behind, globe radius 0.28)
+  plain pass nearby (<= 0.08): 246 (85%)
+  passer riding a snow current or in the air: 38 (13%)
+  passer far away (> 0.08): 2 (1%)
+overtake call gate: PASS (0 calls in a Shake or the player's air)
+=== SUITE DONE
+=== fairness rc=0 15s
+=== SUITE DONE
+=== knock_report rc=0 10s
+=== SUITE DONE
+=== hill_report rc=0 10s
+=== SUITE DONE
+=== flow rc=0 175s
+PASS phone sideways: focused globe centred and big, swipe sideways browses, tap grabs, no errors, look A (no blur)
+PASS phone upright: details card clear of the globe and its track loop
+PASS phone upright: focused globe centred and big, swipe sideways browses, tap grabs, no errors, look A (no blur)
+PASS Claude app sideways 800x305: HUD boxes do not overlap and leave the picked globes clear
+PASS phone sideways 844x390: HUD boxes do not overlap and leave the picked globes clear
+PASS phone upright 390x844: HUD boxes do not overlap and leave the picked globes clear
+PASS mitten file blocked: stand-in used, game plays
+flow test: 27 of 27 pass
+=== SUITE DONE
+=== pick_focus rc=0 267s
+pick focus test: 19 of 19 pass
+=== SUITE DONE
+=== pick_focus_mut rc=0 191s
+FAIL 1366x768 globe 3: mouse over the whole screen never focuses the picked globe (123 points, first [(1100, 260), (1190, 260), (1280, 260)])
+FAIL 1366x768 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL 1920x1080 globe 3: mouse over the whole screen never focuses the picked globe (247 points, first [(1550, 380), (1640, 380), (1730, 380)])
+FAIL 1920x1080 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL the table tap was tested at least once (0 taps)
+pick focus test: 12 of 17 pass
+=== SUITE DONE
+=== key_go_mut rc=0 91s
+FAIL village santa sleigh seed 1 slot 7: no key held, player moved 0 mm from 0.5 s to 3 s []
+FAIL workshop elf tincar seed 2 slot 7: no key held, player moved 31 mm from 0.5 s to 3 s []
+key go test: 0 of 2 pass
+=== SUITE DONE
+=== sound rc=0 83s
+sound: PASS (19 of 19)
+=== SUITE DONE
+=== audio_unlock rc=0 33s
+PASS phone touch: after one touch the sound runs (context running, song playing True, at 1.92 s)
+PASS phone touch: no page errors 
+PASS laptop key: after one key press the sound runs (context running, song playing True, at 2.70 s)
+PASS laptop key: no page errors 
+audio unlock: PASS (4 of 4)
+=== SUITE DONE
+=== ring_stills rc=0 372s
+PASS no page errors []
+PASS ring look seen: shut
+PASS ring look seen: countdown
+PASS ring look seen: open
+ring stills: 4 of 4 pass
+=== SUITE DONE
+=== start_view_control rc=0 319s
+FAIL valentine seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0209 (12 deg)']; marker True; errors []
+FAIL nye seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0211 (12 deg)']; marker True; errors []
+FAIL nye seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0213 (12 deg)']; marker True; errors []
+FAIL halloween seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0210 (12 deg)']; marker True; errors []
+FAIL halloween seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0212 (12 deg)']; marker True; errors []
+FAIL ice seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0212 (13 deg)']; marker True; errors []
+FAIL ice seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0208 (14 deg)']; marker True; errors []
+start view control: PASS (14 of 16 fail with the old camera)
+=== SUITE DONE
+=== load_film_mut rc=1 108s
+PASS phone: film visible while loading, the phone file, faded in
+PASS phone: film playing while loading (clock 0 -> 2.56 s before the race was ready)
+PASS phone: "Loading..." above the film
+PASS phone first visit: the race waits for the film (race clock held, "Tap to skip", film on)
+FAIL phone first visit: film plays to its end, then gone (hidden, paused, let go): {'vis': True, 'on': True, 'src': 'assets/video/cutscene_phone.mp4', 't': 0, 'dur': 8.8, 'paused': True, 'w': 800, 'big': '', 'bigOnTop': False, 'ready': True, 'rt': 1.17, 'phase': 'race'}
+PASS phone first visit: race clock runs after the film
+FAIL phone second visit: no wait, film ends with the loading (gone within its fade): {'vis': True, 'on': True, 'src': 'assets/video/cutscene_phone.mp4', 't': 0, 'dur': 8.8, 'paused': True, 'w': 800, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -2.7, 'phase': 'countdown'}
+PASS phone: no page errors
+=== SUITE DONE
+=== SUITE DONE

@@ -1,0 +1,64 @@
+SUITE (one job per list): 22 of 62 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   ride_props: rc=0 13s, FAIL lines 0
+FAIL track: rc=1 3s, FAIL lines 3
+OK   dome_sim: rc=0 66s, FAIL lines 0
+OK   moves: rc=0 1s, FAIL lines 0
+OK   gate_rule: rc=0 15s, FAIL lines 2
+OK   gate_rule_near: rc=0 19s, FAIL lines 1
+MISSING gate_rule_passr
+OK   learn_controls: rc=0 17s, FAIL lines 0
+OK   boost: rc=0 8s, FAIL lines 0
+OK   fall_call: rc=0 14s, FAIL lines 0
+OK   overtake: rc=0 14s, FAIL lines 0
+OK   fairness: rc=0 15s, FAIL lines 0
+OK   knock_report: rc=0 10s, FAIL lines 0
+OK   hill_report: rc=0 10s, FAIL lines 0
+OK   flow: rc=0 175s, FAIL lines 0
+OK   pick_focus: rc=0 267s, FAIL lines 0
+OK   pick_focus_mut: rc=0 191s, FAIL lines 5
+MISSING key_go
+OK   key_go_mut: rc=0 91s, FAIL lines 2
+MISSING speed_fx
+MISSING speed_fx_mut
+MISSING narrator
+MISSING journey
+MISSING race_page
+OK   sound: rc=0 83s, FAIL lines 0
+OK   audio_unlock: rc=0 33s, FAIL lines 0
+MISSING controls
+MISSING knock_page
+MISSING teach
+MISSING finish
+MISSING track_stills
+MISSING camera_props_1
+MISSING camera_props_2
+MISSING camera_props_3
+MISSING camera_props_4
+OK   ring_stills: rc=0 372s, FAIL lines 0
+MISSING retired_words
+MISSING load_film
+MISSING results_board
+MISSING start_view
+OK   start_view_control: rc=0 319s, FAIL lines 7
+FAIL load_film_mut: rc=1 108s, FAIL lines 2
+MISSING retired_words_mut
+MISSING results_board_mut
+MISSING sling_knock_fx
+MISSING sling_knock_fx_mut
+MISSING load_resize
+MISSING load_resize_mut
+MISSING kid_cover_village
+MISSING kid_cover_workshop
+MISSING kid_cover_ice
+MISSING kid_cover_nye
+MISSING kid_cover_lny
+MISSING kid_cover_valentine
+MISSING kid_cover_easter
+MISSING kid_cover_halloween
+MISSING kid_cover_mut
+MISSING kid_flip
+MISSING control_hold
+MISSING control_hold_mut
+FAIL lists missing: gate_rule_passr, key_go, speed_fx, speed_fx_mut, narrator, journey, race_page, controls, knock_page, teach, finish, track_stills, camera_props_1, camera_props_2, camera_props_3, camera_props_4, retired_words, load_film, results_board, start_view, retired_words_mut, results_board_mut, sling_knock_fx, sling_knock_fx_mut, load_resize, load_resize_mut, kid_cover_village, kid_cover_workshop, kid_cover_ice, kid_cover_nye, kid_cover_lny, kid_cover_valentine, kid_cover_easter, kid_cover_halloween, kid_cover_mut, kid_flip, control_hold, control_hold_mut
