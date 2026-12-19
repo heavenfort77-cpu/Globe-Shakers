@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0 } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
@@ -32,6 +32,8 @@ const NO_RENDER = Q.get('norender') === '1';
 // b79f test-only: kidfade=0 turns the face fade off (for same-moment comparisons)
 if (Q.has('kidfade')) KS.fade = { ...KS.fade, on: Q.get('kidfade') === '1' };
 const BENCH = Q.get('bench') === '1';
+// b81 test-only: speedfx=0 turns every speed-feel part off (side-by-side samples and the control run)
+const SFX = Q.get('speedfx') === '0' ? { ...SFX0, spray: false, floor: false, cam: false, streaks: false, wind: false, swoosh: false, posts: false } : SFX0;
 // b66: from the select scene, ?cup=a,b,c&n=i runs the three picked globes in order (race i of 3)
 const CUP = (Q.get('cup') || '').split(',').filter(Boolean), CUP_N = Math.max(0, Math.min(CUP.length - 1, +Q.get('n') || 0));
 const TRACK = Q.get('track') || CUP[CUP_N] || 'village', AUTO = Q.get('auto') === '1' || BENCH, FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
@@ -88,6 +90,26 @@ async function loadGltfJson(path) {
 hud0('Loading...');
 const globe = new THREE.Group(); scene.add(globe);
 const IN_MAT = { matte: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), gloss: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true }) };
+// b81 S2 (owner 2026-12-20 00:46, "no sense of speed"): fine felt grain and sparkle on the globe floor near the camera, so
+// the ground streams past. Injected once into the interior materials (no texture, no extra draw). Props (above floorTop or
+// not facing up) keep their look; the detail fades out with camera distance so the far floor does not shimmer
+if (SFX.floor) {
+  const f6 = (v) => v.toFixed(6);
+  const SF_FN = 'varying vec3 sfW; varying float sfNy;\nfloat sfH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
+    'float sfN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sfH(i), sfH(i + vec2(1.0, 0.0)), f.x), mix(sfH(i + vec2(0.0, 1.0)), sfH(i + vec2(1.0, 1.0)), f.x), f.y); }\n';
+  const SF_APPLY = `#include <color_fragment>
+  { float sfK = (1.0 - smoothstep(${f6(SFX.floorNear)}, ${f6(SFX.floorFar)}, length(vViewPosition))) * step(sfW.y, ${f6(SFX.floorTop)}) * smoothstep(0.75, 0.92, sfNy);
+    if (sfK > 0.0) { float sfG = sfN(sfW.xz / ${f6(SFX.floorFine)}) * 0.6 + sfN(sfW.xz / ${f6(SFX.floorCoarse)}) * 0.4; diffuseColor.rgb *= 1.0 + ${f6(SFX.floorGrain)} * (sfG - 0.5) * 2.0 * sfK;
+      vec2 sfC = sfW.xz / ${f6(SFX.floorSparkCell)}; float sfS = step(${f6(1 - SFX.floorSparkShare)}, sfH(floor(sfC) + 17.0)) * (1.0 - smoothstep(0.12, 0.45, length(fract(sfC) - 0.5)));
+      diffuseColor.rgb += ${f6(SFX.floorSpark)} * sfK * sfS; } }`;
+  for (const m of [IN_MAT.matte, IN_MAT.gloss]) {
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = 'varying vec3 sfW; varying float sfNy;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  sfW = (modelMatrix * vec4(transformed, 1.0)).xyz; sfNy = normalize(mat3(modelMatrix) * objectNormal).y;');
+      sh.fragmentShader = SF_FN + sh.fragmentShader.replace('#include <color_fragment>', SF_APPLY);
+    };
+    m.customProgramCacheKey = () => 'sfloor';
+  }
+}
 // b71 drive-through shell fade state (SHOP_FADE): materials, current opacity, the shop box for this globe
 const fadeMats = [], shopBox = SF.on ? SF.shops[TRACK] : null; let shopA = 1, shopIn = false;
 const PI = await loadGltfJson('assets/interiors.json');
@@ -189,19 +211,26 @@ streaks.matrixAutoUpdate = false; streaks.renderOrder = 4; streaks.boundingSpher
   for (let i = 0; i < BF.streaks; i++) { bfx.a[i] = r1() * Math.PI * 2; bfx.r[i] = BF.ringMin + r1() * (BF.ringMax - BF.ringMin); bfx.z[i] = r1() * BF.depth; bfx.v[i] = 0.7 + r1() * 0.6; } }
 const bfM = new THREE.Matrix4();
 scene.add(streaks);
+// b81 S3/S4/S6: the player's speed share (speed / top), smoothed; the camera, the streaks and the wind read it
+let spdS = 0, rumT = 0;
+// FRAME-START
 function drawBoost(p, dt) {
   if (noBoost) return;
-  const sp = Math.hypot(p.vel[0], p.vel[1], p.vel[2]) / (R.vMaxRef * p.cl.top);
-  const want = !p.hop && !p.air && !p.finished && race.phase === 'race' ? Math.min(1, Math.max(0, (sp - BF.start) / (BF.full - BF.start))) : 0;
+  const sp = Math.hypot(p.vel[0], p.vel[1], p.vel[2]) / (R.vMaxRef * p.cl.top), ground = !p.hop && !p.air && !p.finished && race.phase === 'race';
+  const want = ground ? Math.min(1, Math.max(0, (sp - BF.start) / (BF.full - BF.start))) : 0;
   bfx.amt += (want - bfx.amt) * Math.min(1, dt / (want > bfx.amt ? BF.rise : BF.fall));
   if (bfx.amt < 0.01 && want === 0) bfx.amt = 0;
+  const sw = ground ? Math.min(1, Math.max(0, (sp - SFX.camFrom) / (SFX.camFull - SFX.camFrom))) : 0;
+  spdS += (sw - spdS) * Math.min(1, dt / (sw > spdS ? SFX.camRise : SFX.camFall)); if (spdS < 0.005 && sw === 0) spdS = 0;
   // b77 film-only (?cine=1): a wider lens for stills (__cine.fov, degrees), so the Kid at the rim sits further back (owner 16:02, cover)
-  const fov = CINE && window.__cine && window.__cine.fov ? window.__cine.fov : BASE_FOV + BF.fovAdd * bfx.amt;
+  // b81 S3: the view also widens with ordinary speed (camFov at full speed share); the boost's widening adds on top
+  const fov = CINE && window.__cine && window.__cine.fov ? window.__cine.fov : BASE_FOV + (SFX.cam ? SFX.camFov * spdS : 0) + BF.fovAdd * bfx.amt;
   if (Math.abs(fov - camera.fov) > 0.02) { camera.fov = fov; camera.updateProjectionMatrix(); }
-  const on = bfx.amt > 0;
+  // b81 S4: the streaks show at ordinary speed too (streakShare of their full strength), the boost takes them to full
+  const amt = Math.max(bfx.amt, SFX.streaks ? SFX.streakShare * spdS : 0), on = amt > 0.01;
   if (streaks.visible !== on) streaks.visible = on;
   if (!on) return;
-  streakMat.opacity = BF.opacity * bfx.amt; camera.updateMatrixWorld();
+  streakMat.opacity = BF.opacity * amt; camera.updateMatrixWorld();
   for (let i = 0; i < BF.streaks; i++) {
     bfx.z[i] -= BF.speed * bfx.v[i] * dt; if (bfx.z[i] < 0) bfx.z[i] += BF.depth;
     bfM.makeTranslation(Math.cos(bfx.a[i]) * bfx.r[i], Math.sin(bfx.a[i]) * bfx.r[i], -bfx.z[i] - BF.zMin - BF.streakLen / 2).premultiply(camera.matrixWorld);
@@ -209,6 +238,93 @@ function drawBoost(p, dt) {
   }
   streaks.instanceMatrix.needsUpdate = true;
 }
+// FRAME-END
+// b81 S1 (owner 2026-12-20 00:46 "solution is to have snow spray"): flakes kicked up from the player's back wheels, more with
+// speed, thrown sideways when turning or gripping, a burst when the slingshot lets go; the globe's own colours and shape
+// (SFX.sprayLook). One draw: a fixed pool of points written in place (the next slot is reused round the ring).
+const SPN = SFX.sprayPool, sprPos = new Float32Array(SPN * 3), sprVel = new Float32Array(SPN * 3), sprAge = new Float32Array(SPN).fill(1), sprLife = new Float32Array(SPN).fill(1);
+const sprO = new THREE.Vector3(), sprF = new THREE.Vector3(), sprN = new THREE.Vector3(), sprL = new THREE.Vector3();
+let sprNext = 0, sprAcc = 0, sprBurst = 0, sprLive = 0, sprSd = 91;
+const sprPts = SFX.spray ? (() => {
+  const look = SFX.sprayLook[TRACK] || SFX.sprayLook.village, seed = new Float32Array(SPN);
+  for (let i = 0; i < SPN; i++) { sprSd = (sprSd * 16807) % 2147483647; seed[i] = sprSd / 2147483647; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(sprPos, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('age', new THREE.BufferAttribute(sprAge, 1).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, TC.domeLift, 0), TC.globeR * 1.2);
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+    uniforms: { vh: { value: innerHeight * pixelRatio }, size: { value: SFX.spraySize }, op: { value: SFX.sprayOpacity }, sq: { value: look.sq }, c0: { value: new THREE.Color(look.c[0]) }, c1: { value: new THREE.Color(look.c[1]) }, c2: { value: new THREE.Color(look.c[2]) } },
+    vertexShader: `attribute float age, seed; uniform float vh, size; uniform vec3 c0, c1, c2; varying vec3 vC; varying float vA;
+      void main() { vA = age; vC = seed < 0.34 ? c0 : seed < 0.67 ? c1 : c2; vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = age >= 1.0 ? 0.0 : min(size * (1.0 - 0.45 * age) * (0.7 + seed * 0.6) * projectionMatrix[1][1] * vh * 0.5 / max(-mv.z, 0.002), 20.0); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float op, sq; varying vec3 vC; varying float vA;
+      void main() { if (vA >= 1.0) discard; vec2 d = gl_PointCoord - 0.5; float a;
+        if (sq > 0.5) a = step(max(abs(d.x), abs(d.y)), 0.3); else { float r = length(d); if (r > 0.5) discard; a = smoothstep(0.5, 0.18, r); }
+        gl_FragColor = vec4(vC, op * a * (1.0 - vA * vA));
+        #include <colorspace_fragment>
+      }` });
+  const pts = new THREE.Points(g, m); pts.matrixAutoUpdate = false; pts.renderOrder = 3; pts.visible = false; scene.add(pts); return pts;
+})() : null;
+if (sprPts) addEventListener('resize', () => { sprPts.material.uniforms.vh.value = innerHeight * pixelRatio; });
+function sprayReset() { sprAge.fill(1); sprAcc = 0; sprBurst = 0; sprLive = 0; if (sprPts) { sprPts.geometry.attributes.age.needsUpdate = true; sprPts.visible = false; } }
+// FRAME-START
+function sprayOne(sp, side) {
+  const i = sprNext; sprNext = (sprNext + 1) % SPN; sprSd = (sprSd * 16807) % 2147483647; const r1 = sprSd / 2147483647; sprSd = (sprSd * 16807) % 2147483647; const r2 = sprSd / 2147483647;
+  const w = r1 < 0.5 ? -1 : 1, i3 = i * 3, k = 1 - SFX.sprayKick, p = race.karts[race.player];
+  const up = SFX.sprayUp * (0.5 + r2) * Math.min(1, sp), wide = SFX.sprayWide * (r2 * 2 - 1) + SFX.sprayThrow * side;
+  sprPos[i3] = sprO.x - sprF.x * SFX.sprayBack + sprL.x * SFX.sprayApart * w + sprN.x * SFX.sprayLift;
+  sprPos[i3 + 1] = sprO.y - sprF.y * SFX.sprayBack + sprL.y * SFX.sprayApart * w + sprN.y * SFX.sprayLift;
+  sprPos[i3 + 2] = sprO.z - sprF.z * SFX.sprayBack + sprL.z * SFX.sprayApart * w + sprN.z * SFX.sprayLift;
+  sprVel[i3] = p.vel[0] * k + sprN.x * up + sprL.x * wide; sprVel[i3 + 1] = p.vel[1] * k + sprN.y * up + sprL.y * wide; sprVel[i3 + 2] = p.vel[2] * k + sprN.z * up + sprL.z * wide;
+  sprAge[i] = 0; sprLife[i] = SFX.sprayLifeMin + (SFX.sprayLifeMax - SFX.sprayLifeMin) * r1;
+}
+function drawSpray(p, dt) {
+  if (!sprPts || dt <= 0) return;
+  const sp = Math.hypot(p.vel[0], p.vel[1], p.vel[2]) / (R.vMaxRef * p.cl.top), on = race.phase === 'race' && !p.air && !p.hop && !p.finished && p.putT <= 0;
+  if (on) {
+    const share = Math.min(1, Math.max(0, (sp - SFX.sprayFrom) / (SFX.sprayFull - SFX.sprayFrom))), turn = Math.max(Math.abs(input.steer), input.grip ? 1 : 0) * Math.min(1, sp);
+    sprAcc += (SFX.sprayRate * share + SFX.sprayTurnRate * turn) * dt + sprBurst; sprBurst = 0;
+    // thrown to the outside of the turn (steer 1 = left, so to the right); gripping alone throws to both sides
+    const side = input.steer ? -Math.sign(input.steer) * turn : turn;
+    let n = Math.min(SPN, Math.floor(sprAcc)); sprAcc -= n;
+    for (; n > 0; n--) sprayOne(sp, input.steer || n & 1 ? side : -side);
+  } else { sprAcc = 0; sprBurst = 0; }
+  if (sprLive === 0 && sprAcc === 0 && !on) { if (sprPts.visible) sprPts.visible = false; return; }
+  let live = 0; const gv = SFX.sprayGrav * dt;
+  for (let i = 0; i < SPN; i++) {
+    if (sprAge[i] >= 1) continue;
+    const i3 = i * 3; sprAge[i] = Math.min(1, sprAge[i] + dt / sprLife[i]);
+    sprVel[i3] -= sprN.x * gv; sprVel[i3 + 1] -= sprN.y * gv; sprVel[i3 + 2] -= sprN.z * gv;
+    sprPos[i3] += sprVel[i3] * dt; sprPos[i3 + 1] += sprVel[i3 + 1] * dt; sprPos[i3 + 2] += sprVel[i3 + 2] * dt;
+    // under the surface the kart is on: gone
+    if ((sprPos[i3] - sprO.x) * sprN.x + (sprPos[i3 + 1] - sprO.y) * sprN.y + (sprPos[i3 + 2] - sprO.z) * sprN.z < -0.0003) sprAge[i] = 1;
+    if (sprAge[i] < 1) live++;
+  }
+  sprLive = live; const ga = sprPts.geometry.attributes; ga.position.needsUpdate = true; ga.age.needsUpdate = true;
+  if (sprPts.visible !== live > 0) sprPts.visible = live > 0;
+}
+// b81 S6: wind level and brightness follow the speed share; a swoosh when a rival comes alongside or a tall prop passes close
+// beside (the camera grid's prop columns, checked at the kart's height on each side). Audio values written only on change.
+function drawWind(p, dt) {
+  if (!soundReady) return;
+  if (windGain) {
+    const v = +(SFX.windVol * spdS * Math.sqrt(spdS)).toFixed(3), f = Math.round(SFX.windLo + (SFX.windHi - SFX.windLo) * spdS);
+    if (v !== windV) { windV = v; windGain.gain.setTargetAtTime(v, actx.currentTime, 0.08); }
+    if (Math.abs(f - windF) > 20) { windF = f; windFilt.frequency.setTargetAtTime(f, actx.currentTime, 0.08); }
+  }
+  if (!SFX.swoosh || dt <= 0 || spdS < 0.3) return;
+  swooshT = Math.max(0, swooshT - dt); let fire = false;
+  for (let i = 0; i < race.karts.length && i < passNear.length; i++) {
+    if (i === race.player) continue; const k = race.karts[i], d = Math.hypot(k.p[0] - p.p[0], k.p[1] - p.p[1], k.p[2] - p.p[2]);
+    if (!passNear[i] && d < SFX.passR) { passNear[i] = 1; fire = true; } else if (passNear[i] && d > SFX.passR * 1.6) passNear[i] = 0;
+  }
+  if (CAMG) {
+    const h = SFX.propH, a = camBlocked(CAMG, sprO.x + sprL.x * SFX.propSide + sprN.x * h, sprO.y + sprL.y * SFX.propSide + sprN.y * h, sprO.z + sprL.z * SFX.propSide + sprN.z * h) ||
+      camBlocked(CAMG, sprO.x - sprL.x * SFX.propSide + sprN.x * h, sprO.y - sprL.y * SFX.propSide + sprN.y * h, sprO.z - sprL.z * SFX.propSide + sprN.z * h);
+    if (a && !propNear) fire = true; propNear = a;
+  }
+  if (fire && swooshT <= 0) { play('swoosh'); swooshT = SFX.swooshGap; swooshN++; }
+}
+// FRAME-END
 const kE = new THREE.Vector3(), kE2 = new THREE.Vector3(), kidM = new THREE.Matrix4(), kidS = new THREE.Matrix4(), kidQ = new THREE.Quaternion(), kUp = new THREE.Vector3(), kH = new THREE.Vector3(0, 0, -1), kV = new THREE.Vector3(), kX = new THREE.Vector3(), kP = new THREE.Vector3();
 let KID_KEEP = !!KS.keep, kidRest = false, kidTell = false, kidE = 0, kidIn = false, kidUp = true, kidOff = false;
 let kidVisRT = null;
@@ -294,7 +410,7 @@ const gateInst = new THREE.InstancedMesh(markGeo, new THREE.MeshBasicMaterial({ 
 const nextGate = new THREE.Mesh(new THREE.BoxGeometry(G.gateR * 2, 0.0005, G.gateMarkLen * 1.6), new THREE.MeshBasicMaterial({ color: G.nextGateColour, polygonOffset: true, polygonOffsetFactor: -4 }));
 for (const o of [gateInst, nextGate]) { o.matrixAutoUpdate = false; scene.add(o); }
 // b52: props border the route where the globe has a set; then the painted line and gate bars stay hidden
-const border = createBorder(scene, race, TRACK);
+const border = createBorder(scene, race, TRACK, SFX);
 const M4 = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), Lf = new THREE.Vector3(), Up = new THREE.Vector3();
 let gatesFor = null;
 // a flat mark lying on the surface at route point i: x across the route, y the surface normal, z along the route
@@ -461,6 +577,9 @@ makeKarts();
 let sndAir = false, sndSurf = false, sndHits = 0, sndFin = false;
 let voiceBus = null, voiceSrc = null, voiceCount = 0;
 let actx = null, master = null, sfxBus = null, musicBus = null, music = null, soundReady = false;
+// b81 S6: the wind loop (built once in initSound) and the last values written to it (written only when they change)
+let windGain = null, windFilt = null, windV = -1, windF = -1, swooshT = 0, swooshN = 0;
+const passNear = new Uint8Array(8); let propNear = false;
 let musicOn = true; try { musicOn = localStorage.getItem('gsgp_music') !== 'off'; } catch (e) { /* storage blocked: music on */ }
 const SND = {};
 async function renderSound(dur, fn) { const oc = new OfflineAudioContext(1, Math.ceil(44100 * dur), 44100); fn(oc); return oc.startRendering(); }
@@ -509,6 +628,19 @@ async function initSound() {
     renderSound(1.6, (oc) => { [523, 659, 784, 1047].forEach((f, i) => tone(oc, f, i * 0.12, 0.5 + i * 0.2, 0.15, 'square')); bell(oc, 2093, 0.48, 1.0, 0.14); }),
   ]);
   ['beep', 'go', 'eyes', 'hand', 'tilt', 'gate', 'surf', 'hop', 'land', 'bump', 'fall', 'shake', 'finish'].forEach((n, i) => { SND[n] = B[i]; });
+  // b81 S6 (owner 2026-12-20 00:46): wind that rises with speed (one looped noise buffer rendered once, a low-pass and a gain
+  // moved by drawWind) and a pass-by swoosh (one buffer, played like the other effects). Wind replaces no engine sound (b75f).
+  if (SFX.wind) {
+    const wb = await renderSound(2, (oc) => { const n = Math.ceil(44100 * 2), b = oc.createBuffer(1, n, 44100), d = b.getChannelData(0); let sd = 5, lp = 0;
+      for (let i = 0; i < n; i++) { sd = (sd * 16807) % 2147483647; lp += (sd / 1073741823.5 - 1 - lp) * 0.35; d[i] = lp * 1.6; }
+      // the loop seam: the last 0.1 s crossfades into the first (no click when it wraps)
+      const x = 4410; for (let i = 0; i < x; i++) { const t = i / x; d[n - x + i] = d[n - x + i] * (1 - t) + d[i] * t; }
+      const src = oc.createBufferSource(); src.buffer = b; src.connect(oc.destination); src.start(0); });
+    const ws = actx.createBufferSource(); ws.buffer = wb; ws.loop = true; ws.loopEnd = 2 - 0.1;
+    windFilt = actx.createBiquadFilter(); windFilt.type = 'lowpass'; windFilt.frequency.value = SFX.windLo; windGain = actx.createGain(); windGain.gain.value = 0;
+    ws.connect(windFilt).connect(windGain).connect(sfxBus); ws.start();
+  }
+  if (SFX.swoosh) SND.swoosh = await renderSound(0.5, (oc) => { noise(oc, 0, 0.45, 0.4 * SFX.swooshVol, 'bandpass', 900, 3000, 1.4); noise(oc, 0.05, 0.35, 0.25 * SFX.swooshVol, 'lowpass', 2500, 500); });
   voiceBus = actx.createGain(); voiceBus.gain.value = SOUND.voice; voiceBus.connect(master);
   await decodeVoices();
   soundReady = true; syncMusic();
@@ -837,6 +969,7 @@ function restart() {
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
   sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
+  sprayReset(); spdS = 0; rumT = 0;
 }
 
 // style writers, called only when the value changed (the caller compares against shown)
@@ -922,13 +1055,15 @@ function drawKarts(a) {
       if (youSpr.visible !== youOn) youSpr.visible = youOn;
       if (youOn) { youSpr.position.copy(Pi).addScaledVector(N, R.you.lift + R.you.bob * Math.sin(performance.now() * 0.001 * R.you.bobRate)); youSpr.updateMatrix(); }
       camPiv.copy(Pi).addScaledVector(N, R.camPivotUp);
+      // b81 S1: where the spray starts (the drawn kart's place and frame)
+      sprO.copy(Pi); sprF.copy(F); sprN.copy(N); sprL.copy(Lf);
       // chase camera behind the kart, its up is the surface normal (left stays left on the glass and the ceiling)
       // riding a snow current: the camera keeps behind along the ribbon's chord and above its mean normal, so a steep
       // climb does not swing it down into the props
       if (k.hop) { const c = race.route.currents[k.hopCur], q = c.pts, e = q.length - 3; F.set(q[e] - q[0], q[e + 1] - q[1], q[e + 2] - q[2]).normalize(); N.set(c.n0[0] + c.n1[0], c.n0[1] + c.n1[1], c.n0[2] + c.n1[2]); N.addScaledVector(F, -N.dot(F)).normalize(); }
       // b75e: closer and higher over the player's kart on the grid, easing out to the chase over startCam.blend s after GO
       const sb = Math.min(1, Math.max(0, race.t / R.startCam.blend)), se = sb * sb * (3 - 2 * sb);
-      Up.copy(Pi).addScaledVector(F, -(R.startCam.back + (R.camBack - R.startCam.back) * se)).addScaledVector(N, R.startCam.up + (R.camUp - R.startCam.up) * se);
+      Up.copy(Pi).addScaledVector(F, -(R.startCam.back + (R.camBack - R.startCam.back) * se)).addScaledVector(N, R.startCam.up + (R.camUp * (1 - (SFX.cam ? SFX.camDrop * spdS : 0)) - R.startCam.up) * se);
       const f = camReady ? 1 - Math.exp(-(k.hop ? R.camFollowMove : R.camFollow) * dtDraw) : 1;
       // b64 option 1: on the floor the camera's up turns part of the way toward real up, so a tilted floor looks tilted
       if (DV.roll && !k.air && !k.hop && k.s <= WALL.sFloor && !race.shake.phase) { const gl = Math.hypot(race.g[0], race.g[1], race.g[2]); N.multiplyScalar(1 - DV.rollShare).addScaledVector(B.set(-race.g[0], -race.g[1], -race.g[2]), DV.rollShare / gl).normalize(); }
@@ -955,7 +1090,7 @@ function handleEvents() {
       // b77: hit-stop (the race holds G.hitStop s) and the white flash on the player's kart
       if (G.hitStop > 0) { hitStopT = G.hitStop; hitStopN++; } if (KFL.on) { flashT = KFL.time; flashN++; } }
     else if (ev.kart === race.player && (ev.type === 'fall' || ev.type === 'missGate' || ev.type === 'ride')) play(ev.type === 'ride' ? 'hop' : 'fall');
-    else if (ev.kart === race.player && ev.type === 'fling') play('surf');
+    else if (ev.kart === race.player && ev.type === 'fling') { play('surf'); if (SFX.spray) sprBurst = SFX.sprayBurst; }
     else if (ev.kart === race.player && ev.type === 'flake') play('gate');
   }
 }
@@ -1180,13 +1315,15 @@ function loop(now) {
       knockT = Math.max(0, knockT - dtDraw); const u = 1 - knockT / G.knockCamTime, a = G.knockCam * knockA * (1 - u) * (1 - u) * Math.sin(u * 28);
       KJ.subVectors(camLook, camPos).cross(camUp).normalize(); camera.position.addScaledVector(KJ, a); knockMax = Math.max(knockMax, Math.abs(a));
     }
+    // b81 S3: a light rumble along the camera's up at speed (before the spring arm, which still keeps it out of props)
+    if (SFX.cam && spdS > 0.01 && dtDraw > 0) { rumT += dtDraw; camera.position.addScaledVector(camUp, SFX.camRumble * spdS * spdS * (Math.sin(rumT * SFX.camRumbleRate * 6.2832) * 0.6 + Math.sin(rumT * SFX.camRumbleRate * 4.07) * 0.4)); }
     // b72: the spring arm last, after the knock jolt, so nothing moves the camera back into a prop
     if (CAMG) armCamera(dtDraw);
     camera.up.copy(camUp); camera.lookAt(camLook);
     if (CINE && window.__cine) cineCamera(p);
     if (CAMLOG && camLogN < 30000 && race.phase !== 'countdown') { const pk = kartObjs[race.player].g.matrix.elements, o = camLogN * 8; CAMLOG[o] = camera.position.x; CAMLOG[o + 1] = camera.position.y; CAMLOG[o + 2] = camera.position.z; CAMLOG[o + 3] = pk[12]; CAMLOG[o + 4] = pk[13]; CAMLOG[o + 5] = pk[14]; CAMLOG[o + 6] = race.t; CAMLOG[o + 7] = race.karts[race.player].hop ? 1 : 0; camLogN++; }
     if (shopBox && fadeMats.length) fadeShop(p, dtDraw);
-    drawBoost(p, dtDraw);
+    drawBoost(p, dtDraw); drawSpray(p, dtDraw); drawWind(p, dtDraw);
     // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
     // he rises from behind the globe's edge over `ease` seconds and sinks back out
     const tl = race.tilt; kidTell = !!KID && !p.finished && (KID_HOLD || race.shake.phase === 1 || tl.phase === 'eyes' || tl.phase === 'hand');
@@ -1230,6 +1367,8 @@ ART.warm(renderer); renderer.compile(scene, camera);
 // 1.1 s frame on the real GPU, run 26 ice r2)
 for (const o of [lines.A, lines.B, nextGate, ...curSets.A, ...curSets.B]) o.visible = true;
 if (slidePts) slidePts.visible = true;
+// b81: the spray pool drawn once too (its shader and buffers upload now), then emptied
+if (sprPts) { sprAge.fill(0.5); sprPts.geometry.attributes.age.needsUpdate = true; sprPts.visible = true; }
 flakeInst.count = flakeMats.A.length; for (let j = 0; j < flakeMats.A.length; j++) flakeInst.setMatrixAt(j, flakeMats.A[j]);
 if (border) border.showAll();
 camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
@@ -1239,7 +1378,7 @@ renderer.render(scene, camera);
 // 101 ms frame). Proof: geometries do not change during the race (perf_gpu memory flat)
 camera.position.set(0, TC.domeLift + R.warmBack * 0.3, R.warmBack); camera.lookAt(0, TC.domeLift * 0.5, 0); camera.updateMatrixWorld();
 renderer.render(scene, camera);
-ribbonReset(); flashSpr.removeFromParent();
+ribbonReset(); flashSpr.removeFromParent(); sprayReset();
 // b54: the Kid's layer drawn once with his mittens in, so his shaders and textures are ready before the race
 // b55: the Kid drawn once exactly as in play (a level camera, his real place outside the glass, his floor cut-out), so
 // his shaders, textures and meshes are uploaded now; proof: geometries and textures do not change at his first tell
@@ -1326,7 +1465,10 @@ window.__race = {
   snowVh: () => (snow ? snow.uniforms.vh.value : -1), pixelRatio: () => pixelRatio,
   // b77: slingshot ribbons: how many are in the scene now, and the most points any one has drawn
   ribbons: () => ({ inScene: ribs.reduce((a, r) => a + (r.mesh.parent ? 1 : 0), 0), maxPoints: ribbonMax, lead: ribbonLead, gap: SR.gap }),
+  // b81 speed feel (read-only): smoothed speed share, live spray flakes, field of view, streaks shown, posts per layout, floor detail installed
+  speedfx: () => ({ spd: +spdS.toFixed(3), boost: +bfx.amt.toFixed(3), live: sprLive, pool: SPN, fov: +camera.fov.toFixed(2), streaks: streaks.visible, posts: border ? border.meshes.filter((m) => m.geometry === border.postGeo).reduce((n, m) => n + m.count, 0) : 0, floor: IN_MAT.matte.customProgramCacheKey().includes('sfloor'), swooshes: swooshN, wind: windV }),
   sound: () => ({ voices: Object.values(VOICE).reduce((n, l) => n + l.filter(Boolean).length, 0), voicePeakMin: +Math.min(...Object.values(VOICE).flatMap((l) => l.map((b) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return m; }))).toFixed(3), voiceCount, ready: soundReady, ctx: actx ? actx.state : 'none', song: music ? music.src.split('/').pop() : '', playing: !!music && !music.paused, time: music ? music.currentTime : 0, musicOn,
+    wind: windGain ? { level: windV, cut: windF } : null, swooshes: swooshN,
     peaks: Object.fromEntries(Object.entries(SND).map(([n, b]) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return [n, +m.toFixed(3)]; })) }),
   // b50: hit counts per kart (prop hits and kart bumps, as episodes)
   bench: () => BEN.result,

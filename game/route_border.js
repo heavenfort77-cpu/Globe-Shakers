@@ -70,12 +70,17 @@ const SHAPES = {
 // "shape:#colour" -> [shape, colour]
 const parse = (t) => { const i = t.indexOf(':'); return i < 0 ? [t, null] : [t.slice(0, i), t.slice(i + 1)]; };
 
-export function createBorder(scene, race, track) {
+// b81 S7 (owner 2026-12-20 00:46 picks "fence rhythm"): sp = SPEED_FX (or null): when sp.posts, a slim post stands every
+// sp.postEvery border steps on both sides, just outside the border line, so the eye counts them going past
+export function createBorder(scene, race, track, sp) {
   const set = BD.sets[track];
   if (!BD.on || !set) return null;
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0 });
   const glowMat = new THREE.MeshBasicMaterial({ color: BD.nextGlow });
   const geos = {}; for (const t of new Set([...set.edge, set.gate])) { const [sh, c] = parse(t); geos[t] = SHAPES[sh](BD.step * 0.92, c); }
+  const posts = sp && sp.posts;
+  if (posts) { const c = (sp.postLook && sp.postLook[track]) || sp.postColour, w = sp.postW;
+    geos.__post = mergeGeometries([box(w, sp.postH, w, 0, sp.postH / 2, 0, c), box(w * 1.6, w * 1.6, w * 1.6, 0, sp.postH, 0, c)].map((g) => g.toNonIndexed())); }
   const M = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3();
   // the frame at route point i, moved across the route by off (world units)
   function frame(rt, i, off, out) {
@@ -96,6 +101,7 @@ export function createBorder(scene, race, track) {
       }
     }
     for (const g of rt.gates) for (const side of [-1, 1]) list[set.gate].push(frame(rt, g, side * (BD.side + BD.lantern.out), new THREE.Matrix4()));
+    if (posts) for (let i = 0; i < rt.n; i += every * sp.postEvery) { if (nearGate(i)) continue; for (const side of [-1, 1]) list.__post.push(frame(rt, i, side * (BD.side + sp.postOut), new THREE.Matrix4())); }
     const group = new THREE.Group(), meshes = []; let gateMesh = null;
     for (const t in list) {
       if (!list[t].length) continue;
@@ -117,6 +123,7 @@ export function createBorder(scene, race, track) {
   // EVENT-END
   return {
     meshes: [...lay.A.meshes, ...lay.B.meshes, next],
+    postGeo: geos.__post || null,
     groups: [lay.A.group, lay.B.group, next],
     // call per drawn frame: work only when the layout or the next gate changes
     // FRAME-START

@@ -270,6 +270,106 @@ export const BOOST_FX = {
   colour: '#e8f6ff',
   opacity: 0.6,
 };
+// b81 (owner 2026-12-20 00:46 picks S1 S2 S3 S4 S6 S7 after the comment "no sense of speed"): speed feel. Each part has its
+// own switch; race.html?speedfx=0 turns all off (side-by-side samples). Speed share = kart speed / its top speed.
+export const SPEED_FX = {
+  // S1 snow spray from the player's back wheels: on/off
+  spray: true,
+  // pool size (fixed; the oldest flake is reused when full)
+  sprayPool: 180,
+  // flakes per second at full speed share, and the speed share where spraying starts and where it is full
+  sprayRate: 260,
+  sprayFrom: 0.35,
+  sprayFull: 1.0,
+  // extra flakes per second while turning hard or holding GRIP, thrown sideways
+  sprayTurnRate: 160,
+  // flakes in one burst when the slingshot lets go
+  sprayBurst: 60,
+  // where the flakes start: behind the kart's centre, apart from the centre line, above the surface (world units)
+  sprayBack: 0.0022,
+  sprayApart: 0.0013,
+  sprayLift: 0.0004,
+  // share of the kart's speed the flakes lose when kicked up (1: they stay where they left the wheel, like real spray),
+  // then their speed up off the surface and sideways at random (world units per second)
+  sprayKick: 0.85,
+  sprayUp: 0.028,
+  sprayWide: 0.012,
+  // sideways throw while turning or gripping (world units per second)
+  sprayThrow: 0.03,
+  // pull back down to the surface (world units per second squared; the race's own gravity is far weaker, 0.0115)
+  sprayGrav: 0.2,
+  // life (seconds, shortest and longest), flake size (world units), opacity
+  sprayLifeMin: 0.22,
+  sprayLifeMax: 0.45,
+  spraySize: 0.0009,
+  sprayOpacity: 0.95,
+  // the globe's own spray: three colours and the flake shape (0 round, 1 square: confetti, leaves, paper)
+  sprayLook: {
+    village: { c: ['#ffffff', '#eef6ff', '#dfeaf5'], sq: 0 },
+    workshop: { c: ['#e8c48c', '#d4a56a', '#f3dcb0'], sq: 1 },
+    ice: { c: ['#ffffff', '#cfefff', '#a9dcf5'], sq: 0 },
+    nye: { c: ['#ffd84a', '#ff5fa2', '#58c7ff'], sq: 1 },
+    lny: { c: ['#e8322a', '#ffcf3a', '#ff8a3a'], sq: 1 },
+    valentine: { c: ['#ffd2e4', '#ffffff', '#ff8fbd'], sq: 0 },
+    easter: { c: ['#7ccf55', '#a6e07a', '#5aa83c'], sq: 1 },
+    halloween: { c: ['#e8731e', '#8a4a1c', '#c9a23a'], sq: 1 },
+  },
+  // S2 fine felt and sparkle on the globe floor, near the camera: on/off
+  floor: true,
+  // felt grain strength (share of the colour), grain sizes (world units: fine and coarse)
+  floorGrain: 0.16,
+  floorFine: 0.0007,
+  floorCoarse: 0.0028,
+  // sparkle: cell size (world units), share of cells that glint, brightness
+  floorSparkCell: 0.0006,
+  floorSparkShare: 0.02,
+  floorSpark: 0.55,
+  // the detail fades out between these camera distances (world units), so far floor does not shimmer
+  floorNear: 0.03,
+  floorFar: 0.09,
+  // the floor is surface below this world height and facing up (props keep their look)
+  floorTop: 0.004,
+  // S3 camera at speed: on/off; extra field of view at full speed share (degrees; the boost's own widening adds on top)
+  cam: true,
+  camFov: 7,
+  // speed share where the camera effect starts and where it is full; seconds to rise and to fall back
+  camFrom: 0.4,
+  camFull: 1.0,
+  camRise: 0.25,
+  camFall: 0.5,
+  // the camera drops this share of its height at full speed share (the spring arm still keeps it out of props)
+  camDrop: 0.18,
+  // rumble at full speed share (world units along the camera's up) and its rate (per second)
+  camRumble: 0.00012,
+  camRumbleRate: 23,
+  // S4 snow streaks always: on/off; streak strength at full speed share (share of the boost's full streaks)
+  streaks: true,
+  streakShare: 0.45,
+  // S6 wind: on/off; loudness at full speed share, low-pass cut-off at rest and at full speed (Hz)
+  wind: true,
+  windVol: 0.32,
+  windLo: 350,
+  windHi: 2400,
+  // pass-by swoosh: a rival within this distance (world units), a tall prop this far to the side; least seconds between swooshes
+  swoosh: true,
+  passR: 0.008,
+  propSide: 0.008,
+  swooshGap: 0.22,
+  // height above the surface where the side check for a tall prop is made (world units; the kart is about 0.002 tall)
+  propH: 0.002,
+  swooshVol: 1,
+  // S7 rhythm posts on the route border: on/off, a post every this many border steps, height and width (world units;
+  // kept under the gate lanterns' 0.0036 so the lit gate pair still reads as the gate)
+  posts: true,
+  postEvery: 5,
+  postH: 0.003,
+  postW: 0.0009,
+  // posts stand this far outside the border line (world units) so karts pass them, not through them
+  postOut: 0.0016,
+  // post colour per globe (others use postColour)
+  postColour: '#fff4dc',
+  postLook: { lny: '#ffcf3a', halloween: '#ff9a3a', valentine: '#ffb3cf', nye: '#ffd84a' },
+};
 export const ROOM_ART = {
   // the approved blurred room (art/kid/out/room.png) as the backdrop: brightness, turn so the tree shows at the start
   roomLight: 0.9,

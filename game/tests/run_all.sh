@@ -30,6 +30,9 @@ run pick_focus python3 -I tests/pick_focus_test.py $B/index.html
 run pick_focus_mut python3 -I tests/pick_focus_test.py $B/index.html --mutate
 run key_go python3 -I tests/key_go_test.py $B/
 run key_go_mut python3 -I tests/key_go_test.py $B/ --mutate
+# b81 speed feel (spray, floor detail, camera at speed, streaks, wind and swoosh, rhythm posts) and its all-off mutation
+run speed_fx python3 -I tests/speed_fx_test.py
+run speed_fx_mut python3 -I tests/speed_fx_test.py --mutate
 run narrator python3 -I tests/narrator_test.py
 run journey python3 -I tests/journey_test.py $B/
 run race_page python3 -I tests/race_page_test.py $OUT/out/race_page/
