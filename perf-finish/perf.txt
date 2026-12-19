@@ -1,0 +1,16 @@
+[   7.6s] server not ready: <urlopen error timed out>
+[  13.6s] server not ready: <urlopen error timed out>
+[  19.7s] server not ready: <urlopen error timed out>
+[  25.7s] server not ready: <urlopen error timed out>
+[  31.7s] server not ready: <urlopen error timed out>
+[  33.8s] server answers
+[  33.8s] browser launched: 153.0.8010.12
+[  37.6s] ref.html DOM ready
+[  38.2s] GPU: ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)
+[  38.2s] console error: Failed to load resource: the server responded with a status of 404 (File not found)
+[  38.2s] caps: {"EXT_disjoint_timer_query_webgl2": true, "KHR_parallel_shader_compile": true, "WEBGL_debug_renderer_info": true}
+[  38.2s] ref ready
+[  64.3s] ref measured: {"frames": 1195, "fps": 59.746415215087104, "p95": 18.200000000000728, "worst": 66.90000000000146, "over100": 0}
+[ 169.3s] finish banner measured: {"frames": 299, "p95": 18.8, "worst": 21.4, "over100": 0, "long": [], "prefetch": {"globe": "ice", "files": 2, "done": 2}, "warm": 3}
+[ 282.5s] finish cold_1 measured: {"frames": 300, "p95": 18.7, "worst": 19.3, "over100": 0, "long": [], "prefetch": {"globe": "ice", "files": 2, "done": 2}, "warm": 3}
+[ 388.7s] finish cold_2 measured: {"frames": 301, "p95": 19, "worst": 20.7, "over100": 0, "long": [], "prefetch": {"globe": "ice", "files": 2, "done": 2}, "warm": 3}
