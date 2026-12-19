@@ -28,8 +28,17 @@ with sync_playwright() as p:
         pg.goto(URL + '&teach=1'); pg.wait_for_function('window.__race', timeout=300000); pg.evaluate(JS)
         # b62: two skills to teach (b74: LEAP deleted), and LEAP is never prompted
         skills = ('surf', 'grip')
-        pg.wait_for_function(f"window.__race.state().phase === 'done' || window.__race.state().t > {LIM} || window.__race.state().taught.split(',').length >= {len(skills)}", timeout=1500000, polling=2000)
-        S = pg.evaluate('window.__tt'); st = pg.evaluate('window.__race.state()')
+        # b80d: the end of the wait is reported (race time, phase, skills taught, wall seconds, frames per wall second),
+        # so a timeout says how far the race got instead of a bare traceback
+        w0 = pg.evaluate('[performance.now(), window.__race.state().t]')
+        try:
+            pg.wait_for_function(f"window.__race.state().phase === 'done' || window.__race.state().t > {LIM} || window.__race.state().taught.split(',').length >= {len(skills)}", timeout=1500000, polling=2000); ended = True
+        except Exception:
+            ended = False
+        S = pg.evaluate('window.__tt'); st = pg.evaluate('window.__race.state()'); w1 = pg.evaluate('performance.now()')
+        frames = sum(S['seen'].values()); wall = (w1 - w0[0]) / 1000
+        print(f"INFO {name}: wait ended={ended} race t {w0[1]:.1f} -> {st['t']:.1f} s, phase {st['phase']}, taught '{st['taught']}', wall {wall:.0f} s, race s per wall s {(st['t'] - w0[1]) / max(wall, 1e-3):.3f}, prompt frames {frames}", flush=True)
+        check(f'{name}: the race reaches its end condition (done, t > {LIM:.0f} s or both skills taught)', ended, f"race t {st['t']:.1f}, phase {st['phase']}, taught '{st['taught']}' after {wall:.0f} s")
         for k in skills: check(f'{name}: {k} prompt shown', S['seen'].get(k, 0) > 0, f"frames {S['seen']}, counts {st['teachCount']}")
         check(f'{name}: b62 no LEAP prompt', not S['seen'].get('leap'), str(S['seen']))
         rin = S['inT'] / S['inR'] if S['inR'] else 0; rout = S['outT'] / S['outR'] if S['outR'] else 0
