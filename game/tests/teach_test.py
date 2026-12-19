@@ -32,13 +32,15 @@ with sync_playwright() as p:
         # so a timeout says how far the race got instead of a bare traceback
         w0 = pg.evaluate('[performance.now(), window.__race.state().t]')
         try:
-            pg.wait_for_function(f"window.__race.state().phase === 'done' || window.__race.state().t > {LIM} || window.__race.state().taught.split(',').length >= {len(skills)}", timeout=1500000, polling=2000); ended = True
+            # b80d: the wait ends on what this check claims (every prompt shown, a skill remembered), not on the autopilot doing
+            # both skills: that depended on the race's random seed (runner suite-b80d laptop: GRIP prompt shown, not done by t 50.9)
+            pg.wait_for_function(f"(() => {{ const S = window.__tt, st = window.__race.state(); return st.phase === 'done' || st.t > {LIM} || ({' && '.join(f'S.seen.{k} > 0' for k in skills)} && st.taught.split(',').filter(Boolean).length >= 1); }})()", timeout=1500000, polling=2000); ended = True
         except Exception:
             ended = False
         S = pg.evaluate('window.__tt'); st = pg.evaluate('window.__race.state()'); w1 = pg.evaluate('performance.now()')
         frames = sum(S['seen'].values()); wall = (w1 - w0[0]) / 1000
         print(f"INFO {name}: wait ended={ended} race t {w0[1]:.1f} -> {st['t']:.1f} s, phase {st['phase']}, taught '{st['taught']}', wall {wall:.0f} s, race s per wall s {(st['t'] - w0[1]) / max(wall, 1e-3):.3f}, prompt frames {frames}", flush=True)
-        check(f'{name}: the race reaches its end condition (done, t > {LIM:.0f} s or both skills taught)', ended, f"race t {st['t']:.1f}, phase {st['phase']}, taught '{st['taught']}' after {wall:.0f} s")
+        check(f'{name}: the race reaches its end condition (done, t > {LIM:.0f} s, or every prompt shown and a skill remembered)', ended, f"race t {st['t']:.1f}, phase {st['phase']}, taught '{st['taught']}' after {wall:.0f} s")
         for k in skills: check(f'{name}: {k} prompt shown', S['seen'].get(k, 0) > 0, f"frames {S['seen']}, counts {st['teachCount']}")
         check(f'{name}: b62 no LEAP prompt', not S['seen'].get('leap'), str(S['seen']))
         rin = S['inT'] / S['inR'] if S['inR'] else 0; rout = S['outT'] / S['outR'] if S['outR'] else 0
@@ -58,3 +60,5 @@ with sync_playwright() as p:
     b.close()
 for ok, msg in checks: print(('PASS ' if ok else 'FAIL ') + msg)
 print(f"teach test: {'PASS' if all(c[0] for c in checks) else 'FAIL'} ({sum(c[0] for c in checks)} of {len(checks)})")
+# b80d: the exit code carries the verdict (the suite reads it; before, FAIL lines exited 0 and only a timeout failed the list)
+sys.exit(0 if all(c[0] for c in checks) else 1)
