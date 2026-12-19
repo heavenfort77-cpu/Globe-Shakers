@@ -1,0 +1,5 @@
+SUITE (one job per list): 3 of 3 lists clean
+OK   speed_fx: rc=0 1332s, FAIL lines 0
+OK   speed_fx_mut: rc=0 1621s, FAIL lines 5
+OK   finish: rc=0 845s, FAIL lines 0
+PASS every list returned
