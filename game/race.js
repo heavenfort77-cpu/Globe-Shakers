@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0 } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0 } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
@@ -33,6 +33,8 @@ const NO_RENDER = Q.get('norender') === '1';
 if (Q.has('kidfade')) KS.fade = { ...KS.fade, on: Q.get('kidfade') === '1' };
 const BENCH = Q.get('bench') === '1';
 // b81 test-only: speedfx=0 turns every speed-feel part off (side-by-side samples and the control run)
+// b82 test-only: tiltfx=0 turns the snow pile and the tilt gauge off (control runs)
+const TFX = Q.get('tiltfx') === '0' ? { ...TFX0, pile: false, gauge: false } : TFX0;
 const SFX = Q.get('speedfx') === '0' ? { ...SFX0, spray: false, floor: false, cam: false, streaks: false, wind: false, swoosh: false, posts: false } : SFX0;
 // b66: from the select scene, ?cup=a,b,c&n=i runs the three picked globes in order (race i of 3)
 const CUP = (Q.get('cup') || '').split(',').filter(Boolean), CUP_N = Math.max(0, Math.min(CUP.length - 1, +Q.get('n') || 0));
@@ -180,6 +182,34 @@ const slidePts = DV.slide ? (() => {
   const pts = new THREE.Points(g, m); pts.matrixAutoUpdate = false; pts.visible = false; scene.add(pts); return pts;
 })() : null;
 const slideSnow = slidePts ? slidePts.material : null;
+// b82 T3 (owner 2026-12-20 picks "snow piles up on the low side"): one ring at the foot of the glass, lying on the snow mound;
+// its vertices rise on the downhill side by the smoothed tilt (pileAmt, pileDir), highest against the glass. Look only (no
+// collider); one draw, hidden while level. The heap is the globe's snow colour, lit like the props.
+const pileU = { uDir: { value: new THREE.Vector2(1, 0) }, uAmt: { value: 0 } };
+let pileAmt = 0, pileDX = 1, pileDZ = 0;
+const pileMesh = TFX.pile ? (() => {
+  const MD = TC.mound, r1 = MD[MD.length - 1][0], r0 = r1 - TFX.pileW, g = new THREE.RingGeometry(r0, r1, 96, 4); g.rotateX(-Math.PI / 2);
+  const mY = (r) => { for (let i = 1; i < MD.length; i++) if (r <= MD[i][0]) return MD[i - 1][1] + (MD[i][1] - MD[i - 1][1]) * (r - MD[i - 1][0]) / (MD[i][0] - MD[i - 1][0]); return MD[MD.length - 1][1]; };
+  const P = g.attributes.position, pw = new Float32Array(P.count);
+  for (let i = 0; i < P.count; i++) { const r = Math.hypot(P.getX(i), P.getZ(i)); P.setY(i, mY(r) + 0.0004); pw[i] = Math.min(1, Math.max(0, (r - r0) / (r1 - r0))); }
+  g.setAttribute('pw', new THREE.BufferAttribute(pw, 1)); g.computeBoundingSphere(); g.boundingSphere.radius += TFX.pileH;
+  const m = new THREE.MeshStandardMaterial({ color: TFX.pileColour, roughness: 0.9, metalness: 0, transparent: true, depthWrite: false });
+  m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, pileU);
+    sh.vertexShader = 'attribute float pw; uniform vec2 uDir; uniform float uAmt; varying float vPile;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      `#include <begin_vertex>\n  float pc = max(0.0, dot(normalize(position.xz), uDir)); vPile = uAmt * pow(pc, ${TFX.pilePow.toFixed(3)}) * smoothstep(0.0, 1.0, pw); transformed.y += vPile * ${TFX.pileH.toFixed(6)};`);
+    // b82b: only raised snow shows (flat parts see-through, so the ring has no hard edge on the floor)
+    sh.fragmentShader = 'varying float vPile;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n  diffuseColor.a *= smoothstep(0.0, ${TFX.pileShow.toFixed(4)}, vPile);`); };
+  m.customProgramCacheKey = () => 'snowpile';
+  // drawn before the glass (renderOrder 2), like the other see-through things inside the globe
+  const mesh = new THREE.Mesh(g, m); mesh.matrixAutoUpdate = false; mesh.renderOrder = 1; mesh.visible = false; scene.add(mesh); return mesh;
+})() : null;
+// b82 T4: the tilt gauge (race.html #tiltG): last values written (written only on change)
+const tgEl = TFX.gauge ? document.getElementById('tiltG') : null, tgFloor = tgEl ? document.getElementById('tgFloor') : null, tgArrow = tgEl ? document.getElementById('tgArrow') : null;
+let tgSide = 999, tgAr = 999, tgOp = -1, tgArOp = -1;
+// b82: the gauge's opacity writes, made only when the value changes (the same rule as setOpacity)
+function tgOpacity(v) { if (v !== tgOp) { tgOp = v; tgEl.style.opacity = v; } }
+function tgArrowOpacity(v) { if (v !== tgArOp) { tgArOp = v; tgArrow.style.opacity = v; } }
+const tgR = new THREE.Vector3(), tgF = new THREE.Vector3();
 addEventListener('resize', () => { if (snow) snow.uniforms.vh.value = innerHeight * pixelRatio; if (slideSnow) slideSnow.uniforms.vh.value = innerHeight * pixelRatio; });
 for (const o of [globe, room]) o.traverse((c) => { c.updateMatrix(); c.matrixAutoUpdate = c === room; });
 // b54: the approved Kid model for his full-screen tells (KID_SHOT); without it the small b48 panel is used
@@ -271,6 +301,8 @@ const sprPts = SFX.spray ? (() => {
   const pts = new THREE.Points(g, m); pts.matrixAutoUpdate = false; pts.renderOrder = 3; pts.visible = false; scene.add(pts); return pts;
 })() : null;
 if (sprPts) addEventListener('resize', () => { sprPts.material.uniforms.vh.value = innerHeight * pixelRatio; });
+// b82: the pile flat and hidden (load warm-up end, new run in the same page)
+function pileReset() { pileAmt = 0; pileU.uAmt.value = 0; if (pileMesh) pileMesh.visible = false; }
 function sprayReset() { sprAge.fill(1); sprAcc = 0; sprBurst = 0; sprLive = 0; if (sprPts) { sprPts.geometry.attributes.age.needsUpdate = true; sprPts.visible = false; } }
 // FRAME-START
 function sprayOne(sp, side) {
@@ -307,6 +339,21 @@ function drawSpray(p, dt) {
   }
   sprLive = live; const ga = sprPts.geometry.attributes; ga.position.needsUpdate = true; ga.age.needsUpdate = true;
   if (sprPts.visible !== live > 0) sprPts.visible = live > 0;
+}
+// b82 T4: the tilt gauge. The floor line tips by the real sideways angle as the camera sees it (right side lower = downhill to
+// the right); the arrow points downhill on screen (up = ahead); dimmed below gaugeDim of a full tilt; hidden at the finish.
+// SVG attributes written only when the rounded value changes.
+function drawGauge() {
+  if (!tgEl) return;
+  const on = race.phase === 'race' || race.phase === 'countdown';
+  const e = camera.matrixWorld.elements; tgR.set(e[0], 0, e[2]); tgF.set(-e[8], 0, -e[10]); tgR.normalize(); tgF.normalize();
+  const gx = race.g[0], gz = race.g[2], gy = -race.g[1], side = gx * tgR.x + gz * tgR.z, fwd = gx * tgF.x + gz * tgF.z;
+  const share = race.shake.phase ? 0 : Math.min(1, Math.hypot(gx, gz) / (G.gravity * HILL_SIN));
+  const sd = Math.round(Math.atan2(side, Math.max(1e-6, gy)) * 57.2958), ar = Math.round(Math.atan2(side, fwd) * 57.2958 / 3) * 3;
+  const op = on ? Math.round((TFX.gaugeOpMin + (TFX.gaugeOpMax - TFX.gaugeOpMin) * share) * 20) / 20 : 0, aop = on && share >= TFX.gaugeDim ? 1 : 0;
+  if (sd !== tgSide) { tgSide = sd; tgFloor.setAttribute('transform', `rotate(${sd})`); }
+  if (ar !== tgAr) { tgAr = ar; tgArrow.setAttribute('transform', `rotate(${ar})`); }
+  tgOpacity(op); tgArrowOpacity(aop);
 }
 // b81 S6: wind level and brightness follow the speed share; a swoosh when a rival comes alongside or a tall prop passes close
 // beside (the camera grid's prop columns, checked at the kart's height on each side). Audio values written only on change.
@@ -349,7 +396,7 @@ function collectProps() {
   const kartRoots = new Set(kartObjs.map((k) => k.g));
   const isKart = (o) => { for (let p = o; p; p = p.parent) if (kartRoots.has(p)) return true; return o === shadows; };
   scene.traverse((o) => { if (!(o.isMesh || o.isInstancedMesh) || o.isSprite) return; if (KID && (KID.root === o || KID.drawn.includes(o))) return;
-    if (o === glass || o === streaks || isKart(o)) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m !== ribMat && !PROP_MATS.includes(m)) PROP_MATS.push(m); });
+    if (o === glass || o === streaks || o === pileMesh || isKart(o)) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m !== ribMat && !PROP_MATS.includes(m)) PROP_MATS.push(m); });
 }
 // b79f: props that cross his face fade there (KS.fade): a screen ellipse around his eyes, set each frame from where his
 // eyes project; inside it a prop keeps a Bayer-dithered share of its pixels (kfKeep at the centre, all at the rim).
@@ -975,7 +1022,7 @@ function restart() {
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
   sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
-  sprayReset(); spdS = 0; rumT = 0;
+  sprayReset(); spdS = 0; rumT = 0; pileReset();
 }
 
 // style writers, called only when the value changed (the caller compares against shown)
@@ -1315,6 +1362,13 @@ function loop(now) {
       if (slidePts.visible !== on) slidePts.visible = on;
       if (on) { u.op.value = DV.slideOpacity * tl; u.c.value.copy(camPos); u.off.value.x += race.g[0] / G.gravity / HILL_SIN * DV.slideSpeedNear * dtDraw; u.off.value.z += race.g[2] / G.gravity / HILL_SIN * DV.slideSpeedNear * dtDraw; u.off.value.y -= DV.slideFall * dtDraw; }
     }
+    // b82 T3: the pile follows the tilt's size and downhill direction, smoothed (none in a Globe Shake)
+    if (pileMesh) {
+      const hz = Math.hypot(race.g[0], race.g[2]), want = race.shake.phase ? 0 : Math.min(1, hz / (G.gravity * HILL_SIN));
+      pileAmt += (want - pileAmt) * Math.min(1, dtDraw / (want > pileAmt ? TFX.pileRise : TFX.pileFall)); if (pileAmt < 0.003 && want === 0) pileAmt = 0;
+      if (hz > G.gravity * 0.02) { const k = Math.min(1, dtDraw / TFX.pileRise); pileDX += (race.g[0] / hz - pileDX) * k; pileDZ += (race.g[2] / hz - pileDZ) * k; const l = Math.hypot(pileDX, pileDZ) || 1; pileDX /= l; pileDZ /= l; }
+      pileU.uAmt.value = pileAmt; pileU.uDir.value.set(pileDX, pileDZ); if (pileMesh.visible !== pileAmt > 0) pileMesh.visible = pileAmt > 0;
+    }
     camera.position.copy(camPos);
     // b65a: knock jolt: a quick sideways shake that settles in knockCamTime (no allocation: KJ is reused)
     if (knockT > 0) {
@@ -1329,7 +1383,7 @@ function loop(now) {
     if (CINE && window.__cine) cineCamera(p);
     if (CAMLOG && camLogN < 30000 && race.phase !== 'countdown') { const pk = kartObjs[race.player].g.matrix.elements, o = camLogN * 8; CAMLOG[o] = camera.position.x; CAMLOG[o + 1] = camera.position.y; CAMLOG[o + 2] = camera.position.z; CAMLOG[o + 3] = pk[12]; CAMLOG[o + 4] = pk[13]; CAMLOG[o + 5] = pk[14]; CAMLOG[o + 6] = race.t; CAMLOG[o + 7] = race.karts[race.player].hop ? 1 : 0; camLogN++; }
     if (shopBox && fadeMats.length) fadeShop(p, dtDraw);
-    drawBoost(p, dtDraw); drawSpray(p, dtDraw); drawWind(p, dtDraw);
+    drawBoost(p, dtDraw); drawSpray(p, dtDraw); drawWind(p, dtDraw); drawGauge();
     // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
     // he rises from behind the globe's edge over `ease` seconds and sinks back out
     const tl = race.tilt; kidTell = !!KID && !p.finished && (KID_HOLD || race.shake.phase === 1 || tl.phase === 'eyes' || tl.phase === 'hand');
@@ -1374,6 +1428,7 @@ ART.warm(renderer); renderer.compile(scene, camera);
 for (const o of [lines.A, lines.B, nextGate, ...curSets.A, ...curSets.B]) o.visible = true;
 if (slidePts) slidePts.visible = true;
 // b81: the spray pool drawn once too (its shader and buffers upload now), then emptied
+if (pileMesh) { pileU.uAmt.value = 1; pileMesh.visible = true; }
 if (sprPts) { sprAge.fill(0.5); sprPts.geometry.attributes.age.needsUpdate = true; sprPts.visible = true; }
 flakeInst.count = flakeMats.A.length; for (let j = 0; j < flakeMats.A.length; j++) flakeInst.setMatrixAt(j, flakeMats.A[j]);
 if (border) border.showAll();
@@ -1384,7 +1439,7 @@ renderer.render(scene, camera);
 // 101 ms frame). Proof: geometries do not change during the race (perf_gpu memory flat)
 camera.position.set(0, TC.domeLift + R.warmBack * 0.3, R.warmBack); camera.lookAt(0, TC.domeLift * 0.5, 0); camera.updateMatrixWorld();
 renderer.render(scene, camera);
-ribbonReset(); flashSpr.removeFromParent(); sprayReset();
+ribbonReset(); flashSpr.removeFromParent(); sprayReset(); pileReset();
 // b54: the Kid's layer drawn once with his mittens in, so his shaders and textures are ready before the race
 // b55: the Kid drawn once exactly as in play (a level camera, his real place outside the glass, his floor cut-out), so
 // his shaders, textures and meshes are uploaded now; proof: geometries and textures do not change at his first tell
@@ -1472,6 +1527,8 @@ window.__race = {
   // b77: slingshot ribbons: how many are in the scene now, and the most points any one has drawn
   ribbons: () => ({ inScene: ribs.reduce((a, r) => a + (r.mesh.parent ? 1 : 0), 0), maxPoints: ribbonMax, lead: ribbonLead, gap: SR.gap }),
   // b81 speed feel (read-only): smoothed speed share, live spray flakes, field of view, streaks shown, posts per layout, floor detail installed
+  // b82 tilt read (read-only): pile amount and direction, gauge floor angle, arrow angle, opacity (as written to the page)
+  tiltfx: () => ({ pile: +pileAmt.toFixed(3), pileOn: !!(pileMesh && pileMesh.visible), dir: [+pileDX.toFixed(3), +pileDZ.toFixed(3)], g: [race.g[0], race.g[1], race.g[2]], side: tgSide, arrow: tgAr, op: tgOp, arrowOp: tgArOp, gauge: !!tgEl }),
   speedfx: () => ({ spd: +spdS.toFixed(3), boost: +bfx.amt.toFixed(3), live: sprLive, pool: SPN, fov: +camera.fov.toFixed(2), streaks: streaks.visible, posts: border ? border.meshes.filter((m) => m.geometry === border.postGeo).reduce((n, m) => n + m.count, 0) : 0, floor: IN_MAT.matte.customProgramCacheKey().includes('sfloor'), swooshes: swooshN, wind: windV }),
   sound: () => ({ voices: Object.values(VOICE).reduce((n, l) => n + l.filter(Boolean).length, 0), voicePeakMin: +Math.min(...Object.values(VOICE).flatMap((l) => l.map((b) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return m; }))).toFixed(3), voiceCount, ready: soundReady, ctx: actx ? actx.state : 'none', song: music ? music.src.split('/').pop() : '', playing: !!music && !music.paused, time: music ? music.currentTime : 0, musicOn,
     wind: windGain ? { level: windV, cut: windF } : null, swooshes: swooshN,

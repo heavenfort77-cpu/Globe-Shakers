@@ -372,6 +372,32 @@ export const SPEED_FX = {
   postColour: '#fff4dc',
   postLook: { lny: '#ffcf3a', halloween: '#ff9a3a', valentine: '#ffb3cf', nye: '#ffd84a' },
 };
+// b82 (owner 2026-12-20 00:46 picks T3 "snow slides downhill: the whole snow cloud drifts and piles up on the low side" and
+// T4 "tilt gauge: a small globe icon on the HUD that tips with the real angle"; 08:07 "go"). The drift already exists (b64
+// option 2, DOWNHILL_VIEW.slide); b82 adds the pile and the gauge. race.html?tiltfx=0 turns both off (control runs).
+export const TILT_FX = {
+  // T3 snow pile at the foot of the glass on the downhill side: on/off
+  pile: true,
+  // how far in from the glass the pile reaches, and its height at the glass at a full tilt (world units)
+  // b82b: sample 1 (0.03 wide, 0.009 high) lay over the road near the glass as a flat patch: narrower and lower
+  pileW: 0.014,
+  pileH: 0.006,
+  // the pile's colour (the globe floor's grey-white, not pure white: pure white under the warm lights read cream)
+  pileColour: '#e9ebee',
+  // only raised snow shows: the pile fades in from this share of its full height (flat parts are see-through, no hard edge)
+  pileShow: 0.25,
+  // how narrow the heap is round the rim (higher = narrower; 2 = about a third of the rim)
+  pilePow: 2.5,
+  // seconds to pile up to a new tilt, and to settle back when the globe levels
+  pileRise: 0.9,
+  pileFall: 1.6,
+  // T4 tilt gauge under the clock: on/off; below this share of the full tilt the gauge is dimmed (it stays on screen)
+  gauge: true,
+  gaugeDim: 0.12,
+  // gauge opacity when level and at a full tilt
+  gaugeOpMin: 0.45,
+  gaugeOpMax: 1,
+};
 export const ROOM_ART = {
   // the approved blurred room (art/kid/out/room.png) as the backdrop: brightness, turn so the tree shows at the start
   roomLight: 0.9,
