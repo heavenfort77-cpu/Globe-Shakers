@@ -406,9 +406,16 @@ export const TILT_FX = {
 export const ROLL = {
   // on/off
   on: true,
-  // per globe: pool size (balls on the floor at once, fixed) and colours (globes not listed have none yet)
+  // per globe (any other ROLL value may be overridden in a set): pool size (on the floor at once, fixed), colours and drawn shape (ball, egg, box = present, pumpkin); they all
+  // roll and bump as balls of `radius` (b84, owner 2026-12-20 18:52 "go": Easter eggs, workshop presents, Halloween pumpkins)
   sets: {
-    village: { pool: 16, c: ['#d8262e', '#e8b730', '#2f8f4e', '#2c6fd1', '#e8e2d6'] },
+    village: { pool: 16, shape: 'ball', c: ['#d8262e', '#e8b730', '#2f8f4e', '#2c6fd1', '#e8e2d6'] },
+    // Easter's props are small and further from the road: smaller footprint, up to 60 mm away, closer together (1 source -> 4)
+    easter: { pool: 16, shape: 'egg', srcArea: 0.00003, srcRoadMax: 0.06, srcSpread: 0.05, srcGap: 0.02, c: ['#f6b8d0', '#b9e3f7', '#fff1a8', '#c8f0b4', '#e6c8f5'] },
+    // the workshop has many big props by the road (5 sources, pool full 1381 times in 60 s): one release every 1.6 s each
+    workshop: { pool: 16, shape: 'box', releaseGap: 1.6, c: ['#d8262e', '#2c6fd1', '#2f8f4e', '#e8b730', '#9b4fc8'] },
+    // Halloween: a smaller footprint gives 3 sources (2 at the default)
+    halloween: { pool: 16, shape: 'pumpkin', srcArea: 0.0001, c: ['#e8731e', '#f08a2a', '#d8621a'] },
   },
   // ball radius (world units; a kart is 0.0046 wide) and mass (a kart is about 400 x its driver's weight)
   radius: 0.0026,

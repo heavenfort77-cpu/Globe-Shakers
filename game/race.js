@@ -212,7 +212,11 @@ const pileMesh = TFX.pile ? (() => {
 // page keeps the mesh and reads the new race.roll.
 const rollQ = [], rollQa = new THREE.Quaternion(), rollAx = new THREE.Vector3(), rollM = new THREE.Matrix4(), rollP = new THREE.Vector3(), rollS = new THREE.Vector3(1, 1, 1);
 const rollMesh = RSET ? (() => {
-  const g = new THREE.IcosahedronGeometry(RL.radius, 1), m = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.1 });
+  // b84: each globe's own shape, drawn round the same rolling ball (egg taller, present a box, pumpkin squat)
+  const rr = RL.radius, sh = RSET.shape || 'ball';
+  const g = sh === 'box' ? new THREE.BoxGeometry(rr * 1.6, rr * 1.6, rr * 1.6) : new THREE.IcosahedronGeometry(rr, sh === 'pumpkin' ? 2 : 1);
+  if (sh === 'egg') g.scale(0.85, 1.25, 0.85); else if (sh === 'pumpkin') g.scale(1.15, 0.8, 1.15);
+  const m = new THREE.MeshStandardMaterial({ roughness: sh === 'ball' ? 0.35 : 0.7, metalness: sh === 'ball' ? 0.1 : 0 });
   const mesh = new THREE.InstancedMesh(g, m, RSET.pool), c = new THREE.Color();
   for (let i = 0; i < RSET.pool; i++) { mesh.setColorAt(i, c.set(RSET.c[i % RSET.c.length])); rollQ.push(new THREE.Quaternion()); }
   // bounds: the whole globe floor (they roll anywhere on it)

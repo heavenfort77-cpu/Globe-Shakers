@@ -1,4 +1,5 @@
-# b83 gate (owner 2026-12-20: G1 loose things roll on a tilt; chose "roll out beside the road"). Village, seed 5, autopilot.
+# b83 gate (owner 2026-12-20: G1 loose things roll on a tilt; chose "roll out beside the road"); b84: every globe with a set
+# (village baubles, Easter eggs, workshop presents, Halloween pumpkins), seed 5, autopilot, 960x540 for part 1.
 # Part 1 (laptop 1366x768, fast 4, 60 s of race, sampled every frame): at least 3 sources, each 4-30 mm from the road;
 # balls are let go (releases > 0) and go out again (vanished > 0); never more in play than the pool; none in play on the grid;
 # none past the foot of the glass; none older than lifeMax + popOut + 0.2 s; the mesh's own culling sphere covers the floor
@@ -10,7 +11,10 @@
 import sys, math
 from playwright.sync_api import sync_playwright
 MUT = '--mutate' in sys.argv
-BASE = 'http://127.0.0.1:8765/race.html?track=village&driver=santa&vehicle=sleigh&tier=lock&auto=1&hints=0&film=0&teach=0&seed=5'
+# b84: every globe with a set: (sources at least, farthest source from the road, near-you share at least, touching-a-kart share at
+# least): half of what b84 measured (fast 4, 60 s, seed 5: village 11.0/7.5%, workshop 9.4/6.9%, halloween 3.2/4.5%, easter 2.7/6.3%)
+GLOBES = {'village': (3, 0.03, 0.05, 0.035), 'workshop': (3, 0.03, 0.045, 0.034), 'halloween': (3, 0.03, 0.016, 0.022), 'easter': (3, 0.06, 0.013, 0.031)}
+BASE = 'http://127.0.0.1:8765/race.html?track=%T%&driver=santa&vehicle=sleigh&tier=lock&auto=1&hints=0&film=0&teach=0&seed=5'
 RIM, RAD, LIFE, POP = 0.224, 0.0026, 7, 0.25
 JS = """() => { const S = window.__rl = { f: 0, near: 0, touch: 0, overPool: 0, grid: 0, gridOn: 0, pastRim: 0, tooOld: 0, onMax: 0 };
   const f = () => { const r = __race.roll(), m = __race.motion(), st = __race.state();
@@ -26,39 +30,40 @@ JS = """() => { const S = window.__rl = { f: 0, near: 0, touch: 0, overPool: 0, 
 checks = []
 def check(name, ok, detail=''):
     checks.append((ok, name + (': ' + str(detail) if detail != '' and not ok else '')))
-def whole_race(b, extra):
+def whole_race(b, T, extra):
     pg = b.new_page(viewport={'width': 480, 'height': 270}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(BASE + '&fast=8' + extra); pg.wait_for_function('window.__race && window.__race.state', timeout=600000)
+    pg.goto(BASE.replace('%T%', T) + '&fast=8' + extra); pg.wait_for_function('window.__race && window.__race.state', timeout=600000)
     pg.wait_for_function("window.__race.state().phase === 'done'", timeout=2400000, polling=2000)
     st = pg.evaluate('window.__race.state()'); pg.close(); return st, errs
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'])
-    pg = b.new_page(viewport={'width': 1366, 'height': 768}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(BASE + '&fast=4' + ('&roll=0' if MUT else '')); pg.wait_for_function("window.__race && typeof window.__race.roll === 'function'", timeout=600000)  # a string that evaluates to a function is called by Playwright: roll() is null with roll=0
-    pg.evaluate(JS); pg.wait_for_function('window.__race.state().t >= 60', timeout=2400000, polling=1000)
-    S = pg.evaluate('window.__rl'); R = pg.evaluate('window.__race.roll()'); D = pg.evaluate('window.__race.rollDraw()'); f = max(1, S['f'])
-    print(f"INFO part 1: frames {S['f']}, near {100 * S['near'] / f:.1f}%, touch {100 * S['touch'] / f:.1f}%, in play max {S['onMax']}, roll {R and {k: R[k] for k in ('n', 'releases', 'released', 'vanished', 'full', 'hits')}}, draw bound {D and D['bound']}", flush=True)
-    src = R['src'] if R else []
-    def road_d(sc):
-        cx, cz, hx, hz, rx, rz = sc
-        return math.hypot(max(0, abs(rx - cx) - hx), max(0, abs(rz - cz) - hz))
-    check('at least 3 sources, each 4-30 mm from the road', len(src) >= 3 and all(0.004 - 1e-6 <= road_d(s) <= 0.03 + 1e-6 for s in src), [round(road_d(s) * 1000, 1) for s in src])
-    check('balls are let go and go out again', bool(R) and R['releases'] > 0 and R['vanished'] > 0, R and (R['releases'], R['vanished']))
-    check('never more in play than the pool', bool(R) and S['overPool'] == 0 and S['onMax'] <= R['n'], (S['overPool'], S['onMax']))
-    check('none in play on the grid', S['grid'] > 0 and S['gridOn'] == 0, (S['grid'], S['gridOn']))
-    check('none past the foot of the glass', bool(R) and S['pastRim'] == 0, S['pastRim'])
-    check(f'none older than lifeMax + popOut', bool(R) and S['tooOld'] == 0, S['tooOld'])
-    check('the balls\' culling sphere covers the floor (b83c)', bool(D) and D['bound'] >= D['globeR'] * 0.9, D and (D['bound'], D['globeR']))
-    check('a ball within 30 mm of the player in 5%+ of frames', S['near'] / f >= 0.05, f"{100 * S['near'] / f:.1f}%")
-    check('a ball touching a kart in 0.5%+ of frames', S['touch'] / f >= 0.005, f"{100 * S['touch'] / f:.1f}%")
-    check('no page errors (part 1)', not errs, '; '.join(errs)[:300])
-    pg.close()
-    if not MUT:
-        on, e1 = whole_race(b, ''); off, e2 = whole_race(b, '&roll=0')
-        print(f"INFO part 2: with balls finished {on['finished']} put-backs {on['putBacks']}; without finished {off['finished']} put-backs {off['putBacks']}", flush=True)
-        check('every kart finishes with balls on', on['finished'] == 8, on['finished'])
-        check('put-backs with balls no more than without + 2', on['putBacks'] <= off['putBacks'] + 2, (on['putBacks'], off['putBacks']))
-        check('no page errors (part 2)', not e1 and not e2, '; '.join(e1 + e2)[:300])
+    for T, (SMIN, RMAX, NMIN, TMIN) in GLOBES.items():
+        pg = b.new_page(viewport={'width': 960, 'height': 540}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(BASE.replace('%T%', T) + '&fast=4' + ('&roll=0' if MUT else '')); pg.wait_for_function("window.__race && typeof window.__race.roll === 'function'", timeout=600000)  # a string that evaluates to a function is called by Playwright: roll() is null with roll=0
+        pg.evaluate(JS); pg.wait_for_function('window.__race.state().t >= 60', timeout=2400000, polling=1000)
+        S = pg.evaluate('window.__rl'); R = pg.evaluate('window.__race.roll()'); D = pg.evaluate('window.__race.rollDraw()'); f = max(1, S['f'])
+        print(f"INFO {T} part 1: frames {S['f']}, near {100 * S['near'] / f:.1f}%, touch {100 * S['touch'] / f:.1f}%, in play max {S['onMax']}, roll {R and {k: R[k] for k in ('n', 'releases', 'released', 'vanished', 'full', 'hits')}}, draw bound {D and D['bound']}", flush=True)
+        src = R['src'] if R else []
+        def road_d(sc):
+            cx, cz, hx, hz, rx, rz = sc
+            return math.hypot(max(0, abs(rx - cx) - hx), max(0, abs(rz - cz) - hz))
+        check(f'{T}: at least {SMIN} sources, each 4-{RMAX * 1000:.0f} mm from the road', len(src) >= SMIN and all(0.004 - 1e-6 <= road_d(s) <= RMAX + 1e-6 for s in src), [round(road_d(s) * 1000, 1) for s in src])
+        check(f'{T}: balls are let go and go out again', bool(R) and R['releases'] > 0 and R['vanished'] > 0, R and (R['releases'], R['vanished']))
+        check(f'{T}: never more in play than the pool', bool(R) and S['overPool'] == 0 and S['onMax'] <= R['n'], (S['overPool'], S['onMax']))
+        check(f'{T}: none in play on the grid', S['grid'] > 0 and S['gridOn'] == 0, (S['grid'], S['gridOn']))
+        check(f'{T}: none past the foot of the glass', bool(R) and S['pastRim'] == 0, S['pastRim'])
+        check(f'{T}: none older than lifeMax + popOut', bool(R) and S['tooOld'] == 0, S['tooOld'])
+        check(f'{T}: the culling sphere covers the floor (b83c)', bool(D) and D['bound'] >= D['globeR'] * 0.9, D and (D['bound'], D['globeR']))
+        check(f'{T}: a ball within 30 mm of the player in {NMIN * 100:.1f}%+ of frames', S['near'] / f >= NMIN, f"{100 * S['near'] / f:.1f}%")
+        check(f'{T}: a ball touching a kart in {TMIN * 100:.1f}%+ of frames', S['touch'] / f >= TMIN, f"{100 * S['touch'] / f:.1f}%")
+        check(f'{T}: no page errors (part 1)', not errs, '; '.join(errs)[:300])
+        pg.close()
+        if not MUT:
+            on, e1 = whole_race(b, T, ''); off, e2 = whole_race(b, T, '&roll=0')
+            print(f"INFO {T} part 2: with balls finished {on['finished']} put-backs {on['putBacks']}; without finished {off['finished']} put-backs {off['putBacks']}", flush=True)
+            check(f'{T}: every kart finishes with balls on', on['finished'] == 8, on['finished'])
+            check(f'{T}: put-backs with balls no more than without + 2', on['putBacks'] <= off['putBacks'] + 2, (on['putBacks'], off['putBacks']))
+            check(f'{T}: no page errors (part 2)', not e1 and not e2, '; '.join(e1 + e2)[:300])
     b.close()
 for ok, msg in checks: print(('PASS ' if ok else 'FAIL ') + msg)
 n = sum(c[0] for c in checks)
