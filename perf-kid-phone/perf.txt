@@ -1,0 +1,67 @@
+[   9.4s] server not ready: <urlopen error timed out>
+[  15.5s] server not ready: <urlopen error timed out>
+[  21.5s] server not ready: <urlopen error timed out>
+[  27.6s] server not ready: <urlopen error timed out>
+[  33.6s] server not ready: <urlopen error timed out>
+[  34.7s] server answers
+[  34.7s] browser launched: 153.0.8010.12
+[  41.5s] ref.html DOM ready
+[  42.6s] GPU: ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)
+[  42.6s] console error: Failed to load resource: the server responded with a status of 404 (File not found)
+[  42.7s] caps: {"EXT_disjoint_timer_query_webgl2": true, "KHR_parallel_shader_compile": true, "WEBGL_debug_renderer_info": true}
+[  42.8s] ref ready
+[  69.0s] ref measured: {"frames": 1179, "fps": 58.80093961806822, "p95": 18.099999999998545, "worst": 106.89999999999782, "over100": 1}
+[  71.5s] race workshop kid_800x305x2.625t_split DOM ready
+[  80.5s] race workshop kid_800x305x2.625t_split loaded
+[ 115.0s] race workshop kid_800x305x2.625t_split measured: {"track": "workshop", "frames": 1149, "fps": 57.4, "p95": 17.9, "worst": 99.6, "over100": 0, "calls": 59, "triangles": 196028, "geometriesStart": 65, "geometriesEnd": 65, "pixelRatio": 1.25, "screen": "800x305", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 21.4, "cpuWorst": 85.1, "gpuFrames": 1148, "gpuP50": 2.14, "gpuP95": 3.85, "hide": "", "kid": {"frames": 163, "fps": 59.6, "p50": 16.7, "p95": 17.5, "worst": 33.4, "cpuP50": 4.4, "cpuP95": 12.7, "gpuFrames": 163, "gpuP50": 2.4, "gpuP95": 3.49}, "noKid": {"frames": 986, "fps": 57.1, "p50": 16.7, "p95": 18.6, "worst": 99.6, "cpuP50": 3.8, "cpuP95": 23.1, "gpuFrames": 985, "gpuP50": 2.11, "gpuP95": 3.94}, "kidHold": false, "kidAppear": {"n": 2, "worst": 33.4}, "sections": {"beforeLoop": {"kidMean": 1.41, "kidMax": 15.3, "noKidMean": 2.28, "noKidMax": 58.5}, "sim": {"kidMean": 0.81, "kidMax": 6.8, "noKidMean": 1.05, "noKidMax": 23.3}, "teachSound": {"kidMean": 0.01, "kidMax": 0.1, "noKidMean": 0.01, "noKidMax": 3.8}, "kartsTrack": {"kidMean": 0.08, "kidMax": 0.7, "noKidMean": 0.1, "noKidMax": 7}, "kidRoomCamera": {"kidMean": 0.28, "kidMax": 5.7, "noKidMean": 0.18, "noKidMax": 3.8}, "renderMain": {"kidMean": 2.59, "kidMax": 14.5, "noKidMean": 2.62, "noKidMax": 56.2}, "renderKid": {"kidMean": 0, "kidMax": 0.1, "noKidMean": 0, "noKidMax": 0}, "hud": {"kidMean": 0.11, "kidMax": 2.7, "noKidMean": 0.1, "noKidMax": 3.1}}, "heapMB": 45.7, "errors": []}
+[ 116.3s] race village kid_800x305x2.625t_split DOM ready
+[ 119.3s] race village kid_800x305x2.625t_split loaded
+[ 149.3s] race village kid_800x305x2.625t_split measured: {"track": "village", "frames": 1128, "fps": 56.4, "p95": 22.1, "worst": 82.1, "over100": 0, "calls": 56, "triangles": 216948, "geometriesStart": 63, "geometriesEnd": 63, "pixelRatio": 1.25, "screen": "800x305", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 22.8, "cpuWorst": 89.5, "gpuFrames": 1126, "gpuP50": 2.26, "gpuP95": 4.19, "hide": "", "kid": {"frames": 153, "fps": 55.3, "p50": 16.7, "p95": 28.5, "worst": 70.6, "cpuP50": 4.9, "cpuP95": 30.2, "gpuFrames": 153, "gpuP50": 2.31, "gpuP95": 3.46}, "noKid": {"frames": 975, "fps": 56.6, "p50": 16.7, "p95": 22.1, "worst": 82.1, "cpuP50": 3.6, "cpuP95": 22.5, "gpuFrames": 973, "gpuP50": 2.25, "gpuP95": 4.23}, "kidHold": false, "kidAppear": {"n": 2, "worst": 50.5}, "sections": {"beforeLoop": {"kidMean": 3.04, "kidMax": 36.2, "noKidMean": 2.38, "noKidMax": 43.1}, "sim": {"kidMean": 1.61, "kidMax": 41.2, "noKidMean": 0.99, "noKidMax": 27.5}, "teachSound": {"kidMean": 0.01, "kidMax": 0.4, "noKidMean": 0.01, "noKidMax": 9}, "kartsTrack": {"kidMean": 0.09, "kidMax": 0.9, "noKidMean": 0.08, "noKidMax": 1.7}, "kidRoomCamera": {"kidMean": 0.27, "kidMax": 1.9, "noKidMean": 0.19, "noKidMax": 3}, "renderMain": {"kidMean": 3.24, "kidMax": 16.7, "noKidMean": 2.52, "noKidMax": 72.7}, "renderKid": {"kidMean": 0, "kidMax": 0.1, "noKidMean": 0, "noKidMax": 0}, "hud": {"kidMean": 0.1, "kidMax": 0.8, "noKidMean": 0.11, "noKidMax": 6.2}}, "heapMB": 43.6, "errors": []}
+[ 151.1s] race lny kid_800x305x2.625t_split DOM ready
+[ 153.4s] race lny kid_800x305x2.625t_split loaded
+[ 183.5s] race lny kid_800x305x2.625t_split measured: {"track": "lny", "frames": 1059, "fps": 52.9, "p95": 33.3, "worst": 103, "over100": 2, "calls": 54, "triangles": 257262, "geometriesStart": 62, "geometriesEnd": 64, "pixelRatio": 1.25, "screen": "800x305", "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)", "cpuP95": 31.8, "cpuWorst": 106.4, "gpuFrames": 1058, "gpuP50": 2.47, "gpuP95": 4.67, "hide": "", "kid": {"frames": 173, "fps": 56.7, "p50": 16.7, "p95": 20.8, "worst": 66.7, "cpuP50": 3.2, "cpuP95": 17.1, "gpuFrames": 173, "gpuP50": 2.7, "gpuP95": 4.67}, "noKid": {"frames": 886, "fps": 52.2, "p50": 16.7, "p95": 33.7, "worst": 103, "cpuP50": 4.3, "cpuP95": 33.6, "gpuFrames": 885, "gpuP50": 2.43, "gpuP95": 4.67}, "kidHold": false, "kidAppear": {"n": 2, "worst": 66.7}, "sections": {"beforeLoop": {"kidMean": 2.1, "kidMax": 38.2, "noKidMean": 3.75, "noKidMax": 78.5}, "sim": {"kidMean": 0.8, "kidMax": 9.5, "noKidMean": 1.13, "noKidMax": 73.1}, "teachSound": {"kidMean": 0.01, "kidMax": 0.2, "noKidMean": 0.01, "noKidMax": 0.6}, "kartsTrack": {"kidMean": 0.05, "kidMax": 0.7, "noKidMean": 0.11, "noKidMax": 14.7}, "kidRoomCamera": {"kidMean": 0.2, "kidMax": 1.4, "noKidMean": 0.28, "noKidMax": 17.1}, "renderMain": {"kidMean": 2.18, "kidMax": 26.3, "noKidMean": 3.85, "noKidMax": 91.6}, "renderKid": {"kidMean": 0.01, "kidMax": 0.7, "noKidMean": 0, "noKidMax": 0}, "hud": {"kidMean": 0.12, "kidMax": 3.9, "noKidMean": 0.17, "noKidMax": 15.3}}, "heapMB": 51.9, "errors": []}
+PASS real GPU: ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)
+PASS Kid workshop 800x305x2.625t in-view p95 <= 20 ms: 17.5 ms over 163 Kid frames (no-Kid p95 18.6)
+FAIL Kid workshop 800x305x2.625t appears without a spike (worst of first 0.5 s <= 25 ms): worst 33.4 ms over 2 appearances
+PASS Kid workshop 800x305x2.625t calls < 500, tris < 0.5M: 59 calls, 196028 tris
+FAIL Kid village 800x305x2.625t in-view p95 <= 20 ms: 28.5 ms over 153 Kid frames (no-Kid p95 22.1)
+FAIL Kid village 800x305x2.625t appears without a spike (worst of first 0.5 s <= 25 ms): worst 50.5 ms over 2 appearances
+PASS Kid village 800x305x2.625t calls < 500, tris < 0.5M: 56 calls, 216948 tris
+FAIL Kid lny 800x305x2.625t in-view p95 <= 20 ms: 20.8 ms over 173 Kid frames (no-Kid p95 33.7)
+FAIL Kid lny 800x305x2.625t appears without a spike (worst of first 0.5 s <= 25 ms): worst 66.7 ms over 2 appearances
+PASS Kid lny 800x305x2.625t calls < 500, tris < 0.5M: 54 calls, 257262 tris
+KID kidrace_workshop_kid_800x305x2.625t_split kid: 163 frames, fps 59.6, p50 16.7, p95 17.5, worst 33.4, cpu p50 4.4 p95 12.7, gpu p50 2.4 p95 3.49 (163 gpu frames)
+KID kidrace_workshop_kid_800x305x2.625t_split noKid: 986 frames, fps 57.1, p50 16.7, p95 18.6, worst 99.6, cpu p50 3.8 p95 23.1, gpu p50 2.11 p95 3.94 (985 gpu frames)
+KIDSEC kidrace_workshop_kid_800x305x2.625t_split beforeLoop: kid mean 1.41 max 15.3 | noKid mean 2.28 max 58.5
+KIDSEC kidrace_workshop_kid_800x305x2.625t_split sim: kid mean 0.81 max 6.8 | noKid mean 1.05 max 23.3
+KIDSEC kidrace_workshop_kid_800x305x2.625t_split teachSound: kid mean 0.01 max 0.1 | noKid mean 0.01 max 3.8
+KIDSEC kidrace_workshop_kid_800x305x2.625t_split kartsTrack: kid mean 0.08 max 0.7 | noKid mean 0.1 max 7
+KIDSEC kidrace_workshop_kid_800x305x2.625t_split kidRoomCamera: kid mean 0.28 max 5.7 | noKid mean 0.18 max 3.8
+KIDSEC kidrace_workshop_kid_800x305x2.625t_split renderMain: kid mean 2.59 max 14.5 | noKid mean 2.62 max 56.2
+KIDSEC kidrace_workshop_kid_800x305x2.625t_split renderKid: kid mean 0 max 0.1 | noKid mean 0 max 0
+KIDSEC kidrace_workshop_kid_800x305x2.625t_split hud: kid mean 0.11 max 2.7 | noKid mean 0.1 max 3.1
+KID kidrace_workshop_kid_800x305x2.625t_split all: calls 59, tris 196028, screen 800x305, pixelRatio 1.25, worst 99.6, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device
+KID kidrace_village_kid_800x305x2.625t_split kid: 153 frames, fps 55.3, p50 16.7, p95 28.5, worst 70.6, cpu p50 4.9 p95 30.2, gpu p50 2.31 p95 3.46 (153 gpu frames)
+KID kidrace_village_kid_800x305x2.625t_split noKid: 975 frames, fps 56.6, p50 16.7, p95 22.1, worst 82.1, cpu p50 3.6 p95 22.5, gpu p50 2.25 p95 4.23 (973 gpu frames)
+KIDSEC kidrace_village_kid_800x305x2.625t_split beforeLoop: kid mean 3.04 max 36.2 | noKid mean 2.38 max 43.1
+KIDSEC kidrace_village_kid_800x305x2.625t_split sim: kid mean 1.61 max 41.2 | noKid mean 0.99 max 27.5
+KIDSEC kidrace_village_kid_800x305x2.625t_split teachSound: kid mean 0.01 max 0.4 | noKid mean 0.01 max 9
+KIDSEC kidrace_village_kid_800x305x2.625t_split kartsTrack: kid mean 0.09 max 0.9 | noKid mean 0.08 max 1.7
+KIDSEC kidrace_village_kid_800x305x2.625t_split kidRoomCamera: kid mean 0.27 max 1.9 | noKid mean 0.19 max 3
+KIDSEC kidrace_village_kid_800x305x2.625t_split renderMain: kid mean 3.24 max 16.7 | noKid mean 2.52 max 72.7
+KIDSEC kidrace_village_kid_800x305x2.625t_split renderKid: kid mean 0 max 0.1 | noKid mean 0 max 0
+KIDSEC kidrace_village_kid_800x305x2.625t_split hud: kid mean 0.1 max 0.8 | noKid mean 0.11 max 6.2
+KID kidrace_village_kid_800x305x2.625t_split all: calls 56, tris 216948, screen 800x305, pixelRatio 1.25, worst 82.1, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device
+KID kidrace_lny_kid_800x305x2.625t_split kid: 173 frames, fps 56.7, p50 16.7, p95 20.8, worst 66.7, cpu p50 3.2 p95 17.1, gpu p50 2.7 p95 4.67 (173 gpu frames)
+KID kidrace_lny_kid_800x305x2.625t_split noKid: 886 frames, fps 52.2, p50 16.7, p95 33.7, worst 103, cpu p50 4.3 p95 33.6, gpu p50 2.43 p95 4.67 (885 gpu frames)
+KIDSEC kidrace_lny_kid_800x305x2.625t_split beforeLoop: kid mean 2.1 max 38.2 | noKid mean 3.75 max 78.5
+KIDSEC kidrace_lny_kid_800x305x2.625t_split sim: kid mean 0.8 max 9.5 | noKid mean 1.13 max 73.1
+KIDSEC kidrace_lny_kid_800x305x2.625t_split teachSound: kid mean 0.01 max 0.2 | noKid mean 0.01 max 0.6
+KIDSEC kidrace_lny_kid_800x305x2.625t_split kartsTrack: kid mean 0.05 max 0.7 | noKid mean 0.11 max 14.7
+KIDSEC kidrace_lny_kid_800x305x2.625t_split kidRoomCamera: kid mean 0.2 max 1.4 | noKid mean 0.28 max 17.1
+KIDSEC kidrace_lny_kid_800x305x2.625t_split renderMain: kid mean 2.18 max 26.3 | noKid mean 3.85 max 91.6
+KIDSEC kidrace_lny_kid_800x305x2.625t_split renderKid: kid mean 0.01 max 0.7 | noKid mean 0 max 0
+KIDSEC kidrace_lny_kid_800x305x2.625t_split hud: kid mean 0.12 max 3.9 | noKid mean 0.17 max 15.3
+KID kidrace_lny_kid_800x305x2.625t_split all: calls 54, tris 257262, screen 800x305, pixelRatio 1.25, worst 103, gpu ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device
+perf gate: 5 of 10 pass
+exit=1
