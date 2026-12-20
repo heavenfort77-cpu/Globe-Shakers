@@ -1,0 +1,21 @@
+=== speed_fx rc=1 1316s
+PASS phone: streaks show at speed in a share of frames
+PASS phone: wind up at speed
+PASS phone: no spray and no wind on the grid
+PASS phone: a pass-by swoosh played
+PASS phone: swoosh is a named effect
+PASS phone: no page errors
+FAIL floor detail reaches the floor pixels (>= 1.3x the fine detail with it on): on 0.00, off 0.00
+speed fx test: FAIL (24 of 25)
+=== SUITE DONE
+=== load_film rc=0 57s
+PASS phone first visit: race clock runs after the film
+PASS phone second visit: no wait, film ends with the loading (gone within its fade)
+PASS phone: no page errors
+PASS phone: a tap skips the wait, the film goes and the race clock runs
+PASS desktop: the desktop file, faded in
+PASS desktop: "Press Enter to skip", Enter skips, the race clock runs
+PASS film blocked: the race still loads with no wait, film hidden, no page errors
+load film: PASS (12 of 12)
+=== SUITE DONE
+=== SUITE DONE

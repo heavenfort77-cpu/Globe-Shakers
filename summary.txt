@@ -1,0 +1,4 @@
+SUITE (one job per list): 1 of 2 lists clean
+FAIL speed_fx: rc=1 1316s, FAIL lines 1
+OK   load_film: rc=0 57s, FAIL lines 0
+PASS every list returned
