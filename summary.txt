@@ -1,0 +1,11 @@
+SUITE (one job per list): 9 of 9 lists clean
+OK   flow: rc=0 108s, FAIL lines 0
+OK   roll_village: rc=0 1128s, FAIL lines 0
+OK   roll_workshop: rc=0 897s, FAIL lines 0
+OK   roll_halloween: rc=0 1078s, FAIL lines 0
+OK   roll_easter: rc=0 962s, FAIL lines 0
+OK   roll_mut_village: rc=0 665s, FAIL lines 6
+OK   roll_mut_workshop: rc=0 591s, FAIL lines 6
+OK   roll_mut_halloween: rc=0 659s, FAIL lines 6
+OK   roll_mut_easter: rc=0 439s, FAIL lines 6
+PASS every list returned
