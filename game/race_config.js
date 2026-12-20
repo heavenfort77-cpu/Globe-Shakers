@@ -198,14 +198,8 @@ export const KID_SHOT = {
   ease: 0.18,
   // the view tilts up by this share of the screen while he is in (the kart sits lower, his eyes in the upper half)
   drop: 0.18,
-  // camera counts as upright in the room above this (cosine); otherwise the small eyes panel gives the tell
+  // camera counts as upright in the room above this (cosine): reported by kid_flip (an upside-down view shows him upside down)
   upright: 0.8,
-  // b58 (owner: "if upside down just flip kid upside down"): the small strip is gone; with turnWithView on, below
-  // `upright` he would be placed in the camera's own up frame, fully turned by this cosine
-  flipFull: 0.6,
-  // b58 switch: true = turn him with the view (above; measured: in a loop he then fills the whole screen); false = he
-  // stays upright in the room, so an upside-down view shows him upside down (owner's "flip"), race still in view
-  turnWithView: false,
   // b58: his eyes are kept inside this share of the screen from its centre (NDC); a loop can put the floor edge out of view
   inView: 0.8,
   // eye glance: degrees per unit of screen side (approved: 20 at full right), look up at rest and at full side
@@ -488,22 +482,10 @@ export const DOWNHILL_VIEW = {
   slideOpacity: 0.9,
   slideSpeedNear: 0.05,
   slideFall: 0.006,
-  // option 3, speed cue: on/off for the round arrow by the player's kart (race.html #hillmark) pointing downhill on screen.
-  // Off since the owner's roller-coaster choice (2026-12-13 14:10): a coaster has no arrow [team reading, owner to confirm]
-  mark: false,
-  // option 3 [team]: where the arrow's corner sits from the kart on screen (px; left and up)
-  markDx: -88,
-  markDy: -34,
   // b64 (owner 2026-12-13 14:11): while GRIP is held and wound up, the kart counts as facing downhill when the slope along
   // its heading is at least this share of a full tilt; then the HUD says letGoText and the GRIP button turns green
   letGoFace: 0.25,
   letGoText: 'LET GO! downhill',
-  // option 3 [team]: smallest slope share (of a full tilt) that shows the arrow
-  markMin: 0.15,
-  // option 3 [team]: arrow colours when the kart heads downhill (faster), uphill (slower), across the slope
-  markDown: '#7dff8a',
-  markUp: '#ffb347',
-  markAcross: '#ffffff',
 };
 
 // b49: sound. Songs are the owner's (Gemini, claude/SOUNDTRACK.md), loudness-matched copies in assets/music/.

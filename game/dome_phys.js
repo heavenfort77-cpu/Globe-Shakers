@@ -22,7 +22,7 @@ function quatFromBasis(x, y, z, out) {
 // are sources; when the Kid's tilt starts (after his eyes and hand), each source on the uphill side of the road lets go of
 // perRelease balls from its downhill edge; they roll across the road (their own model: tilt pull + mound slope; Jolt solves
 // bumps with props and karts) and vanish at the foot of the glass or after lifeMax. Fixed pool; state on race.roll.
-export function pickSources(race, boxes, cfg) {
+function pickSources(race, boxes, cfg) {
   const P = race.routes.A.pos, n = P.length / 3, out = [];
   const rows = [];
   for (const [cx, cz, hx, hz] of boxes || []) {

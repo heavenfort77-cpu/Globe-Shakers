@@ -19,12 +19,8 @@ import initJolt from './vendor/jolt/jolt-physics.wasm.js';
 const Q = new URLSearchParams(location.search);
 // b64: ?view=0 turns the three downhill views off, ?view=1,3 turns on only those (stills for the owner's choice)
 // b64 test-only: ?roll=X sets the coaster share for stills
-if (Q.has('roll')) DV.rollShare = +Q.get('roll');
-if (Q.get('view') !== null) { const v = Q.get('view').split(','); DV.roll = v.includes('1'); DV.slide = v.includes('2'); DV.mark = v.includes('3'); }
 // test only: kideye=<units> tries another eye height for the Kid (tests/kid_visibility.py)
 if (Q.has('kideye')) KS.eyeH = +Q.get('kideye');
-// b58 test-only: kidturn=0|1 picks how he is placed when the view is not upright
-if (Q.has('kidturn')) KS.turnWithView = Q.get('kidturn') === '1';
 // b58 test-only: kidhold=1 keeps his tell up all race (mittens in), to sample every camera angle
 const KID_HOLD = Q.get('kidhold') === '1';
 // b79s test-only (stall ladder R2): the race runs (logic, HUD, sound) but the 3D scene is never drawn
@@ -540,30 +536,8 @@ for (const lay of ['A', 'B']) {
   }
 }
 const ZERO4 = new THREE.Matrix4().makeScale(0, 0, 0);
-// b64 option 3: a round arrow by the player's kart (HUD) points downhill on screen during a tilt; green while the kart
-// heads down (faster), amber while it heads up (slower), white across. (A floor arrow was tried first: from the chase
-// camera it lay edge-on and hid behind the kart.) Written only on change: shown, colour, angle in 10-degree steps
-const HILL_SIN = Math.sin(G.tiltMax * Math.PI / 180), MARK_COL = [DV.markAcross, DV.markDown, DV.markUp];
-const markEl = document.getElementById('hillmark'), mark = { visible: false }, mkP = new THREE.Vector3(), mkQ = new THREE.Vector3();
-let markCol = -1, markAng = 999, markX = -1, markY = -1;
-function drawMark() {
-  const p = race.karts[race.player], g = race.g;
-  let on = DV.mark && race.phase === 'race' && !p.finished && !p.air && !p.hop && p.s <= WALL.sFloor && !race.shake.phase;
-  if (on) {
-    N.set(p.n[0], p.n[1], p.n[2]); B.set(g[0], g[1], g[2]).addScaledVector(N, -(g[0] * p.n[0] + g[1] * p.n[1] + g[2] * p.n[2]));
-    on = B.length() / (G.gravity * HILL_SIN) >= DV.markMin;
-  }
-  if (mark.visible !== on) { mark.visible = on; markEl.style.display = on ? 'block' : 'none'; }
-  if (!on) return;
-  B.normalize(); mkP.set(p.p[0], p.p[1], p.p[2]).project(camera); mkQ.set(p.p[0] + B.x * 0.02, p.p[1] + B.y * 0.02, p.p[2] + B.z * 0.02).project(camera);
-  const ang = Math.round(Math.atan2((mkQ.x - mkP.x) * innerWidth, (mkQ.y - mkP.y) * innerHeight) * 18 / Math.PI) * 10;
-  const qf = (g[0] * p.f[0] + g[1] * p.f[1] + g[2] * p.f[2]) / (G.gravity * HILL_SIN), col = qf > 0.25 ? 1 : qf < -0.25 ? 2 : 0;
-  if (col !== markCol) { markCol = col; markEl.style.color = MARK_COL[col]; }
-  if (ang !== markAng) { markAng = ang; markEl.firstChild.style.transform = 'rotate(' + ang + 'deg)'; }
-  // beside the kart on screen (left of it), in 6 px steps so the DOM is written only when it moves that far
-  const x = Math.round(((mkP.x + 1) / 2 * innerWidth + DV.markDx) / 6) * 6, y = Math.round(((1 - mkP.y) / 2 * innerHeight + DV.markDy) / 6) * 6;
-  if (x !== markX || y !== markY) { markX = x; markY = y; markEl.style.transform = 'translate(' + Math.max(4, Math.min(innerWidth - 48, x)) + 'px,' + Math.max(4, Math.min(innerHeight - 48, y)) + 'px)'; }
-}
+// slope share of a full tilt (gravity x sin of the largest tilt)
+const HILL_SIN = Math.sin(G.tiltMax * Math.PI / 180);
 // b64 ring timer look: 0 shut (dim), 1 countdown lit, 2 countdown dark (blinks ringBlink a second), 3 open (bright)
 const RING_OPEN = new THREE.Color(G.curRingColour), RING_SHUT = new THREE.Color(G.ringShutColour);
 function drawRings() {
@@ -915,7 +889,7 @@ function applyHide() {
     else if (h === 'border' && border) { for (const g of border.groups) g.visible = false; }
     else if (h === 'karts') hideKarts = true;
     // b64 ladder: each downhill view off on its own
-    else if (h === 'mark') DV.mark = false; else if (h === 'slide') { DV.slide = false; if (slidePts) slidePts.visible = false; } else if (h === 'roll') DV.roll = false;
+    else if (h === 'slide') { DV.slide = false; if (slidePts) slidePts.visible = false; } else if (h === 'roll') DV.roll = false;
     else if (h === 'boost') { noBoost = true; streaks.visible = false; camera.fov = BASE_FOV; camera.updateProjectionMatrix(); }
     // b77 bench-only: the slingshot ribbons, knock flash and hit-stop all off (same-run control for the b77 cost)
     else if (h === 'fx') { SR.on = false; KFL.on = false; G.hitStop = 0; }
@@ -1250,19 +1224,15 @@ function placeKid(e) {
   // cuts across his lower lids (`lidAbove` above the floor) as the approved rim does
   const ee = e * e * (3 - 2 * e), sc = KS.eyeH / kidEye.y, down = (kidEyeBox.min.y - KS.lidAbove / sc) * sc;
   kUp.set(0, 1, 0).applyQuaternion(room.quaternion);
-  // b58: off upright, his up blends to the camera's up (full by flipFull), and the whole shot turns round the globe's
-  // centre with it: upside down on the ceiling he is upside down too, peeking over the far side the same way
-  const c = camUp.dot(kUp), w0 = !KS.turnWithView ? 0 : Math.min(1, Math.max(0, (KS.upright + 0.15 - c) / (KS.upright + 0.15 - KS.flipFull))), w = w0 * w0 * (3 - 2 * w0);
-  if (w > 0) { kUp.multiplyScalar(1 - w).addScaledVector(camUp, w); if (kUp.lengthSq() < 1e-6) kUp.copy(camUp); kUp.normalize(); }
   camera.getWorldDirection(kV); kV.addScaledVector(kUp, -kV.dot(kUp));
   if (kV.lengthSq() > 1e-6) kH.copy(kV.normalize());
   // his front reaches kidBox.max.z (his units) toward us: put it KS.gap beyond the glass at his eye height
   const eyeY = KS.eyeH - down, r = Math.sqrt(Math.max(0, TC.globeR * TC.globeR - (eyeY - TC.domeLift) ** 2)) + KS.gap + kidBox.max.z * sc;
-  // origin: the floor's centre upright; turned, the point below the globe's centre along his up by the same distance
+  // origin: the floor's centre
   // b79w: between tells (KS.keep, e = 0) he sinks by his whole height plus `keepUnder`, so no part of him rises past the
   // floor edge (kid_cover_test 'between': sinking by `enter` alone left 5,400-16,000 of his pixels on screen)
   const under = e === 0 ? kidBox.max.y * sc + KS.keepUnder : 0;
-  kP.set(0, TC.domeLift * w, 0).addScaledVector(kUp, -TC.domeLift * w).addScaledVector(kH, r).addScaledVector(kUp, -down - (1 - ee) * KS.enter - under);
+  kP.set(0, 0, 0).addScaledVector(kH, r).addScaledVector(kUp, -down - (1 - ee) * KS.enter - under);
   // basis: his +z faces back toward the globe's centre, +y the room's up
   kV.copy(kH).negate(); kX.crossVectors(kUp, kV).normalize(); kV.crossVectors(kX, kUp);
   kidM.makeBasis(kX, kUp, kV); kidQ.setFromRotationMatrix(kidM); KID.setKey(kidQ);
@@ -1384,7 +1354,7 @@ function loop(now) {
       if (p.finished && !sndFin) play('finish'); sndFin = p.finished;
     }
     if (BEN.on) BTS[2] = performance.now();
-    drawKarts(FAST ? 1 : Math.min(1, acc / R.step)); drawRollers(FAST ? 1 : Math.min(1, acc / R.step)); drawGates(); drawCurrents(); drawRings(); drawArrows(now); drawMark();
+    drawKarts(FAST ? 1 : Math.min(1, acc / R.step)); drawRollers(FAST ? 1 : Math.min(1, acc / R.step)); drawGates(); drawCurrents(); drawRings(); drawArrows(now); 
     if (BEN.on) BTS[3] = performance.now();
     // the Kid's tilt: the room outside leans the other way; a Globe Shake swings it wildly (GDD 4 and 8)
     shakeT = race.shake.phase ? shakeT + dtDraw : 0;
@@ -1427,7 +1397,7 @@ function loop(now) {
     // upright in the room while the camera is (on the floor); on the glass, the ceiling or in a loop he is turned with
     // the view round the globe's centre (b58), so the full shot always gives the tell
     kidUp = camUp.dot(kUp.set(0, 1, 0).applyQuaternion(room.quaternion)) > KS.upright;
-    // b58 (owner): no small strip any more: when the view is not upright he turns with it (placeKid)
+    // b58 (owner "just flip kid upside down"): no small strip; he stays upright in the room, so a view that is not upright shows him turned
     const kWant = kidTell;
     kidE = kWant ? Math.min(1, kidE + dtDraw / KS.ease) : Math.max(0, kidE - dtDraw / KS.ease);
     // while he is in, the view tilts up by `drop` of the screen (off-axis, no change of perspective) so his eyes sit in
@@ -1546,7 +1516,7 @@ window.__race = {
   // b64 test-only control: move the ?stopat hold to race time t (clips stepped frame by frame)
   stopAt: (t) => { STOP_AT = t; },
   // b64: downhill views and ring timer (read-only): tilt, the player's hill share, floor, arrow, ring looks
-  hill: () => { const p = race.karts[race.player]; return { tx: race.tilt.x, tz: race.tilt.z, hm: p.hm, floor: p.s <= WALL.sFloor, mark: mark.visible, markCol, markAng, rollDeg: Math.acos(Math.min(1, camUp.x * p.n[0] + camUp.y * p.n[1] + camUp.z * p.n[2])) * 180 / Math.PI, rings: ringObjs[race.layout].map((o) => o.st), ringD: race.route.currents.map((c) => Math.hypot(c.pts[0] - p.p[0], c.pts[1] - p.p[1], c.pts[2] - p.p[2])), place: p.place }; },
+  hill: () => { const p = race.karts[race.player]; return { tx: race.tilt.x, tz: race.tilt.z, hm: p.hm, floor: p.s <= WALL.sFloor, rollDeg: Math.acos(Math.min(1, camUp.x * p.n[0] + camUp.y * p.n[1] + camUp.z * p.n[2])) * 180 / Math.PI, rings: ringObjs[race.layout].map((o) => o.st), ringD: race.route.currents.map((c) => Math.hypot(c.pts[0] - p.p[0], c.pts[1] - p.p[1], c.pts[2] - p.p[2])), place: p.place }; },
   // b66: which globe this page races (from ?track or the cup)
   track: TRACK,
   // b67: line keys the Kid said, oldest first (up to 64)

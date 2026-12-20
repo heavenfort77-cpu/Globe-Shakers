@@ -170,10 +170,6 @@ export const CONFIG = {
   // owner 2026-12-11 "detail look like blob": less fill and a stronger key so every piece shows a lit and a shaded side (was 1.55 and 2.5)
   hemi: ['#fff4e6', '#5a3a2a', 1.1],
   key: ['#ffe2c0', 3.2, [-1.2, 2.4, 2.0]],
-  // thin dark outline round the pieces inside the globes (owner 2026-12-11 "detail look like blob"); width in screen pixels;
-  // two more draws per visible globe; ?outline=0 or ?outline=1 in the address overrides it for comparison
-  // off: the owner chose accurate modelling instead (2026-12-11); needs OUTLINE_NORMALS = True in tools/bake_ao.py to work
-  outline: { on: false, px: 1.6, colour: '#3A2418' },
   // room colours: wall, shelf wood, table
   room: { wall: '#6b4020', shelf: '#a9704e', table: '#7f4a34', fog: '#4a2c18' },
   // focus ring colour

@@ -37,8 +37,6 @@
   #debug { left: 16px; bottom: 10px; font-size: 12px; opacity: .8; }
   #gate { left: 16px; top: 84px; font-size: 15px; font-weight: 600; }
   /* b64 option 3: downhill arrow by the player's kart (size, place, look in DOWNHILL_VIEW comments) */
-  #hillmark { display: none; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.45); border: 2px solid currentColor; font-size: 24px; line-height: 40px; text-align: center; pointer-events: none; }
-  #hillmark div { transition: transform 0.12s linear; }
   #surf { left: 16px; top: 108px; width: 120px; height: 10px; border-radius: 5px; background: #0006; overflow: hidden; }
   #surf i { display: block; height: 100%; width: 0; background: #7fe0ff; }
   /* b48: the Kid's warning panel shows the approved Kid (art/kid, owner 2026-12-12 "the grab by kid must show like this"):
@@ -70,7 +68,7 @@
   #finP { display: block; font-size: clamp(14px, 5vh, 24px); font-weight: 800; color: #ffd23f; text-shadow: 0 1px 0 #7a1218; white-space: nowrap; }
   #finS { display: block; font-size: clamp(11px, 3.4vh, 15px); font-style: normal; font-weight: 700; opacity: .9; white-space: nowrap; }
   body.fin #call { top: calc(max(6px, 2vh) + clamp(26px, 11vh, 58px) + clamp(14px, 5vh, 24px) + clamp(11px, 3.4vh, 15px) + clamp(16px, 5.4vh, 26px) + 26px); }
-  body.fin .btn, body.fin .pad, body.fin #surf, body.fin #warn, body.fin #hillmark, body.fin #gate { display: none !important; }
+  body.fin .btn, body.fin .pad, body.fin #surf, body.fin #warn, body.fin #gate { display: none !important; }
   #results, #pausecard { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000a; z-index: 5; }
   .card { background: #fff; color: #3a2416; border-radius: 18px; padding: 18px 22px; min-width: 260px; max-height: 86vh; overflow: auto; }
   .card h2 { margin: 0 0 10px; }
@@ -141,7 +139,6 @@
 <div class="hud" id="warn">! INCOMING</div>
 <div class="hud" id="debug"></div>
 <div class="hud" id="gate"></div>
-<div class="hud" id="hillmark"><div>&#x25B2;</div></div>
 <div class="hud" id="surf"><i></i></div>
 
 <div class="pad" id="steerPad"><div id="steerKnob"></div></div>
