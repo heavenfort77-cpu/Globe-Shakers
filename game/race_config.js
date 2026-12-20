@@ -569,8 +569,10 @@ export const DOME = {
   // ride time = route distance / speed x pace, clamped (s); steering moves across the ribbon (units/s);
   // at the ribbon's edge progress slows by this share
   curPace: 0.85,
-  curTMin: 1.5,
-  curTMax: 3.2,
+  // Owner 2026-12-20 21:24 option C ("too much mid air time": air off the road, glass driving not counted) and 21:46
+  // "do what you think best": rides 1.0-2.0 s (was 1.5-3.2), ringShutT 6, ringFirstOpen on (tests/air_report.mjs)
+  curTMin: 1.0,
+  curTMax: 2.0,
   curSteer: 0.03,
   curEdgeSlow: 0.35,
   // snowflakes along the ribbon: count, pickup distance across (units), surf meter each (s)
@@ -677,10 +679,14 @@ export const DOME = {
   // BOOST may come after 45 s on village and lny: accepted)
   ringTimerOn: true,
   // b70 option A, offered to the owner (not picked yet): each ring stays open until the player has ridden it once, then its timer runs
-  ringFirstOpen: false,
+  // b85 (owner 2026-12-20 "do what you think best"): on. With C alone the fresh-player bot made top 4 in 28 of 80 village
+  // races (bar 40) and the Halloween player bot never rode; with this on 46 of 80 (seeds 201-280: 52, now 51), sim 34/34
+  ringFirstOpen: true,
   // b64 [team start, offered to owner 11:25]: seconds the ring stays open, then closed
   ringOpenT: 3,
-  ringShutT: 3,
+  // b85 owner option C: 6 s (was 3); with curTMin/curTMax 1.0-2.0 and ringFirstOpen: air all globes 11.8% -> 8.4%,
+  // Valentine 12.7 -> 9.3, NYE 20.4 -> 12.0 (tests/air_report.mjs, same session)
+  ringShutT: 6,
   // b64 [team]: seconds between neighbouring rings' beats, so they are not all open at once
   ringStagger: 1.3,
   // b64 [team]: seconds of countdown glow before a ring opens (a tell: at least 0.4 by the fairness rule)
