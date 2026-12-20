@@ -211,7 +211,8 @@ with sync_playwright() as p:
         # b81 (measurement only): PERF_SFX_CONTROL=1 races the same globe again with every speed-feel part off (speedfx=0) in
         # this job, so the cost of b81 is read against a same-job control. Info line, not gated (the race lines above gate b81)
         if os.environ.get('PERF_SFX_CONTROL') == '1':
-            c = race_bench(t, 'sfx-off', extra='&speedfx=0')
+            # b82m: PERF_SFX_CONTROL_Q sets the control's query (default speedfx=0; b82 uses tiltfx=0)
+            c = race_bench(t, 'sfx-off', extra=os.environ.get('PERF_SFX_CONTROL_Q', '&speedfx=0'))
             if c:
                 res['race_' + t + '_sfxoff'] = c; on = res.get('race_' + t) or {}
                 log(f"SFX {t}: on fps {on.get('fps', 0):.1f} p95 {on.get('p95', 0):.1f} worst {on.get('worst', 0):.1f} cpuP95 {on.get('cpuP95', 0)} gpuP50 {on.get('gpuP50', 0)} calls {on.get('calls', 0)} / off fps {c['fps']:.1f} p95 {c['p95']:.1f} worst {c['worst']:.1f} cpuP95 {c.get('cpuP95', 0)} gpuP50 {c.get('gpuP50', 0)} calls {c['calls']}")
