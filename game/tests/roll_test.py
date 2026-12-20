@@ -5,6 +5,8 @@
 # none past the foot of the glass; none older than lifeMax + popOut + 0.2 s; the mesh's own culling sphere covers the floor
 # (b83c: it was a 2.6 mm sphere at the centre, so balls vanished from view); a ball within 30 mm of the player in at least 5%
 # of frames and touching a kart in at least 0.5% (sample measured 11.0% and 2.1%: the lines say the effect is still there).
+# b89: the near/touch lines moved to tests/roll_report.mjs --gate (30 seeds, node): one seed ranges 0-20% at every build,
+# so seed 5 flipped when b85/b86 reshuffled its race (suite-b86final). Near/touch here are INFO only.
 # Part 2 (fast 8, whole race, balls on and roll=0 off): every kart finishes; put-backs with balls no more than off + 2.
 # No page errors. --mutate: roll=0 in part 1: the lines that need balls must fail.
 # Usage (from game/, server on 8765): python3 -I tests/roll_test.py [--mutate]
@@ -13,7 +15,7 @@ from playwright.sync_api import sync_playwright
 MUT = '--mutate' in sys.argv
 # b84: every globe with a set: (sources at least, farthest source from the road, near-you share at least, touching-a-kart share at
 # least): half of what b84 measured (fast 4, 60 s, seed 5: village 11.0/7.5%, workshop 9.4/6.9%, halloween 3.2/4.5%, easter 2.7/6.3%)
-GLOBES = {'village': (3, 0.03, 0.05, 0.035), 'workshop': (3, 0.03, 0.045, 0.034), 'halloween': (3, 0.03, 0.016, 0.022), 'easter': (3, 0.06, 0.013, 0.031)}
+GLOBES = {'village': (3, 0.03), 'workshop': (3, 0.03), 'halloween': (3, 0.03), 'easter': (3, 0.06)}
 # b84s: an optional first argument names the globes to run (e.g. village,workshop), so the suite runs one globe per
 # job under the 60-minute job limit; every globe stays covered by the lists in run_all.sh
 PICK = [a for a in sys.argv[1:] if not a.startswith('--')]
@@ -41,7 +43,7 @@ def whole_race(b, T, extra):
     st = pg.evaluate('window.__race.state()'); pg.close(); return st, errs
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'])
-    for T, (SMIN, RMAX, NMIN, TMIN) in GLOBES.items():
+    for T, (SMIN, RMAX) in GLOBES.items():
         pg = b.new_page(viewport={'width': 960, 'height': 540}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(BASE.replace('%T%', T) + '&fast=4' + ('&roll=0' if MUT else '')); pg.wait_for_function("window.__race && typeof window.__race.roll === 'function'", timeout=600000)  # a string that evaluates to a function is called by Playwright: roll() is null with roll=0
         pg.evaluate(JS); pg.wait_for_function('window.__race.state().t >= 60', timeout=2400000, polling=1000)
@@ -58,8 +60,6 @@ with sync_playwright() as p:
         check(f'{T}: none past the foot of the glass', bool(R) and S['pastRim'] == 0, S['pastRim'])
         check(f'{T}: none older than lifeMax + popOut', bool(R) and S['tooOld'] == 0, S['tooOld'])
         check(f'{T}: the culling sphere covers the floor (b83c)', bool(D) and D['bound'] >= D['globeR'] * 0.9, D and (D['bound'], D['globeR']))
-        check(f'{T}: a ball within 30 mm of the player in {NMIN * 100:.1f}%+ of frames', S['near'] / f >= NMIN, f"{100 * S['near'] / f:.1f}%")
-        check(f'{T}: a ball touching a kart in {TMIN * 100:.1f}%+ of frames', S['touch'] / f >= TMIN, f"{100 * S['touch'] / f:.1f}%")
         check(f'{T}: no page errors (part 1)', not errs, '; '.join(errs)[:300])
         pg.close()
         if not MUT:
@@ -72,7 +72,7 @@ with sync_playwright() as p:
 for ok, msg in checks: print(('PASS ' if ok else 'FAIL ') + msg)
 n = sum(c[0] for c in checks)
 if MUT:
-    need = [m for ok, m in checks if any(k in m for k in ('sources', 'let go', 'culling', 'within 30 mm', 'touching'))]
+    need = [m for ok, m in checks if any(k in m for k in ('sources', 'let go', 'culling'))]
     missed = [m for ok, m in checks if ok and m in need]
     print(f"roll mutation: {'CAUGHT' if not missed else 'MISSED'} ({len(need) - len(missed)} of {len(need)} ball lines failed)")
     sys.exit(0 if not missed else 1)

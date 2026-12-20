@@ -45,6 +45,9 @@ run roll_mut_village python3 -I tests/roll_test.py village --mutate
 run roll_mut_workshop python3 -I tests/roll_test.py workshop --mutate
 run roll_mut_halloween python3 -I tests/roll_test.py halloween --mutate
 run roll_mut_easter python3 -I tests/roll_test.py easter --mutate
+# b89 rolling things reach players: mean over 30 seeds against half of b84 (node), and its nothing-let-go mutation
+run roll_reach node tests/roll_report.mjs --gate
+run roll_reach_mut node tests/roll_report.mjs --gate --mutate
 run narrator python3 -I tests/narrator_test.py
 run journey python3 -I tests/journey_test.py $B/
 run race_page python3 -I tests/race_page_test.py $OUT/out/race_page/
