@@ -167,6 +167,36 @@ export function createDomePhysics(J, race, boxes, roll) {
           if (Math.abs(x - ro.x0[i]) + Math.abs(z - ro.z0[i]) > 1e-7) ro.moved++;
         }
       }
+      // b83d: the karts take Jolt's answer (restored: b83b's rewrite had deleted this loop, so no kart was bumped)
+      for (let i = 0; i < n; i++) {
+        const k = race.karts[i]; if (k.putT > 0 || k.hop) continue;
+        const v = bi.GetLinearVelocity(ids[i]), p = bi.GetPosition(ids[i]), vx = v.GetX(), vy = v.GetY(), vz = v.GetZ();
+        const ex = vx - want[i * 3], ey = vy - want[i * 3 + 1], ez = vz - want[i * 3 + 2];
+        const qx = p.GetX() - aim[i * 3], qy = p.GetY() - aim[i * 3 + 1], qz = p.GetZ() - aim[i * 3 + 2];
+        if (qx * qx + qy * qy + qz * qz < R.physQuietPos * R.physQuietPos * K * K && ex * ex + ey * ey + ez * ez < R.physQuiet * R.physQuiet * K * K) continue;
+        this.contacts++;
+        // b50: count hits per kart, one per contact episode (a new one after hitGap without contact): a kart close by, or a prop
+        if (race.t - k.lastHitT > R.hitGap) {
+          let near = false;
+          for (let j = 0; j < n; j++) { if (j === i) continue; const o = race.karts[j], dx = o.p[0] - k.p[0], dy = o.p[1] - k.p[1], dz = o.p[2] - k.p[2]; if (dx * dx + dy * dy + dz * dz < R.kartHitNear * R.kartHitNear) { near = true; break; } }
+          // b68: where the last prop hit was (route point and position), for tests/hand_steer_probe.mjs hit maps
+          if (near) k.kartHits++; else { k.propHits++; k.propHitRi = k.ri; k.propHitX = k.p[0]; k.propHitZ = k.p[2]; }
+        }
+        k.lastHitT = race.t;
+        k.p[0] += qx / K; k.p[1] += qy / K; k.p[2] += qz / K;
+        // nose-to-tail hits change the speed along the heading; side hits shove sideways and keep it
+        const ef = ex * k.f[0] + ey * k.f[1] + ez * k.f[2];
+        L[0] = k.n[1] * k.f[2] - k.n[2] * k.f[1]; L[1] = k.n[2] * k.f[0] - k.n[0] * k.f[2]; L[2] = k.n[0] * k.f[1] - k.n[1] * k.f[0];
+        const el = ex * L[0] + ey * L[1] + ez * L[2];
+        if (Math.abs(ef) > Math.abs(el) || k.air) { k.vel[0] = vx / K; k.vel[1] = vy / K; k.vel[2] = vz / K; }
+        else { const sl = Math.max(-R.maxShove, Math.min(R.maxShove, el / K)); for (let a = 0; a < 3; a++) k.vel[a] = k.vel[a] * (1 - R.sideRub) + L[a] * sl; }
+        if (!k.air) {
+          stickToSurface(k);
+          // a bump never pushes a kart past the speed cap
+          const sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]), cap = R.vMaxRef * k.cl.top * R.boostCap;
+          if (sp > cap) for (let a = 0; a < 3; a++) k.vel[a] *= cap / sp;
+        }
+      }
     },
     // FRAME-END
   };

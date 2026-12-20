@@ -67,6 +67,8 @@ for (const t of TRACKS) {
   for (const lay of ['A', 'B']) {
     const r = run(t.id, lay, 7 + t.rank);
     ok(!r.bad.length, r.bad.slice(0, 4).join(' | '));
+    // b83d: bumps must reach the karts (b83b deleted the karts' Jolt read-back loop: contacts 0 everywhere and this test still passed)
+    ok(r.contacts > 0, `${t.id}/${lay}: Jolt contacts never reached a kart (0)`);
     lines.push(`${t.id}/${lay}: race ${r.best.toFixed(1)}-${r.worst.toFixed(1)} s, rides ${r.rides} (air ${r.hops.length ? Math.max(...r.hops).toFixed(2) : '-'} s max), falls off the glass ${r.falls}, put-backs ${r.putBacks}, Jolt contacts ${r.contacts}`);
   }
 }
