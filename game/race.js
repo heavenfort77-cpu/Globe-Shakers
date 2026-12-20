@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0 } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
+import { createRoadSnow } from './road_snow.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 import { WALL } from './track_geom.js';
 import { camBlocked, armReach } from './cam_arm.js';
@@ -487,6 +488,8 @@ const nextGate = new THREE.Mesh(new THREE.BoxGeometry(G.gateR * 2, 0.0005, G.gat
 for (const o of [gateInst, nextGate]) { o.matrixAutoUpdate = false; scene.add(o); }
 // b52: props border the route where the globe has a set; then the painted line and gate bars stay hidden
 const border = createBorder(scene, race, TRACK, SFX);
+// b86 road strip and snow banks (one draw each for the shown layout); ?roadlook=N picks a sample look, ?roadsnow=0 off
+const roadSnow = Q.get('roadsnow') === '0' ? null : createRoadSnow(scene, race, TRACK, Q.has('roadlook') ? +Q.get('roadlook') : 1);
 const M4 = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), Lf = new THREE.Vector3(), Up = new THREE.Vector3();
 let gatesFor = null;
 // a flat mark lying on the surface at route point i: x across the route, y the surface normal, z along the route
@@ -1167,6 +1170,7 @@ function drawGates() {
   const p = race.karts[race.player], rt = race.route;
   if (border) { border.update(rt, race.layout, p.gate, p.finished); nextGate.visible = false; }
   else { flatMatrix(rt, rt.gates[p.gate], nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished; }
+  if (roadSnow) roadSnow.update(race.layout);
 }
 function handleEvents() {
   for (let e = 0; e < race.evN; e++) {

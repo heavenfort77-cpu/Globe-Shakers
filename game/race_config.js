@@ -753,6 +753,36 @@ export const DOME = {
 // weight: shove share in bumps; accel: acceleration multiple; extra fields switch a style on.
 // b52 route border (owner 2026-12-12: props border the route instead of the white line and green gate bar; low, karts
 // drive over them; a festival set per globe). Globes without a set keep the painted line. All sizes world units.
+// b86 road and deep snow (owner 2026-12-20 21:24 "slow areas beside the track and maybe a different colour for the track";
+// 21:41 "snow outside of track should pile higher"). Sizes in world units (1 mm = 0.001). Look first; slow-down after OK.
+export const ROAD_SNOW = {
+  // on/off (off: the floor as before, no road strip, no banks)
+  on: true,
+  // road: inset from the border line, lift off the surface, darker edge stripe width, roughness, sample spacing
+  roadInset: 0.0003,
+  lift: 0.0002,
+  edgeW: 0.0012,
+  roadRough: 0.9,
+  every: 0.0015,
+  // snow banks beside the road on the floor: height, start / rise / width / fall (from the road edge), columns, colours,
+  // clearance from other parts of the same route (plus ramp), fade toward the fillet (floor arc length)
+  bank: { h: 0.003, start: 0.0005, rise: 0.004, width: 0.02, fall: 0.008, cols: 9, colour: '#f7f9fc', foot: '#dde4ec', clear: 0.002, clearRamp: 0.004, floorFade: 0.01 },
+  // route samples nearer than this along the route are the same stretch (not a crossing)
+  selfSkip: 0.04,
+  // sample looks (?roadlook=0 one packed-snow road for every globe, 1 festival colour per globe) [team, owner to pick]
+  looks: {
+    default: [{ road: '#8796a8', edge: '#6c7b8e' }],
+    village: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#8a7f74', edge: '#6b6159' }],
+    workshop: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#9a6a43', edge: '#75502f' }],
+    ice: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#7fb3d9', edge: '#5e8fb5' }],
+    nye: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#3b3f5c', edge: '#c9a64a' }],
+    lny: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#b5312d', edge: '#d9a93b' }],
+    valentine: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#e48aa8', edge: '#c4607f' }],
+    easter: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#9cc47a', edge: '#7aa35a' }],
+    halloween: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#6a4a8c', edge: '#e07a1f' }],
+  },
+};
+
 export const BORDER = {
   // on/off (off: the painted line and gate bar come back)
   on: true,
