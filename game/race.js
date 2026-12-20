@@ -1588,8 +1588,10 @@ window.__race = {
     em.uniforms.mono.value = 1; scene.background = null; for (const o of others) o.visible = false; draw(B); for (const o of others) o.visible = true; draw(A);
     const F = new Uint8Array(w * h * 4), on0 = KFU.kfOn.value, k0 = KFU.kfKeep.value;
     KFU.kfOn.value = 1; KFU.kfKeep.value = 0; KFU.kfR.value.set(1e6, 1e6, 1e6); draw(F); KFU.kfOn.value = on0; KFU.kfKeep.value = k0; em.uniforms.mono.value = 0;
-    KFU.kfC.value.copy(c0); KFU.kfR.value.copy(r0);
+    // b89m: kidSeen drawn with the ellipse still scaled to this target (it was drawn after the restore: the fade sat at
+    // full-screen pixels in a 240-wide target, so faded props counted as covering him)
     const S1 = new Uint8Array(w * h * 4), S0 = new Uint8Array(w * h * 4); draw(S1); for (const m of KID.drawn) m.visible = false; draw(S0); for (const m of KID.drawn) m.visible = true;
+    KFU.kfC.value.copy(c0); KFU.kfR.value.copy(r0);
     let kidSeen = 0; for (let j = 0; j < S1.length; j += 4) if (Math.abs(S1[j] - S0[j]) + Math.abs(S1[j + 1] - S0[j + 1]) + Math.abs(S1[j + 2] - S0[j + 2]) > 12) kidSeen++;
     for (const o of hid) o.visible = true; scene.background = bg; renderer.setRenderTarget(null); rt.dispose();
     const mag = (X, j) => X[j] > 200 && X[j + 1] < 60 && X[j + 2] > 200; let eyePx = 0, cov = 0, floorPx = 0, propPx = 0;
