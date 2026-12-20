@@ -895,6 +895,8 @@ function applyHide() {
     else if (h === 'snow') { for (const o of globe.children) if (o.isPoints) o.visible = false; }
     else if (h === 'interior') { for (const o of globe.children) if (Object.values(IN_MAT).includes(o.material)) o.visible = false; }
     else if (h === 'border' && border) { for (const g of border.groups) g.visible = false; }
+    // b86m (measurement only): the road strip and snow banks not drawn (the sim still slows karts in the snow)
+    else if (h === 'roadsnow' && roadSnow) { for (const m of roadSnow.meshes) m.visible = false; }
     else if (h === 'karts') hideKarts = true;
     // b64 ladder: each downhill view off on its own
     else if (h === 'slide') { DV.slide = false; if (slidePts) slidePts.visible = false; } else if (h === 'roll') DV.roll = false;
