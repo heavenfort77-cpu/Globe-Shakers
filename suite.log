@@ -1,0 +1,21 @@
+=== speed_fx rc=0 1313s
+PASS phone: streaks show at speed in a share of frames
+PASS phone: wind up at speed
+PASS phone: no spray and no wind on the grid
+PASS phone: a pass-by swoosh played
+PASS phone: swoosh is a named effect
+PASS phone: no page errors
+PASS floor detail reaches the floor pixels (>= 1.3x the fine detail with it on)
+speed fx test: PASS (25 of 25)
+=== SUITE DONE
+=== load_film rc=1 74s
+PASS phone first visit: race clock runs after the film
+PASS phone second visit: no wait, film ends with the loading (gone within its fade)
+PASS phone: no page errors
+PASS phone: a tap skips the wait, the film goes and the race clock runs
+PASS desktop: the desktop file, faded in
+FAIL desktop: "Press Enter to skip", Enter skips, the race clock runs: {'vis': True, 'on': False, 'src': 'assets/video/cutscene_desktop.mp4', 't': 8.8, 'dur': 8.8, 'paused': True, 'w': 1280, 'big': '', 'bigOnTop': False, 'ready': True, 'rt': -3, 'phase': 'countdown'} {'vis': False, 'on': False, 'src': '', 't': 0, 'dur': 0, 'paused': True, 'w': 0, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -3, 'phase': 'countdown'} []
+FAIL film blocked: the race still loads with no wait, film hidden, no page errors: {'vis': False, 'on': False, 'src': 'assets/video/cutscene_phone.mp4', 't': 0, 'dur': 0, 'paused': True, 'w': 0, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -3, 'phase': 'countdown'} 
+load film: FAIL (10 of 12)
+=== SUITE DONE
+=== SUITE DONE
