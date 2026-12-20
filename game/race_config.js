@@ -394,8 +394,9 @@ export const TILT_FX = {
   // T4 tilt gauge under the clock: on/off; below this share of the full tilt the gauge is dimmed (it stays on screen)
   gauge: true,
   gaugeDim: 0.12,
-  // gauge opacity when level and at a full tilt
-  gaugeOpMin: 0.45,
+  // gauge opacity when level and at a full tilt (owner 2026-12-20 11:27: full strength when level, so it reads over anything;
+  // was 0.45)
+  gaugeOpMin: 1,
   gaugeOpMax: 1,
 };
 export const ROOM_ART = {
