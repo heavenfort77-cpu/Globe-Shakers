@@ -1,0 +1,29 @@
+INFO laptop: race t 25.0, frames racing 521, fast frames 125, live max 69, fov max 75.39, streak frames 125, wind max 0.32, swooshes 3, posts 184
+INFO phone: race t 25.0, frames racing 552, fast frames 176, live max 73, fov max 75.44, streak frames 176, wind max 0.32, swooshes 2, posts 184
+INFO floor detail: high-pass std of floor pixels on 0.00 (0 px), off 0.00 (0 px)
+PASS laptop: floor detail installed
+PASS laptop: rhythm posts on the border
+PASS laptop: the race ran at speed (>= 0.6 of top) for 30+ frames
+PASS laptop: spray has live flakes at speed
+PASS laptop: spray never exceeds its pool
+PASS laptop: view wider than 68 deg at speed without boost
+PASS laptop: streaks show at speed in a share of frames
+PASS laptop: wind up at speed
+PASS laptop: no spray and no wind on the grid
+PASS laptop: a pass-by swoosh played
+PASS laptop: swoosh is a named effect
+PASS laptop: no page errors
+PASS phone: floor detail installed
+PASS phone: rhythm posts on the border
+PASS phone: the race ran at speed (>= 0.6 of top) for 30+ frames
+PASS phone: spray has live flakes at speed
+PASS phone: spray never exceeds its pool
+PASS phone: view wider than 68 deg at speed without boost
+PASS phone: streaks show at speed in a share of frames
+PASS phone: wind up at speed
+PASS phone: no spray and no wind on the grid
+PASS phone: a pass-by swoosh played
+PASS phone: swoosh is a named effect
+PASS phone: no page errors
+FAIL floor detail reaches the floor pixels (>= 1.3x the fine detail with it on): on 0.00, off 0.00
+speed fx test: FAIL (24 of 25)

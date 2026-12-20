@@ -1,0 +1,2 @@
+race time 4.8 s: knocks 1, largest jolt 2.47 mm (cap 6.00 mm)
+knock page: PASS (2 of 2)

@@ -1,0 +1,7 @@
+PASS workshop held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 983, "covered": 782, "share": 0.7955, "floorHidden": 765, "propCovered": 17, "propShare": 0.078, "kidSeen": 2924}
+PASS workshop held: no page errors: 
+FAIL workshop shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0}
+PASS workshop shake: no page errors: 
+PASS workshop between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.093, -1.097, 0.999447], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 18.94}, "eyes": {"eyePixels": 7, "covered": 7, "share": 1, "floorHidden": 7, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS workshop between: no page errors: 
+kid cover: FAIL (5 of 6)
