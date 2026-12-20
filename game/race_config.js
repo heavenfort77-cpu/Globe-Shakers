@@ -264,6 +264,60 @@ export const BOOST_FX = {
   colour: '#e8f6ff',
   opacity: 0.6,
 };
+// b90 (owner 2026-12-20 21:24 "particles and camera shake for boosts and bumps"; 2026-12-21 05:47 "start now"): impact feel.
+// race.html?impactfx=0 turns all of it off (side-by-side samples).
+export const IMPACT_FX = {
+  // on/off for the whole block
+  on: true,
+  // camera shake on/off. The view only turns (yaw, pitch, roll about its own place), it never moves, so the spring arm's
+  // prop clearance is untouched. Strength = trauma squared; trauma is added per event and lost at `decay` per second
+  shake: true,
+  // trauma added when the player's BOOST starts
+  boostTrauma: 0.4,
+  // trauma added when the player's slingshot lets go
+  flingTrauma: 0.5,
+  // trauma added by a bump into a prop or a kart at full speed share (scaled by the speed share at the bump)
+  bumpTrauma: 0.6,
+  // speed share below which a bump makes no shake and no puff (scrapes at a crawl)
+  bumpMinSpeed: 0.25,
+  // trauma lost per second
+  decay: 1.8,
+  // largest turn at trauma 1 (degrees): side to side and up and down, and roll
+  maxDeg: 1.1,
+  maxRoll: 1.5,
+  // wobble rates of yaw, pitch and roll (per second)
+  rateYaw: 17,
+  ratePitch: 13,
+  rateRoll: 11,
+  // particles on/off: one fixed pool of points (one draw, additive glow), reused round the ring
+  burst: true,
+  // pool size
+  pool: 96,
+  // point size (world units) and opacity
+  size: 0.0012,
+  opacity: 0.95,
+  // life of a point (seconds, random between)
+  lifeMin: 0.3,
+  lifeMax: 0.65,
+  // drag (share of speed lost per second)
+  drag: 3.5,
+  // BOOST: sparks thrown back from the rear of the kart: count, speed back (world units per second), sideways and up spread
+  boostN: 24,
+  boostSpeed: 0.08,
+  boostSpread: 0.045,
+  // spark colours (gold, pale gold, white)
+  boostCol: ['#ffc93c', '#fff0b0', '#ffffff'],
+  // slingshot: the same sparks, this many
+  flingN: 30,
+  // bump: a puff from the kart's nose: count at full speed share, speed (world units per second), share thrown upward
+  bumpN: 20,
+  bumpSpeed: 0.05,
+  bumpUp: 0.7,
+  // how far ahead of the kart's centre the puff starts (world units; a kart is about 0.0046 long)
+  bumpAhead: 0.0024,
+  // puff colours (white snow with a pale blue sparkle)
+  bumpCol: ['#ffffff', '#e4f2ff', '#bfe2ff'],
+};
 // b81 (owner 2026-12-20 00:46 picks S1 S2 S3 S4 S6 S7 after the comment "no sense of speed"): speed feel. Each part has its
 // own switch; race.html?speedfx=0 turns all off (side-by-side samples). Speed share = kart speed / its top speed.
 export const SPEED_FX = {

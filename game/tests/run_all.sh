@@ -45,6 +45,9 @@ run roll_mut_village python3 -I tests/roll_test.py village --mutate
 run roll_mut_workshop python3 -I tests/roll_test.py workshop --mutate
 run roll_mut_halloween python3 -I tests/roll_test.py halloween --mutate
 run roll_mut_easter python3 -I tests/roll_test.py easter --mutate
+# b90 impact feel (shake and bursts on boosts, slingshots and bumps) and its all-off mutation
+run impact_fx python3 -I tests/impact_fx_test.py
+run impact_fx_mut python3 -I tests/impact_fx_test.py --mutate
 # b89 rolling things reach players: mean over 30 seeds against half of b84 (node), and its nothing-let-go mutation
 run roll_reach node tests/roll_report.mjs --gate
 run roll_reach_mut node tests/roll_report.mjs --gate --mutate

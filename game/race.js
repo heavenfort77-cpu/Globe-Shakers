@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, IMPACT_FX as IFX0 } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { createRoadSnow } from './road_snow.js';
@@ -34,6 +34,8 @@ const BENCH = Q.get('bench') === '1';
 const TFX = Q.get('tiltfx') === '0' ? { ...TFX0, pile: false, gauge: false } : TFX0;
 // b83 test-only: roll=0 turns the loose balls off (control runs)
 const RL = Q.get('roll') === '0' ? { ...RL0, on: false } : RL0;
+// b90: ?impactfx=0 turns the impact feel off (shake and bursts)
+const IFX = Q.get('impactfx') === '0' || !IFX0.on ? { ...IFX0, shake: false, burst: false } : IFX0;
 const SFX = Q.get('speedfx') === '0' ? { ...SFX0, spray: false, floor: false, cam: false, streaks: false, wind: false, swoosh: false, posts: false } : SFX0;
 // b66: from the select scene, ?cup=a,b,c&n=i runs the three picked globes in order (race i of 3)
 const CUP = (Q.get('cup') || '').split(',').filter(Boolean), CUP_N = Math.max(0, Math.min(CUP.length - 1, +Q.get('n') || 0));
@@ -328,6 +330,72 @@ if (sprPts) addEventListener('resize', () => { sprPts.material.uniforms.vh.value
 // b82: the pile flat and hidden (load warm-up end, new run in the same page)
 function pileReset() { pileAmt = 0; pileU.uAmt.value = 0; if (pileMesh) pileMesh.visible = false; }
 function sprayReset() { sprAge.fill(1); sprAcc = 0; sprBurst = 0; sprLive = 0; if (sprPts) { sprPts.geometry.attributes.age.needsUpdate = true; sprPts.visible = false; } }
+// b90 impact feel (IMPACT_FX): a fixed pool of glowing points for BOOST and slingshot sparks and bump puffs (one draw,
+// written in place, the next slot reused round the ring), and a camera shake that only turns the view (trauma squared)
+const IPN = IFX.pool, ipPos = new Float32Array(IPN * 3), ipVel = new Float32Array(IPN * 3), ipAge = new Float32Array(IPN).fill(1), ipLife = new Float32Array(IPN).fill(1), ipCol = new Float32Array(IPN * 3);
+const IP_BOOST = IFX.boostCol.map((c) => new THREE.Color(c)), IP_BUMP = IFX.bumpCol.map((c) => new THREE.Color(c));
+const ipCamA = new THREE.Vector3(), ipCamB = new THREE.Vector3();
+let ipNext = 0, ipLive = 0, ipSd = 7919, ipHits = 0, trauma = 0, ipShakeT = 0, shakeN = 0, burstN = 0, ipRollMax = 0;
+const ipPts = IFX.burst ? (() => {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(ipPos, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('age', new THREE.BufferAttribute(ipAge, 1).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('col', new THREE.BufferAttribute(ipCol, 3).setUsage(THREE.DynamicDrawUsage));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, TC.domeLift, 0), TC.globeR * 1.2);
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { vh: { value: innerHeight * pixelRatio }, size: { value: IFX.size }, op: { value: IFX.opacity } },
+    vertexShader: `attribute float age; attribute vec3 col; uniform float vh, size; varying vec3 vC; varying float vA;
+      void main() { vA = age; vC = col; vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = age >= 1.0 ? 0.0 : min(size * (1.0 - 0.5 * age) * projectionMatrix[1][1] * vh * 0.5 / max(-mv.z, 0.002), 24.0); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float op; varying vec3 vC; varying float vA;
+      void main() { if (vA >= 1.0) discard; float e = length(gl_PointCoord - 0.5); if (e > 0.5) discard;
+        gl_FragColor = vec4(vC * (smoothstep(0.5, 0.0, e) + 0.6 * smoothstep(0.18, 0.0, e)), 1.0) * op * (1.0 - vA * vA);
+        #include <colorspace_fragment>
+      }` });
+  const pts = new THREE.Points(g, m); pts.matrixAutoUpdate = false; pts.renderOrder = 3; pts.visible = false; scene.add(pts); return pts;
+})() : null;
+if (ipPts) addEventListener('resize', () => { ipPts.material.uniforms.vh.value = innerHeight * pixelRatio; });
+function impactReset() { ipAge.fill(1); ipLive = 0; trauma = 0; ipShakeT = 0; ipHits = 0; if (ipPts) { ipPts.geometry.attributes.age.needsUpdate = true; ipPts.visible = false; } }
+// FRAME-START
+function ipRnd() { ipSd = (ipSd * 16807) % 2147483647; return ipSd / 2147483647; }
+// kind 0: sparks thrown back from the rear; kind 1: a puff from the nose. Uses the player's frame from the spray (sprO/F/N/L)
+function impactBurst(kind, n) {
+  if (!ipPts) return; burstN++; const p = race.karts[race.player], cols = kind ? IP_BUMP : IP_BOOST;
+  for (let j = 0; j < n; j++) {
+    const i = ipNext; ipNext = (ipNext + 1) % IPN; const i3 = i * 3, a = ipRnd() * 2 - 1, b = ipRnd(), c = cols[Math.floor(ipRnd() * cols.length) % cols.length];
+    const at = kind ? IFX.bumpAhead : -0.002, sp = kind ? IFX.bumpSpeed * (0.4 + ipRnd()) : IFX.boostSpeed * (0.5 + ipRnd());
+    const fw = kind ? 0.3 * (ipRnd() - 0.5) : -1, side = kind ? a : a * IFX.boostSpread / IFX.boostSpeed, up = kind ? IFX.bumpUp * (0.3 + b) : b * IFX.boostSpread / IFX.boostSpeed;
+    ipPos[i3] = sprO.x + sprF.x * at + sprN.x * 0.0012; ipPos[i3 + 1] = sprO.y + sprF.y * at + sprN.y * 0.0012; ipPos[i3 + 2] = sprO.z + sprF.z * at + sprN.z * 0.0012;
+    ipVel[i3] = p.vel[0] * 0.6 + (sprF.x * fw + sprL.x * side + sprN.x * up) * sp; ipVel[i3 + 1] = p.vel[1] * 0.6 + (sprF.y * fw + sprL.y * side + sprN.y * up) * sp; ipVel[i3 + 2] = p.vel[2] * 0.6 + (sprF.z * fw + sprL.z * side + sprN.z * up) * sp;
+    ipCol[i3] = c.r; ipCol[i3 + 1] = c.g; ipCol[i3 + 2] = c.b; ipAge[i] = 0; ipLife[i] = IFX.lifeMin + (IFX.lifeMax - IFX.lifeMin) * ipRnd();
+  }
+  ipPts.geometry.attributes.col.needsUpdate = true; ipLive = n;
+}
+function impactHit(t) { if (IFX.shake) { trauma = Math.min(1, trauma + t); shakeN++; } }
+// per drawn frame: bumps of the player (prop or kart hit counters), the pool moved, the shake after the camera is aimed
+function drawImpact(p, dt) {
+  const hits = p.propHits + p.kartHits;
+  if (hits > ipHits && race.phase === 'race' && !p.finished && spdS >= IFX.bumpMinSpeed) { const s = Math.min(1, spdS); impactHit(IFX.bumpTrauma * s); if (IFX.burst) impactBurst(1, Math.max(4, Math.round(IFX.bumpN * s))); }
+  ipHits = hits;
+  if (!ipPts || dt <= 0) return;
+  if (ipLive === 0) { if (ipPts.visible) ipPts.visible = false; return; }
+  let live = 0; const k = Math.max(0, 1 - IFX.drag * dt);
+  for (let i = 0; i < IPN; i++) {
+    if (ipAge[i] >= 1) continue;
+    const i3 = i * 3; ipAge[i] = Math.min(1, ipAge[i] + dt / ipLife[i]);
+    ipVel[i3] *= k; ipVel[i3 + 1] *= k; ipVel[i3 + 2] *= k;
+    ipPos[i3] += ipVel[i3] * dt; ipPos[i3 + 1] += ipVel[i3 + 1] * dt; ipPos[i3 + 2] += ipVel[i3 + 2] * dt;
+    if (ipAge[i] < 1) live++;
+  }
+  ipLive = live; const ga = ipPts.geometry.attributes; ga.position.needsUpdate = true; ga.age.needsUpdate = true;
+  if (ipPts.visible !== live > 0) ipPts.visible = live > 0;
+}
+function shakeCamera(dt) {
+  if (trauma <= 0 || dt <= 0) return;
+  ipShakeT += dt; const s = trauma * trauma, d = Math.PI / 180;
+  const yaw = IFX.maxDeg * d * s * Math.sin(ipShakeT * IFX.rateYaw * 6.2832), pitch = IFX.maxDeg * d * s * Math.sin(ipShakeT * IFX.ratePitch * 6.2832 + 1.3), roll = IFX.maxRoll * d * s * Math.sin(ipShakeT * IFX.rateRoll * 6.2832 + 2.1);
+  camera.rotateY(yaw); camera.rotateX(pitch); camera.rotateZ(roll); ipRollMax = Math.max(ipRollMax, Math.abs(roll) / d);
+  trauma = Math.max(0, trauma - IFX.decay * dt); if (trauma === 0) ipShakeT = 0;
+}
+// FRAME-END
 // FRAME-START
 function sprayOne(sp, side) {
   const i = sprNext; sprNext = (sprNext + 1) % SPN; sprSd = (sprSd * 16807) % 2147483647; const r1 = sprSd / 2147483647; sprSd = (sprSd * 16807) % 2147483647; const r2 = sprSd / 2147483647;
@@ -1033,7 +1101,7 @@ function restart() {
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
   sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
-  sprayReset(); spdS = 0; rumT = 0; pileReset();
+  sprayReset(); impactReset(); spdS = 0; rumT = 0; pileReset();
 }
 
 // style writers, called only when the value changed (the caller compares against shown)
@@ -1171,7 +1239,9 @@ function handleEvents() {
       // b77: hit-stop (the race holds G.hitStop s) and the white flash on the player's kart
       if (G.hitStop > 0) { hitStopT = G.hitStop; hitStopN++; } if (KFL.on) { flashT = KFL.time; flashN++; } }
     else if (ev.kart === race.player && (ev.type === 'fall' || ev.type === 'missGate' || ev.type === 'ride')) play(ev.type === 'ride' ? 'hop' : 'fall');
-    else if (ev.kart === race.player && ev.type === 'fling') { play('surf'); if (SFX.spray) sprBurst = SFX.sprayBurst; }
+    else if (ev.kart === race.player && ev.type === 'fling') { play('surf'); if (SFX.spray) sprBurst = SFX.sprayBurst; impactHit(IFX.flingTrauma); if (IFX.burst) impactBurst(0, IFX.flingN); }
+    // b90: the player's BOOST starts: a kick and sparks from the rear
+    else if (ev.kart === race.player && ev.type === 'boost') { impactHit(IFX.boostTrauma); if (IFX.burst) impactBurst(0, IFX.boostN); }
     else if (ev.kart === race.player && ev.type === 'flake') play('gate');
   }
 }
@@ -1404,10 +1474,12 @@ function loop(now) {
     // b72: the spring arm last, after the knock jolt, so nothing moves the camera back into a prop
     if (CAMG) armCamera(dtDraw);
     camera.up.copy(camUp); camera.lookAt(camLook);
+    // b90: impact shake turns the aimed view (after the spring arm; the camera's place is not moved)
+    ipCamA.copy(camera.position); shakeCamera(dtDraw); ipCamB.copy(camera.position);
     if (CINE && window.__cine) cineCamera(p);
     if (CAMLOG && camLogN < 30000 && race.phase !== 'countdown') { const pk = kartObjs[race.player].g.matrix.elements, o = camLogN * 8; CAMLOG[o] = camera.position.x; CAMLOG[o + 1] = camera.position.y; CAMLOG[o + 2] = camera.position.z; CAMLOG[o + 3] = pk[12]; CAMLOG[o + 4] = pk[13]; CAMLOG[o + 5] = pk[14]; CAMLOG[o + 6] = race.t; CAMLOG[o + 7] = race.karts[race.player].hop ? 1 : 0; camLogN++; }
     if (shopBox && fadeMats.length) fadeShop(p, dtDraw);
-    drawBoost(p, dtDraw); drawSpray(p, dtDraw); drawWind(p, dtDraw); drawGauge();
+    drawBoost(p, dtDraw); drawSpray(p, dtDraw); drawImpact(p, dtDraw); drawWind(p, dtDraw); drawGauge();
     // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
     // he rises from behind the globe's edge over `ease` seconds and sinks back out
     const tl = race.tilt; kidTell = !!KID && !p.finished && (KID_HOLD || race.shake.phase === 1 || tl.phase === 'eyes' || tl.phase === 'hand');
@@ -1454,6 +1526,7 @@ if (slidePts) slidePts.visible = true;
 // b81: the spray pool drawn once too (its shader and buffers upload now), then emptied
 if (pileMesh) { pileU.uAmt.value = 1; pileMesh.visible = true; }
 if (sprPts) { sprAge.fill(0.5); sprPts.geometry.attributes.age.needsUpdate = true; sprPts.visible = true; }
+if (ipPts) { ipAge.fill(0.5); ipPts.geometry.attributes.age.needsUpdate = true; ipPts.visible = true; }
 flakeInst.count = flakeMats.A.length; for (let j = 0; j < flakeMats.A.length; j++) flakeInst.setMatrixAt(j, flakeMats.A[j]);
 if (border) border.showAll();
 camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
@@ -1465,7 +1538,7 @@ camera.position.set(0, TC.domeLift + R.warmBack * 0.3, R.warmBack); camera.lookA
 if (roadSnow) roadSnow.showAll();
 renderer.render(scene, camera);
 if (roadSnow) roadSnow.update(race.layout);
-ribbonReset(); flashSpr.removeFromParent(); sprayReset(); pileReset();
+ribbonReset(); flashSpr.removeFromParent(); sprayReset(); impactReset(); pileReset();
 // b54: the Kid's layer drawn once with his mittens in, so his shaders and textures are ready before the race
 // b55: the Kid drawn once exactly as in play (a level camera, his real place outside the glass, his floor cut-out), so
 // his shaders, textures and meshes are uploaded now; proof: geometries and textures do not change at his first tell
@@ -1560,6 +1633,10 @@ window.__race = {
   rollDraw: () => { if (!rollMesh) return null; const e = rollMesh.instanceMatrix.array, out = []; for (let i = 0; i < rollMesh.count; i++) out.push([+e[i * 16].toFixed(5), +e[i * 16 + 12].toFixed(4), +e[i * 16 + 13].toFixed(4), +e[i * 16 + 14].toFixed(4)]); return { count: rollMesh.count, visible: rollMesh.visible, inScene: !!rollMesh.parent, bound: rollMesh.boundingSphere ? +rollMesh.boundingSphere.radius.toFixed(4) : -1, globeR: TC.globeR, m: out.filter((q) => q[0] !== 0) }; },
   rollView: () => { const r = race.roll, out = []; if (!r) return out; const v = new THREE.Vector3(); for (let i = 0; i < r.n; i++) { if (!r.on[i]) continue; v.set(r.x[i], r.y[i], r.z[i]); const d = v.distanceTo(camera.position); v.project(camera); if (v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1) out.push([i, +v.x.toFixed(3), +v.y.toFixed(3), +d.toFixed(4)]); } return out; },
   roll: () => { const r = race.roll; return r ? { n: r.n, on: Array.from(r.on), moved: r.moved, hits: r.hits, releases: r.releases, released: r.released, vanished: r.vanished, full: r.full, src: r.src.map((o) => [o.cx, o.cz, o.hx, o.hz, o.rx, o.rz]), x: Array.from(r.x), z: Array.from(r.z), vx: Array.from(r.vx), vz: Array.from(r.vz), age: Array.from(r.age), drawn: rollMesh ? rollMesh.count : 0 } : null; },
+  // b90 test hook: the camera's place after and before the impact shake this frame
+  camPlace: () => [ipCamB.x, ipCamB.y, ipCamB.z, ipCamA.x, ipCamA.y, ipCamA.z],
+  // b90 impact feel (read-only): trauma now, shakes and bursts started, live points, largest roll seen (degrees)
+  impact: () => ({ on: IFX.on, shake: IFX.shake, burst: IFX.burst, trauma, shakes: shakeN, bursts: burstN, live: ipLive, rollMax: +ipRollMax.toFixed(3) }),
   speedfx: () => ({ spd: +spdS.toFixed(3), boost: +bfx.amt.toFixed(3), live: sprLive, pool: SPN, fov: +camera.fov.toFixed(2), streaks: streaks.visible, posts: border ? border.meshes.filter((m) => m.geometry === border.postGeo).reduce((n, m) => n + m.count, 0) : 0, floor: IN_MAT.matte.customProgramCacheKey().includes('sfloor'), swooshes: swooshN, wind: windV }),
   sound: () => ({ voices: Object.values(VOICE).reduce((n, l) => n + l.filter(Boolean).length, 0), voicePeakMin: +Math.min(...Object.values(VOICE).flatMap((l) => l.map((b) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return m; }))).toFixed(3), voiceCount, ready: soundReady, ctx: actx ? actx.state : 'none', song: music ? music.src.split('/').pop() : '', playing: !!music && !music.paused, time: music ? music.currentTime : 0, musicOn,
     wind: windGain ? { level: windV, cut: windF } : null, swooshes: swooshN,
