@@ -14,6 +14,10 @@ MUT = '--mutate' in sys.argv
 # b84: every globe with a set: (sources at least, farthest source from the road, near-you share at least, touching-a-kart share at
 # least): half of what b84 measured (fast 4, 60 s, seed 5: village 11.0/7.5%, workshop 9.4/6.9%, halloween 3.2/4.5%, easter 2.7/6.3%)
 GLOBES = {'village': (3, 0.03, 0.05, 0.035), 'workshop': (3, 0.03, 0.045, 0.034), 'halloween': (3, 0.03, 0.016, 0.022), 'easter': (3, 0.06, 0.013, 0.031)}
+# b84s: an optional first argument names the globes to run (e.g. village,workshop), so the suite runs one globe per
+# job under the 60-minute job limit; every globe stays covered by the lists in run_all.sh
+PICK = [a for a in sys.argv[1:] if not a.startswith('--')]
+if PICK: GLOBES = {k: GLOBES[k] for k in PICK[0].split(',')}
 BASE = 'http://127.0.0.1:8765/race.html?track=%T%&driver=santa&vehicle=sleigh&tier=lock&auto=1&hints=0&film=0&teach=0&seed=5'
 RIM, RAD, LIFE, POP = 0.224, 0.0026, 7, 0.25
 JS = """() => { const S = window.__rl = { f: 0, near: 0, touch: 0, overPool: 0, grid: 0, gridOn: 0, pastRim: 0, tooOld: 0, onMax: 0 };

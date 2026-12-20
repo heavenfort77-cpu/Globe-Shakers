@@ -37,8 +37,14 @@ run speed_fx_mut python3 -I tests/speed_fx_test.py --mutate
 run tilt_fx python3 -I tests/tilt_fx_test.py
 run tilt_fx_mut python3 -I tests/tilt_fx_test.py --mutate
 # b83 loose balls let go beside the road on a tilt (sources, pool, glass, culling bound, effect, whole race on vs off) and its mutation
-run roll python3 -I tests/roll_test.py
-run roll_mut python3 -I tests/roll_test.py --mutate
+run roll_village python3 -I tests/roll_test.py village
+run roll_workshop python3 -I tests/roll_test.py workshop
+run roll_halloween python3 -I tests/roll_test.py halloween
+run roll_easter python3 -I tests/roll_test.py easter
+run roll_mut_village python3 -I tests/roll_test.py village --mutate
+run roll_mut_workshop python3 -I tests/roll_test.py workshop --mutate
+run roll_mut_halloween python3 -I tests/roll_test.py halloween --mutate
+run roll_mut_easter python3 -I tests/roll_test.py easter --mutate
 run narrator python3 -I tests/narrator_test.py
 run journey python3 -I tests/journey_test.py $B/
 run race_page python3 -I tests/race_page_test.py $OUT/out/race_page/
