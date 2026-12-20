@@ -1,0 +1,18 @@
+profile  races  finished  mean time  mean place  falls  prop hits  bumps
+pro         12        12       96.9         2.7    9.3        0.6   14.1
+fair        12        12       98.2         2.6    7.6        0.7   15.3
+novice      12        12       98.8         2.9   17.2        0.9   18.3
+
+cause (all profiles)                         count  median warn  <0.25 s  <0.4 s
+kart bump                                      572         1.98       3%      3%
+lifted to the ceiling by a Globe Shake          67         3.38       0%      0%
+prop hit                                        26            0      62%     62%
+globe shake                                     16          1.5       0%      0%
+slide-offs: 0, median 0.00 s long, 0 hops; gripping at the start 0; median floor-normal y 0, speed 0
+Globe Shake lifts that caught the player mid ride: 2 of 72
+
+per track (all profiles): falls / prop hits / bumps per race
+village    20.9 / 0.2 / 12.0
+lny        13.1 / 0.7 / 13.1
+workshop   9.1 / 1.9 / 19.7
+halloween  2.2 / 0.1 / 18.8
