@@ -1,0 +1,147 @@
+=== static rc=0 0s
+static check: PASS over 1218 lines
+=== SUITE DONE
+=== config rc=0 0s
+config check: PASS (32 select captions, 78 race lines)
+=== SUITE DONE
+=== ride_props rc=0 10s
+ride props: PASS (31 of 31 rides clear by 5 mm, their camera by 4 mm and in sight of the kart)
+=== SUITE DONE
+=== track rc=1 2s
+FAIL easter/A floor share 6%
+FAIL easter/B floor share 6%
+FAIL difficulty order 1:village 16.7 2:workshop 19.6 3:easter 9.2 4:lny 25.6 5:valentine 42.1 6:nye 51.9 7:halloween 34.7 8:ice 48.6
+track check: FAIL (243 of 246)
+summary: 1 village A 37.3s B 36.5s glass 34% Rmin 0.10u DI 16.7 | 2 workshop A 39.5s B 40.7s glass 20% Rmin 0.10u DI 19.6 | 3 easter A 39.3s B 37.6s glass 94% Rmin 0.10u DI 9.2 | 4 lny A 40.4s B 42.0s glass 21% Rmin 0.09u DI 25.6 | 5 valentine A 36.5s B 36.0s glass 33% Rmin 0.09u DI 42.1 | 6 nye A 36.8s B 36.4s glass 32% Rmin 0.09u DI 51.9 | 7 halloween A 39.4s B 41.9s glass 28% Rmin 0.09u DI 34.7 | 8 ice A 36.8s B 40.4s glass 13% Rmin 0.09u DI 48.6
+=== SUITE DONE
+=== dome_sim rc=0 81s
+landings moved by a bump in the same step (reported, not failed): 0
+dome race sim: PASS (34 of 34) in 81.3 s
+=== SUITE DONE
+=== moves rc=0 1s
+mutation hold: caught (1 checks fail)
+mutation stick: caught (1 checks fail)
+mutation wind: caught (4 checks fail)
+moves mutation: PASS (3 of 3 caught)
+=== SUITE DONE
+=== gate_rule rc=0 23s
+bots: gate-timeout put-backs 40, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL bots had 40 gate-timeout put-backs
+FAIL hand-steering player had 10 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== SUITE DONE
+=== gate_rule_near rc=0 13s
+bots: gate-timeout put-backs 1, missed-gate pick-ups 17 (on the route line after driving through the gate: 0; on the line after passing it off the route: 4) (18 races, all karts)
+FAIL bots had 1 gate-timeout put-backs
+FAIL hand-steering player had 10 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== SUITE DONE
+=== gate_rule_passr rc=0 25s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 2142 (on the route line after driving through the gate: 2116; on the line after passing it off the route: 1) (18 races, all karts)
+FAIL 2116 pick-ups of karts that drove through their gate on the route line
+FAIL hand-steering player had 10 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== SUITE DONE
+=== learn_controls rc=1 15s
+FAIL ride on workshop: first works at 23 s, 49 s (need within 45 s)
+learn controls gate: FAIL (1 failing)
+=== SUITE DONE
+=== boost rc=0 5s
+boost gate: PASS (0 failing)
+=== SUITE DONE
+=== overtake rc=0 19s
+203 overtaken calls in 48 races (4.2 a race); passer distance median 0.008, p90 0.055 (camera 0.03 behind, globe radius 0.28)
+  plain pass nearby (<= 0.08): 180 (89%)
+  passer riding a snow current or in the air: 16 (8%)
+  passer far away (> 0.08): 1 (0%)
+overtake call gate: PASS (0 calls in a Shake or the player's air)
+=== SUITE DONE
+=== fairness rc=0 20s
+=== SUITE DONE
+=== knock_report rc=0 6s
+=== SUITE DONE
+=== hill_report rc=0 6s
+=== SUITE DONE
+=== flow rc=0 108s
+PASS phone sideways: focused globe centred and big, swipe sideways browses, tap grabs, no errors, look A (no blur)
+PASS phone upright: details card clear of the globe and its track loop
+PASS phone upright: focused globe centred and big, swipe sideways browses, tap grabs, no errors, look A (no blur)
+PASS Claude app sideways 800x305: HUD boxes do not overlap and leave the picked globes clear
+PASS phone sideways 844x390: HUD boxes do not overlap and leave the picked globes clear
+PASS phone upright 390x844: HUD boxes do not overlap and leave the picked globes clear
+PASS mitten file blocked: stand-in used, game plays
+flow test: 27 of 27 pass
+=== SUITE DONE
+=== pick_focus_mut rc=0 99s
+FAIL 1366x768 globe 3: mouse over the whole screen never focuses the picked globe (123 points, first [(1100, 260), (1190, 260), (1280, 260)])
+FAIL 1366x768 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL 1920x1080 globe 3: mouse over the whole screen never focuses the picked globe (247 points, first [(1550, 380), (1640, 380), (1730, 380)])
+FAIL 1920x1080 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL the table tap was tested at least once (0 taps)
+pick focus test: 12 of 17 pass
+=== SUITE DONE
+=== roll_mut_village rc=0 460s
+FAIL village: none in play on the grid: (0, 0)
+FAIL village: none past the foot of the glass: 0
+FAIL village: none older than lifeMax + popOut: 0
+FAIL village: the culling sphere covers the floor (b83c): None
+FAIL village: a ball within 30 mm of the player in 5.0%+ of frames: 0.0%
+FAIL village: a ball touching a kart in 3.5%+ of frames: 0.0%
+PASS village: no page errors (part 1)
+roll mutation: CAUGHT (5 of 5 ball lines failed)
+=== SUITE DONE
+=== journey rc=0 173s
+PASS his line plays (voice clip started)
+PASS then HOW (three globes), in order
+PASS the race opens with the cup, rider and ride
+PASS results offer the next globe (2 of 3)
+PASS results offer picking globes again
+PASS globe 2 of the cup is the ice palace
+PASS no page errors on the whole journey
+journey: 11 of 11 pass
+=== SUITE DONE
+=== knock_page rc=0 120s
+knock page: PASS (2 of 2)
+=== SUITE DONE
+=== start_view rc=0 356s
+PASS valentine seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 23: at the start no kart stands between the camera and the player, YOU marker on
+start view: PASS (17 of 17)
+=== SUITE DONE
+=== retired_words_mut rc=0 209s
+FAIL desktop race page, scripts off: 4 visible texts, retired: ['DIV: LEAP']
+FAIL desktop race loading: 5 visible texts, retired: ['DIV: LEAP']
+FAIL desktop race film wait: 12 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP']
+FAIL desktop race card / start: 30 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP']
+FAIL desktop mid-race: 11 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP']
+PASS desktop title: 13 visible texts
+PASS desktop select: 13 visible texts
+retired words mutation: PASS (10 of 10 race-page looks caught)
+=== SUITE DONE
+=== sling_knock_fx_mut rc=0 676s
+FAIL every knock on the player starts one hit-stop
+FAIL every knock on the player flashes once
+FAIL the hold covers at least one frame per hit-stop
+FAIL a slingshot drew a ribbon (8+ points), laid by distance
+PASS no ribbon or flash left in the scene after the race
+PASS no page errors
+sling knock fx (mutated): FAIL (2 of 6)
+=== SUITE DONE
+=== load_resize rc=0 23s
+PASS no page errors
+PASS the race opens
+PASS snow sized for the screen after the last resize (305 vs 305)
+load resize: PASS (3 of 3)
+=== SUITE DONE
+=== load_resize_mut rc=0 43s
+FAIL no page errors  ["Cannot access 'snow' before initialization", "Cannot access 'snow' before initialization"]
+PASS the race opens
+PASS snow sized for the screen after the last resize (305 vs 305)
+load resize (mutated): FAIL (2 of 3)
+=== SUITE DONE
+=== SUITE DONE

@@ -1,0 +1,74 @@
+SUITE (one job per list): 23 of 72 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   ride_props: rc=0 10s, FAIL lines 0
+FAIL track: rc=1 2s, FAIL lines 3
+OK   dome_sim: rc=0 81s, FAIL lines 0
+OK   moves: rc=0 1s, FAIL lines 0
+OK   gate_rule: rc=0 23s, FAIL lines 2
+OK   gate_rule_near: rc=0 13s, FAIL lines 2
+OK   gate_rule_passr: rc=0 25s, FAIL lines 2
+FAIL learn_controls: rc=1 15s, FAIL lines 1
+OK   boost: rc=0 5s, FAIL lines 0
+MISSING fall_call
+OK   overtake: rc=0 19s, FAIL lines 0
+OK   fairness: rc=0 20s, FAIL lines 0
+OK   knock_report: rc=0 6s, FAIL lines 0
+OK   hill_report: rc=0 6s, FAIL lines 0
+OK   flow: rc=0 108s, FAIL lines 0
+MISSING pick_focus
+OK   pick_focus_mut: rc=0 99s, FAIL lines 5
+MISSING key_go
+MISSING key_go_mut
+MISSING speed_fx
+MISSING speed_fx_mut
+MISSING tilt_fx
+MISSING tilt_fx_mut
+MISSING roll_village
+MISSING roll_workshop
+MISSING roll_halloween
+MISSING roll_easter
+OK   roll_mut_village: rc=0 460s, FAIL lines 6
+MISSING roll_mut_workshop
+MISSING roll_mut_halloween
+MISSING roll_mut_easter
+MISSING narrator
+OK   journey: rc=0 173s, FAIL lines 0
+MISSING race_page
+MISSING sound
+MISSING audio_unlock
+MISSING controls
+OK   knock_page: rc=0 120s, FAIL lines 0
+MISSING teach
+MISSING finish
+MISSING track_stills
+MISSING camera_props_1
+MISSING camera_props_2
+MISSING camera_props_3
+MISSING camera_props_4
+MISSING ring_stills
+MISSING retired_words
+MISSING load_film
+MISSING results_board
+OK   start_view: rc=0 356s, FAIL lines 0
+MISSING start_view_control
+MISSING load_film_mut
+OK   retired_words_mut: rc=0 209s, FAIL lines 5
+MISSING results_board_mut
+MISSING sling_knock_fx
+OK   sling_knock_fx_mut: rc=0 676s, FAIL lines 4
+OK   load_resize: rc=0 23s, FAIL lines 0
+OK   load_resize_mut: rc=0 43s, FAIL lines 1
+MISSING kid_cover_village
+MISSING kid_cover_workshop
+MISSING kid_cover_ice
+MISSING kid_cover_nye
+MISSING kid_cover_lny
+MISSING kid_cover_valentine
+MISSING kid_cover_easter
+MISSING kid_cover_halloween
+MISSING kid_cover_mut
+MISSING kid_flip
+MISSING control_hold
+MISSING control_hold_mut
+FAIL lists missing: fall_call, pick_focus, key_go, key_go_mut, speed_fx, speed_fx_mut, tilt_fx, tilt_fx_mut, roll_village, roll_workshop, roll_halloween, roll_easter, roll_mut_workshop, roll_mut_halloween, roll_mut_easter, narrator, race_page, sound, audio_unlock, controls, teach, finish, track_stills, camera_props_1, camera_props_2, camera_props_3, camera_props_4, ring_stills, retired_words, load_film, results_board, start_view_control, load_film_mut, results_board_mut, sling_knock_fx, kid_cover_village, kid_cover_workshop, kid_cover_ice, kid_cover_nye, kid_cover_lny, kid_cover_valentine, kid_cover_easter, kid_cover_halloween, kid_cover_mut, kid_flip, control_hold, control_hold_mut
