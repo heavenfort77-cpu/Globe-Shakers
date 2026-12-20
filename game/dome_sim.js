@@ -492,18 +492,22 @@ function prog(race, k) {
   }
   return k.lap * 1000 + gate - Math.min(1, d / (G.gateGap * 2));
 }
+// test hook (reports): race progress in gates
+export function progOf(race, k) { return prog(race, k); }
 function rank(race) {
   const o = race.order;
   for (let a = 1; a < o.length; a++) { const x = o[a], px = prog(race, race.karts[x]); let b = a - 1; while (b >= 0 && prog(race, race.karts[o[b]]) < px) { o[b + 1] = o[b]; b--; } o[b + 1] = x; }
   const pl = race.karts[race.player];
   for (let a = 0; a < o.length; a++) race.karts[o[a]].place = a + 1;
   // b87 (owner 2026-12-20 22:23 "want a real rubber band"): rivals ahead of the player ease off, rivals behind push,
-  // by the gap in gates (smooth to full at rbFull gates); the player's own speed is never touched
+  // by the gap in gates (smooth to full at rbFull gates); the player's own speed is never touched. b87b (owner 22:59 "give
+  // player a fight and still keep the ai with intent to win and human reaction"): within rbDead gates of the player a rival
+  // races at full top speed (no band in a fight); reaction times are never touched by the band
   if (G.rbOn && race.phase === 'race') {
     const pp = prog(race, pl);
     for (let a = 0; a < race.karts.length; a++) {
       const k = race.karts[a]; if (a === race.player || k.finished || pl.finished) { k.rb = 1; continue; }
-      const gap = prog(race, k) - pp, x = Math.min(1, Math.abs(gap) / G.rbFull), sm = x * x * (3 - 2 * x);
+      const gap = prog(race, k) - pp, x = Math.min(1, Math.max(0, Math.abs(gap) - G.rbDead) / (G.rbFull - G.rbDead)), sm = x * x * (3 - 2 * x);
       k.rb = gap > 0 ? 1 - G.rbAhead * sm : 1 + G.rbBehind * sm;
     }
   }
