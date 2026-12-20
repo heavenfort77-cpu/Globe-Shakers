@@ -652,6 +652,19 @@ export const DOME = {
   // (was bunny 0.25, elf 0.28, frost 0.3, lion 0.32). 80 village races: novice stand-in top 4 in 48 (was 22), pro 71; +0.2 s gave 78 and 78
   // owner 2026-12-14 04:06 picked halfway (+0.05 s): 80 village races novice top 4 in 49, pro 75; dome sim 18/18 (at +0.1 s the
   // autopilot missed both Halloween rings all race); learn controls 9 lines of the accepted ring-timer family (+0.1 s: 10)
+  // b87 rubber band (owner 2026-12-20 22:23 "want a real rubber band ... on a switch and measure it with the new-player and
+  // pro bots"; 22:59 "give player a fight and still keep the ai with intent to win and human reaction"): a rival more than
+  // rbDead gates ahead of the player loses up to rbAhead of top speed, one more than rbDead behind gains up to rbBehind, full
+  // at rbFull gates (smoothstep); within rbDead gates no band (they race flat out); reaction times never change; player
+  // untouched. tests/rubber_report.mjs, 8 globes x 20 seeds: off novice top4 64% wins 17% 5.5 s behind winner (pro wins
+  // 53%, 2.0 s); b87 (-12%/+6%, no dead zone) novice 69% 21% 3.8 s, pro 62% 1.1 s; these values novice 65% 24% 4.8 s,
+  // pro 46% 1.7 s; time with a rival within 1 gate 88% off, 89% on [team pick]
+  rbOn: true,
+  rbAhead: 0.04,
+  rbBehind: 0.08,
+  rbFull: 3,
+  // b87b: gates either side of the player with no band at all (rivals in a fight with the player race flat out)
+  rbDead: 1,
   rivalReact: { bunny: 0.3, elf: 0.33, frost: 0.35, lion: 0.37, cupid: 0.36, santa: 0.4, jack: 0.5, time: 0.6 },
   // b65c: on/off for the rival reaction time (off = they steer on the same step, as before)
   reactOn: true,

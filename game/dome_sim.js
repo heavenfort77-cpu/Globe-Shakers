@@ -140,7 +140,7 @@ export function createDomeRace(opts) {
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
-      flakeMask: 0, rides: 0,
+      flakeMask: 0, rides: 0, rb: 1,
       hop: false, hopI: 0, hopFrom: 0, hopT: 0, hopSp: 0,
     });
     race.order.push(i);
@@ -154,7 +154,11 @@ const SF = { x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, s: 0, dist: 0 };
 // scratch for the dome loop's path (b53), made once
 // FRAME-START (per-step code: no allocation, no closures, no lookups by name)
 function emit(race, type, kart, other) { if (race.evN >= EVENTS) return; const e = race.events[race.evN++]; e.type = type; e.kart = kart; e.other = other; }
-function top(k) { return TC.vMax * k.cl.top; }
+// b87 rubber band: k.rb scales a rival's top speed by its gap to the player (set in rank; 1 for the player and when off)
+function top(k) { return TC.vMax * k.cl.top * k.rb; }
+// b87: the speed cap stays on the kart's own top speed (cause: dome_sim_test 'over the speed cap 1.43-1.54x' with rb > 1 /
+// removed by: caps read capOf, not top * boostCap / proof: dome_sim_test speed-cap lines)
+function capOf(k) { return TC.vMax * k.cl.top * R.boostCap; }
 function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 function norm(a) { const l = Math.hypot(a[0], a[1], a[2]) || 1; a[0] /= l; a[1] /= l; a[2] /= l; }
 // put a kart's point back on the surface and keep its heading and velocity in the new tangent plane
@@ -284,7 +288,7 @@ function stepKart(race, k, dt) {
       k.air = false; stickToSurface(k);
       if (dot(k.vel, k.vel) > 1e-8) { k.f[0] = k.vel[0]; k.f[1] = k.vel[1]; k.f[2] = k.vel[2]; norm(k.f); }
       // landing keeps the speed along the surface, never more than the cap
-      const sp = Math.sqrt(dot(k.vel, k.vel)), cap = tp * R.boostCap; if (sp > cap) { k.vel[0] *= cap / sp; k.vel[1] *= cap / sp; k.vel[2] *= cap / sp; }
+      const sp = Math.sqrt(dot(k.vel, k.vel)), cap = capOf(k); if (sp > cap) { k.vel[0] *= cap / sp; k.vel[1] *= cap / sp; k.vel[2] *= cap / sp; }
     }
     return;
   }
@@ -346,7 +350,7 @@ function stepKart(race, k, dt) {
     vf *= k.hm;
   }
   // all speed together (sideways slides from a tilt included) stays under the cap
-  const vt = Math.hypot(vf, vl), cap = tp * R.boostCap; if (vt > cap) { vf *= cap / vt; vl *= cap / vt; }
+  const vt = Math.hypot(vf, vl), cap = capOf(k); if (vt > cap) { vf *= cap / vt; vl *= cap / vt; }
   k.vel[0] = f[0] * vf + nlx * vl; k.vel[1] = f[1] * vf + nly * vl; k.vel[2] = f[2] * vf + nlz * vl;
   k.p[0] += k.vel[0] * dt; k.p[1] += k.vel[1] * dt; k.p[2] += k.vel[2] * dt;
   stickToSurface(k);
@@ -384,7 +388,7 @@ function startRide(race, k, tp, sp) {
   if (k.i === race.player) race.ringUsed[race.layout][k.curReady] = 1;
   k.hopCur = k.curReady; k.rideD = 0; k.rideO = 0; k.flakeMask = 0;
   k.hopT = Math.max(G.curTMin, Math.min(G.curTMax, c.D / Math.max(sp, 0.5 * tp) * G.curPace));
-  k.hopSp = Math.min(sp, tp * R.boostCap); k.hopFrom = k.ri; k.hopI = c.k;
+  k.hopSp = Math.min(sp, capOf(k)); k.hopFrom = k.ri; k.hopI = c.k;
   k.hop = true; k.air = true; k.airT = 0; k.curReady = -1; k.rides++; k.wind = 0; k.prevGrip = false;
   if (k.i === race.player) emit(race, 'ride', k.i, -1);
 }
@@ -488,11 +492,25 @@ function prog(race, k) {
   }
   return k.lap * 1000 + gate - Math.min(1, d / (G.gateGap * 2));
 }
+// test hook (reports): race progress in gates
+export function progOf(race, k) { return prog(race, k); }
 function rank(race) {
   const o = race.order;
   for (let a = 1; a < o.length; a++) { const x = o[a], px = prog(race, race.karts[x]); let b = a - 1; while (b >= 0 && prog(race, race.karts[o[b]]) < px) { o[b + 1] = o[b]; b--; } o[b + 1] = x; }
   const pl = race.karts[race.player];
   for (let a = 0; a < o.length; a++) race.karts[o[a]].place = a + 1;
+  // b87 (owner 2026-12-20 22:23 "want a real rubber band"): rivals ahead of the player ease off, rivals behind push,
+  // by the gap in gates (smooth to full at rbFull gates); the player's own speed is never touched. b87b (owner 22:59 "give
+  // player a fight and still keep the ai with intent to win and human reaction"): within rbDead gates of the player a rival
+  // races at full top speed (no band in a fight); reaction times are never touched by the band
+  if (G.rbOn && race.phase === 'race') {
+    const pp = prog(race, pl);
+    for (let a = 0; a < race.karts.length; a++) {
+      const k = race.karts[a]; if (a === race.player || k.finished || pl.finished) { k.rb = 1; continue; }
+      const gap = prog(race, k) - pp, x = Math.min(1, Math.max(0, Math.abs(gap) - G.rbDead) / (G.rbFull - G.rbDead)), sm = x * x * (3 - 2 * x);
+      k.rb = gap > 0 ? 1 - G.rbAhead * sm : 1 + G.rbBehind * sm;
+    }
+  }
   if (race.phase === 'race' && !pl.finished) {
     // b64 (owner 2026-12-13 16:30 "how i was over take when i see no one"): the Kid calls an overtake only once the new place
     // has held callHold s and not while the player rides, flies or a Globe Shake runs (34% of calls were places swapped
