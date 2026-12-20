@@ -399,6 +399,39 @@ export const TILT_FX = {
   gaugeOpMin: 1,
   gaugeOpMax: 1,
 };
+// b83 G1 (owner 2026-12-20 00:46 picks "loose things roll when the Kid tilts"; 12:41 "go"): loose round things on the globe
+// floor roll downhill when he tips the globe and bump karts. Sample 1: village baubles in plain shapes; the other globes'
+// sets (Easter eggs, workshop presents, Halloween pumpkins) after the owner sees it. race.html?roll=0 turns them off.
+export const ROLL = {
+  // on/off
+  on: true,
+  // how many per globe and their colours (globes not listed have none yet)
+  sets: {
+    village: { n: 12, c: ['#d8262e', '#e8b730', '#2f8f4e', '#2c6fd1', '#e8e2d6'] },
+  },
+  // ball radius (world units; a kart is 0.0046 wide) and mass (a kart is about 400 x its driver's weight)
+  radius: 0.0026,
+  mass: 160,
+  // a rolling ball takes this share of the downhill pull (a solid ball: 5/7), times gain (1 = real, more = livelier)
+  rollShare: 0.714,
+  gain: 1.6,
+  // share of the snow mound's slope that pulls them out toward the glass (1 = real; 0 = only the tilt moves them)
+  moundPull: 1,
+  // a ball at rest stays put while the pull on it is under this share of gravity (so it rests when the globe is level
+  // and on the mound's gentle slope), and rolling friction slows a moving ball by this share of gravity
+  stick: 0.12,
+  friction: 0.05,
+  // speed cap (share of a kart's reference top speed) and bounce off the foot of the glass (share of speed kept)
+  maxSpeed: 0.9,
+  rimBounce: 0.3,
+  // where they start: between these distances from the globe centre, this far from both routes' centre lines and from the
+  // props (world units); the same places every race (placeSeed)
+  startMinR: 0.03,
+  startMaxR: 0.19,
+  offRoute: 0.011,
+  offProp: 0.003,
+  placeSeed: 83,
+};
 export const ROOM_ART = {
   // the approved blurred room (art/kid/out/room.png) as the backdrop: brightness, turn so the tree shows at the start
   roomLight: 0.9,

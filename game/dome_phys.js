@@ -2,8 +2,9 @@
 // Karts are dynamic boxes, the props of the globe one static compound of simple boxes (assets/colliders.json).
 // Each step every kart is put at its pose with the velocity the race logic wants; Jolt solves kart-kart and
 // kart-prop contacts; the correction goes back to the kart. Scaled up 1000x so Jolt works at the sizes it is tuned for.
-import { RACE as R } from './race_config.js';
+import { RACE as R, DOME as G } from './race_config.js';
 import { mound } from './track_geom.js';
+import { TRACK_CONFIG as TCF } from './tracks.js';
 import { stickToSurface } from './dome_sim.js';
 
 const K = R.physScale;
@@ -17,7 +18,23 @@ function quatFromBasis(x, y, z, out) {
   out.Set(qx, qy, qz, qw);
 }
 
-export function createDomePhysics(J, race, boxes) {
+// b83 G1: roll = { cfg (ROLL), set } or null. Loose balls rest on the snow mound; each step their own model moves them by the
+// tilt's downhill pull (and the mound's slope), Jolt solves their bumps with props and karts like the karts' own, and the
+// result is kept on race.roll (x, z, y, vx, vz and the previous step's x, z for drawing)
+function placeRollers(race, boxes, cfg, n) {
+  const x = new Float64Array(n), z = new Float64Array(n), rad = cfg.radius; let s = cfg.placeSeed >>> 0, k = 0;
+  const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  for (let tries = 0; tries < 4000 && k < n; tries++) {
+    const r = cfg.startMinR + (cfg.startMaxR - cfg.startMinR) * Math.sqrt(rnd()), a = rnd() * Math.PI * 2, px = Math.cos(a) * r, pz = Math.sin(a) * r;
+    let ok = true;
+    for (const L of ['A', 'B']) { const P = race.routes[L].pos; for (let i = 0; i < P.length && ok; i += 3) if ((P[i] - px) ** 2 + (P[i + 2] - pz) ** 2 < cfg.offRoute ** 2) ok = false; }
+    if (ok && boxes) for (const [cx, cz, hx, hz] of boxes) if (Math.abs(px - cx) < hx + rad + cfg.offProp && Math.abs(pz - cz) < hz + rad + cfg.offProp) { ok = false; break; }
+    for (let j = 0; j < k && ok; j++) if ((x[j] - px) ** 2 + (z[j] - pz) ** 2 < (rad * 3) ** 2) ok = false;
+    if (ok) { x[k] = px; z[k] = pz; k++; }
+  }
+  return { n: k, x, z };
+}
+export function createDomePhysics(J, race, boxes, roll) {
   const of = new J.ObjectLayerPairFilterTable(2); of.EnableCollision(0, 1); of.EnableCollision(1, 1);
   const bp = new J.BroadPhaseLayerInterfaceTable(2, 2); bp.MapObjectToBroadPhaseLayer(0, new J.BroadPhaseLayer(0)); bp.MapObjectToBroadPhaseLayer(1, new J.BroadPhaseLayer(1));
   const st = new J.JoltSettings(); st.mObjectLayerPairFilter = of; st.mBroadPhaseLayerInterface = bp;
@@ -46,12 +63,28 @@ export function createDomePhysics(J, race, boxes) {
     cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass = R.kartMass * k.dr.weight * (k.dr.shove || 1);
     const b = bi.CreateBody(cs); J.destroy(cs); bi.AddBody(b.GetID(), J.EActivation_Activate); ids.push(b.GetID());
   }
+  // b83 G1 loose balls (Jolt spheres moved by the race like the karts)
+  const RL = roll && roll.set ? roll.cfg : null, rIds = [];
+  if (RL) {
+    const pl = placeRollers(race, boxes, RL, roll.set.n), m = pl.n;
+    race.roll = { n: m, x: pl.x.slice(0, m), z: pl.z.slice(0, m), y: new Float64Array(m), vx: new Float64Array(m), vz: new Float64Array(m), x0: pl.x.slice(0, m), z0: pl.z.slice(0, m), hits: 0, moved: 0, rest: new Uint8Array(m).fill(1) };
+    for (let i = 0; i < m; i++) {
+      race.roll.y[i] = mound(Math.hypot(race.roll.x[i], race.roll.z[i])) + RL.radius;
+      const cs = new J.BodyCreationSettings(new J.SphereShape(RL.radius * K), new J.RVec3(race.roll.x[i] * K, race.roll.y[i] * K, race.roll.z[i] * K), new J.Quat(0, 0, 0, 1), J.EMotionType_Dynamic, 1);
+      cs.mGravityFactor = 0; cs.mRestitution = 0.3; cs.mFriction = 0.2; cs.mMotionQuality = J.EMotionQuality_LinearCast;
+      cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass = RL.mass;
+      const b = bi.CreateBody(cs); J.destroy(cs); bi.AddBody(b.GetID(), J.EActivation_Activate); rIds.push(b.GetID());
+    }
+  }
+  // the foot of the glass: where the snow mound ends
+  const rimR = TCF.mound[TCF.mound.length - 1][0], rWant = new Float64Array(rIds.length * 2);
   const pos = new J.RVec3(0, 0, 0), vel = new J.Vec3(0, 0, 0), rot = new J.Quat(0, 0, 0, 1), L = [0, 0, 0];
   const n = race.karts.length, want = new Float64Array(n * 3), start = new Float64Array(n * 3), aim = new Float64Array(n * 3);
   return {
     contacts: 0, props: boxes ? boxes.length : 0,
     destroy() {
       for (const id of ids) { bi.RemoveBody(id); bi.DestroyBody(id); }
+      for (const id of rIds) { bi.RemoveBody(id); bi.DestroyBody(id); }
       if (propsId) { bi.RemoveBody(propsId); bi.DestroyBody(propsId); }
       J.destroy(pos); J.destroy(vel); J.destroy(rot); J.destroy(zero); J.destroy(jolt);
     },
@@ -69,7 +102,41 @@ export function createDomePhysics(J, race, boxes) {
         pos.Set(start[i * 3], start[i * 3 + 1], start[i * 3 + 2]); bi.SetPositionAndRotation(id, pos, rot, J.EActivation_Activate);
         vel.Set(want[i * 3], want[i * 3 + 1], want[i * 3 + 2]); bi.SetLinearVelocity(id, vel); bi.SetAngularVelocity(id, zero);
       }
+      // b83: loose balls: their own rolling model, then into Jolt at their pose with the velocity it wants
+      if (RL) {
+        const ro = race.roll, gy = Math.max(1e-9, -race.g[1]), sh = race.shake.phase === 2, cap = R.vMaxRef * RL.maxSpeed, k5 = RL.rollShare * RL.gain;
+        for (let i = 0; i < ro.n; i++) {
+          ro.x0[i] = ro.x[i]; ro.z0[i] = ro.z[i];
+          const r = Math.hypot(ro.x[i], ro.z[i]) || 1e-9, ux = ro.x[i] / r, uz = ro.z[i] / r, sl = (mound(r) - mound(r + 0.002)) / 0.002 * RL.moundPull;
+          // the pull along the floor: the tilt's sideways gravity plus the mound sloping down to the rim
+          let ax = sh ? 0 : (race.g[0] + ux * gy * sl) * k5, az = sh ? 0 : (race.g[2] + uz * gy * sl) * k5;
+          const a = Math.hypot(ax, az), v = Math.hypot(ro.vx[i], ro.vz[i]);
+          if (v < 1e-5 && a < RL.stick * G.gravity * k5) { ro.vx[i] = 0; ro.vz[i] = 0; ro.rest[i] = 1; }
+          else {
+            ro.rest[i] = 0; ro.vx[i] += ax * dt; ro.vz[i] += az * dt;
+            const v2 = Math.hypot(ro.vx[i], ro.vz[i]), f = Math.min(v2, RL.friction * G.gravity * dt);
+            if (v2 > 0) { ro.vx[i] -= ro.vx[i] / v2 * f; ro.vz[i] -= ro.vz[i] / v2 * f; }
+            const v3 = Math.hypot(ro.vx[i], ro.vz[i]); if (v3 > cap) { ro.vx[i] *= cap / v3; ro.vz[i] *= cap / v3; }
+          }
+          rWant[i * 2] = ro.vx[i]; rWant[i * 2 + 1] = ro.vz[i];
+          pos.Set(ro.x[i] * K, ro.y[i] * K, ro.z[i] * K); bi.SetPosition(rIds[i], pos, J.EActivation_Activate);
+          vel.Set(ro.vx[i] * K, 0, ro.vz[i] * K); bi.SetLinearVelocity(rIds[i], vel);
+        }
+      }
       jolt.Step(dt, 1);
+      // b83: the balls take Jolt's answer (bumps), stay on the mound and inside the foot of the glass
+      if (RL) {
+        const ro = race.roll, rm = rimR - RL.radius;
+        for (let i = 0; i < ro.n; i++) {
+          const p = bi.GetPosition(rIds[i]), v = bi.GetLinearVelocity(rIds[i]);
+          let x = p.GetX() / K, z = p.GetZ() / K, vx = v.GetX() / K, vz = v.GetZ() / K;
+          if (Math.abs(vx - rWant[i * 2]) + Math.abs(vz - rWant[i * 2 + 1]) > R.physQuiet * 0.5) ro.hits++;
+          const r = Math.hypot(x, z);
+          if (r > rm) { const ux = x / r, uz = z / r, vr = vx * ux + vz * uz; x = ux * rm; z = uz * rm; if (vr > 0) { vx -= ux * vr * (1 + RL.rimBounce); vz -= uz * vr * (1 + RL.rimBounce); } }
+          ro.x[i] = x; ro.z[i] = z; ro.vx[i] = vx; ro.vz[i] = vz; ro.y[i] = mound(Math.hypot(x, z)) + RL.radius;
+          if (Math.abs(x - ro.x0[i]) + Math.abs(z - ro.z0[i]) > 1e-7) ro.moved++;
+        }
+      }
       for (let i = 0; i < n; i++) {
         const k = race.karts[i]; if (k.putT > 0 || k.hop) continue;
         const v = bi.GetLinearVelocity(ids[i]), p = bi.GetPosition(ids[i]), vx = v.GetX(), vy = v.GetY(), vz = v.GetZ();
