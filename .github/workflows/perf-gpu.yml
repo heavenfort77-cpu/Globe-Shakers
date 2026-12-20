@@ -37,7 +37,10 @@ jobs:
           PERF_REPEAT: '2'
           PERF_PROFILE: '1'
           PERF_LADDER: '1'
-          PERF_HIDE_LADDER: boost,karts
+          PERF_HIDE_LADDER: boost,karts,roadsnow
+          PERF_KID_SPLIT_HIDE: roadsnow
+          PERF_SFX_CONTROL: '1'
+          PERF_SFX_CONTROL_Q: '&hide=roadsnow'
           PERF_PART: ${{ matrix.part }}
           PERF_KID: ${{ matrix.kid }}
         run: |
