@@ -36,6 +36,9 @@ run speed_fx_mut python3 -I tests/speed_fx_test.py --mutate
 # b82 tilt read (snow pile on the low side, tilt gauge) and its all-off mutation
 run tilt_fx python3 -I tests/tilt_fx_test.py
 run tilt_fx_mut python3 -I tests/tilt_fx_test.py --mutate
+# b83 loose balls let go beside the road on a tilt (sources, pool, glass, culling bound, effect, whole race on vs off) and its mutation
+run roll python3 -I tests/roll_test.py
+run roll_mut python3 -I tests/roll_test.py --mutate
 run narrator python3 -I tests/narrator_test.py
 run journey python3 -I tests/journey_test.py $B/
 run race_page python3 -I tests/race_page_test.py $OUT/out/race_page/

@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0 } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0 } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
@@ -35,10 +35,14 @@ const BENCH = Q.get('bench') === '1';
 // b81 test-only: speedfx=0 turns every speed-feel part off (side-by-side samples and the control run)
 // b82 test-only: tiltfx=0 turns the snow pile and the tilt gauge off (control runs)
 const TFX = Q.get('tiltfx') === '0' ? { ...TFX0, pile: false, gauge: false } : TFX0;
+// b83 test-only: roll=0 turns the loose balls off (control runs)
+const RL = Q.get('roll') === '0' ? { ...RL0, on: false } : RL0;
 const SFX = Q.get('speedfx') === '0' ? { ...SFX0, spray: false, floor: false, cam: false, streaks: false, wind: false, swoosh: false, posts: false } : SFX0;
 // b66: from the select scene, ?cup=a,b,c&n=i runs the three picked globes in order (race i of 3)
 const CUP = (Q.get('cup') || '').split(',').filter(Boolean), CUP_N = Math.max(0, Math.min(CUP.length - 1, +Q.get('n') || 0));
 const TRACK = Q.get('track') || CUP[CUP_N] || 'village', AUTO = Q.get('auto') === '1' || BENCH, FAST = +Q.get('fast') || 0, DEBUG = Q.get('debug') === '1';
+// b83: this globe's loose balls (none when it has no set or roll=0)
+const RSET = RL.on ? RL.sets[TRACK] || null : null;
 let STOP_AT = Q.has('stopat') ? +Q.get('stopat') : -1;
 // b75 film-only (?cine=1, never in play): the loading-screen cutscene tool (tools/film_cutscene.py) directs the camera
 // relative to the player's kart through window.__cine = { back, up, side, look, ease } (world units, 1/s)
@@ -203,6 +207,21 @@ const pileMesh = TFX.pile ? (() => {
   // drawn before the glass (renderOrder 2), like the other see-through things inside the globe
   const mesh = new THREE.Mesh(g, m); mesh.matrixAutoUpdate = false; mesh.renderOrder = 1; mesh.visible = false; scene.add(mesh); return mesh;
 })() : null;
+// b83 G1: the loose balls, one instanced draw (instance colours from the globe's set), drawn between the last two race steps
+// and turned as they roll (angle = distance / radius about the axis across their travel). Built once; a new race in the same
+// page keeps the mesh and reads the new race.roll.
+const rollQ = [], rollQa = new THREE.Quaternion(), rollAx = new THREE.Vector3(), rollM = new THREE.Matrix4(), rollP = new THREE.Vector3(), rollS = new THREE.Vector3(1, 1, 1);
+const rollMesh = RSET ? (() => {
+  const g = new THREE.IcosahedronGeometry(RL.radius, 1), m = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.1 });
+  const mesh = new THREE.InstancedMesh(g, m, RSET.pool), c = new THREE.Color();
+  for (let i = 0; i < RSET.pool; i++) { mesh.setColorAt(i, c.set(RSET.c[i % RSET.c.length])); rollQ.push(new THREE.Quaternion()); }
+  // bounds: the whole globe floor (they roll anywhere on it)
+  // b83c: cause: an InstancedMesh culls by its own boundingSphere, computed once from the instances (then all parked at the
+  // origin: a 2.6 mm sphere at the globe centre), so the balls were culled whenever the centre was off screen; the geometry's
+  // sphere was never used / removed by: the mesh's own sphere covers the whole floor (culling stays on)
+  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), TC.globeR); mesh.frustumCulled = true; mesh.count = 0; scene.add(mesh); return mesh;
+})() : null;
+let rollLastT = -1;
 // b82 T4: the tilt gauge (race.html #tiltG): last values written (written only on change)
 const tgEl = TFX.gauge ? document.getElementById('tiltG') : null, tgFloor = tgEl ? document.getElementById('tgFloor') : null, tgArrow = tgEl ? document.getElementById('tgArrow') : null;
 let tgSide = 999, tgAr = 999, tgOp = -1, tgArOp = -1;
@@ -439,7 +458,7 @@ if (R.camArm && Q.get('camarm') !== '0') try {
   const unz = async (b64) => new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   if (g) CAMG = { cell: cg.cell, n: cg.n, low: await unz(g.low), top: await unz(g.top) };
 } catch (e) { console.error('camera grid failed: ' + e.message); }
-function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster() }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK]); return r; }
+function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster() }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
 let race = newRace();
 // the route: a faint painted line on the surface, one per layout, built once
 const LIFT = 0.0004, lineMat = new THREE.MeshBasicMaterial({ color: G.lineColour, transparent: true, opacity: G.lineOpacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
@@ -1085,6 +1104,20 @@ function drawFlash() {
   if (!flashSpr.parent) scene.add(flashSpr);
   flashSpr.position.copy(Pi).addScaledVector(N, KFL.size * 0.25); flashSpr.material.opacity = flashT / KFL.time;
 }
+function drawRollers(a) {
+  const ro = race.roll; if (!rollMesh || !ro) return;
+  if (rollMesh.count !== ro.n) rollMesh.count = ro.n;
+  for (let i = 0; i < ro.n; i++) {
+    const x = ro.x0[i] + (ro.x[i] - ro.x0[i]) * a, z = ro.z0[i] + (ro.z[i] - ro.z0[i]) * a;
+    rollP.set(x, ro.y[i], z);
+    // out of play: no size; growing in after release, shrinking out at the glass
+    const sc = !ro.on[i] ? 0 : Math.min(1, ro.age[i] / RL.popIn) * (ro.out[i] > 0 ? Math.max(0, 1 - ro.out[i] / RL.popOut) : 1); rollS.setScalar(sc);
+    if (dtDraw > 0 && rollLastT !== race.t) { const vx = ro.vx[i], vz = ro.vz[i], v = Math.hypot(vx, vz);
+      if (v > 1e-6) { rollAx.set(vz / v, 0, -vx / v); rollQa.setFromAxisAngle(rollAx, v * dtDraw / RL.radius); rollQ[i].premultiply(rollQa); } }
+    rollM.compose(rollP, rollQ[i], rollS); rollMesh.setMatrixAt(i, rollM);
+  }
+  rollLastT = race.t; rollMesh.instanceMatrix.needsUpdate = true;
+}
 function drawKarts(a) {
   shadows.instanceMatrix.needsUpdate = true;
   for (let i = 0; i < race.karts.length; i++) {
@@ -1347,7 +1380,7 @@ function loop(now) {
       if (p.finished && !sndFin) play('finish'); sndFin = p.finished;
     }
     if (BEN.on) BTS[2] = performance.now();
-    drawKarts(FAST ? 1 : Math.min(1, acc / R.step)); drawGates(); drawCurrents(); drawRings(); drawArrows(now); drawMark();
+    drawKarts(FAST ? 1 : Math.min(1, acc / R.step)); drawRollers(FAST ? 1 : Math.min(1, acc / R.step)); drawGates(); drawCurrents(); drawRings(); drawArrows(now); drawMark();
     if (BEN.on) BTS[3] = performance.now();
     // the Kid's tilt: the room outside leans the other way; a Globe Shake swings it wildly (GDD 4 and 8)
     shakeT = race.shake.phase ? shakeT + dtDraw : 0;
@@ -1516,7 +1549,7 @@ window.__race = {
   said: () => { const n = Math.min(saidN, 64), out = []; for (let j = saidN - n; j < saidN; j++) out.push(SAID[j % 64]); return out; },
   // b79c test hook (read-only): what the race read from the controls this frame, and whether the sim's player kart is gripping
   input: () => ({ steer: input.steer, grip: input.grip, surf: input.surf, auto: !!input.auto, gripIn: !!race.karts[race.player].gripIn, hop: !!race.karts[race.player].hop, air: !!race.karts[race.player].air, paused, touch: touchMode }),
-  state: () => ({ teach: teach.skill, taught: Object.keys(taught).join(','), teachCount: teach.count, teachDone: teach.doneN, hints: hintOpen, portrait: portraitBlock, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap) }),
+  state: () => ({ teach: teach.skill, taught: Object.keys(taught).join(','), teachCount: teach.count, teachDone: teach.doneN, hints: hintOpen, portrait: portraitBlock, phase: race.phase, t: race.t, layout: race.layout, shake: race.shake.phase, shakes: race.shake.used, tilt: race.tilt.phase, player: race.karts[race.player].place, finished: race.finishedN, laps: race.karts.map((k) => k.lap), putBacks: race.putBacks }),
   counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length }),
   restart,
   // b49: sound state, and the loudest sample of each effect (proves none rendered silent)
@@ -1529,6 +1562,11 @@ window.__race = {
   // b81 speed feel (read-only): smoothed speed share, live spray flakes, field of view, streaks shown, posts per layout, floor detail installed
   // b82 tilt read (read-only): pile amount and direction, gauge floor angle, arrow angle, opacity (as written to the page)
   tiltfx: () => ({ pile: +pileAmt.toFixed(3), pileOn: !!(pileMesh && pileMesh.visible), dir: [+pileDX.toFixed(3), +pileDZ.toFixed(3)], g: [race.g[0], race.g[1], race.g[2]], side: tgSide, arrow: tgAr, op: tgOp, arrowOp: tgArOp, gauge: !!tgEl }),
+  // b83 loose balls (read-only): count, how many have moved and bumped (step counts), positions and speeds
+  // b83 test-only: balls in play on screen (through the race camera, in front of it, inside the view), with distance to the camera
+  rollDraw: () => { if (!rollMesh) return null; const e = rollMesh.instanceMatrix.array, out = []; for (let i = 0; i < rollMesh.count; i++) out.push([+e[i * 16].toFixed(5), +e[i * 16 + 12].toFixed(4), +e[i * 16 + 13].toFixed(4), +e[i * 16 + 14].toFixed(4)]); return { count: rollMesh.count, visible: rollMesh.visible, inScene: !!rollMesh.parent, bound: rollMesh.boundingSphere ? +rollMesh.boundingSphere.radius.toFixed(4) : -1, globeR: TC.globeR, m: out.filter((q) => q[0] !== 0) }; },
+  rollView: () => { const r = race.roll, out = []; if (!r) return out; const v = new THREE.Vector3(); for (let i = 0; i < r.n; i++) { if (!r.on[i]) continue; v.set(r.x[i], r.y[i], r.z[i]); const d = v.distanceTo(camera.position); v.project(camera); if (v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1) out.push([i, +v.x.toFixed(3), +v.y.toFixed(3), +d.toFixed(4)]); } return out; },
+  roll: () => { const r = race.roll; return r ? { n: r.n, on: Array.from(r.on), moved: r.moved, hits: r.hits, releases: r.releases, released: r.released, vanished: r.vanished, full: r.full, src: r.src.map((o) => [o.cx, o.cz, o.hx, o.hz, o.rx, o.rz]), x: Array.from(r.x), z: Array.from(r.z), vx: Array.from(r.vx), vz: Array.from(r.vz), age: Array.from(r.age), drawn: rollMesh ? rollMesh.count : 0 } : null; },
   speedfx: () => ({ spd: +spdS.toFixed(3), boost: +bfx.amt.toFixed(3), live: sprLive, pool: SPN, fov: +camera.fov.toFixed(2), streaks: streaks.visible, posts: border ? border.meshes.filter((m) => m.geometry === border.postGeo).reduce((n, m) => n + m.count, 0) : 0, floor: IN_MAT.matte.customProgramCacheKey().includes('sfloor'), swooshes: swooshN, wind: windV }),
   sound: () => ({ voices: Object.values(VOICE).reduce((n, l) => n + l.filter(Boolean).length, 0), voicePeakMin: +Math.min(...Object.values(VOICE).flatMap((l) => l.map((b) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return m; }))).toFixed(3), voiceCount, ready: soundReady, ctx: actx ? actx.state : 'none', song: music ? music.src.split('/').pop() : '', playing: !!music && !music.paused, time: music ? music.currentTime : 0, musicOn,
     wind: windGain ? { level: windV, cut: windF } : null, swooshes: swooshN,

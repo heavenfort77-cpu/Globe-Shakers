@@ -399,6 +399,51 @@ export const TILT_FX = {
   gaugeOpMin: 1,
   gaugeOpMax: 1,
 };
+// b83 G1 (owner 2026-12-20 00:46 picks "loose things roll when the Kid tilts"; 12:41 "go"; after sample 1 (12 balls placed on the
+// floor: near the player 3.8% of the race, touching a kart 0.2%) he chose "roll out beside the road"): big props beside the
+// road let go of balls when the tilt starts; they roll across the road and vanish at the glass. Sample: village baubles in
+// plain shapes; other globes after the owner sees it. race.html?roll=0 turns them off.
+export const ROLL = {
+  // on/off
+  on: true,
+  // per globe: pool size (balls on the floor at once, fixed) and colours (globes not listed have none yet)
+  sets: {
+    village: { pool: 16, c: ['#d8262e', '#e8b730', '#2f8f4e', '#2c6fd1', '#e8e2d6'] },
+  },
+  // ball radius (world units; a kart is 0.0046 wide) and mass (a kart is about 400 x its driver's weight)
+  radius: 0.0026,
+  mass: 160,
+  // sources: props with a footprint of at least srcArea (world units squared), srcRoadMin to srcRoadMax from route A, at most
+  // `sources` of them, at least srcSpread of a lap and srcGap apart (biggest first)
+  srcArea: 0.00015,
+  srcRoadMin: 0.004,
+  srcRoadMax: 0.03,
+  sources: 6,
+  srcSpread: 0.1,
+  srcGap: 0.04,
+  // b83b: a source lets go of one ball every releaseGap seconds while the globe is tipped at least releaseShare of a full tilt
+  // and the road lies downhill of it (cosine between the way to the road and downhill at least releaseDot); kick = push off
+  // toward the road (world units per second)
+  releaseShare: 0.4,
+  releaseDot: 0.3,
+  releaseGap: 1.0,
+  kick: 0.008,
+  // a rolling ball takes this share of the downhill pull (a solid ball: 5/7), times gain (1 = real, more = livelier)
+  rollShare: 0.714,
+  gain: 1.6,
+  // share of the snow mound's slope that pulls them out toward the glass (1 = real; 0 = only the tilt moves them)
+  moundPull: 1,
+  // a ball at rest stays put while the pull on it is under this share of gravity, and rolling friction slows a moving ball
+  // by this share of gravity
+  stick: 0.12,
+  friction: 0.05,
+  // speed cap (share of a kart's reference top speed)
+  maxSpeed: 0.9,
+  // seconds: a ball grows in over popIn when let go, goes out after lifeMax or at the foot of the glass, shrinking over popOut
+  popIn: 0.2,
+  lifeMax: 7,
+  popOut: 0.25,
+};
 export const ROOM_ART = {
   // the approved blurred room (art/kid/out/room.png) as the backdrop: brightness, turn so the tree shows at the start
   roomLight: 0.9,
