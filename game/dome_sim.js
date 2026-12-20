@@ -6,6 +6,8 @@ import { RACE as R, DOME as G, RACE_DRIVERS, RACE_VEHICLES, RACE_CLASSES } from 
 import { RIDE_PICKS } from './ride_picks.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
 import { buildLayout, surfaceAt, WALL } from './track_geom.js';
+import { ROAD_SNOW as RS } from './race_config.js';
+import { prepBanks, snowAt, latAt } from './road_shape.js';
 
 // small seeded random, so a race can be replayed exactly in tests
 function rng(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -107,6 +109,7 @@ const REACT_N = Math.ceil(Math.max(0.6, ...Object.values(G.rivalReact)) / R.step
 export function createDomeRace(opts) {
   const def = TRACKS.find((t) => t.id === opts.track), rand = rng(opts.seed || 1);
   const routes = { A: prepRoute(def, 'A'), B: prepRoute(def, 'B') };
+  if (RS.on) { prepBanks(routes.A); prepBanks(routes.B); }
   const race = {
     def, routes, layout: opts.layout || 'A', route: routes[opts.layout || 'A'], t: -R.countdown, phase: 'countdown', rand, karts: [], order: [],
     // tilt as a vector in degrees (x and z lean); the eyes look at lookX/lookZ before the hand and the tilt come
@@ -140,7 +143,7 @@ export function createDomeRace(opts) {
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
-      flakeMask: 0, rides: 0, rb: 1,
+      flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0,
       hop: false, hopI: 0, hopFrom: 0, hopT: 0, hopSp: 0,
     });
     race.order.push(i);
@@ -155,7 +158,8 @@ const SF = { x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, s: 0, dist: 0 };
 // FRAME-START (per-step code: no allocation, no closures, no lookups by name)
 function emit(race, type, kart, other) { if (race.evN >= EVENTS) return; const e = race.events[race.evN++]; e.type = type; e.kart = kart; e.other = other; }
 // b87 rubber band: k.rb scales a rival's top speed by its gap to the player (set in rank; 1 for the player and when off)
-function top(k) { return TC.vMax * k.cl.top * k.rb; }
+// b86: k.snow slows a kart in deep snow beside the road (1 on the road, in the air, on the glass)
+function top(k) { return TC.vMax * k.cl.top * k.rb * k.snow; }
 // b87: the speed cap stays on the kart's own top speed (cause: dome_sim_test 'over the speed cap 1.43-1.54x' with rb > 1 /
 // removed by: caps read capOf, not top * boostCap / proof: dome_sim_test speed-cap lines)
 function capOf(k) { return TC.vMax * k.cl.top * R.boostCap; }
@@ -218,7 +222,9 @@ function drive(race, k) {
     if (k.skill.items) for (let f = 0; f < c.fu.length; f++) if (!(k.flakeMask & (1 << f)) && c.fu[f] * c.P > k.rideD) { tgt = c.fo[f]; break; }
     k.bufN = 0; k.steer = Math.max(-1, Math.min(1, (tgt - k.rideO) / (0.3 * G.curHalfW))); k.gripIn = false; return;
   }
-  const sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]), ahead = Math.floor((G.aiLook + sp * G.aiLookSpeed) / rt.step), t3 = ((best + ahead) % L) * 3;
+  // b86: a driver with a slow reaction looks further ahead to make up for it (aiReactLook x reaction time x speed): without it
+  // rivals ran wide into the deep snow in 22% of floor time (1.6% with instant steering, tests/_offroad probe)
+  const sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]), ahead = Math.floor((G.aiLook + sp * (G.aiLookSpeed + G.aiReactLook * k.react)) / rt.step), t3 = ((best + ahead) % L) * 3;
   // each rival keeps its own line across the route; closing on a kart ahead in that line, it pulls out beside it
   let off = k.lineOff;
   for (let j = 0; j < race.karts.length; j++) {
@@ -228,6 +234,13 @@ function drive(race, k) {
     if (fwd > 0 && fwd < G.aiPassLook && Math.abs(side) < R.kartHalfW * 2 + 0.002) off = side > 0 ? -G.aiPassSide : G.aiPassSide;
   }
   off *= Math.min(rt.room[best], rt.room[(best + ahead) % L]);
+  // b86: deep snow beside the road slows everyone, so a rival racing to win keeps its line on the road: the aim stays within
+  // aiRoadKeep of the centre, and a rival already drifting onto the snow aims back in by how far it is out (aiSnowBack)
+  if (RS.on && k.s <= WALL.sFloor) {
+    const lat = latAt(rt, best, k.p[0], k.p[1], k.p[2]), lim = G.aiRoadKeep, over = Math.abs(lat) - lim;
+    off = Math.max(-lim, Math.min(lim, off));
+    if (over > 0) off -= Math.sign(lat) * over * G.aiSnowBack;
+  }
   const rn3 = t3, rlx = rt.nrm[rn3 + 1] * rt.tan[rn3 + 2] - rt.nrm[rn3 + 2] * rt.tan[rn3 + 1], rly = rt.nrm[rn3 + 2] * rt.tan[rn3] - rt.nrm[rn3] * rt.tan[rn3 + 2], rlz = rt.nrm[rn3] * rt.tan[rn3 + 1] - rt.nrm[rn3 + 1] * rt.tan[rn3];
   let dx = rt.pos[t3] + rlx * off - k.p[0], dy = rt.pos[t3 + 1] + rly * off - k.p[1], dz = rt.pos[t3 + 2] + rlz * off - k.p[2];
   const dn = dx * k.n[0] + dy * k.n[1] + dz * k.n[2]; dx -= dn * k.n[0]; dy -= dn * k.n[1]; dz -= dn * k.n[2];
@@ -274,6 +287,9 @@ function stepKart(race, k, dt) {
     }
     return;
   }
+  // b86 deep snow (owner 2026-12-20 "slow areas beside the track", "snow outside of track should pile higher"): the snow
+  // height under the kart (the drawn bank, road_shape.js) slows it by up to RS.slow; race.js lifts the kart by k.snowH
+  if (RS.on) { k.snowH = !k.air && !k.hop && k.s <= WALL.sFloor ? snowAt(race.route, k.ri, latAt(race.route, k.ri, k.p[0], k.p[1], k.p[2])) : 0; k.snow = 1 - RS.slow * k.snowH / RS.bank.h; }
   const g = race.g, tp = top(k);
   let steer = k.steer, go = k.go;
   if (race.phase === 'countdown') { steer = 0; go = 0; }

@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0 } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW } from './race_config.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { createRoadSnow } from './road_snow.js';
@@ -102,6 +102,9 @@ const IN_MAT = { matte: new THREE.MeshStandardMaterial({ vertexColors: true, rou
 // not facing up) keep their look; the detail fades out with camera distance so the far floor does not shimmer
 // b81 fix: the floor is the snow mound (TRACK_CONFIG.mound, 16 mm high at the centre, 2 mm at the rim), so "floor" is a pixel
 // at or under the mound's height at its radius plus floorTop, facing up (sample 1 used one height, 0.004: no floor matched)
+// b86: sfInstall(material, top) puts the same grain on another surface (the road strip and the snow banks); top = how far
+// above the mound a pixel may be and still get it (the banks stand up to ROAD_SNOW.bank.h high)
+let sfInstall = null;
 if (SFX.floor) {
   const f6 = (v) => v.toFixed(6), MD = TC.mound;
   let moundGl = 'float sfMound(float r) { ';
@@ -109,18 +112,19 @@ if (SFX.floor) {
   moundGl += `return ${f6(MD[MD.length - 1][1])}; }\n`;
   const SF_FN = 'varying vec3 sfW; varying float sfNy;\nfloat sfH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' + moundGl +
     'float sfN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sfH(i), sfH(i + vec2(1.0, 0.0)), f.x), mix(sfH(i + vec2(0.0, 1.0)), sfH(i + vec2(1.0, 1.0)), f.x), f.y); }\n';
-  const SF_APPLY = `#include <color_fragment>
-  { float sfK = (1.0 - smoothstep(${f6(SFX.floorNear)}, ${f6(SFX.floorFar)}, length(vViewPosition))) * step(sfW.y, sfMound(length(sfW.xz)) + ${f6(SFX.floorTop)}) * smoothstep(0.75, 0.92, sfNy);
+  const sfApply = (top) => `#include <color_fragment>
+  { float sfK = (1.0 - smoothstep(${f6(SFX.floorNear)}, ${f6(SFX.floorFar)}, length(vViewPosition))) * step(sfW.y, sfMound(length(sfW.xz)) + ${f6(top)}) * smoothstep(0.75, 0.92, sfNy);
     if (sfK > 0.0) { float sfG = sfN(sfW.xz / ${f6(SFX.floorFine)}) * 0.6 + sfN(sfW.xz / ${f6(SFX.floorCoarse)}) * 0.4; diffuseColor.rgb *= 1.0 + ${f6(SFX.floorGrain)} * (sfG - 0.5) * 2.0 * sfK;
       vec2 sfC = sfW.xz / ${f6(SFX.floorSparkCell)}; float sfS = step(${f6(1 - SFX.floorSparkShare)}, sfH(floor(sfC) + 17.0)) * (1.0 - smoothstep(0.12, 0.45, length(fract(sfC) - 0.5)));
       diffuseColor.rgb += ${f6(SFX.floorSpark)} * sfK * sfS; } }`;
-  for (const m of [IN_MAT.matte, IN_MAT.gloss]) {
+  sfInstall = (m, top) => {
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = 'varying vec3 sfW; varying float sfNy;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  sfW = (modelMatrix * vec4(transformed, 1.0)).xyz; sfNy = normalize(mat3(modelMatrix) * objectNormal).y;');
-      sh.fragmentShader = SF_FN + sh.fragmentShader.replace('#include <color_fragment>', SF_APPLY);
+      sh.fragmentShader = SF_FN + sh.fragmentShader.replace('#include <color_fragment>', sfApply(top));
     };
-    m.customProgramCacheKey = () => 'sfloor';
-  }
+    m.customProgramCacheKey = () => 'sfloor' + top.toFixed(5);
+  };
+  for (const m of [IN_MAT.matte, IN_MAT.gloss]) sfInstall(m, SFX.floorTop);
 }
 // b71 drive-through shell fade state (SHOP_FADE): materials, current opacity, the shop box for this globe
 const fadeMats = [], shopBox = SF.on ? SF.shops[TRACK] : null; let shopA = 1, shopIn = false;
@@ -488,8 +492,9 @@ const nextGate = new THREE.Mesh(new THREE.BoxGeometry(G.gateR * 2, 0.0005, G.gat
 for (const o of [gateInst, nextGate]) { o.matrixAutoUpdate = false; scene.add(o); }
 // b52: props border the route where the globe has a set; then the painted line and gate bars stay hidden
 const border = createBorder(scene, race, TRACK, SFX);
-// b86 road strip and snow banks (one draw each for the shown layout); ?roadlook=N picks a sample look, ?roadsnow=0 off
-const roadSnow = Q.get('roadsnow') === '0' ? null : createRoadSnow(scene, race, TRACK, Q.has('roadlook') ? +Q.get('roadlook') : 1);
+// b86 road strip and snow banks (one draw each for the shown layout); ROAD_SNOW.on false = off
+const roadSnow = createRoadSnow(scene, race, TRACK);
+if (roadSnow && sfInstall) for (const m of roadSnow.mats) sfInstall(m, SFX.floorTop + ROAD_SNOW.bank.h);
 const M4 = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), Lf = new THREE.Vector3(), Up = new THREE.Vector3();
 let gatesFor = null;
 // a flat mark lying on the surface at route point i: x across the route, y the surface normal, z along the route
@@ -1133,6 +1138,8 @@ function drawKarts(a) {
     Pi.set(k.p[0], k.p[1], k.p[2]); Pi.lerpVectors(o.pp, Pi, a);
     Fi.set(k.f[0], k.f[1], k.f[2]); Fi.lerpVectors(o.pf, Fi, a).normalize();
     N.set(k.n[0], k.n[1], k.n[2]);
+    // b86: a kart in deep snow rides on top of it (the sim's snow height under it, road_shape.js)
+    if (k.snowH > 0) Pi.addScaledVector(N, k.snowH);
     // in flight the kart points along its velocity
     if (k.air && !k.hop) Fi.set(k.vel[0], k.vel[1], k.vel[2]).normalize();
     Lf.crossVectors(N, Fi).normalize(); F.crossVectors(Lf, N);

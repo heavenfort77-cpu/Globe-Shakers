@@ -758,6 +758,12 @@ export const DOME = {
   // to the normal line
   aiPinchLine: true,
   aiPinchRamp: 0.08,
+  // b86 (deep snow beside the road): rivals' aim stays within this distance of the route centre on the floor (road half
+  // 7.2 mm less a kart half width and a margin), and a rival out past it aims back in by this many times how far it is out
+  aiRoadKeep: 0.0042,
+  aiSnowBack: 2,
+  // b86: rivals aim further ahead by this many times their reaction time x speed (anticipation; reactions unchanged)
+  aiReactLook: 1,
   // b63: least distance between the two snow-current rings of a layout, as a share of the lap (centre to centre) [team]
   curSpread: 0.3,
 };
@@ -777,22 +783,24 @@ export const ROAD_SNOW = {
   edgeW: 0.0012,
   roadRough: 0.9,
   every: 0.0015,
-  // snow banks beside the road on the floor: height, start / rise / width / fall (from the road edge), columns, colours,
-  // clearance from other parts of the same route (plus ramp), fade toward the fillet (floor arc length)
-  bank: { h: 0.003, start: 0.0005, rise: 0.004, width: 0.02, fall: 0.008, cols: 9, colour: '#f7f9fc', foot: '#dde4ec', clear: 0.002, clearRamp: 0.004, floorFade: 0.01 },
+  // snow banks beside the road on the floor: height, start / rise / width / fall (from the road edge), columns, clearance
+  // from other parts of the same route (plus ramp), fade toward the fillet (floor arc length), top lighter than the floor by
+  bank: { h: 0.003, start: 0.0005, rise: 0.004, width: 0.02, fall: 0.008, cols: 9, clear: 0.002, clearRamp: 0.004, floorFade: 0.01, topLift: 0.12 },
   // route samples nearer than this along the route are the same stretch (not a crossing)
   selfSkip: 0.04,
-  // sample looks (?roadlook=0 one packed-snow road for every globe, 1 festival colour per globe) [team, owner to pick]
+  // deep snow slows a kart: share of top speed lost at the bank's full height (scales with snow depth under the kart)
+  slow: 0.35,
+  // road colour per globe (owner 2026-12-20 23:12 picked look B, festival colour per globe; banks take the globe's floor
+  // colour from GLOBES). NYE and Easter changed from the sample: their first road colours matched their floors.
   looks: {
-    default: [{ road: '#8796a8', edge: '#6c7b8e' }],
-    village: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#8a7f74', edge: '#6b6159' }],
-    workshop: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#9a6a43', edge: '#75502f' }],
-    ice: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#7fb3d9', edge: '#5e8fb5' }],
-    nye: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#3b3f5c', edge: '#c9a64a' }],
-    lny: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#b5312d', edge: '#d9a93b' }],
-    valentine: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#e48aa8', edge: '#c4607f' }],
-    easter: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#9cc47a', edge: '#7aa35a' }],
-    halloween: [{ road: '#8796a8', edge: '#6c7b8e' }, { road: '#6a4a8c', edge: '#e07a1f' }],
+    village: { road: '#8a7f74', edge: '#6b6159' },
+    workshop: { road: '#9a6a43', edge: '#75502f' },
+    ice: { road: '#7fb3d9', edge: '#5e8fb5' },
+    nye: { road: '#b9b2c9', edge: '#e2b85a' },
+    lny: { road: '#b5312d', edge: '#d9a93b' },
+    valentine: { road: '#e48aa8', edge: '#c4607f' },
+    easter: { road: '#b79ad8', edge: '#8f6fb8' },
+    halloween: { road: '#6a4a8c', edge: '#e07a1f' },
   },
 };
 
