@@ -440,7 +440,11 @@ const kfA = new THREE.Vector3(), kfB = new THREE.Vector3(), kfS = new THREE.Vect
 function placeFade() {
   kfA.set(0, kidEye.y, kidEye.z).applyMatrix4(kidM).project(camera); kfB.copy(kidEye).applyMatrix4(kidM).project(camera); renderer.getDrawingBufferSize(kfS);
   const cx = (kfA.x * 0.5 + 0.5) * kfS.x, cy = (kfA.y * 0.5 + 0.5) * kfS.y, d = Math.hypot((kfB.x - kfA.x) * 0.5 * kfS.x, (kfB.y - kfA.y) * 0.5 * kfS.y) || 1;
-  KFU.kfC.value.set(cx, cy); KFU.kfR.value.set(d * KS.fade.rx, d * KS.fade.ry, d * KS.fade.ryDown); KFU.kfOn.value = kfA.z < 1 ? 1 : 0;
+  // b89: the ellipse reaches up and down by the eyes' screen offset too, so a tilted head keeps both eyes inside it
+  // (cause: suite-b86final kid_cover 41-81% on 4 globes = the b86 snow banks below his tilted face, under the lower eye
+  // and outside ryDown; level eyes: kdy 0, unchanged)
+  const kdy = Math.abs(kfB.y - kfA.y) * 0.5 * kfS.y;
+  KFU.kfC.value.set(cx, cy); KFU.kfR.value.set(d * KS.fade.rx, d * KS.fade.ry + kdy, d * KS.fade.ryDown + kdy); KFU.kfOn.value = kfA.z < 1 ? 1 : 0;
 }
 // FRAME-END
 function setupFade() {
