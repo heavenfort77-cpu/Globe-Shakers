@@ -652,6 +652,14 @@ export const DOME = {
   // (was bunny 0.25, elf 0.28, frost 0.3, lion 0.32). 80 village races: novice stand-in top 4 in 48 (was 22), pro 71; +0.2 s gave 78 and 78
   // owner 2026-12-14 04:06 picked halfway (+0.05 s): 80 village races novice top 4 in 49, pro 75; dome sim 18/18 (at +0.1 s the
   // autopilot missed both Halloween rings all race); learn controls 9 lines of the accepted ring-timer family (+0.1 s: 10)
+  // b87 rubber band (owner 2026-12-20 22:23 "want a real rubber band ... on a switch and measure it with the new-player and
+  // pro bots"): rivals ahead of the player lose up to rbAhead of top speed, rivals behind gain up to rbBehind, reached at
+  // rbFull gates of gap (smoothstep). Player untouched. b87 20 races x 8 globes (tests/rubber_report.mjs): off novice top4 64%
+  // wins 17% 5.5 s behind the winner, pro wins 53% 2.0 s; these values novice 69% 23% 3.2 s, pro 58% 1.3 s [team pick]
+  rbOn: true,
+  rbAhead: 0.12,
+  rbBehind: 0.06,
+  rbFull: 3,
   rivalReact: { bunny: 0.3, elf: 0.33, frost: 0.35, lion: 0.37, cupid: 0.36, santa: 0.4, jack: 0.5, time: 0.6 },
   // b65c: on/off for the rival reaction time (off = they steer on the same step, as before)
   reactOn: true,
