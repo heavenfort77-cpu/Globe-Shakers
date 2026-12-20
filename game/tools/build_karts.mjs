@@ -62,7 +62,6 @@ function paintOf(name) {
   return { col: lin(c[0]), rough: c[1], metal: c[2] || 0 };
 }
 function paintPart(meshes) {
-  const cols = [];
   const g = gather(meshes, (m) => m.material.name);
   const n = g.P.length / 3, col = new Uint8Array(n * 3), rm = new Uint8Array(n * 2);
   for (let i = 0; i < n; i++) { const p = paintOf(g.X[i]); col[i * 3] = Math.round(p.col.r * 255); col[i * 3 + 1] = Math.round(p.col.g * 255); col[i * 3 + 2] = Math.round(p.col.b * 255); rm[i * 2] = Math.round(p.rough * 255); rm[i * 2 + 1] = Math.round(p.metal * 255); }

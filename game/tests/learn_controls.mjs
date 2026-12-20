@@ -75,7 +75,6 @@ function run(track, seed, rt) {
   // b70: a BOOST prompt that came while GRIP was held: pressed once GRIP is let go if BOOST is still lit (the button stays lit)
   let surfAfterGrip = false;
   let surfCue = false, pend = [], holdUntil = -1, gripFrom = -1, prevFl = 0, seenFill = -1;
-  const step = R.step;
   while (race.phase !== 'done' && race.t < 300) {
     const t = race.t;
     // cues as the screen shows them (race.js: item text, blue dot, button lights)

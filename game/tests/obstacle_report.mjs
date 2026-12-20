@@ -10,7 +10,6 @@ import { createDomeRace, stepDome } from '../dome_sim.js';
 import { createDomePhysics } from '../dome_phys.js';
 import { mound } from '../track_geom.js';
 import { RACE as R } from '../race_config.js';
-import { TRACKS } from '../tracks.js';
 import initJolt from 'jolt-physics/wasm';
 const J = await initJolt();
 const BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));

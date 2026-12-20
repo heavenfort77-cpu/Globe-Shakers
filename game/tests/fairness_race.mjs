@@ -21,7 +21,7 @@ function run(track, seed, skill) {
   const race = createDomeRace({ track, layout: 'A', seed, roster, playerSkill: skill });
   race.phys = createDomePhysics(J, race, BOXES[track]);
   const pl = race.karts[race.player], hp = new Float32Array(HIST * 3), hv = new Float32Array(HIST * 3), ht = new Float32Array(HIST), hm = new Float32Array(HIST);
-  let hn = 0, fallE = null, shakeT = -9, shPh = 0, liftMid = 0, lifts = 0, prop = pl.propHits, kart = pl.kartHits, falls = pl.falls, puts = race.putBacks, lastEyes = -9, shake2 = false;
+  let hn = 0, fallE = null, shakeT = -9, shPh = 0, liftMid = 0, lifts = 0, prop = pl.propHits, kart = pl.kartHits, falls = pl.falls, puts = race.putBacks, lastEyes = -9;
   const ev = [];
   // a Globe Shake by a rival twice a race, as dome_sim_test does
   while (race.phase !== 'done' && race.t < LIMIT) {
@@ -79,7 +79,7 @@ const causes2 = [...new Set(all.map((e) => e.cause))]; causes.length = 0; causes
 const table = causes.map((c) => { const w = all.filter((e) => e.cause === c).map((e) => e.warn); return { cause: c, n: w.length, med: +q(w, 0.5).toFixed(2), u25: Math.round(100 * w.filter((x) => x < FAST).length / w.length), u40: Math.round(100 * w.filter((x) => x < COMF).length / w.length) }; }).sort((a, b) => b.n - a.n);
 for (const r of table) console.log(`${r.cause.padEnd(44)} ${String(r.n).padStart(5)} ${String(r.med).padStart(12)} ${String(r.u25).padStart(7)}% ${String(r.u40).padStart(6)}%`);
 const sl = all.filter((e) => e.slide && !e.shakeLift && e.dur >= 0.3); console.log(`slide-offs: ${sl.length}, median ${q(sl.map((e) => e.dur), 0.5).toFixed(2)} s long, ${q(sl.map((e) => e.hops), 0.5)} hops; gripping at the start ${sl.filter((e) => e.gripping).length}; median floor-normal y ${q(sl.map((e) => e.ny), 0.5)}, speed ${q(sl.map((e) => e.sp), 0.5)}`);
-const shk = all.filter((e) => e.cause === 'globe shake'); console.log(`Globe Shake lifts that caught the player mid ride: ${runs.reduce((s, r) => s + r.liftMid, 0)} of ${runs.reduce((s, r) => s + r.lifts, 0)}`);
+console.log(`Globe Shake lifts that caught the player mid ride: ${runs.reduce((s, r) => s + r.liftMid, 0)} of ${runs.reduce((s, r) => s + r.lifts, 0)}`);
 console.log('\nper track (all profiles): falls / prop hits / bumps per race');
 for (const t of TR) { const r = runs.filter((x) => x.track === t); if (!r.length) continue; const m = (f) => (r.reduce((s, x) => s + f(x), 0) / r.length).toFixed(1); console.log(`${t.padEnd(10)} ${m((x) => x.falls)} / ${m((x) => x.props)} / ${m((x) => x.bumps)}`); }
 if (OUT) writeFileSync(OUT, JSON.stringify({ runs, table }, null, 1));
