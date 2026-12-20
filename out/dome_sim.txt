@@ -1,0 +1,20 @@
+village/A: race 82.0-98.1 s, rides 3 (air 2.27 s max), falls off the glass 92, put-backs 0, Jolt contacts 4330
+village/B: race 79.8-102.7 s, rides 3 (air 2.27 s max), falls off the glass 86, put-backs 3, Jolt contacts 5082
+workshop/A: race 91.8-109.9 s, rides 3 (air 2.27 s max), falls off the glass 29, put-backs 0, Jolt contacts 7121
+workshop/B: race 90.8-110.1 s, rides 5 (air 2.27 s max), falls off the glass 71, put-backs 0, Jolt contacts 6914
+easter/A: race 102.9-106.7 s, rides 4 (air 2.27 s max), falls off the glass 4, put-backs 1, Jolt contacts 7290
+easter/B: race 102.0-110.7 s, rides 1 (air 2.27 s max), falls off the glass 23, put-backs 2, Jolt contacts 9130
+lny/A: race 98.4-111.9 s, rides 4 (air 2.27 s max), falls off the glass 38, put-backs 1, Jolt contacts 6585
+lny/B: race 95.2-108.1 s, rides 4 (air 2.27 s max), falls off the glass 47, put-backs 1, Jolt contacts 6267
+valentine/A: race 67.1-107.0 s, rides 5 (air 2.27 s max), falls off the glass 26, put-backs 1, Jolt contacts 6206
+valentine/B: race 69.2-84.5 s, rides 3 (air 2.27 s max), falls off the glass 40, put-backs 1, Jolt contacts 4369
+nye/A: race 74.2-112.0 s, rides 4 (air 2.27 s max), falls off the glass 52, put-backs 2, Jolt contacts 4517
+nye/B: race 74.1-100.4 s, rides 3 (air 2.27 s max), falls off the glass 127, put-backs 1, Jolt contacts 4363
+ice/A: race 82.5-96.9 s, rides 6 (air 2.27 s max), falls off the glass 64, put-backs 0, Jolt contacts 4533
+ice/B: race 82.7-100.4 s, rides 3 (air 2.27 s max), falls off the glass 87, put-backs 0, Jolt contacts 4884
+halloween/A: race 95.9-110.1 s, rides 3 (air 2.27 s max), falls off the glass 12, put-backs 1, Jolt contacts 10282
+halloween/B: race 94.3-111.4 s, rides 3 (air 2.27 s max), falls off the glass 28, put-backs 2, Jolt contacts 8308
+village novice bot from a random grid slot: places 3 6 4 4 4 1 2 1 7 1 4 6 5 3 3 4 1 4 1 1 2 1 1 2 4 1 3 1 5 1 2 4 4 2 3 1 1 2 2 6 3 2 6 7 5 6 5 1 4 2 3 3 7 7 3 5 1 3 5 2 4 3 5 4 5 1 3 3 1 3 2 2 3 2 1 4 2 1 3 1 (top 4 in 63 of 80)
+village pro bot from a random grid slot: places 2 1 4 1 2 1 8 1 3 1 1 8 8 4 3 3 2 2 1 2 1 3 1 5 4 1 1 6 1 7 3 3 6 1 6 2 1 4 3 6 2 4 7 2 2 2 2 5 5 1 1 1 1 2 5 2 3 2 5 1 2 2 7 4 3 1 1 5 1 5 4 3 3 8 1 1 3 1 4 1 (top 4 in 62 of 80)
+landings moved by a bump in the same step (reported, not failed): 0
+dome race sim: PASS (34 of 34) in 46.0 s
