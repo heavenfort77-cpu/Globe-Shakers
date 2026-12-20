@@ -32,8 +32,8 @@ function build(rt, look, floorHex) {
       bp.push(S.x + S.nx * up, S.y + S.ny * up, S.z + S.nz * up);
       const k = h / RS.bank.h; bcol.push(foot.r + (top.r - foot.r) * k, foot.g + (top.g - foot.g) * k, foot.b + (top.b - foot.b) * k);
     }
-    const a = ((r || rows.length) - 1) * 4, b = r * 4;
     if (r === 0) continue;
+    const a = (r - 1) * 4, b = r * 4;
     for (let c = 0; c < 3; c++) ri.push(a + c, b + c, a + c + 1, a + c + 1, b + c, b + c + 1);
     quadsBank(bi, r - 1, r, cols);
   }
