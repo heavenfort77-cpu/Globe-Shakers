@@ -1,0 +1,35 @@
+INFO laptop: race t 40.0, {'n': 843, 'gaugeOn': 0, 'writeBad': 0, 'overLimit': 843, 'levelN': 91, 'levelBad': 91, 'bigN': 729, 'bigArrow': 0, 'bigTip': 0, 'pileMax': 0, 'pileHeld': 658, 'pileDirBad': 0, 'pileOver': 0, 'levelGrow': 0, 'levelStreak': 4.275999999999964, 'grid': 79, 'gridBad': 0, 'opOk': 0}
+INFO phone: race t 40.1, {'n': 901, 'gaugeOn': 0, 'writeBad': 0, 'overLimit': 901, 'levelN': 99, 'levelBad': 99, 'bigN': 776, 'bigArrow': 0, 'bigTip': 0, 'pileMax': 0, 'pileHeld': 707, 'pileDirBad': 0, 'pileOver': 0, 'levelGrow': 0, 'levelStreak': 4.2108000000002725, 'grid': 123, 'gridBad': 0, 'opOk': 0}
+PASS laptop: the race ran 40 s
+FAIL laptop: gauge on screen through the race: 0 of 843
+FAIL laptop: gauge at full strength through the race: 0 of 843
+PASS laptop: gauge backing solid (no see-through)
+PASS laptop: gauge page values equal the hook (written on change)
+FAIL laptop: gauge floor angle within the tilt limit: 843
+FAIL laptop: level globe: floor flat, no arrow: 91 of 91
+FAIL laptop: big tilt: arrow shown: 0 of 729
+FAIL laptop: big tilt: gauge floor tipped 3+ degrees in some frames: 0
+FAIL laptop: pile grows past 0.4 in a held big tilt: max 0 over 658 frames
+FAIL laptop: pile points downhill (and is up): bad 0, max 0
+PASS laptop: pile flat and hidden on the grid (level)
+PASS laptop: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS laptop: pile never above 1
+PASS laptop: gauge hidden at the finish
+PASS laptop: no page errors
+PASS phone: the race ran 40 s
+FAIL phone: gauge on screen through the race: 0 of 901
+FAIL phone: gauge at full strength through the race: 0 of 901
+PASS phone: gauge backing solid (no see-through)
+PASS phone: gauge page values equal the hook (written on change)
+FAIL phone: gauge floor angle within the tilt limit: 901
+FAIL phone: level globe: floor flat, no arrow: 99 of 99
+FAIL phone: big tilt: arrow shown: 0 of 776
+FAIL phone: big tilt: gauge floor tipped 3+ degrees in some frames: 0
+FAIL phone: pile grows past 0.4 in a held big tilt: max 0 over 707 frames
+FAIL phone: pile points downhill (and is up): bad 0, max 0
+PASS phone: pile flat and hidden on the grid (level)
+PASS phone: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS phone: pile never above 1
+PASS phone: gauge hidden at the finish
+PASS phone: no page errors
+tilt fx mutation: CAUGHT (12 of 12 part-on lines failed)

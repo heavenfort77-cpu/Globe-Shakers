@@ -1,0 +1,2 @@
+knock on 1.2 x top: 1013 kart tilts; sideways push median 1.8 mm, p90 6.7 mm (kart 4.6 mm wide); sideways speed median 1.0% of top, p90 20.8%
+falls a race (all karts): while the globe tips 0.00, within 3 s after 0.00, in Globe Shakes 44.9, other 0.1; pro bot places 1 3 1 4 1 4 4 1 2 1 1 1 1 1 2 7 1 3; Globe Shakes 1.1 a race

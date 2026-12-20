@@ -1,0 +1,35 @@
+INFO laptop: race t 40.0, {'n': 847, 'gaugeOn': 847, 'writeBad': 0, 'overLimit': 0, 'levelN': 96, 'levelBad': 0, 'bigN': 725, 'bigArrow': 725, 'bigTip': 696, 'pileMax': 0.806, 'pileHeld': 662, 'pileDirBad': 0, 'pileOver': 0, 'levelGrow': 0, 'levelStreak': 4.258199999999946, 'grid': 135, 'gridBad': 0, 'opOk': 847}
+INFO phone: race t 40.1, {'n': 877, 'gaugeOn': 877, 'writeBad': 0, 'overLimit': 0, 'levelN': 90, 'levelBad': 0, 'bigN': 760, 'bigArrow': 760, 'bigTip': 732, 'pileMax': 0.806, 'pileHeld': 693, 'pileDirBad': 0, 'pileOver': 0, 'levelGrow': 0, 'levelStreak': 4.3223999999999005, 'grid': 120, 'gridBad': 0, 'opOk': 877}
+PASS laptop: the race ran 40 s
+PASS laptop: gauge on screen through the race
+PASS laptop: gauge at full strength through the race
+PASS laptop: gauge backing solid (no see-through)
+PASS laptop: gauge page values equal the hook (written on change)
+PASS laptop: gauge floor angle within the tilt limit
+PASS laptop: level globe: floor flat, no arrow
+PASS laptop: big tilt: arrow shown
+PASS laptop: big tilt: gauge floor tipped 3+ degrees in some frames
+PASS laptop: pile grows past 0.4 in a held big tilt
+PASS laptop: pile points downhill (and is up)
+PASS laptop: pile flat and hidden on the grid (level)
+PASS laptop: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS laptop: pile never above 1
+PASS laptop: gauge hidden at the finish
+PASS laptop: no page errors
+PASS phone: the race ran 40 s
+PASS phone: gauge on screen through the race
+PASS phone: gauge at full strength through the race
+PASS phone: gauge backing solid (no see-through)
+PASS phone: gauge page values equal the hook (written on change)
+PASS phone: gauge floor angle within the tilt limit
+PASS phone: level globe: floor flat, no arrow
+PASS phone: big tilt: arrow shown
+PASS phone: big tilt: gauge floor tipped 3+ degrees in some frames
+PASS phone: pile grows past 0.4 in a held big tilt
+PASS phone: pile points downhill (and is up)
+PASS phone: pile flat and hidden on the grid (level)
+PASS phone: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS phone: pile never above 1
+PASS phone: gauge hidden at the finish
+PASS phone: no page errors
+tilt fx test: PASS (32 of 32)
