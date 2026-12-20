@@ -14,7 +14,7 @@ import sys, json
 from playwright.sync_api import sync_playwright
 MUT = '--mutate' in sys.argv; A = [a for a in sys.argv[1:] if a != '--mutate']
 GLOBES = A[0].split(',') if A else ['village', 'workshop', 'ice', 'nye', 'lny', 'valentine', 'easter', 'halloween']
-CASES = [('held', 'kidhold=1&stopat=9', 8.99), ('shake', 'shake=8&stopat=8.6', 8.59), ('between', '', 0)]
+CASES = [('held', 'kidhold=1&stopat=9', 8.99), ('shake', 'shake=8', -1), ('between', '', 0)]
 if len(A) > 1: CASES = [c for c in CASES if c[0] in A[1].split(',')]
 MIN_SEEN = 0.6
 MIN_OPEN = 50
@@ -34,7 +34,17 @@ with sync_playwright() as p:
                 both = pg.evaluate('({ kid: window.__race.kid(), eyes: window.__race.kidCover() })')
                 if not MUT: check(f'{t} between tells: Kid kept in the scene and unseen', both['kid']['inScene'] and not both['kid']['shot'] and (both['eyes'] or {}).get('kidSeen', 1) == 0, json.dumps(both)[:300])
             else:
-                pg.wait_for_function(f'window.__race && window.__race.state().t >= {at}', timeout=400000, polling=500); pg.wait_for_timeout(800)
+                # b89: the shake case holds the race 0.6 s into the FIRST Globe Shake tell, whoever starts it (shake=8 forces
+                # one at 8 s if none came before). Cause (suite-b86final and b89 kid_cover_workshop shake: eyePixels 0): b85-b87
+                # reshuffled seed 5 and a shake now starts at 5.38 s, so the forced one at 8 s never ran (shakeMax) and the
+                # old stopat=8.6 caught no tell (b84: tell 8.03-9.53 s; b86: 5.38-6.88 s)
+                if at < 0:
+                    pg.wait_for_function('window.__race && window.__race.state', timeout=400000, polling=500)
+                    pg.evaluate("() => { const f = () => { const k = window.__race.kid(), s = window.__race.state(); if (k.shot && s.shake === 1) { window.__kcT0 = s.t; window.__race.stopAt(s.t + 0.6); return; } requestAnimationFrame(f); }; f(); }")
+                    pg.wait_for_function('window.__kcT0 !== undefined && window.__race.state().t >= window.__kcT0 + 0.59', timeout=600000, polling=200)
+                    print(f'INFO {t} shake: tell from race t {pg.evaluate("window.__kcT0"):.2f} s, measured 0.6 s in', flush=True)
+                else: pg.wait_for_function(f'window.__race && window.__race.state().t >= {at}', timeout=400000, polling=500)
+                pg.wait_for_timeout(800)
                 e = pg.evaluate('window.__race.kidCover()') or {}
                 open_px = e.get('eyePixels', 0) - e.get('floorHidden', 0)
                 if MUT: mut.append((t, name, e.get('propShare', 0) if open_px >= MIN_OPEN else 0))
