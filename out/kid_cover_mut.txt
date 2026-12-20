@@ -1,0 +1,10 @@
+PASS village held: no page errors: 
+PASS village shake: no page errors: 
+PASS workshop held: no page errors: 
+PASS workshop shake: no page errors: 
+PASS lny held: no page errors: 
+PASS lny shake: no page errors: 
+PASS nye held: no page errors: 
+PASS nye shake: no page errors: 
+PASS mutation caught (kidfade=0: props hide his eyes somewhere, the check sees it): eyes hidden past the line in 7 of 8 cases: village held 0.5066, village shake 0.8066, workshop held 0.4218, lny held 0.974, lny shake 0.9721, nye held 0.5758, nye shake 0.9597
+kid cover mutation: PASS (9 of 9)
