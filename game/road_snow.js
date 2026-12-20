@@ -71,6 +71,10 @@ export function createRoadSnow(scene, race, track) {
     // the two materials (race.js puts the floor grain on them)
     mats: [roadMat, bankMat],
     // per drawn frame: writes only when the layout changes
+    // load warm-up: both layouts shown, so the hidden layout's meshes upload now and not at the first Globe Shake (cause:
+    // perf-b86 run 94 lny and village r2 'geometries 62 -> 64' = the other layout's road + bank first drawn mid-race);
+    // the next update() puts the right one back
+    showAll() { lay.A.visible = true; lay.B.visible = true; shown = null; },
     // FRAME-START
     update(layout) { if (layout === shown) return; shown = layout; lay.A.visible = layout === 'A'; lay.B.visible = layout === 'B'; },
     // FRAME-END

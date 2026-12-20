@@ -1456,7 +1456,9 @@ renderer.render(scene, camera);
 // globe), so a piece there (village rides after b72) first uploaded mid-race (perf-b72 run 62 village: geometries 60 -> 61, a
 // 101 ms frame). Proof: geometries do not change during the race (perf_gpu memory flat)
 camera.position.set(0, TC.domeLift + R.warmBack * 0.3, R.warmBack); camera.lookAt(0, TC.domeLift * 0.5, 0); camera.updateMatrixWorld();
+if (roadSnow) roadSnow.showAll();
 renderer.render(scene, camera);
+if (roadSnow) roadSnow.update(race.layout);
 ribbonReset(); flashSpr.removeFromParent(); sprayReset(); pileReset();
 // b54: the Kid's layer drawn once with his mittens in, so his shaders and textures are ready before the race
 // b55: the Kid drawn once exactly as in play (a level camera, his real place outside the glass, his floor cut-out), so
