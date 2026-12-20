@@ -60,13 +60,13 @@ with sync_playwright() as p:
         pg = b.new_page(viewport={'width': 1366, 'height': 768})
         pg.goto(URL + ('&speedfx=0' if mode == 'off' and not MUT else '')); pg.wait_for_function('window.__race && window.__race.speedfx', timeout=300000)
         pg.wait_for_function("window.__race.state().phase === 'countdown' || window.__race.state().phase === 'race'", timeout=300000); pg.wait_for_timeout(500)
-        # b81c: the page's overlays hidden and a page screenshot taken (an element screenshot waits for the canvas to be
-        # "stable" and timed out on the GitHub runner: suite run 10, the check never measured)
-        pg.evaluate("() => { const c = document.querySelector('canvas'); document.querySelectorAll('body *').forEach((e) => { if (e !== c && !e.contains(c)) e.style.visibility = 'hidden'; }); }")
-        # b81e: the runner sometimes captured an empty frame (suite run 11: 0 floor pixels on one page, 499k on the other): up to
-        # 5 shots 0.3 s apart until the floor mask has pixels; none in 5 = 0 px, which fails the line below
+        # b82c: the frame is read from the game's canvas inside an animation frame queued after the game's own (it draws first,
+        # and the buffer is still the one just drawn): page screenshots on the GitHub runner caught blank or flat frames (suite
+        # run 11: 0 floor pixels; run 13: 'on' flat 0.05). Up to 5 frames 0.3 s apart until the floor mask has pixels; none = 0 px
+        import base64
         for _ in range(5):
-            fd[mode] = floor_detail(pg.screenshot(timeout=120000))
+            url = pg.evaluate("() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(document.querySelector('canvas').toDataURL('image/png')))))")
+            fd[mode] = floor_detail(base64.b64decode(url.split(',', 1)[1]))
             if fd[mode][1] > 5000: break
             pg.wait_for_timeout(300)
         pg.close()
