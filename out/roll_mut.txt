@@ -1,0 +1,12 @@
+INFO part 1: frames 901, near 0.0%, touch 0.0%, in play max 0, roll None, draw bound None
+FAIL at least 3 sources, each 4-30 mm from the road: []
+FAIL balls are let go and go out again: None
+FAIL never more in play than the pool: (0, 0)
+FAIL none in play on the grid: (0, 0)
+FAIL none past the foot of the glass: 0
+FAIL none older than lifeMax + popOut: 0
+FAIL the balls' culling sphere covers the floor (b83c): None
+FAIL a ball within 30 mm of the player in 5%+ of frames: 0.0%
+FAIL a ball touching a kart in 0.5%+ of frames: 0.0%
+PASS no page errors (part 1)
+roll mutation: CAUGHT (5 of 5 ball lines failed)

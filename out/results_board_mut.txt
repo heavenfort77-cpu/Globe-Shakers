@@ -1,0 +1,21 @@
+PASS race 1 village: board in the globe colour with its name and "Race 1 of 3"
+PASS race 1: 8 rows, 1st-8th, one marked as the player
+FAIL race 1: cup points by place 10 8 6 5 4 3 2 1: ['+10', '+8', '+6', '+5', '+4', '+3', '+2', '+0']
+PASS race 1: buttons on screen without scrolling
+PASS race 1: the next link carries 1 race placings
+PASS race 2 ice: board in the globe colour with its name and "Race 2 of 3"
+PASS race 2: 8 rows, 1st-8th, one marked as the player
+FAIL race 2: cup points by place 10 8 6 5 4 3 2 1: ['+10', '+8', '+6', '+5', '+4', '+3', '+2', '+0']
+PASS race 2: buttons on screen without scrolling
+PASS race 2: the next link carries 2 race placings
+PASS race 3 lny: board in the globe colour with its name and "Race 3 of 3"
+PASS race 3: 8 rows, 1st-8th, one marked as the player
+FAIL race 3: cup points by place 10 8 6 5 4 3 2 1: ['+10', '+8', '+6', '+5', '+4', '+3', '+2', '+0']
+PASS race 3: buttons on screen without scrolling
+PASS race 3: "Cup standings" button shown
+FAIL cup board: totals equal the three boards' points: board {'Santa (you)': 30, 'Cupid': 19, 'Lion Dancer': 18, 'Jack Frost': 15, 'Easter Bunny': 14, 'Elf': 12, "Jack-o'-Lantern": 6, 'Father Time': 0} vs boards {'Santa (you)': 30, 'Cupid': 19, 'Lion Dancer': 18, 'Easter Bunny': 14, 'Jack Frost': 15, 'Elf': 12, "Jack-o'-Lantern": 6, 'Father Time': 3}
+PASS cup board: 8 rows, most points first, player marked, a place column per globe
+PASS cup board: title names the player's cup place; the race list is gone and the table shows (as seen, not just flagged)
+FAIL cup board: the whole table and the buttons on screen without scrolling, nothing overlapping: 
+PASS no page errors
+results board mutation: PASS (4 points/totals lines fail)

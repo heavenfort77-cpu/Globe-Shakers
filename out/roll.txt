@@ -1,0 +1,16 @@
+INFO part 1: frames 903, near 11.0%, touch 7.5%, in play max 16, roll {'n': 16, 'releases': 134, 'released': 134, 'vanished': 118, 'full': 747, 'hits': 651}, draw bound 0.28
+INFO part 2: with balls finished 8 put-backs 0; without finished 8 put-backs 1
+PASS at least 3 sources, each 4-30 mm from the road
+PASS balls are let go and go out again
+PASS never more in play than the pool
+PASS none in play on the grid
+PASS none past the foot of the glass
+PASS none older than lifeMax + popOut
+PASS the balls' culling sphere covers the floor (b83c)
+PASS a ball within 30 mm of the player in 5%+ of frames
+PASS a ball touching a kart in 0.5%+ of frames
+PASS no page errors (part 1)
+PASS every kart finishes with balls on
+PASS put-backs with balls no more than without + 2
+PASS no page errors (part 2)
+roll test: PASS (13 of 13)
