@@ -1,0 +1,10 @@
+INFO easter part 1: frames 901, near 0.0%, touch 0.0%, in play max 0, roll None, draw bound None
+FAIL easter: at least 3 sources, each 4-60 mm from the road: []
+FAIL easter: balls are let go and go out again: None
+FAIL easter: never more in play than the pool: (0, 0)
+FAIL easter: none in play on the grid: (0, 0)
+FAIL easter: none past the foot of the glass: 0
+FAIL easter: none older than lifeMax + popOut: 0
+FAIL easter: the culling sphere covers the floor (b83c): None
+PASS easter: no page errors (part 1)
+roll mutation: CAUGHT (3 of 3 ball lines failed)

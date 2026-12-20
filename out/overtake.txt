@@ -1,0 +1,8 @@
+164 overtaken calls in 48 races (3.4 a race); passer distance median 0.007, p90 0.052 (camera 0.03 behind, globe radius 0.28)
+  plain pass nearby (<= 0.08): 146 (89%)
+  passer riding a snow current or in the air: 9 (5%)
+  player put back by the Kid: 5 (3%)
+  passer far away (> 0.08): 3 (2%)
+  passer put back: 1 (1%)
+  of all: place won back within 1 s (a flicker): 25 (15%)
+overtake call gate: PASS (0 calls in a Shake or the player's air)

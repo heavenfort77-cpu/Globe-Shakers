@@ -1,0 +1,8 @@
+PASS ice held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 917, "covered": 22, "share": 0.024, "floorHidden": 0, "propCovered": 22, "propShare": 0.024, "kidSeen": 9177}
+PASS ice held: no page errors: 
+INFO ice shake: tell from race t 8.02 s, measured 0.6 s in
+PASS ice shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1097, "covered": 110, "share": 0.1003, "floorHidden": 0, "propCovered": 110, "propShare": 0.1003, "kidSeen": 10251}
+PASS ice shake: no page errors: 
+PASS ice between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.058, -0.792, 0.999722], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.87}, "eyes": {"eyePixels": 624, "covered": 624, "share": 1, "floorHidden": 624, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS ice between: no page errors: 
+kid cover: PASS (6 of 6)

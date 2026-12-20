@@ -1,0 +1,8 @@
+PASS halloween held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 995, "covered": 410, "share": 0.4121, "floorHidden": 370, "propCovered": 40, "propShare": 0.064, "kidSeen": 7868}
+PASS halloween held: no page errors: 
+INFO halloween shake: tell from race t 8.02 s, measured 0.6 s in
+PASS halloween shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 922, "covered": 578, "share": 0.6269, "floorHidden": 517, "propCovered": 61, "propShare": 0.1506, "kidSeen": 7206}
+PASS halloween shake: no page errors: 
+PASS halloween between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.194, -1.072, 0.999613], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -15.91}, "eyes": {"eyePixels": 32, "covered": 32, "share": 1, "floorHidden": 32, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS halloween between: no page errors: 
+kid cover: PASS (6 of 6)
