@@ -1,0 +1,7 @@
+PASS phone (two touches: steer + GRIP): controls held every frame through 2 tilts and a shake: 0 frames off of 432 sampled to race t 20.0; first []
+INFO phone: GRIP held but kart not gripping in 0 of 432 frames, by state: {}
+PASS phone: no page errors: 
+PASS laptop (keys: Left + S): controls held every frame through 2 tilts and a shake: 0 frames off of 425 sampled to race t 20.6; first []
+INFO laptop: GRIP held but kart not gripping in 0 of 425 frames, by state: {}
+PASS laptop: no page errors: 
+control hold: PASS (4 of 4)

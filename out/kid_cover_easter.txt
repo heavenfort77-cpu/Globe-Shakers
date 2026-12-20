@@ -1,0 +1,7 @@
+PASS easter held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1809, "covered": 55, "share": 0.0304, "floorHidden": 0, "propCovered": 55, "propShare": 0.0304, "kidSeen": 12570}
+PASS easter held: no page errors: 
+PASS easter shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1495, "covered": 20, "share": 0.0134, "floorHidden": 0, "propCovered": 20, "propShare": 0.0134, "kidSeen": 11977}
+PASS easter shake: no page errors: 
+PASS easter between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-1.043, -1.437, 0.998085], "model": true, "shot": false, "inScene": true, "upright": false, "reach": 1, "grip": 1, "gx": 11.17}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS easter between: no page errors: 
+kid cover: PASS (6 of 6)

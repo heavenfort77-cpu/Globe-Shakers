@@ -1,0 +1,45 @@
+INFO village part 1: frames 901, near 0.0%, touch 0.0%, in play max 0, roll None, draw bound None
+INFO workshop part 1: frames 905, near 0.0%, touch 0.0%, in play max 0, roll None, draw bound None
+INFO halloween part 1: frames 902, near 0.0%, touch 0.0%, in play max 0, roll None, draw bound None
+INFO easter part 1: frames 901, near 0.0%, touch 0.0%, in play max 0, roll None, draw bound None
+FAIL village: at least 3 sources, each 4-30 mm from the road: []
+FAIL village: balls are let go and go out again: None
+FAIL village: never more in play than the pool: (0, 0)
+FAIL village: none in play on the grid: (0, 0)
+FAIL village: none past the foot of the glass: 0
+FAIL village: none older than lifeMax + popOut: 0
+FAIL village: the culling sphere covers the floor (b83c): None
+FAIL village: a ball within 30 mm of the player in 5.0%+ of frames: 0.0%
+FAIL village: a ball touching a kart in 3.5%+ of frames: 0.0%
+PASS village: no page errors (part 1)
+FAIL workshop: at least 3 sources, each 4-30 mm from the road: []
+FAIL workshop: balls are let go and go out again: None
+FAIL workshop: never more in play than the pool: (0, 0)
+FAIL workshop: none in play on the grid: (0, 0)
+FAIL workshop: none past the foot of the glass: 0
+FAIL workshop: none older than lifeMax + popOut: 0
+FAIL workshop: the culling sphere covers the floor (b83c): None
+FAIL workshop: a ball within 30 mm of the player in 4.5%+ of frames: 0.0%
+FAIL workshop: a ball touching a kart in 3.4%+ of frames: 0.0%
+PASS workshop: no page errors (part 1)
+FAIL halloween: at least 3 sources, each 4-30 mm from the road: []
+FAIL halloween: balls are let go and go out again: None
+FAIL halloween: never more in play than the pool: (0, 0)
+FAIL halloween: none in play on the grid: (0, 0)
+FAIL halloween: none past the foot of the glass: 0
+FAIL halloween: none older than lifeMax + popOut: 0
+FAIL halloween: the culling sphere covers the floor (b83c): None
+FAIL halloween: a ball within 30 mm of the player in 1.6%+ of frames: 0.0%
+FAIL halloween: a ball touching a kart in 2.2%+ of frames: 0.0%
+PASS halloween: no page errors (part 1)
+FAIL easter: at least 3 sources, each 4-60 mm from the road: []
+FAIL easter: balls are let go and go out again: None
+FAIL easter: never more in play than the pool: (0, 0)
+FAIL easter: none in play on the grid: (0, 0)
+FAIL easter: none past the foot of the glass: 0
+FAIL easter: none older than lifeMax + popOut: 0
+FAIL easter: the culling sphere covers the floor (b83c): None
+FAIL easter: a ball within 30 mm of the player in 1.3%+ of frames: 0.0%
+FAIL easter: a ball touching a kart in 3.1%+ of frames: 0.0%
+PASS easter: no page errors (part 1)
+roll mutation: CAUGHT (20 of 20 ball lines failed)
