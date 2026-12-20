@@ -1,0 +1,5 @@
+SUITE (one job per list): 2 of 3 lists clean
+OK   tilt_fx: rc=0 1587s, FAIL lines 0
+OK   tilt_fx_mut: rc=0 1353s, FAIL lines 2
+FAIL controls: rc=1 828s, FAIL lines 0
+PASS every list returned
