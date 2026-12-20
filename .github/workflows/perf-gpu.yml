@@ -40,6 +40,8 @@ jobs:
           PERF_HIDE_LADDER: boost,karts
           PERF_PART: ${{ matrix.part }}
           PERF_KID: ${{ matrix.kid }}
+          PERF_SFX_CONTROL: '1'
+          PERF_SFX_CONTROL_Q: '&tiltfx=0'
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
