@@ -60,14 +60,21 @@ with sync_playwright() as p:
         pg.wait_for_function("window.__finPrefetch && window.__finPrefetch.done === window.__finPrefetch.files", timeout=120000, polling=100)
         names = pg.evaluate("performance.getEntriesByType('resource').map(r=>r.name)")
         check(f'{tag}: next globe (ice) song and start line fetched during the banner', any('music/' + ICE_SONG + '.mp3' in n for n in names) and any('start_ice_' in n for n in names), pg.evaluate('window.__finPrefetch'))
+        # b89: cause (suite-b86final finish: wait finFor >= GUARD timed out at 60 s, no FAIL line): the tap was made after the
+        # 1 race-second wait and the prefetch wait; on a slow runner the results had already come by themselves (all home, minT
+        # 3.5 s), so finUp was false and finFor -1 for ever / removed by: the tap is tested on its own page, pressed in the page
+        # at its first frame past the guard (the page's own clock, like the early press); this page waits for the results
         if tap:
-            pg.wait_for_function(f'window.__race.motion().finFor >= {GUARD}', timeout=60000, polling=50)
-            pg.mouse.click(w // 2, h // 2); pg.wait_for_function('window.__race.motion().resultsOpen', timeout=10000, polling=50)
-            m2 = pg.evaluate('window.__race.motion()')
-            check(f'{tag}: a tap after the guard brings the results, banner gone', m2['resultsOpen'] and not m2['finUp'] and not pg.evaluate("document.body.classList.contains('fin')"), m2)
-        else:
-            pg.wait_for_function('window.__race.motion().resultsOpen', timeout=300000, polling=100)
-            check(f'{tag}: with no press the results come by themselves', True)
+            tp = ctx.new_page(); tp.on('pageerror', lambda e: errs.append(str(e)))
+            tp.goto(BASE + 'race.html?cup=village,ice,lny&n=0&driver=santa&vehicle=sleigh&auto=1&fast=8&hints=0&teach=0&tier=lock', wait_until='load')
+            tp.wait_for_function('window.__race && window.__race.motion', timeout=300000)
+            late = tp.evaluate("""(g) => new Promise((ok) => { const f = () => { const m = window.__race.motion(); if (!m.finUp || m.finFor < g) { if (m.resultsOpen) return ok([m.finFor, true, m]); return requestAnimationFrame(f); }
+                const at = m.finFor; dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+                requestAnimationFrame(() => ok([at, false, window.__race.motion(), document.body.classList.contains('fin')])); }; f(); })""", GUARD)
+            check(f'{tag}: a tap {late[0]:.2f} s after the banner (guard {GUARD} s) brings the results, banner gone', not late[1] and late[0] >= GUARD and late[2]['resultsOpen'] and not late[2]['finUp'] and not late[3], late[:2] + [{k: late[2][k] for k in ('finUp', 'resultsOpen', 'finFor')}])
+            tp.close()
+        pg.wait_for_function('window.__race.motion().resultsOpen', timeout=300000, polling=100)
+        if not tap: check(f'{tag}: with no press the results come by themselves', True)
         if OUT and tap: pg.screenshot(path=f'{OUT}/results_{tag}.png')
         nxt = pg.evaluate("[toNextBtn.textContent, getComputedStyle(toNext).display]")
         check(f'{tag}: results offer the next globe', nxt[0] == 'Next globe (2 of 3)' and nxt[1] != 'none', nxt)
