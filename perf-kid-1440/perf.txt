@@ -1,0 +1,12 @@
+[   7.4s] server not ready: <urlopen error timed out>
+[  13.5s] server not ready: <urlopen error timed out>
+[  19.5s] server not ready: <urlopen error timed out>
+[  25.5s] server not ready: <urlopen error timed out>
+[  31.5s] server not ready: <urlopen error timed out>
+[  33.6s] server answers
+[  33.6s] browser launched: 153.0.8010.12
+[  37.7s] ref.html DOM ready
+[  38.4s] GPU: ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)
+[  38.4s] console error: Failed to load resource: the server responded with a status of 404 (File not found)
+[  38.4s] caps: {"EXT_disjoint_timer_query_webgl2": true, "KHR_parallel_shader_compile": true, "WEBGL_debug_renderer_info": true}
+[  38.5s] ref ready
