@@ -142,8 +142,10 @@ export const RACE = {
   dropBack: 0.026,
   dropUp: 0.006,
   dropAim: 0.05,
-  dropIn: 0.3,
-  dropOut: 0.5,
+  // the most the view leans from straight ahead toward the landing (radians): more shows more of the globe, turns faster
+  dropLean: 1.0,
+  dropIn: 0.6,
+  dropOut: 0.65,
   // near and far planes (world units)
   near: 0.001,
   far: 1.2,

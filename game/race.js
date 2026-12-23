@@ -1249,9 +1249,15 @@ function drawKarts(a) {
       let dropW = 0;
       if (k.fl.m === 2) {
         const a = Math.min(1, k.fl.t / R.dropIn), b = Math.min(1, Math.max(0, (k.fl.T - k.fl.t) / R.dropOut)), i3 = k.fl.i1 * 3, tn = race.route.tan, q = k.fl.p1; dropW = a * a * (3 - 2 * a) * b * b * (3 - 2 * b);
-        drD.set(q[0] + tn[i3] * R.dropAim - Pi.x, q[1] + tn[i3 + 1] * R.dropAim - Pi.y, q[2] + tn[i3 + 2] * R.dropAim - Pi.z).normalize(); drU.set(tn[i3], 1, tn[i3 + 2]); drU.addScaledVector(drD, -drU.dot(drD)).normalize();
-        drP.copy(Pi).addScaledVector(drD, -R.dropBack).addScaledVector(drU, R.dropUp); drP.y -= TC.domeLift; const dl = drP.length(), dm = TC.globeR - 0.004; if (dl > dm) drP.multiplyScalar(dm / dl); drP.y += TC.domeLift;
-        Up.lerp(drP, dropW); N.lerp(drU, dropW).normalize();
+        drD.set(q[0] + tn[i3] * R.dropAim - Pi.x, q[1] + tn[i3 + 1] * R.dropAim - Pi.y, q[2] + tn[i3 + 2] * R.dropAim - Pi.z).normalize(); 
+        // one banked dive: the view leans from the kart's own ahead toward the landing, its up rolls with the kart
+        // (b97c: an up of its own snapped round at 1221 deg/s, normal racing 129 at most)
+        const lean = Math.min(R.dropLean, Math.acos(Math.max(-1, Math.min(1, F.dot(drD))))) * dropW; drU.crossVectors(F, drD); if (drU.lengthSq() > 1e-6) drD.copy(F).applyAxisAngle(drU.normalize(), lean); else drD.copy(F);
+        drU.copy(N).addScaledVector(drD, -N.dot(drD)).normalize();
+        // beside the glass the camera comes closer along the same line (pushed sideways instead, the view swung at 555 deg/s)
+        drP.copy(Pi).addScaledVector(drU, R.dropUp); drP.y -= TC.domeLift; const dm = TC.globeR - 0.004, pd = drP.dot(drD), dq = pd * pd - drP.lengthSq() + dm * dm, back = Math.min(R.dropBack, Math.max(0.006, pd + Math.sqrt(Math.max(0, dq))));
+        drP.addScaledVector(drD, -back); drP.y += TC.domeLift;
+        Up.lerp(drP, dropW); N.copy(drU);
       }
       const f = camReady ? 1 - Math.exp(-(k.hop || k.fl.m ? R.camFollowMove : R.camFollow) * dtDraw) : 1;
       // b64 option 1: on the floor the camera's up turns part of the way toward real up, so a tilted floor looks tilted
