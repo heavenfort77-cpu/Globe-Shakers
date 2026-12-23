@@ -1,0 +1,113 @@
+=== tilt_fx rc=0 1631s
+PASS phone: pile grows past 0.4 in a held big tilt
+PASS phone: pile points downhill (and is up)
+PASS phone: pile flat and hidden on the grid (level)
+PASS phone: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS phone: pile never above 1
+PASS phone: gauge hidden at the finish
+PASS phone: no page errors
+tilt fx test: PASS (32 of 32)
+=== SUITE DONE
+=== tilt_fx_mut rc=0 1145s
+FAIL phone: pile grows past 0.4 in a held big tilt: max 0 over 366 frames
+FAIL phone: pile points downhill (and is up): bad 0, max 0
+PASS phone: pile flat and hidden on the grid (level)
+PASS phone: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS phone: pile never above 1
+PASS phone: gauge hidden at the finish
+PASS phone: no page errors
+tilt fx mutation: CAUGHT (12 of 12 part-on lines failed)
+=== SUITE DONE
+=== kid_play rc=0 111s
+PASS every race has a Globe Shake
+PASS the first shake comes after 18 s on average
+PASS a player who uses no moves places no worse than 10 points below kid play off
+PASS a skilled player gains or holds, and does not run away with it
+PASS a skilled player earns a shake in one race of three or more
+PASS a skilled player lands two braces a race or more
+PASS kid play off: none of it runs
+kid play gate: PASS (7 of 7)
+=== SUITE DONE
+=== kid_play_mut rc=0 19s
+PASS the first shake comes after 18 s on average
+PASS a player who uses no moves places no worse than 10 points below kid play off
+PASS a skilled player gains or holds, and does not run away with it
+FAIL a skilled player earns a shake in one race of three or more
+PASS a skilled player lands two braces a race or more
+PASS kid play off: none of it runs
+kid play gate: FAIL (6 of 7)
+PASS mutation caught
+=== SUITE DONE
+=== kid_play_page rc=0 390s
+PASS the gold glow shows on the road
+PASS the beat ring shows in the shake
+PASS taps on the beat count (3 or 4 of 4)
+PASS b97: upside down on the ceiling, camera too, the glowing track shown
+PASS and land well
+PASS GRIP pressed only at the mittens: no brace
+PASS no page errors
+kid play page: 10 of 10 pass
+=== SUITE DONE
+=== kid_play_page_mut rc=0 378s
+FAIL the beat ring shows in the shake  [0]
+FAIL taps on the beat count (3 or 4 of 4)  [0]
+PASS b97: upside down on the ceiling, camera too, the glowing track shown
+FAIL and land well  [0]
+PASS GRIP pressed only at the mittens: no brace
+PASS no page errors
+kid play page: 3 of 10 pass
+PASS mutation caught
+=== SUITE DONE
+=== kid_outside rc=0 424s
+PASS nye: his gap hides him no more than straight ahead
+PASS nye: no graphics or page error
+PASS valentine: he keeps his place while the view turns
+PASS valentine: hazed glass and the rim in front of him
+PASS valentine: his gap hides him no more than straight ahead
+PASS valentine: no graphics or page error
+PASS over the globes: at least a tenth less hidden than straight ahead
+kid outside: 13 of 13 pass
+=== SUITE DONE
+=== kid_outside_mut rc=0 143s
+FAIL nye: he keeps his place while the view turns  [{'tells': 3, 'moved': 0, 'turned': 1.5951853071795867, 'k': 0, 'frames': 106, 'q': {'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 2.715, 'e': 0, 'glass': None}}]
+FAIL nye: hazed glass and the rim in front of him  [{'tells': 3, 'moved': 0, 'turned': 1.5951853071795867, 'k': 0, 'frames': 106, 'q': {'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 2.715, 'e': 0, 'glass': None}}]
+FAIL nye: his gap hides him no more than straight ahead  [{'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 2.715, 'e': 0, 'glass': None}]
+PASS nye: no graphics or page error
+kid outside: 1 of 4 pass
+PASS mutation caught
+=== SUITE DONE
+=== drop_view rc=0 920s
+PASS workshop: drop view turns at most 207 deg/s, rolls 273 (limit 350), 27 frames 
+PASS ice: drop view turns at most 192 deg/s, rolls 216 (limit 350), 29 frames 
+PASS nye: drop view turns at most 313 deg/s, rolls 259 (limit 350), 28 frames 
+PASS lny: drop view turns at most 203 deg/s, rolls 248 (limit 350), 32 frames 
+PASS valentine: drop view turns at most 290 deg/s, rolls 250 (limit 350), 30 frames 
+PASS easter: drop view turns at most 225 deg/s, rolls 88 (limit 350), 34 frames 
+PASS halloween: drop view turns at most 185 deg/s, rolls 124 (limit 350), 27 frames 
+drop view: PASS (8 of 8)
+=== SUITE DONE
+=== drop_view_mut rc=0 90s
+FAIL village: drop view turns at most 751 deg/s, rolls 543 (limit 350), 29 frames 
+drop view mutation: PASS (caught)
+=== SUITE DONE
+=== camera_props_1 rc=0 1784s
+PASS village/B: 835 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.7 mm, hard-arm snaps 7
+PASS workshop/A: 972 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.3 mm, hard-arm snaps 2
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_2 rc=0 747s
+PASS ice/B: 829 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.8 mm, hard-arm snaps 3
+PASS nye/B: 716 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.3 mm, hard-arm snaps 1
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_3 rc=0 1638s
+PASS lny/B: 1038 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 3.1 mm, hard-arm snaps 13
+PASS valentine/B: 714 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 7.6 mm, hard-arm snaps 3
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_4 rc=0 1541s
+PASS easter/B: 1046 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 1000.0 mm, hard-arm snaps 0
+PASS halloween/B: 1033 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.9 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== SUITE DONE

@@ -1,0 +1,9 @@
+PASS village: drop view turns at most 201 deg/s, rolls 246 (limit 350), 30 frames 
+PASS workshop: drop view turns at most 207 deg/s, rolls 273 (limit 350), 27 frames 
+PASS ice: drop view turns at most 192 deg/s, rolls 216 (limit 350), 29 frames 
+PASS nye: drop view turns at most 313 deg/s, rolls 259 (limit 350), 28 frames 
+PASS lny: drop view turns at most 203 deg/s, rolls 248 (limit 350), 32 frames 
+PASS valentine: drop view turns at most 290 deg/s, rolls 250 (limit 350), 30 frames 
+PASS easter: drop view turns at most 225 deg/s, rolls 88 (limit 350), 34 frames 
+PASS halloween: drop view turns at most 185 deg/s, rolls 124 (limit 350), 27 frames 
+drop view: PASS (8 of 8)

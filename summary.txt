@@ -1,0 +1,16 @@
+SUITE (one job per list): 14 of 14 lists clean
+OK   tilt_fx: rc=0 1631s, FAIL lines 0
+OK   tilt_fx_mut: rc=0 1145s, FAIL lines 2
+OK   kid_play: rc=0 111s, FAIL lines 0
+OK   kid_play_mut: rc=0 19s, FAIL lines 1
+OK   kid_play_page: rc=0 390s, FAIL lines 0
+OK   kid_play_page_mut: rc=0 378s, FAIL lines 3
+OK   kid_outside: rc=0 424s, FAIL lines 0
+OK   kid_outside_mut: rc=0 143s, FAIL lines 3
+OK   drop_view: rc=0 920s, FAIL lines 0
+OK   drop_view_mut: rc=0 90s, FAIL lines 1
+OK   camera_props_1: rc=0 1784s, FAIL lines 0
+OK   camera_props_2: rc=0 747s, FAIL lines 0
+OK   camera_props_3: rc=0 1638s, FAIL lines 0
+OK   camera_props_4: rc=0 1541s, FAIL lines 0
+PASS every list returned
