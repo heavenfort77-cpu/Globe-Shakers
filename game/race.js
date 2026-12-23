@@ -1137,6 +1137,7 @@ function kpStyle(m) { kpBar.style.display = m < 0 ? 'none' : 'block'; if (m >= 0
 function beatStyle(s) { hud.beat.style.setProperty('--r', 1 + Math.max(0, s) / 50 * 1.6); hud.beat.className = 'hud' + (s <= 10 && s > -50 ? ' now' : ''); }
 
 // ---------- per-frame drawing ----------
+const drD = new THREE.Vector3(), drU = new THREE.Vector3(), drP = new THREE.Vector3();
 let kpMsg = '', kpMsgT = 0, ceilCam = 0;
 let last = performance.now(), acc = 0, slowT = 0, frames = 0, evBest = '', evPr = 0, shakeT = 0, dtDraw = 0, camReady = false;
 // b65a: tilt knock camera jolt (seconds left, strength) and its scratch vector
@@ -1244,12 +1245,19 @@ function drawKarts(a) {
       const cw = race.shake.phase === 2 || k.fl.m ? 1 : 0; ceilCam += (cw - ceilCam) * (1 - Math.exp(-R.ceilBlend * dtDraw));
       const cBack = R.camBack + (R.ceilBack - R.camBack) * ceilCam, cUp = R.camUp + (R.ceilUp - R.camUp) * ceilCam;
       Up.copy(Pi).addScaledVector(F, -(R.startCam.back + (cBack - R.startCam.back) * se)).addScaledVector(N, R.startCam.up + (cUp * (1 - (SFX.cam ? SFX.camDrop * spdS : 0)) - R.startCam.up) * se);
-      if (k.fl.m === 2) Up.y += R.ceilRise * Math.sin(Math.PI * Math.min(1, k.fl.t / k.fl.T));
+      // b97 the drop: dropW 0-1 toward a view from above the kart down at its landing place (drD aim, drU the view's up)
+      let dropW = 0;
+      if (k.fl.m === 2) {
+        const a = Math.min(1, k.fl.t / R.dropIn), b = Math.min(1, Math.max(0, (k.fl.T - k.fl.t) / R.dropOut)), i3 = k.fl.i1 * 3, tn = race.route.tan, q = k.fl.p1; dropW = a * a * (3 - 2 * a) * b * b * (3 - 2 * b);
+        drD.set(q[0] + tn[i3] * R.dropAim - Pi.x, q[1] + tn[i3 + 1] * R.dropAim - Pi.y, q[2] + tn[i3 + 2] * R.dropAim - Pi.z).normalize(); drU.set(tn[i3], 1, tn[i3 + 2]); drU.addScaledVector(drD, -drU.dot(drD)).normalize();
+        drP.copy(Pi).addScaledVector(drD, -R.dropBack).addScaledVector(drU, R.dropUp); drP.y -= TC.domeLift; const dl = drP.length(), dm = TC.globeR - 0.004; if (dl > dm) drP.multiplyScalar(dm / dl); drP.y += TC.domeLift;
+        Up.lerp(drP, dropW); N.lerp(drU, dropW).normalize();
+      }
       const f = camReady ? 1 - Math.exp(-(k.hop || k.fl.m ? R.camFollowMove : R.camFollow) * dtDraw) : 1;
       // b64 option 1: on the floor the camera's up turns part of the way toward real up, so a tilted floor looks tilted
       if (DV.roll && !k.air && !k.hop && k.s <= WALL.sFloor && !race.shake.phase) { const gl = Math.hypot(race.g[0], race.g[1], race.g[2]); N.multiplyScalar(1 - DV.rollShare).addScaledVector(B.set(-race.g[0], -race.g[1], -race.g[2]), DV.rollShare / gl).normalize(); }
       camPos.lerp(Up, f); camUp.lerp(N, f).normalize();
-      Up.copy(Pi).addScaledVector(F, R.camAhead); camLook.lerp(Up, f); camReady = true;
+      Up.copy(Pi).addScaledVector(F, R.camAhead); if (dropW > 0) { drP.copy(Pi).addScaledVector(drD, R.camAhead); Up.lerp(drP, dropW); } camLook.lerp(Up, f); camReady = true;
     }
   }
 }
@@ -1732,7 +1740,7 @@ window.__race = {
   // b90 test hook: the camera's place after and before the impact shake this frame
   camPlace: () => [ipCamB.x, ipCamB.y, ipCamB.z, ipCamA.x, ipCamA.y, ipCamA.z],
   // b97 (read-only): the player's flight, height, up direction and the ceiling track
-  ceiling: () => { const p = race.karts[race.player]; return { fl: p.fl.m, y: +p.p[1].toFixed(4), ny: +p.n[1].toFixed(3), camUpY: +camUp.y.toFixed(3), road: ceilRoad ? ceilRoad.info() : null, ups: race.karts.map((k) => +k.p[1].toFixed(3)) }; },
+  ceiling: () => { const p = race.karts[race.player]; return { fl: p.fl.m, ft: +p.fl.t.toFixed(2), y: +p.p[1].toFixed(4), ny: +p.n[1].toFixed(3), camUpY: +camUp.y.toFixed(3), road: ceilRoad ? ceilRoad.info() : null, ups: race.karts.map((k) => +k.p[1].toFixed(3)) }; },
   // b94 (read-only): places picked, mean share of his eyes hidden there by the grid, where he stands and where the view faces
   kidSpot: () => { camera.getWorldDirection(kV); return { on: SPOT, n: spotN, cover: spotN ? +(spotCover / spotN).toFixed(3) : 0, ahead: spotN ? +(spotAhead / spotN).toFixed(3) : 0, az: +kidAz.toFixed(3), view: +Math.atan2(kV.x, kV.z).toFixed(3), e: +kidE.toFixed(2), glass: kidGlass ? kidGlass.info() : null }; },
   // b92 (read-only): halos and glints made, and their draws

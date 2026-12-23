@@ -133,11 +133,17 @@ export const RACE = {
   // b53: faster follow during a dome loop or snow ride (the kart moves several times its driving speed there)
   camFollowMove: 30,
   // b97: on the ceiling of a Globe Shake there is nothing to hide the kart, so the camera sits closer (back, up; world units);
-  // on the way down it rises this far, to see the globe below; how fast it changes over (per second)
+  // how fast it changes over (per second)
   ceilBack: 0.013,
   ceilUp: 0.0068,
-  ceilRise: 0.02,
   ceilBlend: 3,
+  // b97 the drop back down: the camera looks past the kart at the track it falls to. distance behind the kart and lift;
+  // how far past the landing point it aims (world units); seconds to swing in, and to swing back to the chase before landing
+  dropBack: 0.026,
+  dropUp: 0.006,
+  dropAim: 0.05,
+  dropIn: 0.3,
+  dropOut: 0.5,
   // near and far planes (world units)
   near: 0.001,
   far: 1.2,
