@@ -627,7 +627,7 @@ function updateHud() {
     setText(ui.diff, TEXT.diffTiers[tr[1]]); if (ui.diff.dataset.c !== tr[2]) { ui.diff.dataset.c = tr[2]; ui.diff.style.background = tr[2]; } }
   if (st === 'track') { setText(ui.detail, d.cup + ' · ' + TEXT.globeN + (it.i + 1) + TEXT.globeOf + GLOBES.length + (picked ? ' · ' + TEXT.raceN + (S.slots.indexOf(it.i) + 1) : '')); setShow(ui.bars, false); }
   else if (st === 'driver') { setText(ui.detail, d.card); setShow(ui.bars, false); }
-  else { const dr = DRIVERS[S.picks.driver], cb = C.classBars[d.cls]; setText(ui.detail, TEXT.classCard[d.cls] + (dr && dr.home === d.id ? ' ' + TEXT.homeRide : ''));
+  else { const dr = DRIVERS[S.picks.driver], cb = C.classBars[d.cls]; setText(ui.detail, TEXT.classCard[d.cls] + ' ' + TEXT.ridePerk[d.id] + (dr && dr.home === d.id ? ' ' + TEXT.homeRide : ''));
     setShow(ui.bars, true); setWidth(ui.b[0], bar(cb[0])); setWidth(ui.b[1], bar(cb[1])); setWidth(ui.b[2], bar(cb[2] + C.weightAccel[dr ? dr.weight : 'Medium'])); }
 }
 

@@ -538,7 +538,7 @@ if (R.camArm && Q.get('camarm') !== '0') try {
   const unz = async (b64) => new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   if (g) CAMG = { cell: cg.cell, n: cg.n, low: await unz(g.low), top: await unz(g.top) };
 } catch (e) { console.error('camera grid failed: ' + e.message); }
-function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster(), kidPlay: Q.get('kidplay') !== '0' }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
+function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster(), kidPlay: Q.get('kidplay') !== '0', perks: Q.get('perks') !== '0' }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
 let race = newRace();
 // the route: a faint painted line on the surface, one per layout, built once
 const LIFT = 0.0004, lineMat = new THREE.MeshBasicMaterial({ color: G.lineColour, transparent: true, opacity: G.lineOpacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });

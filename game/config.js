@@ -257,14 +257,14 @@ export const GLOBES = [
 
 // The eight drivers (GDD section 6). colour = body, trim = head accent.
 export const DRIVERS = [
-  { id: 'santa', name: 'Santa', weight: 'Heavy', home: 'sleigh', colour: '#d23a44', trim: '#ffffff', card: 'Heavy: hard to knock aside, bumps others hardest, slow to get going.' },
-  { id: 'elf', name: 'Elf', weight: 'Medium', home: 'tincar', colour: '#3f9a5a', trim: '#d23a44', card: 'Medium weight: an all-rounder with no weak spot.' },
-  { id: 'frost', name: 'Jack Frost', weight: 'Medium', home: 'skate', colour: '#9cccff', trim: '#ffffff', card: 'Medium weight: a steady all-rounder.' },
-  { id: 'time', name: 'Father Time', weight: 'Heavy', home: 'rocket', colour: '#c2b4ca', trim: '#f2d36b', card: 'Heavy: hard to knock aside, slow to get going.' },
-  { id: 'lion', name: 'Lion Dancer', weight: 'Medium', home: 'dragon', colour: '#e0302a', trim: '#f2c14e', card: 'Medium weight: an all-rounder, holds firm in bumps.' },
-  { id: 'cupid', name: 'Cupid', weight: 'Light', home: 'choco', colour: '#f2a9c6', trim: '#fff3e6', card: 'Light: quickest off the line, easy to knock aside.' },
-  { id: 'bunny', name: 'Easter Bunny', weight: 'Light', home: 'egg', colour: '#f0f4fc', trim: '#f6c6f0', card: 'Light: quickest off the line, turns sharpest, easy to knock aside.' },
-  { id: 'jack', name: "Jack-o'-Lantern", weight: 'Heavy', home: 'cauldron', colour: '#ff8a1e', trim: '#2f7a58', card: 'Heavy: hard to knock aside, slow to get going.' },
+  { id: 'santa', name: 'Santa', weight: 'Heavy', home: 'sleigh', colour: '#d23a44', trim: '#ffffff', card: 'Heavy: hard to knock aside, bumps others hardest. Perk: bumps slow him less.' },
+  { id: 'elf', name: 'Elf', weight: 'Medium', home: 'tincar', colour: '#3f9a5a', trim: '#d23a44', card: 'Medium weight, no weak spot. Perk: winds up the slingshot faster.' },
+  { id: 'frost', name: 'Jack Frost', weight: 'Medium', home: 'skate', colour: '#9cccff', trim: '#ffffff', card: 'Medium weight, steady. Perk: snowflakes fill his BOOST bar double.' },
+  { id: 'time', name: 'Father Time', weight: 'Heavy', home: 'rocket', colour: '#c2b4ca', trim: '#f2d36b', card: 'Heavy: hard to knock aside. Perk: faster on the last lap.' },
+  { id: 'lion', name: 'Lion Dancer', weight: 'Medium', home: 'dragon', colour: '#e0302a', trim: '#f2c14e', card: 'Medium weight. Perk: gates passed while boosting make the BOOST longer.' },
+  { id: 'cupid', name: 'Cupid', weight: 'Light', home: 'choco', colour: '#f2a9c6', trim: '#fff3e6', card: 'Light: quick off the line. Perk: one free beat in every Globe Shake.' },
+  { id: 'bunny', name: 'Easter Bunny', weight: 'Light', home: 'egg', colour: '#f0f4fc', trim: '#f6c6f0', card: 'Light: quick off the line, turns sharpest. Perk: catches blue rings from further away.' },
+  { id: 'jack', name: "Jack-o'-Lantern", weight: 'Heavy', home: 'cauldron', colour: '#ff8a1e', trim: '#2f7a58', card: 'Heavy: hard to knock aside. Perk: his bumps shove others harder.' },
 ];
 
 // The eight vehicles (GDD section 6; Class belongs to the vehicle, team assumption). b74: the retired perks, quirks and
@@ -319,6 +319,8 @@ export const TEXT = {
   error: 'Something broke. Reload the page.',
   // b67 (owner 2026-12-14 01:51: "the one word description tell nothing to a player"): what a ride's class does in the race
   // (race_config RACE_CLASSES: fast top 1.04 turn 0.88, balanced 1.0 / 1.0, nimble top 0.97 turn 1.12); drivers have their own card
+  // b93: what each vehicle does on top of its class
+  ridePerk: { sleigh: 'Perk: deep snow hardly slows it.', tincar: 'Perk: a longer slingshot.', skate: 'Perk: stays quick while you hold GRIP.', rocket: 'Perk: a faster BOOST that fills slower.', dragon: 'Perk: faster snow rides.', choco: 'Perk: a full BOOST bar every lap.', egg: 'Perk: bounces off bumps with a burst.', cauldron: 'Perk: the Kid\'s tilts hardly shove it.' },
   classCard: { Fast: 'Fast: the highest top speed, but wide turns.', Balanced: 'Balanced: normal top speed and turning.', Nimble: 'Nimble: the tightest turns, a little less top speed.' },
   // b66 title screen
   titleTap: 'Tap to play',

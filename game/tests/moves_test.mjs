@@ -4,7 +4,7 @@
 // Usage (from game/): node tests/moves_test.mjs [--mutate]
 import { createDomeRace, stepDome, stickToSurface, ringOpenIn } from '../dome_sim.js';
 import { surfaceAt, meridianTo, WALL, S_TOP } from '../track_geom.js';
-import { RACE as R, DOME as G } from '../race_config.js';
+import { RACE as R, DOME as G, ROAD_SNOW } from '../race_config.js';
 import { TRACKS, TRACK_CONFIG as TC } from '../tracks.js';
 
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
@@ -103,12 +103,14 @@ function gate() {
     p.f[0] = -Math.cos(1.0); p.f[1] = 0; p.f[2] = -Math.sin(1.0); stickToSurface(p);
     for (let a = 0; a < 3; a++) p.vel[a] = p.f[a] * top(p);
     if (kind === 'sling') { p.wind = G.windMax; p.prevGrip = true; p.gripIn = true; } else p.surf = G.surfMax;
-    let peak = 0, over = 0, boosted = 0, air = 0; const cur = G.currentOn; G.currentOn = false;
+    let peak = 0, over = 0, boosted = 0, air = 0; const cur = G.currentOn, sn = ROAD_SNOW.on; G.currentOn = false;
+    // b93: no deep snow on this straight (it crosses the b86 banks, which slow a kart on purpose: 0.65x at 0.7 s)
+    ROAD_SNOW.on = false; for (const k of race.karts) { k.snow = 1; k.snowH = 0; }
     for (let i = 0; i < Math.round(3 / R.step); i++) {
       stepDome(race, { steer: 0, go: 1, grip: false, surf: kind === 'surf' && i < 3 });
       const v = Math.hypot(...p.vel) / top(p); peak = Math.max(peak, v); if (v > 1.05) over += R.step; if (v > G.carry + 0.01) boosted += R.step; if (p.air) air++;
     }
-    G.currentOn = cur;
+    G.currentOn = cur; ROAD_SNOW.on = sn;
     return { peak, over, boosted, air };
   }
   const bs = boost('sling'), bu = boost('surf');

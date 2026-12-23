@@ -1,7 +1,7 @@
 // Race model 2 logic (b46, claude/RACE-MODEL.md): the whole dome is road. Karts move freely on the globe's surface
 // (floor, fillet, glass up to the top) in 3D; gates along the route count the laps; the Kid tilts gravity; gravity
 // surfing and snow-current rides. Fixed steps, no three.js: runs in the page and in node. Collisions: dome_phys.js (Jolt).
-import { RACE as R, DOME as G, RACE_DRIVERS, RACE_VEHICLES, RACE_CLASSES, KID_PLAY } from './race_config.js';
+import { RACE as R, DOME as G, RACE_DRIVERS, RACE_VEHICLES, RACE_CLASSES, KID_PLAY, PERKS } from './race_config.js';
 // b72: the ride arcs chosen clear of every prop (tools/ride_picks.mjs writes this file)
 import { RIDE_PICKS } from './ride_picks.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
@@ -103,6 +103,9 @@ function makeCurrent(rt, c, only = -1) {  // only: build this height (try index)
 }
 
 const EVENTS = 64;
+// b93 perks: every key's plain value (no perk); a kart's own set is made once at the start of a race
+const NO_PERK = { bumpKeep: 0, windRate: 1, flakeMul: 1, lastTop: 1, gateBoost: 0, freeBeats: 0, ringR: 1, snowFeel: 1, slingMore: 0, gripTop: G.gripTop, boostMul: 1, fill: 1, rideMul: 1, lapFill: 0, hitMul: 1, bounce: 0, bounceTop: 1, knockFeel: 1 };
+function perksOf(r, on) { return on ? { ...NO_PERK, ...PERKS.rider[r.driver], ...PERKS.vehicle[r.vehicle] } : { ...NO_PERK }; }
 // b64: sine of the largest tilt: a kart heading straight down a full tilt gets the whole hill share
 const HILL_SIN = Math.sin(G.tiltMax * Math.PI / 180);
 // b65c: steps of steering memory per kart (longest reaction + 1)
@@ -146,7 +149,7 @@ export function createDomeRace(opts) {
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
-      kp: createKartPlay(), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0,
+      kp: createKartPlay(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0,
       hop: false, hopI: 0, hopFrom: 0, hopT: 0, hopSp: 0,
     });
     race.order.push(i);
@@ -162,7 +165,7 @@ const SF = { x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, s: 0, dist: 0 };
 function emit(race, type, kart, other) { if (race.evN >= EVENTS) return; const e = race.events[race.evN++]; e.type = type; e.kart = kart; e.other = other; }
 // b87 rubber band: k.rb scales a rival's top speed by its gap to the player (set in rank; 1 for the player and when off)
 // b86: k.snow slows a kart in deep snow beside the road (1 on the road, in the air, on the glass)
-function top(k) { return TC.vMax * k.cl.top * k.rb * k.snow * k.kp.daze; }
+function top(k) { return TC.vMax * k.cl.top * k.rb * k.snow * k.kp.daze * (k.lap >= R.laps - 1 ? k.pk.lastTop : 1); }
 // b87: the speed cap stays on the kart's own top speed (cause: dome_sim_test 'over the speed cap 1.43-1.54x' with rb > 1 /
 // removed by: caps read capOf, not top * boostCap / proof: dome_sim_test speed-cap lines)
 function capOf(k) { return TC.vMax * k.cl.top * R.boostCap; }
@@ -295,7 +298,7 @@ function stepKart(race, k, dt) {
   }
   // b86 deep snow (owner 2026-12-20 "slow areas beside the track", "snow outside of track should pile higher"): the snow
   // height under the kart (the drawn bank, road_shape.js) slows it by up to RS.slow; race.js lifts the kart by k.snowH
-  if (RS.on) { k.snowH = !k.air && !k.hop && k.s <= WALL.sFloor ? snowAt(race.route, k.ri, latAt(race.route, k.ri, k.p[0], k.p[1], k.p[2])) : 0; k.snow = 1 - RS.slow * k.snowH / RS.bank.h; }
+  if (RS.on) { k.snowH = !k.air && !k.hop && k.s <= WALL.sFloor ? snowAt(race.route, k.ri, latAt(race.route, k.ri, k.p[0], k.p[1], k.p[2])) : 0; k.snow = 1 - RS.slow * k.pk.snowFeel * k.snowH / RS.bank.h; }
   const g = race.g, tp = top(k);
   let steer = k.steer, go = k.go;
   if (race.phase === 'countdown') { steer = 0; go = 0; }
@@ -329,18 +332,18 @@ function stepKart(race, k, dt) {
   const tk = race.tilt;
   if (G.knockOn && tk.phase === 'tilt' && tk.e >= 0.5 && tk.e - tk.de < 0.5 && k.s <= WALL.sFloor && !race.shake.phase && !(G.gripOn && k.gripIn)) {
     const side = tk.lookX * lx + tk.lookZ * lz;
-    vl += G.knockSpeed * tp * tk.knockS * side;
+    vl += G.knockSpeed * tp * tk.knockS * side * k.pk.knockFeel;
     k.knockT = k.react;
-    if (k.i === race.player) emit(race, 'knock', k.i, Math.round(100 * Math.abs(side) * tk.knockS));
+    if (k.i === race.player) emit(race, 'knock', k.i, Math.round(100 * Math.abs(side) * tk.knockS * k.pk.knockFeel));
   }
   // grip (b53): held, the felt tyres plant: sideways slide stops and top speed drops; a downhill pull winds them up,
   // and letting go flings the kart forward by the wind (slingshot)
-  const gripping = G.gripOn && k.gripIn, tpG = gripping ? tp * G.gripTop : tp;
-  if (gripping) k.wind = Math.min(G.windMax, k.wind + Math.hypot(gf, gl) / G.gravity * G.windMax / G.windFill * dt);
+  const gripping = G.gripOn && k.gripIn, tpG = gripping ? tp * k.pk.gripTop : tp;
+  if (gripping) k.wind = Math.min(G.windMax, k.wind + Math.hypot(gf, gl) / G.gravity * G.windMax / G.windFill * k.pk.windRate * dt);
   else if (k.prevGrip && k.wind >= G.windMin) {
     // b62: the slingshot is the fastest, longest boost: a full wind holds slingTop x top for slingHold s (part wind: that share)
     const q = k.wind / G.windMax; k.slingV = 1 + (G.slingTop - 1) * q; vf = Math.max(vf + k.wind * tp, k.slingV * tp);
-    k.flingT = G.slingHold * q; k.wind = 0; k.flings++; move(race, k, 1, emit); if (k.i === race.player) emit(race, 'fling', k.i, -1);
+    k.flingT = (G.slingHold + k.pk.slingMore) * q; k.wind = 0; k.flings++; move(race, k, 1, emit); if (k.i === race.player) emit(race, 'fling', k.i, -1);
   }
   else k.wind = 0;
   k.prevGrip = gripping;
@@ -355,8 +358,8 @@ function stepKart(race, k, dt) {
   if (k.surfIn && !k.prevSurf && k.surf > 0.1) { k.surfT = Math.min(k.surf, G.surfBurst); move(race, k, 3, emit); if (k.i === race.player) emit(race, 'boost', k.i, -1); }
   k.prevSurf = k.surfIn;
   if (k.surfT > 0) { const use = Math.min(k.surfT, dt); k.surfT -= use; k.surf = Math.max(0, k.surf - use); vf += G.surfPush * tp * dt; }
-  const carry = tp * (k.flingT > 0 ? R.boostCap : k.surfT > 0 ? G.surfCap : G.carry);
-  if (vf > carry) { if (k.surfT <= 0) k.surf = Math.min(G.surfMax, k.surf + (vf - carry) * G.surfGain * dt); vf = carry; }
+  const carry = tp * (k.flingT > 0 ? R.boostCap : k.surfT > 0 ? Math.min(R.boostCap, G.surfCap * k.pk.boostMul) : G.carry);
+  if (vf > carry) { if (k.surfT <= 0) k.surf = Math.min(G.surfMax, k.surf + (vf - carry) * G.surfGain * k.pk.fill * dt); vf = carry; }
   if (vf < -0.3 * tp) vf = -0.3 * tp;
   vl *= Math.exp(-(gripping ? G.gripHold : G.grip) * dt);
   // steering turns the heading about the surface normal
@@ -384,7 +387,7 @@ function stepKart(race, k, dt) {
   // glass hop and dome loops it replaced are deleted)
   if (G.currentOn && race.phase === 'race' && sp >= G.curMin * tp) {
     const cs = race.route.currents;
-    for (let c = 0; c < cs.length; c++) { const q = cs[c].pts; if (Math.hypot(k.p[0] - q[0], k.p[1] - q[1], k.p[2] - q[2]) < G.curEntryR && ringOpenIn(race, c) <= 0 && !(G.gripSkipsRide && G.gripOn && k.gripIn)) k.curReady = c; }
+    for (let c = 0; c < cs.length; c++) { const q = cs[c].pts; if (Math.hypot(k.p[0] - q[0], k.p[1] - q[1], k.p[2] - q[2]) < G.curEntryR * k.pk.ringR && ringOpenIn(race, c) <= 0 && !(G.gripSkipsRide && G.gripOn && k.gripIn)) k.curReady = c; }
     if (k.curReady >= 0 && !race.shake.phase) { startRide(race, k, tp, sp); return; }
   }
   // b64 (owner 2026-12-13 16:29 "how come there a off you pop?"): a Globe Shake's lift to the ceiling is not a fall, so
@@ -409,7 +412,7 @@ function startRide(race, k, tp, sp) {
   const c = race.route.currents[k.curReady];
   if (k.i === race.player) race.ringUsed[race.layout][k.curReady] = 1;
   k.hopCur = k.curReady; k.rideD = 0; k.rideO = 0; k.flakeMask = 0;
-  k.hopT = Math.max(G.curTMin, Math.min(G.curTMax, c.D / Math.max(sp, 0.5 * tp) * G.curPace));
+  k.hopT = (Math.max(G.curTMin, Math.min(G.curTMax, c.D / Math.max(sp, 0.5 * tp) * G.curPace))) / k.pk.rideMul;
   k.hopSp = Math.min(sp, capOf(k)); k.hopFrom = k.ri; k.hopI = c.k;
   move(race, k, 2, emit); k.hop = true; k.air = true; k.airT = 0; k.curReady = -1; k.rides++; k.wind = 0; k.prevGrip = false;
   if (k.i === race.player) emit(race, 'ride', k.i, -1);
@@ -419,7 +422,7 @@ function rideStep(race, k, dt) {
   k.airT += dt;
   k.rideO = Math.max(-W, Math.min(W, k.rideO + k.steer * G.curSteer * dt));
   const d0 = k.rideD; k.rideD = Math.min(c.P, k.rideD + c.P / k.hopT * (1 - G.curEdgeSlow * Math.abs(k.rideO) / W) * dt);
-  for (let f = 0; f < c.fu.length; f++) { const at = c.fu[f] * c.P; if (d0 < at && k.rideD >= at && !(k.flakeMask & (1 << f)) && Math.abs(k.rideO - c.fo[f]) < G.curFlakeR) { k.flakeMask |= 1 << f; k.surf = Math.min(G.surfMax, k.surf + G.curFlakeSurf); if (k.i === race.player) emit(race, 'flake', k.i, f); } }
+  for (let f = 0; f < c.fu.length; f++) { const at = c.fu[f] * c.P; if (d0 < at && k.rideD >= at && !(k.flakeMask & (1 << f)) && Math.abs(k.rideO - c.fo[f]) < G.curFlakeR) { k.flakeMask |= 1 << f; k.surf = Math.min(G.surfMax, k.surf + G.curFlakeSurf * k.pk.flakeMul * k.pk.fill); if (k.i === race.player) emit(race, 'flake', k.i, f); } }
   let q = 0; while (q < M - 1 && c.cum[q + 1] < k.rideD) q++;
   const t = Math.min(1, (k.rideD - c.cum[q]) / Math.max(1e-9, c.cum[q + 1] - c.cum[q])), P = c.pts, u = k.rideD / c.P;
   for (let a = 0; a < 3; a++) { k.f[a] = P[q * 3 + 3 + a] - P[q * 3 + a]; k.n[a] = c.n0[a] + (c.n1[a] - c.n0[a]) * u; }
@@ -469,7 +472,9 @@ function gateCheck(race, k) {
 function passGate(race, k) {
   const rt = race.route;
   k.lastGateT = race.t;
-  if (race.phase === 'race') k.surf = Math.min(G.surfMax, k.surf + G.gateSurf);
+  if (race.phase === 'race') k.surf = Math.min(G.surfMax, k.surf + G.gateSurf * k.pk.fill);
+  if (k.surfT > 0) k.surfT += k.pk.gateBoost, k.surf = Math.min(G.surfMax, k.surf + k.pk.gateBoost);
+  if (k.gate === 0 && k.pk.lapFill) k.surf = Math.max(k.surf, G.surfMax * k.pk.lapFill);
   if (k.gate === 0) {
     k.lap++;
     if (k.lap >= R.laps) { k.finished = true; k.finishT = race.t; race.finishedN++; if (k.i === race.player) emit(race, k.place === 1 ? 'win' : 'lose', k.i, -1); }

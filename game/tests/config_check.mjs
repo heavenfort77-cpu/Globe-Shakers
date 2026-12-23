@@ -1,6 +1,6 @@
 // Config gate: 8 of each, every link valid, every caption present and 8 words or fewer.
 import { CONFIG, GLOBES, DRIVERS, VEHICLES, TEXT, CAPTIONS } from '../config.js';
-import { RACE_CALLS, RACE_CLASSES, RACE_TEXT } from '../race_config.js';
+import { RACE_CALLS, RACE_CLASSES, RACE_TEXT, PERKS } from '../race_config.js';
 import { existsSync, readFileSync } from 'node:fs';
 const fails = []; const ok = (c, m) => { if (!c) fails.push(m); };
 ok(GLOBES.length === 8 && DRIVERS.length === 8 && VEHICLES.length === 8, 'eight globes, drivers, vehicles');
@@ -24,6 +24,9 @@ for (const [k, l] of [...Object.entries(CAPTIONS).map(([k, l]) => ['sel ' + k, l
 for (const k of Object.keys(CAPTIONS)) ok(existsSync(new URL(`../assets/voice/sel_${k}.mp3`, import.meta.url)), `select line ${k} has no voice file`);
 // the driver and ride cards say what each does (owner: one word told the player nothing)
 for (const d of DRIVERS) ok(typeof d.card === 'string' && d.card.split(/\s+/).length >= 5, `driver ${d.id} card`);
+// b93: each perk in the race has its line on the card, and the other way round
+for (const d of DRIVERS) ok(d.card.includes('Perk:') && PERKS.rider[d.id], `driver ${d.id} perk and its line`);
+for (const v of VEHICLES) ok(typeof TEXT.ridePerk[v.id] === 'string' && PERKS.vehicle[v.id], `vehicle ${v.id} perk and its line`);
 for (const v of VEHICLES) ok(typeof TEXT.classCard[v.cls] === 'string' && RACE_CLASSES[v.cls.toLowerCase()], `vehicle ${v.id} class card`);
 // b69: every RT.<key> the race page uses exists in RACE_TEXT, and every RACE_TEXT key is used (no dead or missing strings)
 const raceSrc = readFileSync(new URL('../race.js', import.meta.url), 'utf8'), used = new Set([...raceSrc.matchAll(/\bRT\.([a-zA-Z]+)/g)].map((m) => m[1]));

@@ -66,7 +66,7 @@ export function createDomePhysics(J, race, boxes, roll) {
     const cs = new J.BodyCreationSettings(new J.BoxShape(new J.Vec3(R.kartHalfW * K, R.kartHalfH * K, R.kartHalfL * K), R.kartHalfH * K * 0.4, null),
       new J.RVec3(1e4 + k.i * 50, 0, 0), new J.Quat(0, 0, 0, 1), J.EMotionType_Dynamic, 1);
     cs.mGravityFactor = 0; cs.mRestitution = R.bumpRestitution; cs.mFriction = R.bumpFriction; cs.mMotionQuality = J.EMotionQuality_LinearCast;
-    cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass = R.kartMass * k.dr.weight * (k.dr.shove || 1);
+    cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass = R.kartMass * k.dr.weight * (k.dr.shove || 1) * k.pk.hitMul;
     const b = bi.CreateBody(cs); J.destroy(cs); bi.AddBody(b.GetID(), J.EActivation_Activate); ids.push(b.GetID());
   }
   // b83 G1 loose balls (Jolt spheres moved by the race like the karts)
@@ -182,15 +182,20 @@ export function createDomePhysics(J, race, boxes, roll) {
           for (let j = 0; j < n; j++) { if (j === i) continue; const o = race.karts[j], dx = o.p[0] - k.p[0], dy = o.p[1] - k.p[1], dz = o.p[2] - k.p[2]; if (dx * dx + dy * dy + dz * dz < R.kartHitNear * R.kartHitNear) { near = true; break; } }
           // b68: where the last prop hit was (route point and position), for tests/hand_steer_probe.mjs hit maps
           if (near) k.kartHits++; else { k.propHits++; k.propHitRi = k.ri; k.propHitX = k.p[0]; k.propHitZ = k.p[2]; }
+          // b93: the Egg bounces off a bump with a burst
+          if (k.pk.bounce > 0 && !k.air) { k.slingV = Math.max(k.flingT > 0 ? k.slingV : 1, k.pk.bounceTop); k.flingT = Math.max(k.flingT, k.pk.bounce); }
         }
         k.lastHitT = race.t;
         k.p[0] += qx / K; k.p[1] += qy / K; k.p[2] += qz / K;
+        // b93: speed along the heading before the bump (perks: Santa and Jack-o'-Lantern keep some of what a bump takes)
+        const vb = k.vel[0] * k.f[0] + k.vel[1] * k.f[1] + k.vel[2] * k.f[2];
         // nose-to-tail hits change the speed along the heading; side hits shove sideways and keep it
         const ef = ex * k.f[0] + ey * k.f[1] + ez * k.f[2];
         L[0] = k.n[1] * k.f[2] - k.n[2] * k.f[1]; L[1] = k.n[2] * k.f[0] - k.n[0] * k.f[2]; L[2] = k.n[0] * k.f[1] - k.n[1] * k.f[0];
         const el = ex * L[0] + ey * L[1] + ez * L[2];
         if (Math.abs(ef) > Math.abs(el) || k.air) { k.vel[0] = vx / K; k.vel[1] = vy / K; k.vel[2] = vz / K; }
         else { const sl = Math.max(-R.maxShove, Math.min(R.maxShove, el / K)); for (let a = 0; a < 3; a++) k.vel[a] = k.vel[a] * (1 - R.sideRub) + L[a] * sl; }
+        if (k.pk.bumpKeep > 0 && !k.air) { const lost = vb - (k.vel[0] * k.f[0] + k.vel[1] * k.f[1] + k.vel[2] * k.f[2]); if (lost > 0) for (let a = 0; a < 3; a++) k.vel[a] += k.f[a] * lost * k.pk.bumpKeep; }
         if (!k.air) {
           stickToSurface(k);
           // a bump never pushes a kart past the speed cap

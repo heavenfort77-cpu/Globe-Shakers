@@ -70,8 +70,8 @@ export function kartPlay(race, k, dt, emit) {
     // beats: a tap inside the window counts once; a tap outside it spoils the beat it was nearest to (no mashing)
     const e = G.shakeCeiling - race.shake.t, i = Math.round((e - KP.ride.first) / KP.ride.gap), off = Math.abs(e - KP.ride.first - i * KP.ride.gap), ok = i >= 0 && i < KP.ride.beats;
     if (q.beat !== i) { q.beat = i; q.spent = false; }
-    if (k.isPlayer && !race.autoP) { if (press && ok && !q.spent) { q.spent = true; if (off <= KP.ride.window) { q.hits++; if (k.i === race.player) emit(race, 'beat', k.i, q.hits); } else if (k.i === race.player) emit(race, 'beatMiss', k.i, i); } }
-    else if (ok && !q.spent && off <= dt) { q.spent = true; if (kp.rand() < (k.skill.beat || 0)) q.hits++; }
+    if (k.isPlayer && !race.autoP) { if (press && ok && !q.spent) { q.spent = true; if (off <= KP.ride.window) { q.hits = Math.min(KP.ride.beats, q.hits + 1); if (k.i === race.player) emit(race, 'beat', k.i, q.hits); } else if (k.i === race.player) emit(race, 'beatMiss', k.i, i); } }
+    else if (ok && !q.spent && off <= dt) { q.spent = true; if (kp.rand() < (k.skill.beat || 0)) q.hits = Math.min(KP.ride.beats, q.hits + 1); }
   }
   if (q.land >= 0 && !race.shake.phase && !k.air && !k.hop) {
     const s = q.land; q.land = -1;
@@ -91,7 +91,7 @@ export function earner(race) {
   return -1;
 }
 // a shake begins (any cause): glow off, beats cleared. It ends: each kart's landing from its beats; the earner always lands well
-export function shakeBegins(race) { race.kp.spot = -1; const ks = race.karts; for (let i = 0; i < ks.length; i++) { const q = ks[i].kp; q.hits = 0; q.spent = false; q.beat = -99; q.land = -1; } }
+export function shakeBegins(race) { race.kp.spot = -1; const ks = race.karts; for (let i = 0; i < ks.length; i++) { const q = ks[i].kp; q.hits = ks[i].pk.freeBeats; q.spent = false; q.beat = -99; q.land = -1; } }
 export function shakeEnds(race) {
   if (!race.kp.ride) return; const ks = race.karts;
   for (let i = 0; i < ks.length; i++) { const q = ks[i].kp, s = q.hits / KP.ride.beats; if (!ks[i].finished) q.land = i === race.shake.by ? Math.max(KP.ride.earner, s) : s; }

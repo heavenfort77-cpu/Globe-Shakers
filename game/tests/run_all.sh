@@ -14,7 +14,10 @@ run config node tests/config_check.mjs
 run ride_props python3 -I tools/ride_picks.py --check
 run track bash -c "node tests/track_sample.mjs /tmp/t.json >/dev/null && python3 -I tests/track_check.py /tmp/t.json"
 run dome_sim node tests/dome_sim_test.mjs
-run moves node tests/moves_test.mjs --mutate
+# b93: the plain run was missing (only --mutate ran), so a real failure since b86 was never seen
+run moves node tests/moves_test.mjs
+run moves_mut node tests/moves_test.mjs --mutate
+run perks node tests/perk_report.mjs 6 --gate
 run gate_rule node tests/gate_rule_test.mjs --mutate
 run gate_rule_near env MUT=near node tests/gate_rule_test.mjs --mutate
 run gate_rule_passr env MUT=passr node tests/gate_rule_test.mjs --mutate

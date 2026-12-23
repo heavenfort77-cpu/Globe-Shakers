@@ -1124,3 +1124,46 @@ export const SPARKLE = {
     dark: 0.55,
   },
 };
+
+// b93 (owner 2026-12-13 11:25 "one perk per rider and per vehicle that works with what the race has now"; 2026-12-20 00:46 F4
+// perks instead of items): one perk each, on top of weight, acceleration and class. Values checked by tests/perk_report.mjs.
+export const PERKS = {
+  // on/off for all perks (race.html?perks=0 = off)
+  on: true,
+  rider: {
+    // Santa: share of the speed lost in a bump that he keeps
+    santa: { bumpKeep: 0.6 },
+    // Elf: GRIP winds the slingshot this much faster
+    elf: { windRate: 1.25 },
+    // Jack Frost: each snowflake on a ring ride fills the BOOST bar this many times over
+    frost: { flakeMul: 2 },
+    // Father Time: top speed on the last lap
+    time: { lastTop: 1.03 },
+    // Lion Dancer: seconds of BOOST added by each gate passed while boosting
+    lion: { gateBoost: 0.4 },
+    // Cupid: beats given free in every Globe Shake
+    cupid: { freeBeats: 1 },
+    // Easter Bunny: blue rings catch her from this much further away
+    bunny: { ringR: 1.3 },
+    // Jack-o'-Lantern: how hard his bumps shove others (weight in a hit, x)
+    jack: { hitMul: 1.6 },
+  },
+  vehicle: {
+    // Sleigh: share of the deep-snow slow-down it feels
+    sleigh: { snowFeel: 0.4 },
+    // Wind-up car: seconds added to a full slingshot
+    tincar: { slingMore: 0.4 },
+    // Ice skate: speed share while GRIP is held (others DOME.gripTop 0.75)
+    skate: { gripTop: 0.87 },
+    // Rocket: BOOST speed cap (x), and how fast its bar fills (x)
+    rocket: { boostMul: 1.08, fill: 0.8 },
+    // Dragon: ring rides fly this much faster
+    dragon: { rideMul: 1.15 },
+    // Chocolate kart: a full BOOST bar at the start and at each new lap (share of the bar)
+    choco: { lapFill: 1 },
+    // Egg: bounces off a bump with a burst of speed: seconds, and speed (x)
+    egg: { bounce: 0.6, bounceTop: 1.2 },
+    // Cauldron: share of the Kid's tilt knock it feels (holding the glass better was tried first: it cost 0.87 places)
+    cauldron: { knockFeel: 0.3 },
+  },
+};
