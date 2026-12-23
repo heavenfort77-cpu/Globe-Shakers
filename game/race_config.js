@@ -56,11 +56,12 @@ export const RACE = {
   boostCap: 1.4,
 
   // ---- bots ----
+  // b91: brace = chance a bot reads a glance and braces; beat = chance it taps a shake beat in time
   // bot skill profiles: grip share used, steering wobble, items (uses the moves: snowflakes, BOOST, GRIP). Rivals drive as 'rival' (all drive to win, GDD 9,
   // but a fresh player must be able to finish top 4 in the village, GDD 14); the others are for test sweeps
   rivalSkill: 'rival',
   // b65c: react = seconds of steering lag for the test bots that stand in for the player (rivals use DOME.rivalReact)
-  skills: { rival: { grip: 0.76, wobble: 0.16, items: true, react: 0.35 }, pro: { grip: 0.93, wobble: 0, items: true, react: 0.25 }, novice: { grip: 0.8, wobble: 0.35, items: false, react: 0.4 }, fair: { grip: 0.87, wobble: 0.15, items: true, react: 0.32 } },
+  skills: { rival: { brace: 0.25, beat: 0.5, grip: 0.76, wobble: 0.16, items: true, react: 0.35 }, pro: { brace: 0.8, beat: 0.85, grip: 0.93, wobble: 0, items: true, react: 0.25 }, novice: { brace: 0, beat: 0.3, grip: 0.8, wobble: 0.35, items: false, react: 0.4 }, fair: { brace: 0.5, beat: 0.6, grip: 0.87, wobble: 0.15, items: true, react: 0.32 } },
 
   // ---- narrator placeholder captions (GDD 8): shortest gap between lines (s), caption time on screen ----
   callGap: 3.0,
@@ -234,6 +235,8 @@ export const TEACH = {
   grip: ['Hold S: GRIP!', 'Hold GRIP!'],
   // b64 (owner 2026-12-13 14:11 "player need to know grip when tilt release at down"): hold through the tilt, let go facing downhill
   gripWhy: 'The Kid is about to tip the globe: hold to wind up, let go facing downhill',
+  // b91: the same prompt while only the eyes have turned
+  gripEyes: 'The Kid is looking! Press now, before the mittens: PERFECT BRACE',
   gripGo: ['Let go of S: SLINGSHOT!', 'Let go: SLINGSHOT!'],
   // b64: wound up but not facing downhill yet
   gripTurn: ['Keep holding S: turn downhill', 'Keep holding: turn downhill'],
@@ -1007,4 +1010,79 @@ export const RACE_CALLS = {
   comeback: ['What a comeback!', 'From the back to the front!', 'Zero to hero! Wow!'],
   win: ['WINNER! Top of the tree!', 'You did it, champ!', 'Gold for my best toy!', 'Crowd goes wild! I am the crowd!'],
   lose: ['Next time, little racer!', 'Still my favourite toy.', "It's okay. You still get a hug."],
+};
+
+// b91 (owner 2026-12-23 21:56 "all 4 they work best together"): the Kid's eyes and shake as play. Rules in kid_play.js.
+// Replaces the random shake chance of 2026-12-10 (DOME.shakeChance is used only with earn off). race.html?kidplay=0 = all off.
+export const KID_PLAY = {
+  // on/off for the whole block
+  on: true,
+  // 1 read the eyes: press GRIP while the eyes turn, hold it until the globe tips
+  brace: {
+    // on/off
+    on: true,
+    // seconds the eyes turn before the mittens show (the time to react; 0.6 before b91)
+    eyesLead: 1.0,
+    // head start on the slingshot, share of a full wind
+    wind: 0.4,
+    // chance that a glance is a bluff (never two in a row), and how many real tilts come before the first one
+    bluff: 0.25,
+    firstReal: 2,
+    // seconds from a bluff to the next glance
+    bluffWait: 2.5,
+    // bots: seconds of thinking on top of their reaction time (x 0.5 to 1.5)
+    botThink: 0.25,
+  },
+  // 2 show off: the watched stretch of road and what each move there adds to the shake meter (1 = full)
+  show: {
+    // on/off
+    on: true,
+    // half the length of the stretch, and how far ahead of the chosen toy it starts (world units along the road)
+    half: 0.2,
+    ahead: 0.08,
+    // meter for a slingshot, a ring ride, a BOOST and a pass on the stretch; a perfect brace counts anywhere
+    sling: 0.18,
+    ride: 0.15,
+    boost: 0.06,
+    pass: 0.04,
+    brace: 0.08,
+    // least seconds between two passes that count
+    passGap: 1.5,
+  },
+  // 3 earn the shake: a full meter makes the Kid shake (at most DOME.shakeMax a race; if nobody earns one, one on the last lap)
+  earn: { on: true },
+  // 4 ride the shake: taps of GRIP on the beat while on the ceiling
+  ride: {
+    // on/off
+    on: true,
+    // beats in a shake, seconds from lift-off to the first one, seconds between beats, and how far off a tap may be
+    beats: 4,
+    first: 1.2,
+    gap: 1.0,
+    window: 0.2,
+    // landing: share of beats for a boost, its speed (x top) and seconds at a full score
+    good: 0.5,
+    top: 1.3,
+    hold: 1.4,
+    // the kart that earned the shake lands at least this well
+    earner: 0.5,
+    // no beat hit: speed share and seconds of the slow landing
+    daze: 0.85,
+    dazeTime: 1.0,
+  },
+  // drawing: the glow on the watched road (colour, strength, slow pulses a second, height over the road), and seconds a
+  // message stays up
+  look: { colour: '#ffc21a', opacity: 0.8, pulse: 0.8, lift: 0.0006, toast: 1.3 },
+  // texts on the pill under the top bar: [keyboard, touch] where the button is named
+  text: {
+    watch: 'The Kid is watching: show off!',
+    brace: 'PERFECT BRACE!',
+    stunt: ['', 'Slingshot! Kid loves it', 'Snow ride! Kid loves it', 'Boost! Kid loves it', 'Nice pass! Kid loves it', 'PERFECT BRACE!'],
+    earned: 'YOU made the Kid shake it!',
+    beat: ['Tap S on the beat!', 'Tap GRIP on the beat!'],
+    hit: ['', 'On the beat! 1', 'On the beat! 2', 'On the beat! 3', 'On the beat! 4'],
+    miss: 'Off the beat!',
+    landGood: 'SUPER LANDING!',
+    landBad: 'Bumpy landing!',
+  },
 };

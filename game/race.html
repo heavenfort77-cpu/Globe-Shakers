@@ -21,6 +21,13 @@
   body.film #tiltG, body.fin #tiltG { display: none; }
   #item { left: 50%; top: 10px; transform: translateX(-50%); min-width: 150px; text-align: center; padding: 6px 12px; border-radius: 12px; background: #0006; font-size: 16px; font-weight: 700; }
   #call { left: 50%; top: 56px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fff; color: #3a2416; font-size: 18px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+  /* b91: what the Kid sees: message and shake meter; and the beat ring of a shake (it shrinks onto the target) */
+  #kp { left: 50%; top: 92px; transform: translateX(-50%); min-width: 132px; padding: 4px 12px 6px; border-radius: 12px; background: #16120f; border: 2px solid #ffcf4a; text-align: center; opacity: 0; font-size: 15px; font-weight: 800; color: #ffe9a8; white-space: nowrap; }
+  #kpM { height: 7px; border-radius: 4px; background: #fff3; overflow: hidden; margin-top: 3px; position: relative; } #kpF { display: block; height: 100%; background: #ffcf4a; transform: scaleX(0); transform-origin: 0 50%; }
+  #beat { left: 50%; bottom: 7%; width: 76px; height: 76px; margin-left: -38px; opacity: 0; z-index: 5; pointer-events: none; } body.touch #beat { left: auto; right: 22px; bottom: 26px; width: 82px; height: 82px; margin: 0; } #beat i { position: absolute; inset: 0; border-radius: 50%; border: 5px solid #fff; }
+  #beat b { position: absolute; inset: 0; border-radius: 50%; border: 5px solid #ffcf4a; transform: scale(var(--r, 1)); } #beat.now i { background: #3fbf5fdd; }
+  @media (max-height: 420px) { #kp { top: 84px; font-size: 13px; padding: 2px 10px 4px; } }
+  body.film #kp, body.fin #kp, body.film #beat, body.fin #beat { display: none; }
   #big { left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 72px; font-weight: 900; }
   /* b75 loading film: whole screen, letterboxed (16:9 film on any screen), under the portrait notice; "Loading..." moves to the top */
   #loadFilm { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #1c120c; z-index: 6; opacity: 0; transition: opacity var(--f, .5s) ease; pointer-events: none; }
@@ -134,6 +141,8 @@
 <div class="hud" id="item">-</div>
 <div class="hud" id="call"></div>
 <div class="hud" id="big"></div>
+<div class="hud" id="kp"><span id="kpT"></span><div id="kpM"><i id="kpF"></i></div></div>
+<div class="hud" id="beat"><i></i><b></b></div>
 <video id="loadFilm" muted playsinline preload="auto" hidden></video>
 <div class="hud" id="teach"><b id="teachKey"></b><span id="teachWhy"></span></div>
 <div class="hud" id="warn">! INCOMING</div>
@@ -147,8 +156,8 @@
 <button id="btnPause" aria-label="Pause">II</button>
 <div id="rotate"><div>Turn your phone sideways to race<br><span style="font-size:52px">&#x21bb;</span></div></div>
 <div id="hints"><div class="card"><h2>How to race</h2>
-<ul class="kb"><li><b>Left / Right</b> or <b>A / D</b> steer; your kart drives itself</li><li>Hold <b>S</b> or <b>Down</b> = GRIP while the globe tips; let go facing downhill: SLINGSHOT, your fastest boost (the longer you hold, the bigger)</li><li><b>Shift</b> = BOOST: a short burst from the blue bar (riding downhill and gates fill it)</li><li>Drive through a blue ring: the snow current carries you</li><li>Drive between the glowing lanterns next (props line the road). Watch the Kid: eyes, then mittens, then the globe tips</li><li><b>P</b> or <b>Esc</b> pause and help</li></ul>
-<ul class="tch"><li><b>Left thumb</b> steers; your kart drives itself</li><li>Hold <b>GRIP</b> while the globe tips; let go facing downhill (it turns green): SLINGSHOT, your fastest boost (the more yellow, the bigger)</li><li><b>BOOST</b>: a short burst from the blue bar (riding downhill and gates fill it)</li><li>Drive through a blue ring: the snow current carries you</li><li>Drive between the glowing lanterns next (props line the road). Watch the Kid: eyes, then mittens, then the globe tips</li><li><b>II</b> pause and help</li></ul>
+<ul class="kb"><li><b>Left / Right</b> or <b>A / D</b> steer; your kart drives itself</li><li>Hold <b>S</b> or <b>Down</b> = GRIP while the globe tips; let go facing downhill: SLINGSHOT, your fastest boost (the longer you hold, the bigger)</li><li><b>Shift</b> = BOOST: a short burst from the blue bar (riding downhill and gates fill it)</li><li>Drive through a blue ring: the snow current carries you</li><li>Drive between the glowing lanterns next (props line the road). <b>Watch the Kid:</b> press S as the eyes turn, before the mittens = perfect brace. Moves on the gold road fill the shake bar. In a shake, tap S on the beat</li><li><b>P</b> or <b>Esc</b> pause and help</li></ul>
+<ul class="tch"><li><b>Left thumb</b> steers; your kart drives itself</li><li>Hold <b>GRIP</b> while the globe tips; let go facing downhill (it turns green): SLINGSHOT, your fastest boost (the more yellow, the bigger)</li><li><b>BOOST</b>: a short burst from the blue bar (riding downhill and gates fill it)</li><li>Drive through a blue ring: the snow current carries you</li><li>Drive between the glowing lanterns next (props line the road). <b>Watch the Kid:</b> press GRIP as the eyes turn, before the mittens = perfect brace. Moves on the gold road fill the shake bar. In a shake, tap GRIP on the beat</li><li><b>II</b> pause and help</li></ul>
 <button id="btnGo">Start race</button><span class="alt">or press Space or Enter</span></div></div>
 <div id="pausecard"><div class="card"><h2>Paused</h2><p>Your kart drives itself. Arrows or A/D steer, Shift = BOOST, S or Down = GRIP, P pause, M music.<br>Phone: left thumb steers; GRIP and BOOST buttons on the right.<br>Follow the road the props line; drive between each pair of lanterns in order (the glowing pair is next). Hold GRIP while the globe tips to wind up, let go facing downhill to slingshot: the fastest, longest boost. Grip also stops sliding and keeps you on the glass. BOOST spends the blue bar on a short burst; riding downhill and gates fill it. Drive through a blue ring and the snow current carries you through the air: steer to catch the snowflakes. Watch the Kid: his eyes turn to the side first, then his mittens grab the globe, then it tilts.</p><button id="btnResume">Resume</button><button id="btnRestart2">Restart</button><button id="btnMusic">Music: on</button></div></div>
 <div id="finish"><div class="rib"><b id="finT">FINISH!</b><span id="finP"></span><i id="finS"></i></div></div>

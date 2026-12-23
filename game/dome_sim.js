@@ -1,13 +1,14 @@
 // Race model 2 logic (b46, claude/RACE-MODEL.md): the whole dome is road. Karts move freely on the globe's surface
 // (floor, fillet, glass up to the top) in 3D; gates along the route count the laps; the Kid tilts gravity; gravity
 // surfing and snow-current rides. Fixed steps, no three.js: runs in the page and in node. Collisions: dome_phys.js (Jolt).
-import { RACE as R, DOME as G, RACE_DRIVERS, RACE_VEHICLES, RACE_CLASSES } from './race_config.js';
+import { RACE as R, DOME as G, RACE_DRIVERS, RACE_VEHICLES, RACE_CLASSES, KID_PLAY } from './race_config.js';
 // b72: the ride arcs chosen clear of every prop (tools/ride_picks.mjs writes this file)
 import { RIDE_PICKS } from './ride_picks.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
 import { buildLayout, surfaceAt, WALL } from './track_geom.js';
 import { ROAD_SNOW as RS } from './race_config.js';
 import { prepBanks, snowAt, latAt } from './road_shape.js';
+import { createKidPlay, createKartPlay, glance, move, botBrace, kartPlay, earner, shakeBegins, shakeEnds } from './kid_play.js';
 
 // small seeded random, so a race can be replayed exactly in tests
 function rng(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -115,6 +116,8 @@ export function createDomeRace(opts) {
     // tilt as a vector in degrees (x and z lean); the eyes look at lookX/lookZ before the hand and the tilt come
     g: [0, -G.gravity, 0], tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0, e: 0, de: 0, knockS: 0 },
     shake: { phase: 0, t: 0, by: -1, used: 0 }, events: [], evN: 0, ringUsed: { A: [0, 0, 0, 0, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0, 0] }, finishedN: 0, player: 0, stepN: 0, phys: null, putBacks: 0, gateMisses: 0,
+    // b91 the Kid's eyes and shake as play (kid_play.js); autoP: the player is on autopilot (bot taps)
+    kp: createKidPlay(opts, rng), autoP: true,
   };
   for (let i = 0; i < EVENTS; i++) race.events.push({ type: '', kart: 0, other: 0 });
   const roster = opts.roster, rt = race.route, S = {};
@@ -143,7 +146,7 @@ export function createDomeRace(opts) {
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
-      flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0,
+      kp: createKartPlay(), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0,
       hop: false, hopI: 0, hopFrom: 0, hopT: 0, hopSp: 0,
     });
     race.order.push(i);
@@ -159,7 +162,7 @@ const SF = { x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, s: 0, dist: 0 };
 function emit(race, type, kart, other) { if (race.evN >= EVENTS) return; const e = race.events[race.evN++]; e.type = type; e.kart = kart; e.other = other; }
 // b87 rubber band: k.rb scales a rival's top speed by its gap to the player (set in rank; 1 for the player and when off)
 // b86: k.snow slows a kart in deep snow beside the road (1 on the road, in the air, on the glass)
-function top(k) { return TC.vMax * k.cl.top * k.rb * k.snow; }
+function top(k) { return TC.vMax * k.cl.top * k.rb * k.snow * k.kp.daze; }
 // b87: the speed cap stays on the kart's own top speed (cause: dome_sim_test 'over the speed cap 1.43-1.54x' with rb > 1 /
 // removed by: caps read capOf, not top * boostCap / proof: dome_sim_test speed-cap lines)
 function capOf(k) { return TC.vMax * k.cl.top * R.boostCap; }
@@ -181,7 +184,7 @@ function setGravity(race) {
 }
 // the Kid: wait, eyes turn (tell 1), mitten shows (tell 2), tilt, hold. The tilt blends from the old lean to the new one.
 function kidStep(race, dt) {
-  const k = race.tilt; k.t -= dt; k.de = 0;
+  const k = race.tilt; k.t -= dt; k.de = 0; race.kp.eyesT += dt;
   // b65a: k.e is how far through the tip (0-1), k.de how far it moved this step (drives the knock)
   if (k.phase === 'tilt') { k.ramp = Math.min(1, k.ramp + dt / G.tiltTime); const e = k.ramp * k.ramp * (3 - 2 * k.ramp); k.de = e - k.e; k.e = e; k.x = k.fx + (k.tx - k.fx) * e; k.z = k.fz + (k.tz - k.fz) * e; }
   if (k.t > 0) return;
@@ -193,8 +196,10 @@ function kidStep(race, dt) {
     // the eyes look the way the globe is about to lean (its change in lean)
     const lx = k.tx - k.fx, lz = k.tz - k.fz, lm = Math.hypot(lx, lz) || 1; k.lookX = lx / lm; k.lookZ = lz / lm;
     k.knockS = Math.min(G.knockMaxScale, Math.hypot(lx, lz) / G.tiltMax); k.e = 0;
-    k.phase = 'eyes'; k.t = G.eyesLead; emit(race, 'tiltEyes', -1, -1);
-  } else if (k.phase === 'eyes') { k.phase = 'hand'; k.t = G.handLead; }
+    k.phase = 'eyes'; k.t = race.kp.eyes; glance(race); emit(race, 'tiltEyes', -1, -1);
+  // b91: a bluff: the eyes turn away again, no mittens, no tilt; the next glance comes sooner
+  } else if (k.phase === 'eyes' && race.kp.bluff) { k.phase = 'wait'; k.t = KID_PLAY.brace.bluffWait; emit(race, 'bluff', -1, -1); }
+  else if (k.phase === 'eyes') { k.phase = 'hand'; k.t = G.handLead; }
   else if (k.phase === 'hand') { k.phase = 'tilt'; k.ramp = 0; k.t = G.tiltTime; emit(race, 'tilt', -1, -1); }
   else { k.phase = 'wait'; k.t = G.tiltEvery[0] + race.rand() * (G.tiltEvery[1] - G.tiltEvery[0]); }
 }
@@ -268,7 +273,8 @@ function drive(race, k) {
   else if (k.skill.items && !k.air && k.s <= WALL.sFloor && Math.abs(ang) < 0.2 && (race.tilt.x || race.tilt.z) && race.rand() < G.aiSlingChance) k.slingT = 2;
   // b65a/b65c: a slide from a tilt knock is caught only after the kart's reaction time (rivals had caught it on the same step)
   if (k.knockT > 0) k.knockT -= R.step;
-  k.gripIn = G.gripOn && k.skill.items && !k.air && (risk || k.slingT > 0 || (k.knockT <= 0 && Math.abs(vlat) > G.aiGripSlide * top(k))) && !(k.wind >= 0.9 * G.windMax && Math.abs(ang) < 0.25 && !risk);
+  const braceIn = botBrace(race, k);
+  k.gripIn = braceIn || G.gripOn && k.skill.items && !k.air && (risk || k.slingT > 0 || (k.knockT <= 0 && Math.abs(vlat) > G.aiGripSlide * top(k))) && !(k.wind >= 0.9 * G.windMax && Math.abs(ang) < 0.25 && !risk);
   if (k.slingT > 0 && !k.gripIn) k.slingT = 0;
 }
 
@@ -334,7 +340,7 @@ function stepKart(race, k, dt) {
   else if (k.prevGrip && k.wind >= G.windMin) {
     // b62: the slingshot is the fastest, longest boost: a full wind holds slingTop x top for slingHold s (part wind: that share)
     const q = k.wind / G.windMax; k.slingV = 1 + (G.slingTop - 1) * q; vf = Math.max(vf + k.wind * tp, k.slingV * tp);
-    k.flingT = G.slingHold * q; k.wind = 0; k.flings++; if (k.i === race.player) emit(race, 'fling', k.i, -1);
+    k.flingT = G.slingHold * q; k.wind = 0; k.flings++; move(race, k, 1, emit); if (k.i === race.player) emit(race, 'fling', k.i, -1);
   }
   else k.wind = 0;
   k.prevGrip = gripping;
@@ -346,7 +352,7 @@ function stepKart(race, k, dt) {
   if (k.flingT > 0 && vf < holdV) vf = Math.min(holdV, vf + G.slingPush * tp * dt);
   if (vf > holdV) vf -= (vf - holdV) * G.overDrag * dt;
   if (gripping && vf > tpG) vf -= (vf - tpG) * G.gripBrake * dt;
-  if (k.surfIn && !k.prevSurf && k.surf > 0.1) { k.surfT = Math.min(k.surf, G.surfBurst); if (k.i === race.player) emit(race, 'boost', k.i, -1); }
+  if (k.surfIn && !k.prevSurf && k.surf > 0.1) { k.surfT = Math.min(k.surf, G.surfBurst); move(race, k, 3, emit); if (k.i === race.player) emit(race, 'boost', k.i, -1); }
   k.prevSurf = k.surfIn;
   if (k.surfT > 0) { const use = Math.min(k.surfT, dt); k.surfT -= use; k.surf = Math.max(0, k.surf - use); vf += G.surfPush * tp * dt; }
   const carry = tp * (k.flingT > 0 ? R.boostCap : k.surfT > 0 ? G.surfCap : G.carry);
@@ -405,7 +411,7 @@ function startRide(race, k, tp, sp) {
   k.hopCur = k.curReady; k.rideD = 0; k.rideO = 0; k.flakeMask = 0;
   k.hopT = Math.max(G.curTMin, Math.min(G.curTMax, c.D / Math.max(sp, 0.5 * tp) * G.curPace));
   k.hopSp = Math.min(sp, capOf(k)); k.hopFrom = k.ri; k.hopI = c.k;
-  k.hop = true; k.air = true; k.airT = 0; k.curReady = -1; k.rides++; k.wind = 0; k.prevGrip = false;
+  move(race, k, 2, emit); k.hop = true; k.air = true; k.airT = 0; k.curReady = -1; k.rides++; k.wind = 0; k.prevGrip = false;
   if (k.i === race.player) emit(race, 'ride', k.i, -1);
 }
 function rideStep(race, k, dt) {
@@ -470,7 +476,7 @@ function passGate(race, k) {
     else if (k.i === race.player && k.lap === R.laps - 1) emit(race, 'lastLap', k.i, -1);
   }
   k.gate = (k.gate + 1) % rt.gates.length;
-  if (race.phase === 'race' && race.shake.phase === 0 && race.shake.used < G.shakeMax && race.rand() < G.shakeChance) startShake(race, k.i);
+  if (race.phase === 'race' && race.shake.phase === 0 && race.shake.used < G.shakeMax && !race.kp.earn && race.rand() < G.shakeChance) startShake(race, k.i);
 }
 // b65b: after a Globe Shake (run at the kart's first landing) the proportional gate can lie behind where the kart really is on the new layout (it then sat
 // 25 s for the timeout, or now would be picked up at once): take the first gate ahead of its nearest route point instead,
@@ -483,14 +489,14 @@ function shakeGate(race, k) {
   const atG = g === 0 ? ng : g, atK = k.gate === 0 ? ng : k.gate;
   if (Math.abs(atG - atK) <= 2) { k.gate = g; k.ri = ri; k.riG = ri; }
 }
-export function startShake(race, by) { race.shake.phase = 1; race.shake.t = G.shakeWarn; race.shake.by = by; race.shake.used++; emit(race, 'shake', by, -1); }
+export function startShake(race, by) { race.shake.phase = 1; race.shake.t = G.shakeWarn; race.shake.by = by; race.shake.used++; shakeBegins(race); emit(race, 'shake', by, -1); }
 function shakeStep(race, dt) {
   const sh = race.shake; if (!sh.phase) return;
   sh.t -= dt; if (sh.t > 0) return;
   if (sh.phase === 1) { sh.phase = 2; sh.t = G.shakeCeiling; }
   else {
     // back down: the route swaps layout; each kart's next gate keeps its share of the lap
-    sh.phase = 0; const from = race.route; race.layout = race.layout === 'A' ? 'B' : 'A'; race.route = race.routes[race.layout];
+    sh.phase = 0; shakeEnds(race); const from = race.route; race.layout = race.layout === 'A' ? 'B' : 'A'; race.route = race.routes[race.layout];
     for (let j = 0; j < race.karts.length; j++) { const k = race.karts[j]; k.gate = Math.min(race.route.gates.length - 1, Math.round(k.gate / from.gates.length * race.route.gates.length)); k.ri = race.route.gates[(k.gate - 1 + race.route.gates.length) % race.route.gates.length]; k.riG = k.ri; k.shakeFix = true; k.lastGateT = race.t; if (k.hop) { k.hopI = k.ri; k.hopFrom = k.ri; if (k.hopKind) land(race, k, k.ri, k.hopSp, 0); } }
   }
 }
@@ -563,10 +569,12 @@ export function stepDome(race, playerInput) {
     if (k.isPlayer && playerInput && !playerInput.auto) { findRi(race, k); k.steer = playerInput.steer; k.go = playerInput.go; k.surfIn = playerInput.surf; k.gripIn = !!playerInput.grip; }
     else { findRi(race, k); drive(race, k); }
   }
-  for (let j = 0; j < ks.length; j++) stepKart(race, ks[j], dt);
+  race.autoP = !playerInput || !!playerInput.auto;
+  for (let j = 0; j < ks.length; j++) { kartPlay(race, ks[j], dt, emit); stepKart(race, ks[j], dt); }
   if (race.phys) race.phys.resolve(race, dt);
   for (let j = 0; j < ks.length; j++) { const k = ks[j]; gateCheck(race, k); stuckCheck(race, k, dt); }
   shakeStep(race, dt); rank(race);
+  const by = earner(race); if (by !== -1) startShake(race, by);
   if (race.phase === 'race' && race.finishedN === ks.length) race.phase = 'done';
 }
 // FRAME-END

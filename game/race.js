@@ -4,7 +4,9 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, IMPACT_FX as IFX0 } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, IMPACT_FX as IFX0, KID_PLAY as KPC } from './race_config.js';
+import { createKidGlow } from './kid_glow.js';
+import { watched } from './kid_play.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { createRoadSnow } from './road_snow.js';
@@ -535,7 +537,7 @@ if (R.camArm && Q.get('camarm') !== '0') try {
   const unz = async (b64) => new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   if (g) CAMG = { cell: cg.cell, n: cg.n, low: await unz(g.low), top: await unz(g.top) };
 } catch (e) { console.error('camera grid failed: ' + e.message); }
-function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster() }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
+function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster(), kidPlay: Q.get('kidplay') !== '0' }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
 let race = newRace();
 // the route: a faint painted line on the surface, one per layout, built once
 const LIFT = 0.0004, lineMat = new THREE.MeshBasicMaterial({ color: G.lineColour, transparent: true, opacity: G.lineOpacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
@@ -562,6 +564,8 @@ for (const o of [gateInst, nextGate]) { o.matrixAutoUpdate = false; scene.add(o)
 const border = createBorder(scene, race, TRACK, SFX);
 // b86 road strip and snow banks (one draw each for the shown layout); ROAD_SNOW.on false = off
 const roadSnow = createRoadSnow(scene, race, TRACK);
+// b91: the stretch of road the Kid watches
+const kidGlow = createKidGlow(scene, race);
 if (roadSnow && sfInstall) for (const m of roadSnow.mats) sfInstall(m, SFX.floorTop + ROAD_SNOW.bank.h);
 const M4 = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), Lf = new THREE.Vector3(), Up = new THREE.Vector3();
 let gatesFor = null;
@@ -882,7 +886,7 @@ $('btnAgain').addEventListener('click', () => restart());
 function setPaused(v) { if (race.phase === 'done' && v) return; paused = v; $('pausecard').style.display = v ? 'flex' : 'none'; if (!v) last = performance.now(); syncMusic(); }
 
 // ---------- HUD, the Kid's tells and the narrator placeholder (DOM written only on change) ----------
-const hud = { teach: $('teach'), teachKey: $('teachKey'), teachWhy: $('teachWhy'), place: $('place'), lap: $('lap'), clock: $('clock'), item: $('item'), call: $('call'), big: $('big'), warn: $('warn'), debug: $('debug'), gate: $('gate') };
+const hud = { teach: $('teach'), teachKey: $('teachKey'), teachWhy: $('teachWhy'), place: $('place'), lap: $('lap'), clock: $('clock'), item: $('item'), call: $('call'), big: $('big'), warn: $('warn'), debug: $('debug'), gate: $('gate'), kpT: $('kpT'), kp: $('kp'), beat: $('beat') };
 const surfBar = $('surf').firstElementChild;
 // the Kid's frame table (art/kid/race_frames.py); the panel stays hidden if it fails to load
 // b55: the Kid's voice (owner 2026-12-12, his clips made in Google AI Studio, assets/voice/<call>_<n>.mp3, one per line
@@ -893,7 +897,7 @@ await Promise.all(Object.entries(RACE_CALLS).filter(([k]) => !k.startsWith('star
 decodeVoices();
 // b79w: the old small Kid panel (kid_atlas, b48) is gone: the 3D Kid is the only tell (owner 12-12: no small strip)
 const btnEls = [$('btnItem'), $('btnGrip')];
-const shown = { teach: -1, teachKey: '', teachWhy: '', wind: -1, btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
+const shown = { kpT: '', kp: -1, beat: -1, kpM: -1, kpOn: -1, beatS: -1, teach: -1, teachKey: '', teachWhy: '', wind: -1, btns: '', place: '', lap: '', clock: '', item: '', call: '', big: '', warn: -1, callOn: -1, debug: '', gate: '', surf: -1, kid: '', kf: -1, mitOn: -1 };
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 // b67: which line list each race event calls (event type -> RACE_CALLS key), and how much each moment matters
 const CALL_OF = { fling: 'slingshot' };
@@ -1101,13 +1105,17 @@ function restart() {
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
   sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
-  sprayReset(); impactReset(); spdS = 0; rumT = 0; pileReset();
+  sprayReset(); impactReset(); kpMsgT = 0; if (kidGlow) kidGlow.reset(); spdS = 0; rumT = 0; pileReset();
 }
 
 // style writers, called only when the value changed (the caller compares against shown)
 function setSurf(sw) { shown.surf = sw; surfBar.style.width = sw + '%'; }
+const kpBar = $('kpM'), kpFill = $('kpF');
+function kpStyle(m) { kpBar.style.display = m < 0 ? 'none' : 'block'; if (m >= 0) kpFill.style.transform = 'scaleX(' + m / 100 + ')'; }
+function beatStyle(s) { hud.beat.style.setProperty('--r', 1 + Math.max(0, s) / 50 * 1.6); hud.beat.className = 'hud' + (s <= 10 && s > -50 ? ' now' : ''); }
 
 // ---------- per-frame drawing ----------
+let kpMsg = '', kpMsgT = 0;
 let last = performance.now(), acc = 0, slowT = 0, frames = 0, evBest = '', evPr = 0, shakeT = 0, dtDraw = 0, camReady = false;
 // b65a: tilt knock camera jolt (seconds left, strength) and its scratch vector
 let knockT = 0, knockA = 0, knockN = 0, knockMax = 0; const KJ = new THREE.Vector3();
@@ -1227,6 +1235,22 @@ function drawGates() {
   else { flatMatrix(rt, rt.gates[p.gate], nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished; }
   if (roadSnow) roadSnow.update(race.layout);
 }
+function kpSay(t) { kpMsg = t; kpMsgT = KPC.look.toast; }
+// b91: the pill (message or "watching", and the shake meter) and the beat ring that shrinks onto its target on the beat
+function drawKidPlay(p, dt) {
+  if (kidGlow) kidGlow.update(race, dt);
+  if (kpMsgT > 0) kpMsgT -= dt;
+  const kp = race.kp, live = race.phase === 'race' && !p.finished, w = live && kp.show && watched(race, p), up = race.shake.phase === 2 && kp.ride && live;
+  const meter = live && kp.earn && race.shake.used < G.shakeMax && !race.shake.phase;
+  setText('kpT', !live ? '' : kpMsgT > 0 ? kpMsg : up ? KPC.text.beat[touchMode ? 1 : 0] : w ? KPC.text.watch : '');
+  const on = live && (kpMsgT > 0 || up || w || meter) ? 1 : 0, m = meter ? Math.round(p.kp.m * 50) * 2 : -1;
+  setOpacity('kp', on);
+  if (m !== shown.kpM) { shown.kpM = m; kpStyle(m); }
+  let s = -99;
+  if (up) { const e = G.shakeCeiling - race.shake.t - KPC.ride.first, i = Math.max(0, Math.ceil(e / KPC.ride.gap - KPC.ride.window / KPC.ride.gap)); if (i < KPC.ride.beats) s = Math.round(Math.max(-0.2, Math.min(1, (i * KPC.ride.gap - e) / KPC.ride.gap)) * 50); }
+  setOpacity('beat', s > -50 ? 1 : 0);
+  if (s !== shown.beatS) { shown.beatS = s; beatStyle(s); }
+}
 function handleEvents() {
   for (let e = 0; e < race.evN; e++) {
     const ev = race.events[e], key = CALL_OF[ev.type] || ev.type, pr = PRIO[key] || 0;
@@ -1243,6 +1267,14 @@ function handleEvents() {
     // b90: the player's BOOST starts: a kick and sparks from the rear
     else if (ev.kart === race.player && ev.type === 'boost') { impactHit(IFX.boostTrauma); if (IFX.burst) impactBurst(0, IFX.boostN); }
     else if (ev.kart === race.player && ev.type === 'flake') play('gate');
+    // b91 the Kid's eyes and shake as play: a message on the pill, a sound, sparks for the good ones
+    else if (ev.kart === race.player && ev.type === 'brace') { play('gate'); if (IFX.burst) impactBurst(0, IFX.boostN); }
+    else if (ev.kart === race.player && ev.type === 'stunt') { kpSay(KPC.text.stunt[ev.other]); if (ev.other !== 5) play('beep'); }
+    else if (ev.kart === race.player && ev.type === 'beat') { play('gate'); kpSay(KPC.text.hit[ev.other]); }
+    else if (ev.kart === race.player && ev.type === 'beatMiss') { play('fall'); kpSay(KPC.text.miss); }
+    else if (ev.kart === race.player && ev.type === 'landGood') { play('surf'); kpSay(KPC.text.landGood); if (IFX.burst) impactBurst(0, IFX.flingN); }
+    else if (ev.kart === race.player && ev.type === 'landBad') { play('land'); kpSay(KPC.text.landBad); }
+    if (ev.type === 'shake' && ev.kart === race.player && race.kp.earn) kpSay(KPC.text.earned);
   }
 }
 function narrate(now) {
@@ -1291,7 +1323,7 @@ function drawKid() {
       q.gx = 3; q.gy = 1; q.reach = 1; q.grip = 1; q.low = 14; q.lid = 10;
       q.roll = KS.shakeRoll * Math.sin(w); q.sx = KS.shakeX * Math.sin(w + 0.5); q.sy = KS.shakeY * Math.sin(2 * w);
     } else {
-      const e0 = tl.phase === 'eyes' ? Math.min(1, (G.eyesLead - tl.t) / KS.glanceTime) : 1, e = e0 * e0 * (3 - 2 * e0);
+      const e0 = tl.phase === 'eyes' ? Math.min(1, (race.kp.eyes - tl.t) / KS.glanceTime) : 1, e = e0 * e0 * (3 - 2 * e0);
       const v = tl.phase === 'eyes' ? 0 : tl.phase === 'hand' ? Math.min(1, 1 - tl.t / G.handLead) : 1;
       const reach = 1 - (1 - Math.min(1, v * 1.4)) ** 3, g0 = Math.max(0, (v - 0.55) / 0.45), grip = g0 * g0 * (3 - 2 * g0);
       q.gx = KS.glanceX * u * e; q.gy = KS.glanceY[0] + (KS.glanceY[1] - KS.glanceY[0]) * au * e;
@@ -1346,14 +1378,15 @@ function placeKid(e) {
 // b60: which skills the screen cues right now (the same cues the HUD shows)
 function teachCue(k, p) {
   if (k === 'surf') return !p.hop && p.surf > 0.1 && p.surfT <= 0;
-  return !p.hop && !p.air && race.tilt.phase === 'hand';
+  // b91: from the glance on, so the prompt teaches the brace
+  return !p.hop && !p.air && (race.tilt.phase === 'hand' || race.kp.brace && race.tilt.phase === 'eyes');
 }
 function teachStep(p, dtReal) {
   if (!TEACH_ON) return;
   if (teach.skill) {
     teach.t += dtReal;
     const k = teach.skill, done = k === 'surf' ? p.surfT > 0 : p.flings > teach.fl;
-    const gone = k === 'grip' ? (!p.gripIn && race.tilt.phase !== 'hand' && race.tilt.phase !== 'tilt') || p.hop : !teachCue(k, p);
+    const gone = k === 'grip' ? (!p.gripIn && race.tilt.phase !== 'eyes' && race.tilt.phase !== 'hand' && race.tilt.phase !== 'tilt') || p.hop : !teachCue(k, p);
     if (done) { taught[k] = 1; teach.doneN++; try { localStorage.setItem('gsgp.taught', JSON.stringify(taught)); } catch (e) { /* storage blocked: taught again next visit */ } }
     if (done || gone || teach.t > TCH.maxReal || race.phase !== 'race' || p.finished) teach.skill = '';
     return;
@@ -1367,7 +1400,7 @@ function drawTeach(p) {
   let key = '', why = '';
   if (k === 'surf') { key = TCH.surf[d]; why = TCH.surfWhy; }
   // b64: "let go" only once wound up AND facing downhill; wound up but not facing downhill: keep holding, turn downhill
-  else if (k === 'grip') { const wound = p.gripIn && p.wind >= TCH.letGo * G.windMax, go = wound && facingDown(p); key = go ? TCH.gripGo[d] : wound ? TCH.gripTurn[d] : TCH.grip[d]; why = go ? TCH.gripGoWhy : wound ? TCH.gripTurnWhy : TCH.gripWhy; }
+  else if (k === 'grip') { const wound = p.gripIn && p.wind >= TCH.letGo * G.windMax, go = wound && facingDown(p); key = go ? TCH.gripGo[d] : wound ? TCH.gripTurn[d] : TCH.grip[d]; why = go ? TCH.gripGoWhy : wound ? TCH.gripTurnWhy : race.tilt.phase === 'eyes' ? TCH.gripEyes : TCH.gripWhy; }
   setText('teachKey', key); setText('teachWhy', why); setOpacity('teach', !!k);
   if (k !== teach.shownSkill) { if (teach.shownSkill) btnEls[TEACH_BTN[teach.shownSkill]].classList.remove('teach'); if (k && touchMode) btnEls[TEACH_BTN[k]].classList.add('teach'); teach.shownSkill = k; }
 }
@@ -1479,7 +1512,7 @@ function loop(now) {
     if (CINE && window.__cine) cineCamera(p);
     if (CAMLOG && camLogN < 30000 && race.phase !== 'countdown') { const pk = kartObjs[race.player].g.matrix.elements, o = camLogN * 8; CAMLOG[o] = camera.position.x; CAMLOG[o + 1] = camera.position.y; CAMLOG[o + 2] = camera.position.z; CAMLOG[o + 3] = pk[12]; CAMLOG[o + 4] = pk[13]; CAMLOG[o + 5] = pk[14]; CAMLOG[o + 6] = race.t; CAMLOG[o + 7] = race.karts[race.player].hop ? 1 : 0; camLogN++; }
     if (shopBox && fadeMats.length) fadeShop(p, dtDraw);
-    drawBoost(p, dtDraw); drawSpray(p, dtDraw); drawImpact(p, dtDraw); drawWind(p, dtDraw); drawGauge();
+    drawBoost(p, dtDraw); drawSpray(p, dtDraw); drawImpact(p, dtDraw); drawKidPlay(p, dtDraw); drawWind(p, dtDraw); drawGauge();
     // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
     // he rises from behind the globe's edge over `ease` seconds and sinks back out
     const tl = race.tilt; kidTell = !!KID && !p.finished && (KID_HOLD || race.shake.phase === 1 || tl.phase === 'eyes' || tl.phase === 'hand');
@@ -1536,9 +1569,10 @@ renderer.render(scene, camera);
 // 101 ms frame). Proof: geometries do not change during the race (perf_gpu memory flat)
 camera.position.set(0, TC.domeLift + R.warmBack * 0.3, R.warmBack); camera.lookAt(0, TC.domeLift * 0.5, 0); camera.updateMatrixWorld();
 if (roadSnow) roadSnow.showAll();
+if (kidGlow) kidGlow.warm();
 renderer.render(scene, camera);
 if (roadSnow) roadSnow.update(race.layout);
-ribbonReset(); flashSpr.removeFromParent(); sprayReset(); impactReset(); pileReset();
+ribbonReset(); flashSpr.removeFromParent(); sprayReset(); impactReset(); pileReset(); if (kidGlow) kidGlow.reset();
 // b54: the Kid's layer drawn once with his mittens in, so his shaders and textures are ready before the race
 // b55: the Kid drawn once exactly as in play (a level camera, his real place outside the glass, his floor cut-out), so
 // his shaders, textures and meshes are uploaded now; proof: geometries and textures do not change at his first tell
@@ -1635,6 +1669,8 @@ window.__race = {
   roll: () => { const r = race.roll; return r ? { n: r.n, on: Array.from(r.on), moved: r.moved, hits: r.hits, releases: r.releases, released: r.released, vanished: r.vanished, full: r.full, src: r.src.map((o) => [o.cx, o.cz, o.hx, o.hz, o.rx, o.rz]), x: Array.from(r.x), z: Array.from(r.z), vx: Array.from(r.vx), vz: Array.from(r.vz), age: Array.from(r.age), drawn: rollMesh ? rollMesh.count : 0 } : null; },
   // b90 test hook: the camera's place after and before the impact shake this frame
   camPlace: () => [ipCamB.x, ipCamB.y, ipCamB.z, ipCamA.x, ipCamA.y, ipCamA.z],
+  // b91 (read-only): the parts that are on, the player's play state and the glow
+  kidplay: () => { const p = race.karts[race.player], q = p.kp, k = race.kp; return { on: [k.brace, k.show, k.earn, k.ride], seen: k.seen, bluffs: k.bluffs, bluff: !!k.bluff, tilt: race.tilt.phase, eyesT: k.eyesT, m: q.m, braces: q.braces, stunts: q.stunts, earned: q.earned, hits: q.hits, goodLand: q.goodLand, wind: p.wind, watched: watched(race, p), used: race.shake.used, shake: race.shake.phase, shakeT: race.shake.t, glow: kidGlow ? kidGlow.info() : null }; },
   // b90 impact feel (read-only): trauma now, shakes and bursts started, live points, largest roll seen (degrees)
   impact: () => ({ on: IFX.on, shake: IFX.shake, burst: IFX.burst, trauma, shakes: shakeN, bursts: burstN, live: ipLive, rollMax: +ipRollMax.toFixed(3) }),
   speedfx: () => ({ spd: +spdS.toFixed(3), boost: +bfx.amt.toFixed(3), live: sprLive, pool: SPN, fov: +camera.fov.toFixed(2), streaks: streaks.visible, posts: border ? border.meshes.filter((m) => m.geometry === border.postGeo).reduce((n, m) => n + m.count, 0) : 0, floor: IN_MAT.matte.customProgramCacheKey().includes('sfloor'), swooshes: swooshN, wind: windV }),
