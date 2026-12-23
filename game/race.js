@@ -1138,7 +1138,7 @@ function beatStyle(s) { hud.beat.style.setProperty('--r', 1 + Math.max(0, s) / 5
 
 // ---------- per-frame drawing ----------
 const drD = new THREE.Vector3(), drU = new THREE.Vector3(), drP = new THREE.Vector3();
-let kpMsg = '', kpMsgT = 0, ceilCam = 0;
+let kpMsg = '', kpMsgT = 0, ceilCam = 0, camMode = 0, camModeT = 0;
 let last = performance.now(), acc = 0, slowT = 0, frames = 0, evBest = '', evPr = 0, shakeT = 0, dtDraw = 0, camReady = false;
 // b65a: tilt knock camera jolt (seconds left, strength) and its scratch vector
 let knockT = 0, knockA = 0, knockN = 0, knockMax = 0; const KJ = new THREE.Vector3();
@@ -1259,7 +1259,8 @@ function drawKarts(a) {
         drP.addScaledVector(drD, -back); drP.y += TC.domeLift;
         Up.lerp(drP, dropW); N.copy(drU);
       }
-      const f = camReady ? 1 - Math.exp(-(k.hop || k.fl.m ? R.camFollowMove : R.camFollow) * dtDraw) : 1;
+      const mv = k.fl.m === 1 ? 2 : k.hop ? 1 : k.fl.m ? 3 : 0; if (mv !== camMode) { camMode = mv; camModeT = mv === 1 || mv === 2 ? 0 : R.camMoveIn; } camModeT += dtDraw;
+      const f = camReady ? 1 - Math.exp(-(mv ? R.camFollowMove * Math.min(1, camModeT / Math.max(1e-3, R.camMoveIn)) : R.camFollow) * dtDraw) : 1;
       // b64 option 1: on the floor the camera's up turns part of the way toward real up, so a tilted floor looks tilted
       if (DV.roll && !k.air && !k.hop && k.s <= WALL.sFloor && !race.shake.phase) { const gl = Math.hypot(race.g[0], race.g[1], race.g[2]); N.multiplyScalar(1 - DV.rollShare).addScaledVector(B.set(-race.g[0], -race.g[1], -race.g[2]), DV.rollShare / gl).normalize(); }
       camPos.lerp(Up, f); camUp.lerp(N, f).normalize();

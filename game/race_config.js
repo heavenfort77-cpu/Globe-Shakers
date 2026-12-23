@@ -132,6 +132,9 @@ export const RACE = {
   camFollow: 8,
   // b53: faster follow during a dome loop or snow ride (the kart moves several times its driving speed there)
   camFollowMove: 30,
+  // b98: seconds for the camera to reach camFollowMove when a ring ride or a Shake's take-off starts (0 = at once: the view
+  // swung 79 degrees in one frame when a ride heads off to the side)
+  camMoveIn: 0.6,
   // b97: on the ceiling of a Globe Shake there is nothing to hide the kart, so the camera sits closer (back, up; world units);
   // how fast it changes over (per second)
   ceilBack: 0.013,
