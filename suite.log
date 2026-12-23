@@ -1,0 +1,11 @@
+=== roll_reach_mut rc=0 20s
+FAIL village: mean touch share 0.00% >= 2.10% (half of b84's 4.2%)
+FAIL easter: mean near share 0.00% >= 0.55% (half of b84's 1.1%)
+FAIL easter: mean touch share 0.00% >= 0.30% (half of b84's 0.6%)
+FAIL workshop: mean near share 0.00% >= 4.95% (half of b84's 9.9%)
+FAIL workshop: mean touch share 0.00% >= 2.05% (half of b84's 4.1%)
+FAIL halloween: mean near share 0.00% >= 1.50% (half of b84's 3%)
+FAIL halloween: mean touch share 0.00% >= 0.45% (half of b84's 0.9%)
+roll reach mutation: PASS (8 of 8 lines fail with nothing let go)
+=== SUITE DONE
+=== SUITE DONE
