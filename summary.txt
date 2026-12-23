@@ -1,0 +1,22 @@
+SUITE (one job per list): 16 of 20 lists clean
+OK   tilt_fx: rc=0 1707s, FAIL lines 0
+OK   tilt_fx_mut: rc=0 1362s, FAIL lines 2
+OK   kid_outside: rc=0 431s, FAIL lines 0
+OK   kid_outside_mut: rc=0 187s, FAIL lines 3
+OK   race_page: rc=0 892s, FAIL lines 0
+FAIL camera_props_1: rc=1 1102s, FAIL lines 1
+OK   camera_props_2: rc=0 1513s, FAIL lines 0
+OK   camera_props_3: rc=0 1717s, FAIL lines 0
+OK   camera_props_4: rc=0 2144s, FAIL lines 0
+FAIL load_film: rc=1 66s, FAIL lines 1
+FAIL load_film_mut: rc=1 119s, FAIL lines 3
+OK   kid_cover_village: rc=0 586s, FAIL lines 0
+OK   kid_cover_workshop: rc=0 483s, FAIL lines 0
+OK   kid_cover_ice: rc=0 564s, FAIL lines 0
+FAIL kid_cover_nye: rc=1 669s, FAIL lines 2
+OK   kid_cover_lny: rc=0 549s, FAIL lines 0
+OK   kid_cover_valentine: rc=0 771s, FAIL lines 0
+OK   kid_cover_easter: rc=0 724s, FAIL lines 0
+OK   kid_cover_halloween: rc=0 719s, FAIL lines 0
+OK   kid_cover_mut: rc=0 1467s, FAIL lines 0
+PASS every list returned

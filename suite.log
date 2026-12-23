@@ -1,0 +1,164 @@
+=== tilt_fx rc=0 1707s
+PASS phone: pile grows past 0.4 in a held big tilt
+PASS phone: pile points downhill (and is up)
+PASS phone: pile flat and hidden on the grid (level)
+PASS phone: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS phone: pile never above 1
+PASS phone: gauge hidden at the finish
+PASS phone: no page errors
+tilt fx test: PASS (32 of 32)
+=== SUITE DONE
+=== tilt_fx_mut rc=0 1362s
+FAIL phone: pile grows past 0.4 in a held big tilt: max 0 over 361 frames
+FAIL phone: pile points downhill (and is up): bad 0, max 0
+PASS phone: pile flat and hidden on the grid (level)
+PASS phone: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS phone: pile never above 1
+PASS phone: gauge hidden at the finish
+PASS phone: no page errors
+tilt fx mutation: CAUGHT (12 of 12 part-on lines failed)
+=== SUITE DONE
+=== kid_outside rc=0 431s
+PASS nye: his gap hides him no more than straight ahead
+PASS nye: no graphics or page error
+PASS valentine: he keeps his place while the view turns
+PASS valentine: hazed glass and the rim in front of him
+PASS valentine: his gap hides him no more than straight ahead
+PASS valentine: no graphics or page error
+PASS over the globes: at least a tenth less hidden than straight ahead
+kid outside: 13 of 13 pass
+=== SUITE DONE
+=== kid_outside_mut rc=0 187s
+FAIL nye: he keeps his place while the view turns  [{'tells': 3, 'moved': 0, 'turned': 1.5961853071795862, 'k': 0, 'frames': 105, 'q': {'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 2.713, 'e': 0, 'glass': None}}]
+FAIL nye: hazed glass and the rim in front of him  [{'tells': 3, 'moved': 0, 'turned': 1.5961853071795862, 'k': 0, 'frames': 105, 'q': {'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 2.713, 'e': 0, 'glass': None}}]
+FAIL nye: his gap hides him no more than straight ahead  [{'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 2.713, 'e': 0, 'glass': None}]
+PASS nye: no graphics or page error
+kid outside: 1 of 4 pass
+PASS mutation caught
+=== SUITE DONE
+=== race_page rc=0 892s
+race page: PASS (8 of 8)
+=== SUITE DONE
+=== camera_props_1 rc=1 1102s
+FAIL village/A: 1010 frames, kart hidden by a prop in 7, camera within 2 mm of a prop in 9, closest 0.3 mm, hard-arm snaps 8, first at race t 43.1 s, camera (-0.182, 0.020, 0.070)
+PASS workshop/A: 998 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.1 mm, hard-arm snaps 2
+camera props: FAIL (1 of 2)
+=== SUITE DONE
+=== camera_props_2 rc=0 1513s
+PASS ice/B: 882 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 5.7 mm, hard-arm snaps 2
+PASS nye/A: 804 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 5.4 mm, hard-arm snaps 3
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_3 rc=0 1717s
+PASS lny/A: 1075 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 3.2 mm, hard-arm snaps 13
+PASS valentine/B: 730 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.9 mm, hard-arm snaps 3
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_4 rc=0 2144s
+PASS easter/B: 1101 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 1000.0 mm, hard-arm snaps 0
+PASS halloween/A: 1086 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.9 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== load_film rc=1 66s
+PASS phone first visit: race clock runs after the film
+PASS phone second visit: no wait, film ends with the loading (gone within its fade)
+PASS phone: no page errors
+PASS phone: a tap skips the wait, the film goes and the race clock runs
+PASS desktop: the desktop file, faded in
+FAIL desktop: "Press Enter to skip", Enter skips, the race clock runs: {'vis': True, 'on': False, 'src': 'assets/video/cutscene_desktop.mp4', 't': 8.8, 'dur': 8.8, 'paused': True, 'w': 1280, 'big': '', 'bigOnTop': False, 'ready': True, 'rt': -3, 'phase': 'countdown'} {'vis': False, 'on': False, 'src': '', 't': 0, 'dur': 0, 'paused': True, 'w': 0, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -2.87, 'phase': 'countdown'} []
+PASS film blocked: the race still loads with no wait, film hidden, no page errors
+load film: FAIL (11 of 12)
+=== SUITE DONE
+=== load_film_mut rc=1 119s
+PASS phone: film visible while loading, the phone file, faded in
+PASS phone: film playing while loading (clock 0 -> 0.33 s before the race was ready)
+PASS phone: "Loading..." above the film
+FAIL phone first visit: the race waits for the film (race clock held, "Tap to skip", film on): {'vis': True, 'on': False, 'src': 'assets/video/cutscene_phone.mp4', 't': 8.8, 'dur': 8.8, 'paused': True, 'w': 800, 'big': '', 'bigOnTop': False, 'ready': True, 'rt': -3, 'phase': 'countdown'} {'vis': True, 'on': True, 'src': 'assets/video/cutscene_phone.mp4', 't': 0, 'dur': 8.8, 'paused': True, 'w': 800, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -3, 'phase': 'countdown'}
+FAIL phone first visit: film plays to its end, then gone (hidden, paused, let go): {'vis': True, 'on': True, 'src': 'assets/video/cutscene_phone.mp4', 't': 0, 'dur': 8.8, 'paused': True, 'w': 800, 'big': '1', 'bigOnTop': False, 'ready': True, 'rt': -0.47, 'phase': 'countdown'}
+PASS phone first visit: race clock runs after the film
+FAIL phone second visit: no wait, film ends with the loading (gone within its fade): {'vis': True, 'on': True, 'src': 'assets/video/cutscene_phone.mp4', 't': 0, 'dur': 8.8, 'paused': True, 'w': 800, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -2.63, 'phase': 'countdown'}
+PASS phone: no page errors
+=== SUITE DONE
+=== kid_cover_village rc=0 586s
+PASS village held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2085, "covered": 21.5, "share": 0.0103, "floorHidden": 0, "propCovered": 21.5, "propShare": 0.0103, "kidSeen": 11696}
+PASS village held: no page errors: 
+PASS village shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1530, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 12125}
+PASS village shake: no page errors: 
+PASS village between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.569, -1.371, 0.998834], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.36}, "eyes": {"eyePixels": 1, "covered": 1, "share": 1, "floorHidden": 1, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS village between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_workshop rc=0 483s
+PASS workshop held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2711, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 12516}
+PASS workshop held: no page errors: 
+PASS workshop shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1396, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 11742}
+PASS workshop shake: no page errors: 
+PASS workshop between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.048, -0.833, 0.999687], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.7}, "eyes": {"eyePixels": 406, "covered": 406, "share": 1, "floorHidden": 406, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS workshop between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_ice rc=0 564s
+PASS ice held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1714, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 11777}
+PASS ice held: no page errors: 
+PASS ice shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1680, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 15573}
+PASS ice shake: no page errors: 
+PASS ice between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.101, -1.15, 0.999372], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.57}, "eyes": {"eyePixels": 1, "covered": 1, "share": 1, "floorHidden": 1, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS ice between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_nye rc=1 669s
+FAIL nye held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1184, "covered": 575.5, "share": 0.4861, "floorHidden": 97, "propCovered": 478.5, "propShare": 0.4402, "kidSeen": 6701}
+PASS nye held: no page errors: 
+FAIL nye shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1148, "covered": 567.75, "share": 0.4946, "floorHidden": 164, "propCovered": 406, "propShare": 0.4126, "kidSeen": 6583}
+PASS nye shake: no page errors: 
+PASS nye between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.621, -1.016, 0.998865], "model": true, "shot": false, "inScene": true, "upright": false, "reach": 1, "grip": 1, "gx": 19.96}, "eyes": {"eyePixels": 387, "covered": 387, "share": 1, "floorHidden": 387, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS nye between: no page errors: 
+kid cover: FAIL (4 of 6)
+=== SUITE DONE
+=== kid_cover_lny rc=0 549s
+PASS lny held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2066, "covered": 764.25, "share": 0.3699, "floorHidden": 776, "propCovered": 10, "propShare": 0.0078, "kidSeen": 9301}
+PASS lny held: no page errors: 
+PASS lny shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1282, "covered": 156.75, "share": 0.1223, "floorHidden": 0, "propCovered": 156.75, "propShare": 0.1223, "kidSeen": 15425}
+PASS lny shake: no page errors: 
+PASS lny between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.131, -1.131, 0.999531], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.11}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS lny between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_valentine rc=0 771s
+PASS valentine held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1987, "covered": 248.75, "share": 0.1252, "floorHidden": 69, "propCovered": 189.5, "propShare": 0.0988, "kidSeen": 11704}
+PASS valentine held: no page errors: 
+PASS valentine shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1447, "covered": 128.75, "share": 0.089, "floorHidden": 20, "propCovered": 111.25, "propShare": 0.078, "kidSeen": 11484}
+PASS valentine shake: no page errors: 
+PASS valentine between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.02, -0.709, 0.999581], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.92}, "eyes": {"eyePixels": 689, "covered": 689, "share": 1, "floorHidden": 689, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS valentine between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_easter rc=0 724s
+PASS easter held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 678, "covered": 221.5, "share": 0.3267, "floorHidden": 112, "propCovered": 109.5, "propShare": 0.1935, "kidSeen": 10204}
+PASS easter held: no page errors: 
+PASS easter shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1634, "covered": 284.5, "share": 0.1741, "floorHidden": 0, "propCovered": 284.5, "propShare": 0.1741, "kidSeen": 11980}
+PASS easter shake: no page errors: 
+PASS easter between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-1.717, -0.85, 0.99676], "model": true, "shot": false, "inScene": true, "upright": false, "reach": 1, "grip": 1, "gx": -8.05}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS easter between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_halloween rc=0 719s
+PASS halloween held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2396, "covered": 67.75, "share": 0.0283, "floorHidden": 0, "propCovered": 67.75, "propShare": 0.0283, "kidSeen": 13364}
+PASS halloween held: no page errors: 
+PASS halloween shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1287, "covered": 5.25, "share": 0.0041, "floorHidden": 0, "propCovered": 5.25, "propShare": 0.0041, "kidSeen": 15781}
+PASS halloween shake: no page errors: 
+PASS halloween between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [0.084, -0.498, 1.000009], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.65}, "eyes": {"eyePixels": 455, "covered": 455, "share": 1, "floorHidden": 455, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS halloween between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_mut rc=0 1467s
+PASS workshop held: no page errors: 
+PASS workshop shake: no page errors: 
+PASS lny held: no page errors: 
+PASS lny shake: no page errors: 
+PASS nye held: no page errors: 
+PASS nye shake: no page errors: 
+PASS mutation caught (kidfade=0: props hide his eyes somewhere, the check sees it): eyes hidden past the line in 4 of 8 cases: lny held 0.9925, lny shake 0.4436, nye held 0.9733, nye shake 1
+kid cover mutation: PASS (9 of 9)
+=== SUITE DONE
+=== SUITE DONE

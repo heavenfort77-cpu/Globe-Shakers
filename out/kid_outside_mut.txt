@@ -1,0 +1,7 @@
+INFO nye {'tells': 3, 'moved': 0, 'turned': 1.5961853071795862, 'k': 0, 'frames': 105, 'q': {'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 2.713, 'e': 0, 'glass': None}}
+FAIL nye: he keeps his place while the view turns  [{'tells': 3, 'moved': 0, 'turned': 1.5961853071795862, 'k': 0, 'frames': 105, 'q': {'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 2.713, 'e': 0, 'glass': None}}]
+FAIL nye: hazed glass and the rim in front of him  [{'tells': 3, 'moved': 0, 'turned': 1.5961853071795862, 'k': 0, 'frames': 105, 'q': {'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 2.713, 'e': 0, 'glass': None}}]
+FAIL nye: his gap hides him no more than straight ahead  [{'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 2.713, 'e': 0, 'glass': None}]
+PASS nye: no graphics or page error
+kid outside: 1 of 4 pass
+PASS mutation caught
