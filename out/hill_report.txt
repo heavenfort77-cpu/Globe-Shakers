@@ -1,0 +1,7 @@
+village    floor time with hill share >1.1 17%, <0.9 8%; floor over 1.1x from tilt 7.0 s/kart/race; under 0.9x at full throttle 7.7 s; rides 3.54 per kart; finish 86.7 s (24/24)
+workshop   floor time with hill share >1.1 15%, <0.9 17%; floor over 1.1x from tilt 9.8 s/kart/race; under 0.9x at full throttle 16.1 s; rides 2.46 per kart; finish 99.1 s (24/24)
+lny        floor time with hill share >1.1 16%, <0.9 14%; floor over 1.1x from tilt 9.6 s/kart/race; under 0.9x at full throttle 15.6 s; rides 2.83 per kart; finish 100.6 s (24/24)
+nye        floor time with hill share >1.1 18%, <0.9 14%; floor over 1.1x from tilt 8.1 s/kart/race; under 0.9x at full throttle 13.1 s; rides 3.08 per kart; finish 81.5 s (24/24)
+ice        floor time with hill share >1.1 13%, <0.9 20%; floor over 1.1x from tilt 6.2 s/kart/race; under 0.9x at full throttle 16.4 s; rides 4.33 per kart; finish 85.4 s (24/24)
+halloween  floor time with hill share >1.1 18%, <0.9 13%; floor over 1.1x from tilt 9.2 s/kart/race; under 0.9x at full throttle 12.1 s; rides 2.75 per kart; finish 94.3 s (24/24)
+ALL hill on ring timer on: over 1.1x 8.3 s, under 0.9x 13.5 s, rides 3.17 per kart per race

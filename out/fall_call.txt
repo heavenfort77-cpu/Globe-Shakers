@@ -1,0 +1,2 @@
+player fall calls per race over 48 races: off the glass 0.00, put back 0.02, during Globe Shake lifts 0.00 (lift falls counted 9.85)
+fall call gate: PASS

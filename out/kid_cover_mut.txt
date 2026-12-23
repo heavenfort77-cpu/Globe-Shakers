@@ -1,0 +1,14 @@
+PASS village held: no page errors: 
+INFO village shake: tell from race t 8.02 s, measured 0.6 s in
+PASS village shake: no page errors: 
+PASS workshop held: no page errors: 
+INFO workshop shake: tell from race t 8.05 s, measured 0.6 s in
+PASS workshop shake: no page errors: 
+PASS lny held: no page errors: 
+INFO lny shake: tell from race t 8.03 s, measured 0.6 s in
+PASS lny shake: no page errors: 
+PASS nye held: no page errors: 
+INFO nye shake: tell from race t 8.05 s, measured 0.6 s in
+PASS nye shake: no page errors: 
+FAIL mutation caught (kidfade=0: props hide his eyes somewhere, the check sees it): eyes hidden past the line in 0 of 8 cases: 
+kid cover mutation: FAIL (8 of 9)

@@ -1,0 +1,8 @@
+open: t=15.9 ring 1 at 0.069
+countdown: t=54.1 ring 0 at 0.011
+shut: t=57.2 ring 0 at 0.052
+PASS no page errors []
+PASS ring look seen: shut
+PASS ring look seen: countdown
+PASS ring look seen: open
+ring stills: 4 of 4 pass
