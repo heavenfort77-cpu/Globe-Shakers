@@ -1072,7 +1072,7 @@ export const KID_PLAY = {
   },
   // drawing: the glow on the watched road (colour, strength, slow pulses a second, height over the road), and seconds a
   // message stays up
-  look: { colour: '#ffc21a', opacity: 0.8, pulse: 0.8, lift: 0.0006, toast: 1.3 },
+  look: { colour: '#ffc21a', opacity: 0.8, pulse: 0.8, lift: 0.0009, toast: 1.3 },
   // texts on the pill under the top bar: [keyboard, touch] where the button is named
   text: {
     watch: 'The Kid is watching: show off!',
@@ -1084,5 +1084,43 @@ export const KID_PLAY = {
     miss: 'Off the beat!',
     landGood: 'SUPER LANDING!',
     landBad: 'Bumpy landing!',
+  },
+};
+
+// b92 (owner 2026-12-20 21:24 "more sparkle ... lights, emissive"): halos on lit parts and glints on the snow (sparkle.js).
+// No real lights are added. race.html?sparkle=0 = all off.
+export const SPARKLE = {
+  // on/off for the whole block
+  on: true,
+  // halo: a soft glow round each lit window, bulb and sign of the globe
+  halo: {
+    // on/off
+    on: true,
+    // most halos in a globe (the largest lit parts first), and lit corners closer than this count as one part (world units)
+    max: 90,
+    merge: 0.0012,
+    // glow radius = the part's radius (kept between sizeMin and sizeMax) times spread; largest size on screen in pixels
+    sizeMin: 0.0022,
+    sizeMax: 0.012,
+    spread: 2.6,
+    pxMax: 150,
+    // strength, how much of it twinkles, and twinkles a second
+    opacity: 0.5,
+    twinkle: 0.45,
+    rate: 0.5,
+  },
+  // glint: small four-point stars that flash on the snow banks beside the road
+  glint: {
+    // on/off
+    on: true,
+    // stars per layout, how far from the road edge they lie, their size (world units), largest size in pixels
+    count: 420,
+    reach: 0.014,
+    size: 0.0011,
+    pxMax: 26,
+    // strength, flashes a second, and the share of the cycle spent dark (-1 never dark, 0.9 brief flashes)
+    opacity: 0.9,
+    rate: 0.45,
+    dark: 0.55,
   },
 };

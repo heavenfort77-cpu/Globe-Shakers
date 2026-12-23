@@ -53,6 +53,9 @@ run kid_play node tests/kid_play_report.mjs 10 --gate
 run kid_play_mut bash -c 'SET=show.sling:0,show.ride:0,show.boost:0,show.pass:0,show.brace:0 node tests/kid_play_report.mjs 3 --gate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 run kid_play_page python3 -I tests/kid_play_page_test.py
 run kid_play_page_mut bash -c 'python3 -I tests/kid_play_page_test.py --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
+# b92 sparkle
+run sparkle python3 -I tests/sparkle_test.py
+run sparkle_mut bash -c 'python3 -I tests/sparkle_test.py --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 # b89 rolling things reach players: mean over 30 seeds against half of b84 (node), and its nothing-let-go mutation
 run roll_reach node tests/roll_report.mjs --gate
 run roll_reach_mut node tests/roll_report.mjs --gate --mutate

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, IMPACT_FX as IFX0, KID_PLAY as KPC } from './race_config.js';
 import { createKidGlow } from './kid_glow.js';
+import { createSparkle } from './sparkle.js';
 import { watched } from './kid_play.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
@@ -128,12 +129,12 @@ if (SFX.floor) {
 }
 // b71 drive-through shell fade state (SHOP_FADE): materials, current opacity, the shop box for this globe
 const fadeMats = [], shopBox = SF.on ? SF.shops[TRACK] : null; let shopA = 1, shopIn = false;
-const PI = await loadGltfJson('assets/interiors.json');
+const PI = await loadGltfJson('assets/interiors.json'), glowMeshes = [];
 if (PI) {
   for (const fin of ['matte', 'gloss', 'glow']) {
     const o = PI.scene.getObjectByName(TRACK + '__' + fin); if (!o) continue;
     const m = new THREE.Mesh(o.geometry, IN_MAT[fin]); m.position.copy(o.position); m.position.y -= TC.baseTop; m.quaternion.copy(o.quaternion); m.scale.copy(o.scale);
-    m.updateMatrix(); m.matrixAutoUpdate = false; globe.add(m);
+    m.updateMatrix(); m.matrixAutoUpdate = false; globe.add(m); if (fin === 'glow') glowMeshes.push(m);
   }
   // b71: a drive-through building's shell (<id>__fade_*) gets its own see-through copies of the materials; transparent stays on
   // (no program switch), only opacity and depth writes change while it fades (fadeShop)
@@ -566,6 +567,9 @@ const border = createBorder(scene, race, TRACK, SFX);
 const roadSnow = createRoadSnow(scene, race, TRACK);
 // b91: the stretch of road the Kid watches
 const kidGlow = createKidGlow(scene, race);
+// b92: halos on the lit parts and glints on the snow banks
+const sparkle = Q.get('sparkle') === '0' ? null : createSparkle(globe, glowMeshes, race, innerHeight * pixelRatio, [1, 1, 1]);
+if (sparkle) addEventListener('resize', () => { sparkle.vh.value = innerHeight * pixelRatio; });
 if (roadSnow && sfInstall) for (const m of roadSnow.mats) sfInstall(m, SFX.floorTop + ROAD_SNOW.bank.h);
 const M4 = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), Lf = new THREE.Vector3(), Up = new THREE.Vector3();
 let gatesFor = null;
@@ -1512,7 +1516,7 @@ function loop(now) {
     if (CINE && window.__cine) cineCamera(p);
     if (CAMLOG && camLogN < 30000 && race.phase !== 'countdown') { const pk = kartObjs[race.player].g.matrix.elements, o = camLogN * 8; CAMLOG[o] = camera.position.x; CAMLOG[o + 1] = camera.position.y; CAMLOG[o + 2] = camera.position.z; CAMLOG[o + 3] = pk[12]; CAMLOG[o + 4] = pk[13]; CAMLOG[o + 5] = pk[14]; CAMLOG[o + 6] = race.t; CAMLOG[o + 7] = race.karts[race.player].hop ? 1 : 0; camLogN++; }
     if (shopBox && fadeMats.length) fadeShop(p, dtDraw);
-    drawBoost(p, dtDraw); drawSpray(p, dtDraw); drawImpact(p, dtDraw); drawKidPlay(p, dtDraw); drawWind(p, dtDraw); drawGauge();
+    drawBoost(p, dtDraw); drawSpray(p, dtDraw); drawImpact(p, dtDraw); drawKidPlay(p, dtDraw); if (sparkle) sparkle.update(dtDraw, race.layout); drawWind(p, dtDraw); drawGauge();
     // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
     // he rises from behind the globe's edge over `ease` seconds and sinks back out
     const tl = race.tilt; kidTell = !!KID && !p.finished && (KID_HOLD || race.shake.phase === 1 || tl.phase === 'eyes' || tl.phase === 'hand');
@@ -1669,6 +1673,8 @@ window.__race = {
   roll: () => { const r = race.roll; return r ? { n: r.n, on: Array.from(r.on), moved: r.moved, hits: r.hits, releases: r.releases, released: r.released, vanished: r.vanished, full: r.full, src: r.src.map((o) => [o.cx, o.cz, o.hx, o.hz, o.rx, o.rz]), x: Array.from(r.x), z: Array.from(r.z), vx: Array.from(r.vx), vz: Array.from(r.vz), age: Array.from(r.age), drawn: rollMesh ? rollMesh.count : 0 } : null; },
   // b90 test hook: the camera's place after and before the impact shake this frame
   camPlace: () => [ipCamB.x, ipCamB.y, ipCamB.z, ipCamA.x, ipCamA.y, ipCamA.z],
+  // b92 (read-only): halos and glints made, and their draws
+  sparkle: () => sparkle ? { halos: sparkle.halos, glints: sparkle.glints, draws: sparkle.objs.length, t: +sparkle.objs[0].material.uniforms.t.value.toFixed(2) } : null,
   // b91 (read-only): the parts that are on, the player's play state and the glow
   kidplay: () => { const p = race.karts[race.player], q = p.kp, k = race.kp; return { on: [k.brace, k.show, k.earn, k.ride], seen: k.seen, bluffs: k.bluffs, bluff: !!k.bluff, tilt: race.tilt.phase, eyesT: k.eyesT, m: q.m, braces: q.braces, stunts: q.stunts, earned: q.earned, hits: q.hits, goodLand: q.goodLand, wind: p.wind, watched: watched(race, p), used: race.shake.used, shake: race.shake.phase, shakeT: race.shake.t, glow: kidGlow ? kidGlow.info() : null }; },
   // b90 impact feel (read-only): trauma now, shakes and bursts started, live points, largest roll seen (degrees)

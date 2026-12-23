@@ -2,12 +2,15 @@
 // the points are written again only when the Kid picks a new stretch (or the layout changes).
 import * as THREE from 'three';
 import { KID_PLAY as KP } from './race_config.js';
+import { surfaceAt } from './track_geom.js';
 import { ROAD_HALF } from './road_shape.js';
 
 export function createKidGlow(scene, race) {
   if (!race.kp.show) return null;
-  const SEG = 48, pos = new Float32Array((SEG + 1) * 6), uv = new Float32Array((SEG + 1) * 4), idx = [];
-  for (let i = 0; i <= SEG; i++) { uv[i * 4] = i / SEG; uv[i * 4 + 1] = 0; uv[i * 4 + 2] = i / SEG; uv[i * 4 + 3] = 1; if (i < SEG) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3); }
+  // b92: 7 points across, laid on the real ground, a row every 3 mm (cause: 2 points across and a row every 8 mm cut under
+  // the curved ground: gaps in the gold / proof: stills village t 16)
+  const COL = 7, SEG = 132, pos = new Float32Array((SEG + 1) * COL * 3), uv = new Float32Array((SEG + 1) * COL * 2), idx = [], S = { x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, s: 0, dist: 0 };
+  for (let i = 0; i <= SEG; i++) for (let c = 0; c < COL; c++) { const v = i * COL + c; uv[v * 2] = i / SEG; uv[v * 2 + 1] = c / (COL - 1); if (i < SEG && c < COL - 1) idx.push(v, v + COL, v + 1, v + 1, v + COL, v + COL + 1); }
   const g = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage);
   g.setAttribute('position', pa); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1);
   const u = { col: { value: new THREE.Color(KP.look.colour) }, op: { value: 0 }, t: { value: 0 } };
@@ -28,8 +31,11 @@ export function createKidGlow(scene, race) {
     const span = Math.min(rt.n - 1, 2 * KP.show.half / rt.step); writes++;
     for (let j = 0; j <= SEG; j++) {
       const i3 = ((Math.round(spot - span / 2 + span * j / SEG) % rt.n + rt.n) % rt.n) * 3, nx = rt.nrm[i3], ny = rt.nrm[i3 + 1], nz = rt.nrm[i3 + 2], tx = rt.tan[i3], ty = rt.tan[i3 + 1], tz = rt.tan[i3 + 2];
-      let bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx; const l = Math.hypot(bx, by, bz) || 1, h = KP.look.lift; bx *= ROAD_HALF / l; by *= ROAD_HALF / l; bz *= ROAD_HALF / l;
-      const o = j * 6; pos[o] = rt.pos[i3] - bx + nx * h; pos[o + 1] = rt.pos[i3 + 1] - by + ny * h; pos[o + 2] = rt.pos[i3 + 2] - bz + nz * h; pos[o + 3] = rt.pos[i3] + bx + nx * h; pos[o + 4] = rt.pos[i3 + 1] + by + ny * h; pos[o + 5] = rt.pos[i3 + 2] + bz + nz * h;
+      const bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx, l = Math.hypot(bx, by, bz) || 1, h = KP.look.lift;
+      for (let c = 0; c < COL; c++) {
+        const w = ROAD_HALF * (c / (COL - 1) * 2 - 1) / l, o = (j * COL + c) * 3; surfaceAt(rt.pos[i3] + bx * w, rt.pos[i3 + 1] + by * w, rt.pos[i3 + 2] + bz * w, S);
+        pos[o] = S.x + S.nx * h; pos[o + 1] = S.y + S.ny * h; pos[o + 2] = S.z + S.nz * h;
+      }
     }
     pa.needsUpdate = true;
   }
