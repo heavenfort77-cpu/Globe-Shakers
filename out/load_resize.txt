@@ -1,0 +1,5 @@
+resized 11 times while loading
+PASS no page errors
+PASS the race opens
+PASS snow sized for the screen after the last resize (305 vs 305)
+load resize: PASS (3 of 3)

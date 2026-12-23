@@ -1,0 +1,20 @@
+riders
+  santa     place 4.08 (perks off 4.65, perk moves it -0.57; noise 0.11)
+  elf       place 4.48 (perks off 4.64, perk moves it -0.15; noise 0.12)
+  frost     place 4.95 (perks off 4.63, perk moves it +0.32; noise 0.12)
+  time      place 4.73 (perks off 4.60, perk moves it +0.14; noise 0.11)
+  lion      place 4.61 (perks off 4.34, perk moves it +0.27; noise 0.11)
+  cupid     place 4.50 (perks off 4.35, perk moves it +0.15; noise 0.11)
+  bunny     place 3.78 (perks off 3.92, perk moves it -0.15; noise 0.12)
+  jack      place 4.87 (perks off 4.86, perk moves it +0.01; noise 0.11)
+vehicles
+  sleigh    place 4.57 (perks off 3.97, perk moves it +0.60; noise 0.12)
+  tincar    place 5.34 (perks off 5.31, perk moves it +0.03; noise 0.11)
+  skate     place 4.79 (perks off 4.81, perk moves it -0.02; noise 0.11)
+  rocket    place 3.94 (perks off 3.68, perk moves it +0.26; noise 0.11)
+  dragon    place 3.57 (perks off 3.88, perk moves it -0.31; noise 0.12)
+  choco     place 4.17 (perks off 4.37, perk moves it -0.20; noise 0.11)
+  egg       place 4.55 (perks off 5.47, perk moves it -0.92; noise 0.11)
+  cauldron  place 5.07 (perks off 4.51, perk moves it +0.56; noise 0.11)
+furthest from level: 0.93 places, 384 races each
+perk gate: PASS (no rider or vehicle more than 1.0 place from level)
