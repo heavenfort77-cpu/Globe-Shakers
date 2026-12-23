@@ -124,6 +124,8 @@ export const RACE = {
   // b72: when even the shortest arm ends in a prop (the kart right beside one, e.g. landing a ride), the camera rises along
   // its up direction in camArmStep steps, at most this far (world units), until it is clear
   camLiftMax: 0.024,
+  // b96: when it steps down or aside instead, it stays this far over the snow and inside the glass (world units)
+  camFloor: 0.003,
   // the arm ignores prop margin it starts in only this close to the kart (world units): the grid's 4 mm widening + camClear
   camSkip: 0.006,
   // camera follow softness (higher = tighter)

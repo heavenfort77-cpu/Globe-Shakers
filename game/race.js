@@ -14,7 +14,7 @@ import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { createRoadSnow } from './road_snow.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
-import { WALL } from './track_geom.js';
+import { WALL, mound } from './track_geom.js';
 import { camBlocked, armReach } from './cam_arm.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
@@ -446,7 +446,9 @@ function drawGauge() {
   const on = race.phase === 'race' || race.phase === 'countdown';
   const e = camera.matrixWorld.elements; tgR.set(e[0], 0, e[2]); tgF.set(-e[8], 0, -e[10]); tgR.normalize(); tgF.normalize();
   const gx = race.g[0], gz = race.g[2], gy = -race.g[1], side = gx * tgR.x + gz * tgR.z, fwd = gx * tgF.x + gz * tgF.z;
-  const share = race.shake.phase ? 0 : Math.min(1, Math.hypot(gx, gz) / (G.gravity * HILL_SIN));
+  // b96: the globe is still tipped during a Shake's warning (phase 1), so the arrow stays (cause: tilt_fx on suite-b95, 31 of
+  // 406 frames = the 1.5 s warning); on the ceiling gravity has no sideways part and the share is 0 by itself
+  const share = Math.min(1, Math.hypot(gx, gz) / (G.gravity * HILL_SIN));
   const sd = Math.round(Math.atan2(side, Math.max(1e-6, gy)) * 57.2958), ar = Math.round(Math.atan2(side, fwd) * 57.2958 / 3) * 3;
   const op = on ? Math.round((TFX.gaugeOpMin + (TFX.gaugeOpMax - TFX.gaugeOpMin) * share) * 20) / 20 : 0, aop = on && share >= TFX.gaugeDim ? 1 : 0;
   if (sd !== tgSide) { tgSide = sd; tgFloor.setAttribute('transform', `rotate(${sd})`); }
@@ -512,7 +514,7 @@ function addFade(m) {
   // already see-through materials (the shop shell, glows) keep their own alpha
   if (m.transparent) return; m.alphaToCoverage = true;
   const prev = m.onBeforeCompile;
-  m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); Object.assign(sh.uniforms, KFU); let f = sh.fragmentShader.replace('void main() {', KF_HEAD); const z = f.lastIndexOf('}'); sh.fragmentShader = f.slice(0, z) + '  gl_FragColor.a = kfA;\n}' + f.slice(z + 1); sh.vertexShader = 'varying float kfWy;\n' + sh.vertexShader.replace('#include <project_vertex>', KF_VS); };
+  m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); Object.assign(sh.uniforms, KFU); let f = sh.fragmentShader.replace('void main() {', KF_HEAD); const z = f.lastIndexOf('}'); sh.fragmentShader = f.slice(0, z) + '  if (kfA <= 0.0) discard; gl_FragColor.a = kfA;\n}' + f.slice(z + 1); sh.vertexShader = 'varying float kfWy;\n' + sh.vertexShader.replace('#include <project_vertex>', KF_VS); };
   const pk = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => pk() + '|kidfade'; m.needsUpdate = true;
 }
 const kfA = new THREE.Vector3(), kfB = new THREE.Vector3(), kfS = new THREE.Vector2();
@@ -1137,7 +1139,7 @@ const cinePos = new THREE.Vector3(), cineF = new THREE.Vector3(), cineN = new TH
 let cineIn = false;
 const camPos = new THREE.Vector3(), camUp = new THREE.Vector3(0, 1, 0), camLook = new THREE.Vector3(), Pi = new THREE.Vector3(), Fi = new THREE.Vector3();
 // b72 spring arm: where the arm starts (the player's kart top) and its current length as a share of the full arm
-const camPiv = new THREE.Vector3(); let camArmF = 1, camLiftV = 0, camSnapN = 0;  // camSnapN: frames the hard arm had to stop the smoothed camera (test hook arm())
+const camPiv = new THREE.Vector3(); const camStepV = new THREE.Vector3(), camStepT = new THREE.Vector3(), camSide = new THREE.Vector3(); let camArmF = 1, camSnapN = 0;  // camSnapN: frames the hard arm had to stop the smoothed camera (test hook arm())
 // FRAME-START
 // b77: one kart's ribbon (Pi, Lf, N are the kart's drawn place and axes, set by drawKarts just before)
 function drawRibbon(r, k) {
@@ -1654,15 +1656,24 @@ function armCamera(dt) {
   camArmF += (goal - camArmF) * (1 - Math.exp(-(goal < camArmF ? R.camArmIn : R.camArmOut) * dt));
   if (camArmF > hard) { camArmF = hard; camSnapN++; }
   if (camArmF < 1) c.set(camPiv.x + dx * camArmF, camPiv.y + dy * camArmF, camPiv.z + dz * camArmF);
-  // the shortest arm, or the full arm, still in a prop: rise along the camera's up to the first height that is clear and can
-  // see the kart; none found: no lift (the lift also shrinks back smoothly)
-  let lift = 0;
-  if (hit < R.camArmMin || camBlocked(CAMG, c.x, c.y, c.z)) for (let u = R.camArmStep; u <= R.camLiftMax; u += R.camArmStep) {
-    const x = c.x + camUp.x * u, y = c.y + camUp.y * u, z = c.z + camUp.z * u;
-    if (!camBlocked(CAMG, x, y, z) && armReach(CAMG, camPiv.x, camPiv.y, camPiv.z, x, y, z) === 1) { lift = u; break; }
+  // the shortest arm, or the full arm, still in a prop: step out of it to the nearest spot that is clear and can see the kart:
+  // up along the camera's up (b72), then down, then to either side (b96, cause: suite-b95 village, a kart caught under a tree's
+  // branches in a Globe Shake: only up was tried, into more branches); none found: no step. It eases back when not needed
+  camStepT.set(0, 0, 0); let found = false;
+  if (hit < R.camArmMin || camBlocked(CAMG, c.x, c.y, c.z)) {
+    camSide.set(camPiv.x - c.x, camPiv.y - c.y, camPiv.z - c.z).cross(camUp).normalize();
+    for (let u = R.camArmStep; u <= R.camLiftMax && !found; u += R.camArmStep) for (let d = 0; d < 4 && !found; d++) {
+      const v = d < 2 ? camUp : camSide, q = d % 2 ? -u : u, x = c.x + v.x * q, y = c.y + v.y * q, z = c.z + v.z * q;
+      if (y - mound(Math.hypot(x, z)) < R.camFloor || Math.hypot(x, y - TC.domeLift, z) > TC.globeR - R.camFloor) continue;
+      if (!camBlocked(CAMG, x, y, z) && armReach(CAMG, camPiv.x, camPiv.y, camPiv.z, x, y, z) === 1) { camStepT.copy(v).multiplyScalar(q); found = true; }
+    }
   }
-  camLiftV = lift > camLiftV ? lift : camLiftV + (lift - camLiftV) * (1 - Math.exp(-R.camArmOut * dt));
-  if (camLiftV > 1e-5) c.addScaledVector(camUp, camLiftV);
+  // toward the new spot smoothly when the spot on the way is clear and sees the kart too, at once when it is not
+  if (found) {
+    camStepV.lerp(camStepT, 1 - Math.exp(-R.camArmIn * dt)); const x = c.x + camStepV.x, y = c.y + camStepV.y, z = c.z + camStepV.z;
+    if (camBlocked(CAMG, x, y, z) || armReach(CAMG, camPiv.x, camPiv.y, camPiv.z, x, y, z) < 1) camStepV.copy(camStepT);
+  } else camStepV.multiplyScalar(Math.exp(-R.camArmOut * dt));
+  if (camStepV.lengthSq() > 1e-10) c.add(camStepV);
 }
 // b71: fade the shop shell while the camera is inside it or the player's kart is in (or about to enter) its footprint;
 // materials change only when the opacity changes
@@ -1731,7 +1742,7 @@ window.__race = {
   // the whole Kid changes in that scene in play colours (drawn vs not drawn; owner: count what a player sees).
   kidCover: () => {
     if (!kidIn) return null;
-    const em = KID.eyeMat, w = 240, h = Math.round(240 / camera.aspect), rt = new THREE.WebGLRenderTarget(w, h), A = new Uint8Array(w * h * 4), B = new Uint8Array(w * h * 4), bg = scene.background;
+    const em = KID.eyeMat, w = 240, h = Math.round(240 / camera.aspect), rt = new THREE.WebGLRenderTarget(w, h, { samples: 4 }), A = new Uint8Array(w * h * 4), B = new Uint8Array(w * h * 4), bg = scene.background;
     const isKart = (o) => { for (let p = o; p; p = p.parent) if (kartObjs.some((k) => k.g === p)) return true; return o === shadows; };
     const hid = [], others = [];
     scene.traverse((o) => { if (!(o.isMesh || o.isPoints || o.isSprite || o.isInstancedMesh) || !o.visible || KID.drawn.includes(o)) return;
@@ -1749,8 +1760,10 @@ window.__race = {
     KFU.kfC.value.copy(c0); KFU.kfR.value.copy(r0);
     let kidSeen = 0; for (let j = 0; j < S1.length; j += 4) if (Math.abs(S1[j] - S0[j]) + Math.abs(S1[j + 1] - S0[j + 1]) + Math.abs(S1[j + 2] - S0[j + 2]) > 12) kidSeen++;
     for (const o of hid) o.visible = true; scene.background = bg; renderer.setRenderTarget(null); rt.dispose();
-    const mag = (X, j) => X[j] > 200 && X[j + 1] < 60 && X[j + 2] > 200; let eyePx = 0, cov = 0, floorPx = 0, propPx = 0;
-    for (let i = 0; i < w * h; i++) { const j = i * 4; if (!mag(B, j)) continue; eyePx++; if (!mag(A, j)) cov++; if (!mag(F, j)) floorPx++; else if (!mag(A, j)) propPx++; }
+    // b96: the fade is by covered samples (b94), so this target needs samples too (without them no prop faded, not even for
+    // the floor-only picture F, and propCovered was always 0). A pixel one sample in four of which is a prop counts a quarter
+    const mag = (X, j) => X[j] > 200 && X[j + 1] < 60 && X[j + 2] > 200, hid1 = (X, j) => mag(X, j) ? 0 : X[j] > 150 && X[j + 1] < 100 && X[j + 2] > 150 ? 0.25 : 1; let eyePx = 0, cov = 0, floorPx = 0, propPx = 0;
+    for (let i = 0; i < w * h; i++) { const j = i * 4; if (!mag(B, j)) continue; eyePx++; const c = hid1(A, j); cov += c; if (!mag(F, j)) floorPx++; else propPx += c; }
     const open = eyePx - floorPx;
     return { eyePixels: eyePx, covered: cov, share: eyePx ? +(cov / eyePx).toFixed(4) : 0, floorHidden: floorPx, propCovered: propPx, propShare: open ? +(propPx / open).toFixed(4) : 0, kidSeen };
   },
