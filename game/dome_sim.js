@@ -8,6 +8,7 @@ import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
 import { buildLayout, surfaceAt, WALL } from './track_geom.js';
 import { ROAD_SNOW as RS } from './race_config.js';
 import { prepBanks, snowAt, latAt } from './road_shape.js';
+import { ceilingTwin, skyOf, createFlight, setFlight, flightAt, lapShare, atShare } from './shake_ride.js';
 import { createKidPlay, createKartPlay, glance, move, botBrace, kartPlay, earner, shakeBegins, shakeEnds } from './kid_play.js';
 
 // small seeded random, so a race can be replayed exactly in tests
@@ -114,6 +115,7 @@ export function createDomeRace(opts) {
   const def = TRACKS.find((t) => t.id === opts.track), rand = rng(opts.seed || 1);
   const routes = { A: prepRoute(def, 'A'), B: prepRoute(def, 'B') };
   if (RS.on) { prepBanks(routes.A); prepBanks(routes.B); }
+  if (G.shakeRide) for (const L of ['A', 'B']) { routes[L].up = ceilingTwin(routes[L]); routes[L].sky = skyOf(def.id, L, routes[L].n); }
   const race = {
     def, routes, layout: opts.layout || 'A', route: routes[opts.layout || 'A'], t: -R.countdown, phase: 'countdown', rand, karts: [], order: [],
     // tilt as a vector in degrees (x and z lean); the eyes look at lookX/lookZ before the hand and the tilt come
@@ -149,7 +151,7 @@ export function createDomeRace(opts) {
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
-      kp: createKartPlay(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0,
+      kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0,
       hop: false, hopI: 0, hopFrom: 0, hopT: 0, hopSp: 0,
     });
     race.order.push(i);
@@ -161,6 +163,7 @@ export function createDomeRace(opts) {
 // scratch for surfaceAt, made once
 const SF = { x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, s: 0, dist: 0 };
 // scratch for the dome loop's path (b53), made once
+const SH = { gate: 0, ri: 0 }, V3 = [0, 0, 0];  // b97: scratch for the ceiling ride
 // FRAME-START (per-step code: no allocation, no closures, no lookups by name)
 function emit(race, type, kart, other) { if (race.evN >= EVENTS) return; const e = race.events[race.evN++]; e.type = type; e.kart = kart; e.other = other; }
 // b87 rubber band: k.rb scales a rival's top speed by its gap to the player (set in rank; 1 for the player and when off)
@@ -298,10 +301,11 @@ function stepKart(race, k, dt) {
   }
   // b86 deep snow (owner 2026-12-20 "slow areas beside the track", "snow outside of track should pile higher"): the snow
   // height under the kart (the drawn bank, road_shape.js) slows it by up to RS.slow; race.js lifts the kart by k.snowH
-  if (RS.on) { k.snowH = !k.air && !k.hop && k.s <= WALL.sFloor ? snowAt(race.route, k.ri, latAt(race.route, k.ri, k.p[0], k.p[1], k.p[2])) : 0; k.snow = 1 - RS.slow * k.pk.snowFeel * k.snowH / RS.bank.h; }
+  if (RS.on) { k.snowH = !race.route.ceiling && !k.air && !k.hop && k.s <= WALL.sFloor ? snowAt(race.route, k.ri, latAt(race.route, k.ri, k.p[0], k.p[1], k.p[2])) : 0; k.snow = 1 - RS.slow * k.pk.snowFeel * k.snowH / RS.bank.h; }
   const g = race.g, tp = top(k);
   let steer = k.steer, go = k.go;
   if (race.phase === 'countdown') { steer = 0; go = 0; }
+  if (k.fl.m) { flightStep(race, k, dt); return; }
   if (k.hop) { rideStep(race, k, dt); return; }
   if (k.air) {
     // flight: reduced gravity across the inside of the globe, land where the surface is met
@@ -497,13 +501,57 @@ function shakeGate(race, k) {
 export function startShake(race, by) { race.shake.phase = 1; race.shake.t = G.shakeWarn; race.shake.by = by; race.shake.used++; shakeBegins(race); emit(race, 'shake', by, -1); }
 function shakeStep(race, dt) {
   const sh = race.shake; if (!sh.phase) return;
-  sh.t -= dt; if (sh.t > 0) return;
+  sh.t -= dt; if (G.shakeRide) { shakeRideStep(race); return; } if (sh.t > 0) return;
   if (sh.phase === 1) { sh.phase = 2; sh.t = G.shakeCeiling; }
   else {
     // back down: the route swaps layout; each kart's next gate keeps its share of the lap
     sh.phase = 0; shakeEnds(race); const from = race.route; race.layout = race.layout === 'A' ? 'B' : 'A'; race.route = race.routes[race.layout];
     for (let j = 0; j < race.karts.length; j++) { const k = race.karts[j]; k.gate = Math.min(race.route.gates.length - 1, Math.round(k.gate / from.gates.length * race.route.gates.length)); k.ri = race.route.gates[(k.gate - 1 + race.route.gates.length) % race.route.gates.length]; k.riG = k.ri; k.shakeFix = true; k.lastGateT = race.t; if (k.hop) { k.hopI = k.ri; k.hopFrom = k.ri; if (k.hopKind) land(race, k, k.ri, k.hopSp, 0); } }
   }
+}
+// b97: the ceiling ride (shake_ride.js). Phase 1 warning (karts with open sky leave the road in its last part), 2 up and the
+// ceiling, 3 down onto the other layout
+function takeOff(race, k) {
+  const rt = race.routes[race.layout], up = rt.up, sp = Math.min(capOf(k), Math.max(0.5 * TC.vMax, Math.hypot(k.vel[0], k.vel[1], k.vel[2]))), fl = k.fl;
+  // on a snow ride or waiting to be set down: from where it is; the ride ends here
+  if (k.hop) { k.ri = (k.hopFrom + Math.round((k.hopI - k.hopFrom + rt.n) % rt.n * Math.min(1, k.rideD / rt.currents[k.hopCur].P))) % rt.n; k.hop = false; gatesTo(race, k, k.hopFrom, k.ri); }
+  if (k.putT > 0) { k.putT = 0; const i3 = k.ri * 3; for (let a = 0; a < 3; a++) { k.p[a] = rt.pos[i3 + a]; k.f[a] = rt.tan[i3 + a]; k.n[a] = rt.nrm[i3 + a]; } k.warp = true; k.putMiss = false; }
+  const lat = Math.max(-G.shakeLat, Math.min(G.shakeLat, latAt(rt, k.ri, k.p[0], k.p[1], k.p[2])));
+  fl.i0 = k.ri; fl.sp = sp;
+  setFlight(fl, 1, G.shakeUp, k.p, k.n, k.f, up, (k.ri + Math.round(R.vMaxRef * G.shakeUp / rt.step)) % rt.n, lat, k.s > WALL.sFloor || k.air, Math.max(1, race.routes[race.layout].sky.up[k.ri]));
+  k.air = true; k.airT = 0; k.wind = 0; k.flingT = 0; k.prevGrip = false; k.slowT = 0;
+}
+function flightStep(race, k, dt) {
+  const fl = k.fl; fl.t += dt; const u = Math.min(1, fl.t / fl.T); V3[0] = k.p[0]; V3[1] = k.p[1]; V3[2] = k.p[2];
+  flightAt(fl, u, k.p, k.n, k.f); for (let a = 0; a < 3; a++) k.vel[a] = (k.p[a] - V3[a]) / dt;
+  k.airT += dt; k.lastGateT = race.t; k.slowT = 0;
+  const L = race.route.n; k.ri = (fl.i0 + Math.round(((fl.i1 - fl.i0 + L) % L) * u)) % L; k.riG = k.ri;
+  if (u >= 1) { const m = fl.m; fl.m = 0; k.air = false; k.airT = 0; k.warp = true; stickToSurface(k); for (let a = 0; a < 3; a++) k.vel[a] = k.f[a] * fl.sp; gatesTo(race, k, fl.i0, fl.i1); if (k.i === race.player) emit(race, m === 1 ? 'ceiling' : 'touchdown', k.i, -1); }
+}
+// gates under a flown stretch count as passed
+function gatesTo(race, k, from, to) {
+  const rt = race.route, span = (to - from + rt.n) % rt.n;
+  for (let c = 0; c < rt.gates.length && !k.finished; c++) { const f = (rt.gates[k.gate] - from + rt.n) % rt.n; if (f > 0 && f <= span) passGate(race, k); else break; }
+}
+function shakeRideStep(race) {
+  const sh = race.shake, ks = race.karts, early = sh.phase === 1 && sh.t < G.shakeEarly, due = sh.phase === 1 && sh.t <= -G.shakeWait;
+  if (early) for (let i = 0; i < ks.length; i++) { const k = ks[i]; if (!k.fl.m && (due || race.route.sky.up[k.ri] && !k.air && !k.hop && k.putT <= 0)) takeOff(race, k); }
+  if (sh.t > 0) return;
+  // the warning goes on (at most shakeWait) while a kart still waits for open sky
+  if (sh.phase === 1) for (let i = 0; i < ks.length; i++) if (!ks[i].fl.m) return;
+  if (sh.phase === 1) { sh.phase = 2; sh.t = G.shakeUp + G.shakeCeiling; race.route = race.routes[race.layout].up; }
+  else if (sh.phase === 2) {
+    // down: the other layout; the share of the lap stays exactly the same, so does the order
+    sh.phase = 3; sh.t = G.shakeDown; const from = race.route; race.layout = race.layout === 'A' ? 'B' : 'A'; const rt = race.route = race.routes[race.layout];
+    for (let i = 0; i < ks.length; i++) {
+      const k = ks[i], fl = k.fl, lat = Math.max(-G.shakeLat, Math.min(G.shakeLat, latAt(from, k.ri, k.p[0], k.p[1], k.p[2])));
+      atShare(rt, lapShare(from, k.gate, k.ri), SH); k.gate = SH.gate; k.ri = SH.ri; k.riG = SH.ri; k.shakeFix = false; k.lastGateT = race.t; k.putT = 0; k.putMiss = false; k.hop = false;
+      const sp = Math.min(capOf(k), Math.max(0.5 * TC.vMax, Math.hypot(k.vel[0], k.vel[1], k.vel[2]))), want = SH.ri + Math.round(R.vMaxRef * G.shakeDown / rt.step);
+      // land at the nearest spot with open sky
+      let to = want % rt.n; for (let d = 0; d < rt.n / 2; d++) { const a = (want + d) % rt.n; if (rt.sky.down[a]) { to = a; break; } const b = (want - d + rt.n) % rt.n; if (want - d > SH.ri && rt.sky.down[b]) { to = b; break; } }
+      fl.i0 = SH.ri; fl.sp = sp; setFlight(fl, 2, G.shakeDown, k.p, k.n, k.f, rt, to, lat, rt.s[to] > WALL.sFloor, Math.max(1, rt.sky.down[to])); k.air = true; k.airT = 0; k.wind = 0; k.flingT = 0; k.prevGrip = false;
+    }
+  } else { sh.phase = 0; shakeEnds(race); }
 }
 function prog(race, k) {
   if (k.finished) return 1e6 - k.finishT;
@@ -512,6 +560,8 @@ function prog(race, k) {
   // during a ride: along the route from the point between take-off and landing that matches the time flown
   // (gates under the flown part count as passed, as they will at landing)
   let gate = k.gate === 0 ? rt.gates.length : k.gate;
+  // b97: in a Shake's flights progress runs along the route, not through the air
+  if (k.fl.m) { let g = k.gate; const flown = (k.ri - k.fl.i0 + rt.n) % rt.n; for (let c = 0; c < rt.gates.length; c++) { const off = (rt.gates[g] - k.fl.i0 + rt.n) % rt.n; if (off > 0 && off <= flown) { gate++; g = (g + 1) % rt.gates.length; } else break; } return k.lap * 1000 + gate - Math.min(1, ((rt.gates[g] - k.ri + rt.n) % rt.n) * rt.step / (G.gateGap * 2)); }
   if (k.hop) {
     const flown = (k.hopI - k.hopFrom + rt.n) % rt.n * Math.min(1, k.airT / k.hopT); let g = k.gate;
     for (let c = 0; c < rt.gates.length; c++) { const off = (rt.gates[g] - k.hopFrom + rt.n) % rt.n; if (off > 0 && off <= flown) { gate++; g = (g + 1) % rt.gates.length; } else break; }

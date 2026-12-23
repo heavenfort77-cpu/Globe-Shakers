@@ -7,13 +7,15 @@
 // 4 ride: tap GRIP on the beat while on the ceiling: land with a boost; miss them all and land slowly.
 import { KID_PLAY as KP, DOME as G, RACE as R } from './race_config.js';
 
+// length of a shake's phase 2 (b97: the flight up belongs to it)
+export const ceilT = G.shakeRide ? G.shakeUp + G.shakeCeiling : G.shakeCeiling;
 export function createKidPlay(opts, rng) {
   const on = KP.on && opts.kidPlay !== false;
   return { brace: on && KP.brace.on, show: on && KP.show.on, earn: on && KP.show.on && KP.earn.on, ride: on && KP.ride.on,
     rand: rng((opts.seed || 1) * 53 + 29), eyes: on && KP.brace.on ? KP.brace.eyesLead : G.eyesLead, eyesT: 0, seen: 0, bluffed: false, bluffs: 0, spot: -1, beat: -1 };
 }
 // per kart: brace 0 none, 1 armed; bTry the bot's press time in this glance (-1: not this time); m the shake meter (0-1)
-export function createKartPlay() { return { prev: false, brace: 0, bTry: -1, hold: false, m: 0, moveT: 0, place: 0, hits: 0, spent: false, tapT: -9, land: -1, daze: 1, dazeT: 0, braces: 0, stunts: 0, earned: 0, goodLand: 0 }; }
+export function createKartPlay() { return { prev: false, brace: 0, bTry: -1, hold: false, m: 0, fullT: 0, moveT: 0, place: 0, hits: 0, spent: false, tapT: -9, land: -1, daze: 1, dazeT: 0, braces: 0, stunts: 0, earned: 0, goodLand: 0 }; }
 
 // FRAME-START (per-step code: no allocation, no closures, no lookups by name)
 // the glance starts: is it a bluff, which stretch does the Kid watch next, which bots try the brace
@@ -36,6 +38,7 @@ export function watched(race, k) {
 }
 function stunt(race, k, pts, emit, code) {
   const kp = race.kp; if (!kp.show || race.phase !== 'race' || (kp.earn && race.shake.used >= G.shakeMax)) return;
+  if (k.kp.m < 1 && k.kp.m + pts >= 1) k.kp.fullT = race.t;
   k.kp.m = Math.min(1, k.kp.m + pts); k.kp.stunts++; if (k.i === race.player) emit(race, 'stunt', k.i, code);
 }
 // moves the sim reports: 1 slingshot, 2 ring ride, 3 BOOST (4 pass and 5 brace are found below)
@@ -68,7 +71,7 @@ export function kartPlay(race, k, dt, emit) {
   if (q.dazeT > 0) { q.dazeT -= dt; if (q.dazeT <= 0) q.daze = 1; }
   if (kp.ride && race.shake.phase === 2 && !k.finished) {
     // beats: a tap inside the window counts once; a tap outside it spoils the beat it was nearest to (no mashing)
-    const e = G.shakeCeiling - race.shake.t, i = Math.round((e - KP.ride.first) / KP.ride.gap), off = Math.abs(e - KP.ride.first - i * KP.ride.gap), ok = i >= 0 && i < KP.ride.beats;
+    const e = ceilT - race.shake.t, i = Math.round((e - KP.ride.first) / KP.ride.gap), off = Math.abs(e - KP.ride.first - i * KP.ride.gap), ok = i >= 0 && i < KP.ride.beats;
     if (q.beat !== i) { q.beat = i; q.spent = false; }
     if (k.isPlayer && !race.autoP) { if (press && ok && !q.spent) { q.spent = true; if (off <= KP.ride.window) { q.hits = Math.min(KP.ride.beats, q.hits + 1); if (k.i === race.player) emit(race, 'beat', k.i, q.hits); } else if (k.i === race.player) emit(race, 'beatMiss', k.i, i); } }
     else if (ok && !q.spent && off <= dt) { q.spent = true; if (kp.rand() < (k.skill.beat || 0)) q.hits = Math.min(KP.ride.beats, q.hits + 1); }
@@ -79,12 +82,20 @@ export function kartPlay(race, k, dt, emit) {
     else if (s <= 0) { q.daze = KP.ride.daze; q.dazeT = KP.ride.dazeTime; if (k.i === race.player) emit(race, 'landBad', k.i, -1); }
   }
 }
+// b97: the leader is so close to the finish that it would finish on the ceiling
+export function tooLate(race) {
+  const ks = race.karts, ng = race.route.gates.length;
+  for (let i = 0; i < ks.length; i++) { const k = ks[i]; if (!k.finished && k.lap >= R.laps - 1 && (ng - (k.gate || ng) + 0.5) * G.gateGap < G.shakeLast * R.vMaxRef) return true; }
+  return false;
+}
 // once a step after the karts: full meters. Returns the kart that earned a shake, -2 when the Kid shakes unasked (nobody
 // earned one by the last lap), or -1
 export function earner(race) {
   const kp = race.kp, ks = race.karts; if (!kp.earn || race.phase !== 'race' || race.shake.phase || race.shake.used >= G.shakeMax || race.t < KP.earn.from) return -1;
-  // a tie goes to the kart further back
-  let best = -1; for (let i = 0; i < ks.length; i++) if (ks[i].kp.m >= 1 && !ks[i].finished && (best < 0 || ks[i].place > ks[best].place)) best = i;
+  // b97: no shake so late that the leader would finish on the ceiling
+  if (tooLate(race)) return -1;
+  // the first to fill its meter gets it (b97: it went to the kart further back, so bars filled before KID_PLAY.earn.from were a lottery)
+  let best = -1; for (let i = 0; i < ks.length; i++) if (ks[i].kp.m >= 1 && !ks[i].finished && (best < 0 || ks[i].kp.fullT < ks[best].kp.fullT)) best = i;
   // everyone's meter starts again after a shake, so the next one is a new contest
   if (best >= 0) { for (let i = 0; i < ks.length; i++) ks[i].kp.m = 0; ks[best].kp.earned++; return best; }
   if (!race.shake.used) for (let i = 0; i < ks.length; i++) if (ks[i].lap >= R.laps - 1 && !ks[i].finished) return -2;

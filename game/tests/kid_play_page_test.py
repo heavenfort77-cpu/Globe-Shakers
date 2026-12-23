@@ -1,16 +1,16 @@
 # b91 the Kid's eyes and shake as play (owner 2026-12-23 21:56 "all 4 they work best together"), on the page with real key
 # presses: S pressed in the glance and held gives one brace and wind on tilt; S pressed only once the mittens show gives none;
 # S tapped on the four beats of a shake scores them and lands well; the gold glow shows on the road; the prompt and pill
-# speak; no page errors. --mutate: kidplay=0: the lines that need the feature must fail.
+# speak; in the Shake the kart and the camera are upside down on the glowing ceiling track (b97); no page errors. --mutate: kidplay=0: the lines that need the feature must fail.
 # Usage (from game/, server on 8765): python3 -I tests/kid_play_page_test.py [--mutate] [stills dir]
 import sys, json
 from playwright.sync_api import sync_playwright
 MUT = '--mutate' in sys.argv; OUT = next((a for a in sys.argv[1:] if not a.startswith('--')), '')
-JS = """(late) => { const S = window.__kt = { braces: 0, windAt: -1, texts: {}, glow: 0, late: 0, beatOn: 0, done: 0 }; let down = false, last = '', bi = -1, up = 0;
+JS = """(late) => { const S = window.__kt = { braces: 0, windAt: -1, texts: {}, glow: 0, late: 0, beatOn: 0, upside: 0, done: 0 }; let down = false, last = '', bi = -1, up = 0;
   const key = (d) => { if (d === down) return; down = d; dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: 'KeyS', key: 's', bubbles: true })); };
   const f = () => { const q = __race.kidplay(), st = __race.state(); const t = document.getElementById('kpT').textContent; if (t) S.texts[t] = 1; const w = document.getElementById('teachWhy').textContent; if (w) S.texts[w] = 1;
     if (q.glow && q.glow.shown) S.glow++; if (+getComputedStyle(document.getElementById('beat')).opacity > 0) S.beatOn++;
-    if (q.shake === 2) { const e = 5 - q.shakeT - 1.2, i = Math.round(e), off = e - i; if (i >= 0 && i < 4 && i !== bi && off >= -0.08) { bi = i; key(true); up = 2; } else if (up > 0 && --up === 0) key(false); }
+    if (q.shake === 2) { const c = __race.ceiling(); if (c.ny < -0.5 && c.camUpY < -0.4 && c.road && c.road.amount > 0.9 && c.y > 0.28) S.upside++; const e = q.beatE, i = Math.round(e), off = e - i; if (i >= 0 && i < 4 && i !== bi && off >= -0.08) { bi = i; key(true); up = 2; } else if (up > 0 && --up === 0) key(false); }
     else if (!q.shake) { const go = late ? q.tilt === 'hand' : q.tilt === 'eyes' && q.eyesT > 0.3; if (go) key(true); else if (q.tilt === 'wait') key(false); }
     if (q.braces > S.braces) { S.braces = q.braces; S.windAt = q.wind; } S.q = q; S.t = st.t; requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
 res = []
@@ -31,6 +31,7 @@ with sync_playwright() as p:
     check('the gold glow shows on the road', S['glow'] > 5, S['glow'])
     check('the beat ring shows in the shake', S['beatOn'] > 3, S['beatOn'])
     check('taps on the beat count (3 or 4 of 4)', S['q']['hits'] >= 3, S['q']['hits'])
+    check('b97: upside down on the ceiling, camera too, the glowing track shown', S['upside'] > 15, S['upside'])
     check('and land well', S['q']['goodLand'] == 1, S['q']['goodLand'])
     L, e2 = run('&teach=0', True, "window.__kt.q && window.__kt.q.seen >= 2 && window.__kt.q.tilt === 'wait'")
     check('GRIP pressed only at the mittens: no brace', MUT or L['braces'] == 0, L['braces'])

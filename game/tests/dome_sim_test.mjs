@@ -25,6 +25,8 @@ function run(track, layout, seed, opt = {}) {
     stepDome(race, { auto: true });
     // every ride: at most its longest time in the air, landing on the route ahead within its span
     if (!wasAir && pl.air && pl.rides > hops.length + (hop ? 1 : 0)) hop = { t: race.t - R.step, from: pl.hopFrom, rt: race.route };
+    // b97: a Globe Shake picks a kart up from its ride on purpose: that ride has no landing to measure
+    if (hop && pl.fl.m) { hops.push(0); hop = null; }
     if (hop && wasAir && !pl.air) {
       // measured on the route the ride started on (a Globe Shake can swap the layout mid-ride)
       const rt = hop.rt, air = race.t - hop.t; let li = 0, off = 1e9;

@@ -132,6 +132,12 @@ export const RACE = {
   camFollow: 8,
   // b53: faster follow during a dome loop or snow ride (the kart moves several times its driving speed there)
   camFollowMove: 30,
+  // b97: on the ceiling of a Globe Shake there is nothing to hide the kart, so the camera sits closer (back, up; world units);
+  // on the way down it rises this far, to see the globe below; how fast it changes over (per second)
+  ceilBack: 0.013,
+  ceilUp: 0.0068,
+  ceilRise: 0.02,
+  ceilBlend: 3,
   // near and far planes (world units)
   near: 0.001,
   far: 1.2,
@@ -791,6 +797,22 @@ export const DOME = {
   shakeWarn: 1.5,
   shakeCeiling: 5,
   shakeLift: 2.5,
+  // b97 (owner 2026-12-24 05:15): the real ceiling ride. on/off (off = the old weak pull); seconds of flight up and down;
+  // how long before the warning ends a kart may leave the road, once the sky over it is open; the ceiling track's distance
+  // from the dome's top against the floor track's distance from the middle; no shake starts when the leader is closer to the
+  // finish than this (s at top speed), so nobody finishes upside down
+  shakeRide: true,
+  shakeUp: 1.4,
+  shakeDown: 1.3,
+  shakeEarly: 1.2,
+  // longest the warning is drawn out for a kart still under a roof or lanterns (s)
+  shakeWait: 1.0,
+  // farthest from the road's middle a flight ends (world units; everyone flies the same distance along the road: a level race)
+  shakeLat: 0.007,
+  ceilScale: 0.92,
+  // the ceiling track never hangs lower than this from the dome's top (along the glass)
+  ceilReach: 0.29,
+  shakeLast: 15,
   // rivals: how far ahead along the route they aim (world units, plus a share of speed), and when they spend surf
   // b52: 0.03 + 0.5 cut floor corners into props (village 4.8 prop hits per rival per lap; 0.02 + 0.3: 0.11)
   aiLook: 0.02,
@@ -1074,7 +1096,8 @@ export const KID_PLAY = {
     on: true,
     // beats in a shake, seconds from lift-off to the first one, seconds between beats, and how far off a tap may be
     beats: 4,
-    first: 1.2,
+    // b97: 1.2 -> 2.2: the first beat comes once everyone is on the ceiling
+    first: 2.2,
     gap: 1.0,
     window: 0.2,
     // landing: share of beats for a boost, its speed (x top) and seconds at a full score
@@ -1202,4 +1225,22 @@ export const KID_GLASS = {
   // the globe's rim outside the foot of the glass: height over the floor, width, gap to the glass (units), colour where the
   // globe's base colour would vanish against its floor (others use the base colour), own light so it reads in dark globes
   rim: { height: 0.013, width: 0.014, gap: 0.0025, colours: { nye: '#d2a64a' }, glow: 0.25 },
+};
+
+// b97: the glowing track on the dome during a Globe Shake (ceil_road.js), and the words on the pill in the ride
+export const CEIL_ROAD = {
+  // a row of points every this far, and how far the strip floats off the glass (world units)
+  every: 0.006,
+  off: 0.0009,
+  // how solid the road is between its edges; how much lighter than the floor road; edge, arrow colour
+  opacity: 0.72,
+  lift: 0.35,
+  edge: '#ffd23f',
+  // arrows: distance between them (world units) and how many pass a spot a second; seconds to fade in and out
+  arrowGap: 0.03,
+  arrowRate: 1.2,
+  fade: 0.6,
+  // words in the top slot: flying up, on the ceiling, coming down
+  text: ['', 'UP WE GO!', 'HERE WE COME!'],
+  ceiling: 'UPSIDE DOWN!',
 };

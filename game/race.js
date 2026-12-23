@@ -4,12 +4,13 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, IMPACT_FX as IFX0, KID_PLAY as KPC, KID_GLASS as KGL } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, IMPACT_FX as IFX0, KID_PLAY as KPC, KID_GLASS as KGL, CEIL_ROAD as CRC } from './race_config.js';
 import { createKidGlow } from './kid_glow.js';
 import { createSparkle } from './sparkle.js';
 import { createKidGlass } from './kid_glass.js';
+import { createCeilRoad } from './ceil_road.js';
 import { pickSpot, best as spotBest } from './kid_spot.js';
-import { watched } from './kid_play.js';
+import { watched, ceilT } from './kid_play.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
 import { createRoadSnow } from './road_snow.js';
@@ -498,7 +499,7 @@ function collectProps() {
   const kartRoots = new Set(kartObjs.map((k) => k.g));
   const isKart = (o) => { for (let p = o; p; p = p.parent) if (kartRoots.has(p)) return true; return o === shadows; };
   scene.traverse((o) => { if (!(o.isMesh || o.isInstancedMesh) || o.isSprite) return; if (KID && (KID.root === o || KID.drawn.includes(o))) return;
-    if (o === glass || o === streaks || o === pileMesh || (kidGlass && o === kidGlass.rim) || (kidGlow && o === kidGlow.mesh) || isKart(o)) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m !== ribMat && !PROP_MATS.includes(m)) PROP_MATS.push(m); });
+    if (o === glass || o === streaks || o === pileMesh || (kidGlass && o === kidGlass.rim) || (kidGlow && o === kidGlow.mesh) || (ceilRoad && ceilRoad.meshes.includes(o)) || isKart(o)) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m !== ribMat && !PROP_MATS.includes(m)) PROP_MATS.push(m); });
 }
 // b79f: props that cross his face fade there (KS.fade): a screen ellipse around his eyes, set each frame from where his
 // eyes project; inside it a prop keeps a share of itself (kfKeep at the centre, all at the rim).
@@ -517,15 +518,19 @@ function addFade(m) {
   m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); Object.assign(sh.uniforms, KFU); let f = sh.fragmentShader.replace('void main() {', KF_HEAD); const z = f.lastIndexOf('}'); sh.fragmentShader = f.slice(0, z) + '  if (kfA <= 0.0) discard; gl_FragColor.a = kfA;\n}' + f.slice(z + 1); sh.vertexShader = 'varying float kfWy;\n' + sh.vertexShader.replace('#include <project_vertex>', KF_VS); };
   const pk = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => pk() + '|kidfade'; m.needsUpdate = true;
 }
-const kfA = new THREE.Vector3(), kfB = new THREE.Vector3(), kfS = new THREE.Vector2();
+const kfA = new THREE.Vector3(), kfB = new THREE.Vector3(), kfD = new THREE.Vector3(), kfS = new THREE.Vector2();
 // FRAME-START (only while he shows)
 function placeFade() {
   kfA.set(0, kidEye.y, kidEye.z).applyMatrix4(kidM).project(camera); kfB.copy(kidEye).applyMatrix4(kidM).project(camera); renderer.getDrawingBufferSize(kfS);
-  const cx = (kfA.x * 0.5 + 0.5) * kfS.x, cy = (kfA.y * 0.5 + 0.5) * kfS.y, d = Math.hypot((kfB.x - kfA.x) * 0.5 * kfS.x, (kfB.y - kfA.y) * 0.5 * kfS.y) || 1;
+  const cx = (kfA.x * 0.5 + 0.5) * kfS.x, cy = (kfA.y * 0.5 + 0.5) * kfS.y, d1 = Math.hypot((kfB.x - kfA.x) * 0.5 * kfS.x, (kfB.y - kfA.y) * 0.5 * kfS.y);
+  // b97: sized by the eye further out on screen (a turned head: the near eye is bigger and further out; it was sized by
+  // one fixed eye, so on nye the near eye's outer edge stood outside the fade: kid_cover_nye held 0.44, line 0.40)
+  kfD.set(-kidEye.x, kidEye.y, kidEye.z).applyMatrix4(kidM).project(camera);
+  const d = Math.max(d1, Math.hypot((kfD.x - kfA.x) * 0.5 * kfS.x, (kfD.y - kfA.y) * 0.5 * kfS.y)) || 1;
   // b89: the ellipse reaches up and down by the eyes' screen offset too, so a tilted head keeps both eyes inside it
   // (cause: suite-b86final kid_cover 41-81% on 4 globes = the b86 snow banks below his tilted face, under the lower eye
   // and outside ryDown; level eyes: kdy 0, unchanged)
-  const kdy = Math.abs(kfB.y - kfA.y) * 0.5 * kfS.y;
+  const kdy = Math.max(Math.abs(kfB.y - kfA.y), Math.abs(kfD.y - kfA.y)) * 0.5 * kfS.y;
   KFU.kfC.value.set(cx, cy); KFU.kfR.value.set(d * KS.fade.rx, d * KS.fade.ry + kdy, d * KS.fade.ryDown + kdy); KFU.kfOn.value = kfA.z < 1 ? 1 : 0;
 }
 // FRAME-END
@@ -578,6 +583,8 @@ const border = createBorder(scene, race, TRACK, SFX);
 const roadSnow = createRoadSnow(scene, race, TRACK);
 // b91: the stretch of road the Kid watches
 const kidGlow = createKidGlow(scene, race);
+// b97: the ceiling track of a Globe Shake
+const ceilRoad = createCeilRoad(scene, race, TRACK);
 // b92: halos on the lit parts and glints on the snow banks
 const sparkle = Q.get('sparkle') === '0' ? null : createSparkle(globe, glowMeshes, race, innerHeight * pixelRatio, [1, 1, 1]);
 if (sparkle) addEventListener('resize', () => { sparkle.vh.value = innerHeight * pixelRatio; });
@@ -1120,7 +1127,7 @@ function restart() {
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
   for (const k in callIdx) callIdx[k] = 0;
   sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
-  sprayReset(); impactReset(); kpMsgT = 0; if (kidGlow) kidGlow.reset(); spdS = 0; rumT = 0; pileReset();
+  sprayReset(); impactReset(); kpMsgT = 0; if (kidGlow) kidGlow.reset(); if (ceilRoad) ceilRoad.reset(); spdS = 0; rumT = 0; pileReset();
 }
 
 // style writers, called only when the value changed (the caller compares against shown)
@@ -1130,7 +1137,7 @@ function kpStyle(m) { kpBar.style.display = m < 0 ? 'none' : 'block'; if (m >= 0
 function beatStyle(s) { hud.beat.style.setProperty('--r', 1 + Math.max(0, s) / 50 * 1.6); hud.beat.className = 'hud' + (s <= 10 && s > -50 ? ' now' : ''); }
 
 // ---------- per-frame drawing ----------
-let kpMsg = '', kpMsgT = 0;
+let kpMsg = '', kpMsgT = 0, ceilCam = 0;
 let last = performance.now(), acc = 0, slowT = 0, frames = 0, evBest = '', evPr = 0, shakeT = 0, dtDraw = 0, camReady = false;
 // b65a: tilt knock camera jolt (seconds left, strength) and its scratch vector
 let knockT = 0, knockA = 0, knockN = 0, knockMax = 0; const KJ = new THREE.Vector3();
@@ -1212,7 +1219,7 @@ function drawKarts(a) {
     // b86: a kart in deep snow rides on top of it (the sim's snow height under it, road_shape.js)
     if (k.snowH > 0) Pi.addScaledVector(N, k.snowH);
     // in flight the kart points along its velocity
-    if (k.air && !k.hop) Fi.set(k.vel[0], k.vel[1], k.vel[2]).normalize();
+    if (k.air && !k.hop && !k.fl.m) Fi.set(k.vel[0], k.vel[1], k.vel[2]).normalize();
     Lf.crossVectors(N, Fi).normalize(); F.crossVectors(Lf, N);
     o.g.matrix.makeBasis(Lf, N, F); o.g.matrix.setPosition(Pi); o.g.matrixWorldNeedsUpdate = true;
     if (SR.on) drawRibbon(ribs[i], k);
@@ -1234,8 +1241,11 @@ function drawKarts(a) {
       if (k.hop) { const c = race.route.currents[k.hopCur], q = c.pts, e = q.length - 3; F.set(q[e] - q[0], q[e + 1] - q[1], q[e + 2] - q[2]).normalize(); N.set(c.n0[0] + c.n1[0], c.n0[1] + c.n1[1], c.n0[2] + c.n1[2]); N.addScaledVector(F, -N.dot(F)).normalize(); }
       // b75e: closer and higher over the player's kart on the grid, easing out to the chase over startCam.blend s after GO
       const sb = Math.min(1, Math.max(0, race.t / R.startCam.blend)), se = sb * sb * (3 - 2 * sb);
-      Up.copy(Pi).addScaledVector(F, -(R.startCam.back + (R.camBack - R.startCam.back) * se)).addScaledVector(N, R.startCam.up + (R.camUp * (1 - (SFX.cam ? SFX.camDrop * spdS : 0)) - R.startCam.up) * se);
-      const f = camReady ? 1 - Math.exp(-(k.hop ? R.camFollowMove : R.camFollow) * dtDraw) : 1;
+      const cw = race.shake.phase === 2 || k.fl.m ? 1 : 0; ceilCam += (cw - ceilCam) * (1 - Math.exp(-R.ceilBlend * dtDraw));
+      const cBack = R.camBack + (R.ceilBack - R.camBack) * ceilCam, cUp = R.camUp + (R.ceilUp - R.camUp) * ceilCam;
+      Up.copy(Pi).addScaledVector(F, -(R.startCam.back + (cBack - R.startCam.back) * se)).addScaledVector(N, R.startCam.up + (cUp * (1 - (SFX.cam ? SFX.camDrop * spdS : 0)) - R.startCam.up) * se);
+      if (k.fl.m === 2) Up.y += R.ceilRise * Math.sin(Math.PI * Math.min(1, k.fl.t / k.fl.T));
+      const f = camReady ? 1 - Math.exp(-(k.hop || k.fl.m ? R.camFollowMove : R.camFollow) * dtDraw) : 1;
       // b64 option 1: on the floor the camera's up turns part of the way toward real up, so a tilted floor looks tilted
       if (DV.roll && !k.air && !k.hop && k.s <= WALL.sFloor && !race.shake.phase) { const gl = Math.hypot(race.g[0], race.g[1], race.g[2]); N.multiplyScalar(1 - DV.rollShare).addScaledVector(B.set(-race.g[0], -race.g[1], -race.g[2]), DV.rollShare / gl).normalize(); }
       camPos.lerp(Up, f); camUp.lerp(N, f).normalize();
@@ -1249,6 +1259,7 @@ function drawGates() {
   if (border) { border.update(rt, race.layout, p.gate, p.finished); nextGate.visible = false; }
   else { flatMatrix(rt, rt.gates[p.gate], nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished; }
   if (roadSnow) roadSnow.update(race.layout);
+  if (ceilRoad) ceilRoad.update(race, p.gate, dtDraw);
 }
 function kpSay(t) { kpMsg = t; kpMsgT = KPC.look.toast; }
 // b91: the pill (message or "watching", and the shake meter) and the beat ring that shrinks onto its target on the beat
@@ -1262,7 +1273,7 @@ function drawKidPlay(p, dt) {
   setOpacity('kp', on);
   if (m !== shown.kpM) { shown.kpM = m; kpStyle(m); }
   let s = -99;
-  if (up) { const e = G.shakeCeiling - race.shake.t - KPC.ride.first, i = Math.max(0, Math.ceil(e / KPC.ride.gap - KPC.ride.window / KPC.ride.gap)); if (i < KPC.ride.beats) s = Math.round(Math.max(-0.2, Math.min(1, (i * KPC.ride.gap - e) / KPC.ride.gap)) * 50); }
+  if (up) { const e = ceilT - race.shake.t - KPC.ride.first, i = Math.max(0, Math.ceil(e / KPC.ride.gap - KPC.ride.window / KPC.ride.gap)); if (i < KPC.ride.beats) s = Math.round(Math.max(-0.2, Math.min(1, (i * KPC.ride.gap - e) / KPC.ride.gap)) * 50); }
   setOpacity('beat', s > -50 ? 1 : 0);
   if (s !== shown.beatS) { shown.beatS = s; beatStyle(s); }
 }
@@ -1457,12 +1468,13 @@ function drawHud(now) {
   setText('lap', 'Lap ' + Math.min(R.laps, Math.max(1, p.lap + 1)) + '/' + R.laps);
   setText('gate', 'Gate ' + (p.gate === 0 ? race.route.gates.length : p.gate) + '/' + race.route.gates.length);
   setText('clock', clockText(Math.max(0, p.finished ? p.finishT : race.t)));
-  setText('item', p.hop ? 'SNOW RIDE!' : p.air ? 'Falling!' : p.gripIn ? (p.wind >= G.windMin && facingDown(p) ? DV.letGoText : GRIP_TXT[Math.round(p.wind / G.windMax * 10)]) : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'BOOSTING' : p.surf > 0.1 ? 'Boost ready' : '-');
+  setText('item', p.fl.m ? CRC.text[p.fl.m] : race.shake.phase === 2 ? CRC.ceiling : p.hop ? 'SNOW RIDE!' : p.air ? 'Falling!' : p.gripIn ? (p.wind >= G.windMin && facingDown(p) ? DV.letGoText : GRIP_TXT[Math.round(p.wind / G.windMax * 10)]) : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'BOOSTING' : p.surf > 0.1 ? 'Boost ready' : '-');
   const sw = Math.round(p.surf / G.surfMax * 100);
   if (sw !== shown.surf) setSurf(sw);
   setText('call', nextLine); setOpacity('call', now < callUntil);
   // b75d: while the race waits for the loading film the skip hint stands where the countdown will be (no digit, no beep)
-  const cd = filmHold ? (touchMode ? RT.filmSkipTap : RT.filmSkipKey) : race.phase === 'countdown' ? DIGITS[Math.min(3, Math.ceil(-race.t))] : race.t < 0.8 ? 'GO!' : race.shake.phase === 1 ? 'SHAKE!' : '';
+  // (b97: the warning may be drawn out up to shakeWait; the word goes once the player flies)
+  const cd = filmHold ? (touchMode ? RT.filmSkipTap : RT.filmSkipKey) : race.phase === 'countdown' ? DIGITS[Math.min(3, Math.ceil(-race.t))] : race.t < 0.8 ? 'GO!' : race.shake.phase === 1 && !p.fl.m ? 'SHAKE!' : '';
   if (cd !== shown.big && cd && cd !== 'SHAKE!' && !filmHold) play(cd === 'GO!' ? 'go' : 'beep');
   setText('big', cd);
   setOpacity('warn', 0);
@@ -1609,10 +1621,11 @@ renderer.render(scene, camera);
 // 101 ms frame). Proof: geometries do not change during the race (perf_gpu memory flat)
 camera.position.set(0, TC.domeLift + R.warmBack * 0.3, R.warmBack); camera.lookAt(0, TC.domeLift * 0.5, 0); camera.updateMatrixWorld();
 if (roadSnow) roadSnow.showAll();
+if (ceilRoad) ceilRoad.warm();
 if (kidGlow) kidGlow.warm();
 renderer.render(scene, camera);
 if (roadSnow) roadSnow.update(race.layout);
-ribbonReset(); flashSpr.removeFromParent(); sprayReset(); impactReset(); pileReset(); if (kidGlow) kidGlow.reset();
+ribbonReset(); flashSpr.removeFromParent(); sprayReset(); impactReset(); pileReset(); if (kidGlow) kidGlow.reset(); if (ceilRoad) ceilRoad.reset();
 // b54: the Kid's layer drawn once with his mittens in, so his shaders and textures are ready before the race
 // b55: the Kid drawn once exactly as in play (a level camera, his real place outside the glass, his floor cut-out), so
 // his shaders, textures and meshes are uploaded now; proof: geometries and textures do not change at his first tell
@@ -1718,12 +1731,14 @@ window.__race = {
   roll: () => { const r = race.roll; return r ? { n: r.n, on: Array.from(r.on), moved: r.moved, hits: r.hits, releases: r.releases, released: r.released, vanished: r.vanished, full: r.full, src: r.src.map((o) => [o.cx, o.cz, o.hx, o.hz, o.rx, o.rz]), x: Array.from(r.x), z: Array.from(r.z), vx: Array.from(r.vx), vz: Array.from(r.vz), age: Array.from(r.age), drawn: rollMesh ? rollMesh.count : 0 } : null; },
   // b90 test hook: the camera's place after and before the impact shake this frame
   camPlace: () => [ipCamB.x, ipCamB.y, ipCamB.z, ipCamA.x, ipCamA.y, ipCamA.z],
+  // b97 (read-only): the player's flight, height, up direction and the ceiling track
+  ceiling: () => { const p = race.karts[race.player]; return { fl: p.fl.m, y: +p.p[1].toFixed(4), ny: +p.n[1].toFixed(3), camUpY: +camUp.y.toFixed(3), road: ceilRoad ? ceilRoad.info() : null, ups: race.karts.map((k) => +k.p[1].toFixed(3)) }; },
   // b94 (read-only): places picked, mean share of his eyes hidden there by the grid, where he stands and where the view faces
   kidSpot: () => { camera.getWorldDirection(kV); return { on: SPOT, n: spotN, cover: spotN ? +(spotCover / spotN).toFixed(3) : 0, ahead: spotN ? +(spotAhead / spotN).toFixed(3) : 0, az: +kidAz.toFixed(3), view: +Math.atan2(kV.x, kV.z).toFixed(3), e: +kidE.toFixed(2), glass: kidGlass ? kidGlass.info() : null }; },
   // b92 (read-only): halos and glints made, and their draws
   sparkle: () => sparkle ? { halos: sparkle.halos, glints: sparkle.glints, draws: sparkle.objs.length, t: +sparkle.objs[0].material.uniforms.t.value.toFixed(2) } : null,
   // b91 (read-only): the parts that are on, the player's play state and the glow
-  kidplay: () => { const p = race.karts[race.player], q = p.kp, k = race.kp; return { on: [k.brace, k.show, k.earn, k.ride], seen: k.seen, bluffs: k.bluffs, bluff: !!k.bluff, tilt: race.tilt.phase, eyesT: k.eyesT, m: q.m, braces: q.braces, stunts: q.stunts, earned: q.earned, hits: q.hits, goodLand: q.goodLand, wind: p.wind, watched: watched(race, p), used: race.shake.used, shake: race.shake.phase, shakeT: race.shake.t, glow: kidGlow ? kidGlow.info() : null }; },
+  kidplay: () => { const p = race.karts[race.player], q = p.kp, k = race.kp; return { on: [k.brace, k.show, k.earn, k.ride], seen: k.seen, bluffs: k.bluffs, bluff: !!k.bluff, tilt: race.tilt.phase, eyesT: k.eyesT, m: q.m, braces: q.braces, stunts: q.stunts, earned: q.earned, hits: q.hits, goodLand: q.goodLand, wind: p.wind, watched: watched(race, p), used: race.shake.used, shake: race.shake.phase, shakeT: race.shake.t, beatE: ceilT - race.shake.t - KPC.ride.first, glow: kidGlow ? kidGlow.info() : null }; },
   // b90 impact feel (read-only): trauma now, shakes and bursts started, live points, largest roll seen (degrees)
   impact: () => ({ on: IFX.on, shake: IFX.shake, burst: IFX.burst, trauma, shakes: shakeN, bursts: burstN, live: ipLive, rollMax: +ipRollMax.toFixed(3) }),
   speedfx: () => ({ spd: +spdS.toFixed(3), boost: +bfx.amt.toFixed(3), live: sprLive, pool: SPN, fov: +camera.fov.toFixed(2), streaks: streaks.visible, posts: border ? border.meshes.filter((m) => m.geometry === border.postGeo).reduce((n, m) => n + m.count, 0) : 0, floor: IN_MAT.matte.customProgramCacheKey().includes('sfloor'), swooshes: swooshN, wind: windV }),
