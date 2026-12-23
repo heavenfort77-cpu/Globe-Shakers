@@ -33,6 +33,9 @@ KID_REQUIRED_TRACKS = ['workshop', 'village', 'lny']
 KID_SIZES = [x for x in os.environ.get('PERF_KID', ','.join(KID_REQUIRED_SIZES)).split(',') if x]
 KID_TRACKS = [t for t in os.environ.get('PERF_KID_TRACKS', ','.join(KID_REQUIRED_TRACKS)).split(',') if t]
 KID_P95, KID_APPEAR = 20, 25
+# b97c: every size also races through a whole Globe Shake (forced at race t 8, inside the bench window: natural ones come
+# after about 36 s, so no run had ever measured one). Gated like a race; upMs proves karts really were on the ceiling
+SHAKE_TRACKS = [t for t in os.environ.get('PERF_SHAKE_TRACKS', 'village,nye').split(',') if t]
 # split gate (owner 2026-12-16 14:24 "it takes about an hour. even using git hub?"): PERF_PART picks what one job measures,
 # so the workflow runs them as parallel Mac jobs and a merge job joins them (tests/perf_merge.py adds the coverage line).
 # all (default, one job as before) | base (select shelf and play, races, ladders) | kid (Kid races, sizes from PERF_KID) | finish
@@ -175,6 +178,7 @@ with sync_playwright() as p:
         try:
             rp.goto(BASE + f'/race.html?track={t}&bench=1{extra}', wait_until='domcontentloaded', timeout=120000); log(f'race {t} {tag} DOM ready')
             rp.wait_for_function('window.__race', timeout=180000); log(f'race {t} {tag} loaded')
+            if tag.endswith('_shake'): rp.evaluate("() => { window.__up = 0; setInterval(() => { if (!window.__race.bench() && window.__race.ceiling().ny < -0.5) window.__up += 100; }, 100); }")
             if prof:
                 cdp = rp.context.new_cdp_session(rp); cdp.send('Profiler.enable'); cdp.send('Profiler.setSamplingInterval', {'interval': 250})
                 rp.wait_for_function("window.__race.state().phase === 'race' && window.__race.state().t >= 6", timeout=240000, polling=50)
@@ -192,7 +196,7 @@ with sync_playwright() as p:
                 for x in lt: log(f"  task {x['ms']} ms: " + '; '.join(f'{k} {v}' for k, v in x['top']) + (f" | other processes: {', '.join(x['otherProcLong'])}" if x['otherProcLong'] else ''))
         except Exception as e:
             gate(f'race {t} {tag} bench finished', False, str(e).split(chr(10))[0][:200]); rp.screenshot(path=OUT.replace('.json', f'_race_{t}_fail.png')); rp.close(); return None
-        r = rp.evaluate('window.__race.bench()'); r['errors'] = rerr; log(f'race {t} {tag} measured: ' + json.dumps({k: v for k, v in r.items() if k != 'long'}))
+        r = rp.evaluate('window.__race.bench()'); r['errors'] = rerr; r['upMs'] = rp.evaluate('window.__up || 0'); log(f'race {t} {tag} measured: ' + json.dumps({k: v for k, v in r.items() if k != 'long'}))
         if tag == 'r1': rp.screenshot(path=OUT.replace('.json', f'_race_{t}.png'))
         rp.close(); return r
     for t in (RACE_TRACKS if DO_BASE else []):
@@ -228,6 +232,14 @@ with sync_playwright() as p:
                     gate(f'Kid {t} {sz} in-view p95 <= {KID_P95} ms', kq.get('frames', 0) >= 30 and kq['p95'] <= KID_P95, f"{kq.get('p95')} ms over {kq.get('frames', 0)} Kid frames (no-Kid p95 {(r.get('noKid') or {}).get('p95')})")
                     gate(f'Kid {t} {sz} appears without a spike (worst of first 0.5 s <= {KID_APPEAR} ms)', ap.get('n', 0) >= 1 and ap['worst'] <= KID_APPEAR, f"worst {ap.get('worst')} ms over {ap.get('n', 0)} appearances")
                     gate(f'Kid {t} {sz} calls < 500, tris < 0.5M', r['calls'] < 500 and r['triangles'] < 500000, f"{r['calls']} calls, {r['triangles']} tris")
+        for t in SHAKE_TRACKS:
+            tag = f'kid_{sz}_shake'; r = race_bench(t, tag, extra='&shake=8', w=w, h=h, dpr=dpr, touch=touch)
+            if r is None: continue
+            res[f'shakerace_{t}_{sz}'] = r
+            gate(f'Shake {t} {sz} measured upside down for 3 s or more', r['upMs'] >= 3000, f"{r['upMs']} ms")
+            gate(f'Shake {t} {sz} fps >= 55, p95 <= 20 ms', r['fps'] >= 55 and r['p95'] <= 20, f"{r['fps']:.1f} fps, p95 {r['p95']:.1f} ms, GPU p50 {r.get('gpuP50')}")
+            gate(f'Shake {t} {sz} worst <= 100 ms', r['worst'] <= 100, f"{r['worst']:.1f} ms")
+            gate(f'Shake {t} {sz} calls < 500, tris < 0.5M, memory flat, no errors', r['calls'] < 500 and r['triangles'] < 500000 and r['geometriesStart'] == r['geometriesEnd'] and not r['errors'], f"{r['calls']} calls, {r['triangles']} tris, geometries {r['geometriesStart']} -> {r['geometriesEnd']}; {'; '.join(r['errors'])[:160]}")
         # b79m4: PERF_KID_SPLIT_HIDE (e.g. kidall,kidkeep): split races (he comes and goes) with that switch, every globe
         for hp in [x for x in os.environ.get('PERF_KID_SPLIT_HIDE', '').split(',') if x]:
             for t in KID_TRACKS:
