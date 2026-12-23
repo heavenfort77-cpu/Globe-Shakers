@@ -22,11 +22,11 @@
   #item { left: 50%; top: 10px; transform: translateX(-50%); min-width: 150px; text-align: center; padding: 6px 12px; border-radius: 12px; background: #0006; font-size: 16px; font-weight: 700; }
   #call { left: 50%; top: 56px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fff; color: #3a2416; font-size: 18px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .2s; }
   /* b91: what the Kid sees: message and shake meter; and the beat ring of a shake (it shrinks onto the target) */
-  #kp { left: 50%; top: 92px; transform: translateX(-50%); min-width: 132px; padding: 4px 12px 6px; border-radius: 12px; background: #16120f; border: 2px solid #ffcf4a; text-align: center; opacity: 0; font-size: 15px; font-weight: 800; color: #ffe9a8; white-space: nowrap; }
+  #kp { left: 14px; top: 126px; min-width: 132px; padding: 4px 12px 6px; border-radius: 12px; background: #16120f; border: 2px solid #ffcf4a; text-align: center; opacity: 0; font-size: 15px; font-weight: 800; color: #ffe9a8; white-space: nowrap; }
   #kpM { height: 7px; border-radius: 4px; background: #fff3; overflow: hidden; margin-top: 3px; position: relative; } #kpF { display: block; height: 100%; background: #ffcf4a; transform: scaleX(0); transform-origin: 0 50%; }
   #beat { left: 50%; bottom: 7%; width: 76px; height: 76px; margin-left: -38px; opacity: 0; z-index: 5; pointer-events: none; } body.touch #beat { left: auto; right: 22px; bottom: 26px; width: 82px; height: 82px; margin: 0; } #beat i { position: absolute; inset: 0; border-radius: 50%; border: 5px solid #fff; }
   #beat b { position: absolute; inset: 0; border-radius: 50%; border: 5px solid #ffcf4a; transform: scale(var(--r, 1)); } #beat.now i { background: #3fbf5fdd; }
-  @media (max-height: 420px) { #kp { top: 84px; font-size: 13px; padding: 2px 10px 4px; } }
+  @media (max-height: 420px) { #kp { top: 118px; font-size: 13px; padding: 2px 10px 4px; } }
   body.film #kp, body.fin #kp, body.film #beat, body.fin #beat { display: none; }
   #big { left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 72px; font-weight: 900; }
   /* b75 loading film: whole screen, letterboxed (16:9 film on any screen), under the portrait notice; "Loading..." moves to the top */

@@ -175,7 +175,8 @@ export const KID_SHOT = {
   eyeH: 0.14,
   // his lower lids this far above the globe's floor (units): the floor edge hides everything of him below, like the
   // approved rim
-  lidAbove: 0.004,
+  // b94: 0.004 -> 0.017, so he peeks over the globe's rim (KID_GLASS.rim)
+  lidAbove: 0.017,
   // b79f (owner 2026-12-16 16:06 "but not as black shaded", then "it must not look unnatural and must look as if he is
   // outside globe"; ~16:45 chose look A, keep 0.2, over a stronger 0.06): props cover him as they physically would; where
   // a prop crosses his face it fades to a soft screen-door see-through so the tell stays readable (the usual camera-
@@ -185,7 +186,12 @@ export const KID_SHOT = {
   // width and half height as multiples of the distance from between his eyes to one eye on screen (ry above his eyes,
   // ryDown below: the floor edge hides him there); above: only prop pixels higher than this above the globe floor fade
   // (units: floor, road and low markers never do)
-  fade: { on: true, keep: 0.2, rx: 2.6, ry: 1.9, ryDown: 0.8, above: 0.01 },
+  fade: { on: true, keep: 0.26, rx: 2.6, ry: 1.9, ryDown: 0.8, above: 0.01 },
+  // b94: he looks in through a gap in the props and stays there (kid_spot.js). on/off; how far to each side of the view he
+  // may stand (radians) and how many places are tried each side; sample spacing along a sight line (units); how much a
+  // place straight ahead is preferred (0 = not at all); seconds ahead the camera's place is guessed; he follows the view
+  // only once it has turned further from him than hold (radians)
+  spot: { on: true, reach: 0.62, turns: 7, step: 0.004, straight: 0.18, ahead: [0, 0.6, 1.2], hold: 0.66 },
   // b79w (owner 2026-12-16 10:52 "solve the frame rate issue, that is of upmost importance"; 10:54 "kid must be outside the
   // globe for shaking"): true = between tells he stays in the scene, sunk below the floor edge and unseen, in his rest
   // pose. Run 82 (same job, 1080p): re-added at each tell his frames ran p95 30.9 ms and 55-64 ms as he appeared;
@@ -699,8 +705,10 @@ export const DOME = {
   // 53%, 2.0 s); b87 (-12%/+6%, no dead zone) novice 69% 21% 3.8 s, pro 62% 1.1 s; these values novice 65% 24% 4.8 s,
   // pro 46% 1.7 s; time with a rival within 1 gate 88% off, 89% on [team pick]
   rbOn: true,
-  rbAhead: 0.04,
-  rbBehind: 0.08,
+  // b95: 0.04 -> 0.09 and rbBehind 0.08 -> 0.05: on the wider road rivals drive cleaner (in deep snow 11% -> 6% of the time)
+  // and the new-player bot fell from 73% to 50% top 4
+  rbAhead: 0.09,
+  rbBehind: 0.05,
   rbFull: 3,
   // b87b: gates either side of the player with no band at all (rivals in a fight with the player race flat out)
   rbDead: 1,
@@ -788,9 +796,11 @@ export const DOME = {
   aiSurf: 0.6,
   // rivals' own lines: spread across the route (world units, either side), and passing: look ahead, side step
   // b52: kept inside the gate's lane (laneW 0.065 u = 7.2 mm each side; was 8 and 9 mm, from the old wide road)
-  aiLineSpread: 0.004,
+  // b95: 0.004 -> 0.007 with the wider road
+  aiLineSpread: 0.007,
   aiPassLook: 0.025,
-  aiPassSide: 0.0045,
+  // b95: 0.0045 -> 0.0065
+  aiPassSide: 0.0065,
   // b63 pinches (tracks.js `pinches`): near a prop that stands in the lane, rivals close their own line and their
   // passing step onto the route's centre line, which clears the prop by TRACK_CONFIG.pinchClear (owner 2026-12-13:
   // "some prop must disturb the player"). On/off, then the ramp (units of floor radius) from full squeeze at pinchR
@@ -799,7 +809,8 @@ export const DOME = {
   aiPinchRamp: 0.08,
   // b86 (deep snow beside the road): rivals' aim stays within this distance of the route centre on the floor (road half
   // 7.2 mm less a kart half width and a margin), and a rival out past it aims back in by this many times how far it is out
-  aiRoadKeep: 0.0042,
+  // b95: 0.0042 -> 0.0075
+  aiRoadKeep: 0.0075,
   aiSnowBack: 2,
   // b86: rivals aim further ahead by this many times their reaction time x speed (anticipation; reactions unchanged)
   aiReactLook: 1,
@@ -847,7 +858,9 @@ export const BORDER = {
   // on/off (off: the painted line and gate bar come back)
   on: true,
   // distance of each border from the route's centre line: the gate's lane edge (laneW 0.065 u x 0.222 / 2 = 0.0072)
-  side: 0.0075,
+  // b95 (owner 2026-12-24 00:21 "road need to widen"): 0.0075 -> 0.011, 15 mm -> 22 mm wide, three karts abreast with room.
+  // Measured first: 96-100% of the wider road is clear of props on all 16 routes, no overlaps but 4 samples on lny B
+  side: 0.011,
   // spacing of border props along the route
   step: 0.006,
   // lift off the surface
@@ -1050,7 +1063,9 @@ export const KID_PLAY = {
     passGap: 1.5,
   },
   // 3 earn the shake: a full meter makes the Kid shake (at most DOME.shakeMax a race; if nobody earns one, one on the last lap)
-  earn: { on: true },
+  // from: no shake before this race time (s), so everyone meets each ring once first (b95: shakes at 20-32 s took a new
+  // player's first snow ride on Halloween past 45 s); a full meter waits
+  earn: { on: true, from: 36 },
   // 4 ride the shake: taps of GRIP on the beat while on the ceiling
   ride: {
     // on/off
@@ -1166,4 +1181,23 @@ export const PERKS = {
     // Cauldron: share of the Kid's tilt knock it feels (holding the glass better was tried first: it cost 0.87 places)
     cauldron: { knockFeel: 0.3 },
   },
+};
+
+// b94 (owner 2026-12-24 00:22 "the kid does not read as outside globe"): what makes the glass and the globe's edge visible in
+// front of him (kid_glass.js). The rim is part of the globe all race long (an extra rim that came and went with the Kid was
+// turned down on 2026-12-12). race.html?kidglass=0 = the old plain glass.
+export const KID_GLASS = {
+  // on/off
+  on: true,
+  // haze on everything beyond the glass (0-1), between tells and while he is in, and its colour
+  haze: { rest: 0.05, kid: 0.2, colour: '#cfe0f2' },
+  // slanted glare on the glass, between tells and while he is in
+  glare: { rest: 0.04, kid: 0.34 },
+  // brighter where the glass is seen edge-on
+  edge: 0.3,
+  // his breath on the glass: strength, size (radians), how far below the middle, breaths a second
+  breath: { opacity: 0.55, size: 0.42, drop: 0.42, rate: 0.45 },
+  // the globe's rim outside the foot of the glass: height over the floor, width, gap to the glass (units), colour where the
+  // globe's base colour would vanish against its floor (others use the base colour), own light so it reads in dark globes
+  rim: { height: 0.013, width: 0.014, gap: 0.0025, colours: { nye: '#d2a64a' }, glow: 0.25 },
 };

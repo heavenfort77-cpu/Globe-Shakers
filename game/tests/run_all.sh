@@ -59,6 +59,9 @@ run kid_play_page_mut bash -c 'python3 -I tests/kid_play_page_test.py --mutate &
 # b92 sparkle
 run sparkle python3 -I tests/sparkle_test.py
 run sparkle_mut bash -c 'python3 -I tests/sparkle_test.py --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
+# b94 the Kid reads as outside the globe
+run kid_outside python3 -I tests/kid_outside_test.py
+run kid_outside_mut bash -c 'python3 -I tests/kid_outside_test.py --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 # b89 rolling things reach players: mean over 30 seeds against half of b84 (node), and its nothing-let-go mutation
 run roll_reach node tests/roll_report.mjs --gate
 run roll_reach_mut node tests/roll_report.mjs --gate --mutate

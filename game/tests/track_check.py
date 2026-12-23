@@ -1,3 +1,4 @@
+import re, os
 # Track gate: checks every layout of the eight tracks; prints PASS/FAIL per check, failing lines only, and N of N.
 # Usage (from game/): node tests/track_sample.mjs /tmp/tracks.json && python3 -I tests/track_check.py /tmp/tracks.json [sheet.png]
 # Props come from assets/interiors.json (the approved interiors): a road may pass a prop only over it, under it, or in a listed zone.
@@ -117,6 +118,7 @@ def overlaps(a, w):
             if vert < C['bridgeClear']: bad.append(i); break
     return bad
 
+ROAD_SIDE = float(re.search(r'\n  side: ([0-9.]+),', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'race_config.js')).read()).group(1))
 res = {}; diffs = []
 for t in D['tracks']:
     w = C['laneW'] * U; res[t['id']] = {}
@@ -130,6 +132,10 @@ for t in D['tracks']:
         h = prop_hits(t, a, w, lay); a['hits'] = h
         runs = [i for k, i in enumerate(h) if k == 0 or i - h[k - 1] > 3]
         check(f'{tag} props clear', not h, f"{len(h)} samples hit, runs start at uv " + ' '.join(str(a['UV'][i, :2].round(2).tolist()) for i in runs[:6]))
+        # b95 (owner 2026-12-24 "road need to widen"): the drawn road (BORDER.side each side): at least 95% of it free of props
+        floor = [i for i in range(a['n']) if a['s'][i] <= WALL['sFillet'] + 0.01]
+        free = np.mean([not any(prop_at(t, a, i, sd * o) for o in np.arange(0, ROAD_SIDE + 1e-9, 0.001)) for i in floor for sd in (-1, 1)]) if floor else 1.0
+        check(f'{tag} road {ROAD_SIDE * 2000:.0f} mm wide, 95% clear', ROAD_SIDE >= 0.0105 and free >= 0.95, f'{free * 100:.1f}% clear')
         pr = pinch_report(t, a, w, lay)
         check(f'{tag} pinches', len(pr) >= C['pinchMin'], f"{len(pr)} declared, need {C['pinchMin']}")
         for p, onr, real, shut in pr:

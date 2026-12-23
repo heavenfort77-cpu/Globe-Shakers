@@ -82,7 +82,7 @@ export function kartPlay(race, k, dt, emit) {
 // once a step after the karts: full meters. Returns the kart that earned a shake, -2 when the Kid shakes unasked (nobody
 // earned one by the last lap), or -1
 export function earner(race) {
-  const kp = race.kp, ks = race.karts; if (!kp.earn || race.phase !== 'race' || race.shake.phase || race.shake.used >= G.shakeMax) return -1;
+  const kp = race.kp, ks = race.karts; if (!kp.earn || race.phase !== 'race' || race.shake.phase || race.shake.used >= G.shakeMax || race.t < KP.earn.from) return -1;
   // a tie goes to the kart further back
   let best = -1; for (let i = 0; i < ks.length; i++) if (ks[i].kp.m >= 1 && !ks[i].finished && (best < 0 || ks[i].place > ks[best].place)) best = i;
   // everyone's meter starts again after a shake, so the next one is a new contest

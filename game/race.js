@@ -4,9 +4,11 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, IMPACT_FX as IFX0, KID_PLAY as KPC } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, IMPACT_FX as IFX0, KID_PLAY as KPC, KID_GLASS as KGL } from './race_config.js';
 import { createKidGlow } from './kid_glow.js';
 import { createSparkle } from './sparkle.js';
+import { createKidGlass } from './kid_glass.js';
+import { pickSpot, best as spotBest } from './kid_spot.js';
 import { watched } from './kid_play.js';
 import { makeKid } from './kid3d.js';
 import { createBorder } from './route_border.js';
@@ -147,8 +149,9 @@ if (PI) {
   // only this globe's interior is kept: the other seven are freed now
   PI.scene.traverse((o) => { if (o.isMesh && !o.name.startsWith(TRACK + '__')) o.geometry.dispose(); });
 }
-const glass = new THREE.Mesh(new THREE.SphereGeometry(TC.globeR + 0.0015, 64, 32), new THREE.MeshStandardMaterial({ color: R.colours.glass, transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }));
-glass.position.y = TC.domeLift; glass.renderOrder = 2; globe.add(glass);
+const kidGlass = KGL.on && Q.get('kidglass') !== '0' ? createKidGlass(globe, GLOBE.base || '#b8323c', TRACK) : null;
+const glass = kidGlass ? kidGlass.pane : new THREE.Mesh(new THREE.SphereGeometry(TC.globeR + 0.0015, 64, 32), new THREE.MeshStandardMaterial({ color: R.colours.glass, transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }));
+if (!kidGlass) { glass.position.y = TC.domeLift; glass.renderOrder = 2; globe.add(glass); }
 const base = new THREE.Mesh(new THREE.CylinderGeometry(TC.globeR * 0.86, TC.globeR * 0.95, 0.14, 48), new THREE.MeshStandardMaterial({ color: GLOBE.base || '#b8323c', roughness: 0.5 }));
 base.position.y = -0.07; globe.add(base);
 const room = new THREE.Group(); scene.add(room);
@@ -474,6 +477,8 @@ function drawWind(p, dt) {
 }
 // FRAME-END
 const kE = new THREE.Vector3(), kE2 = new THREE.Vector3(), kidM = new THREE.Matrix4(), kidS = new THREE.Matrix4(), kidQ = new THREE.Quaternion(), kUp = new THREE.Vector3(), kH = new THREE.Vector3(0, 0, -1), kV = new THREE.Vector3(), kX = new THREE.Vector3(), kP = new THREE.Vector3();
+const SPOT = KS.spot.on && Q.get('kidspot') !== '0', spotCam = new Float32Array(9);
+let kidAz = 0, spotN = 0, spotCover = 0, spotAhead = 0;
 let KID_KEEP = !!KS.keep, kidRest = false, kidTell = false, kidE = 0, kidIn = false, kidUp = true, kidOff = false;
 let kidVisRT = null;
 // b79k/b79f (owner 2026-12-16: "the kid must be outside the globe", "whenever kid appear the frame rate not to spike", "it
@@ -491,19 +496,23 @@ function collectProps() {
   const kartRoots = new Set(kartObjs.map((k) => k.g));
   const isKart = (o) => { for (let p = o; p; p = p.parent) if (kartRoots.has(p)) return true; return o === shadows; };
   scene.traverse((o) => { if (!(o.isMesh || o.isInstancedMesh) || o.isSprite) return; if (KID && (KID.root === o || KID.drawn.includes(o))) return;
-    if (o === glass || o === streaks || o === pileMesh || isKart(o)) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m !== ribMat && !PROP_MATS.includes(m)) PROP_MATS.push(m); });
+    if (o === glass || o === streaks || o === pileMesh || (kidGlass && o === kidGlass.rim) || (kidGlow && o === kidGlow.mesh) || isKart(o)) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m !== ribMat && !PROP_MATS.includes(m)) PROP_MATS.push(m); });
 }
 // b79f: props that cross his face fade there (KS.fade): a screen ellipse around his eyes, set each frame from where his
-// eyes project; inside it a prop keeps a Bayer-dithered share of its pixels (kfKeep at the centre, all at the rim).
+// eyes project; inside it a prop keeps a share of itself (kfKeep at the centre, all at the rim).
 // Injected once into every prop material (the same list as above); no extra draw, no stencil, no blending
 const KFU = { kfC: { value: new THREE.Vector2() }, kfR: { value: new THREE.Vector3(1, 1, 1) }, kfOn: { value: 0 }, kfKeep: { value: KS.fade ? KS.fade.keep : 1 }, kfAbove: { value: KS.fade ? KS.fade.above : 0 } };
 // the vertex part passes each point's world height (kfWy); a pixel fades only above `above` (floor and road stay solid)
 const KF_VS = '#include <project_vertex>\n  { vec4 kfP = vec4(transformed, 1.0);\n  #ifdef USE_INSTANCING\n  kfP = instanceMatrix * kfP;\n  #endif\n  kfWy = (modelMatrix * kfP).y; }\n';
-const KF_SRC = 'uniform vec2 kfC; uniform vec3 kfR; uniform float kfOn, kfKeep, kfAbove; varying float kfWy;\nconst float KFB[16] = float[16](0.03, 0.53, 0.16, 0.66, 0.78, 0.28, 0.91, 0.41, 0.22, 0.72, 0.09, 0.59, 0.97, 0.47, 0.84, 0.34);\nvoid main() {\n  if (kfOn > 0.5 && kfWy > kfAbove) { vec2 kd = (gl_FragCoord.xy - kfC) / vec2(kfR.x, gl_FragCoord.y > kfC.y ? kfR.y : kfR.z); float kq = dot(kd, kd); if (kq < 1.0) { float kk = mix(kfKeep, 1.0, smoothstep(0.45, 1.0, kq)); int ki = int(mod(gl_FragCoord.x, 4.0)) + 4 * int(mod(gl_FragCoord.y, 4.0)); if (KFB[ki] >= kk) discard; } }\n';
+// b94: smooth, not speckled: the share goes out as alpha and the 4x edge smoothing turns it into covered samples (alpha to
+// coverage), so a prop over his face is evenly see-through; no blending, no sorting, no extra draw (owner 12-24 "not clear")
+const KF_HEAD = 'uniform vec2 kfC; uniform vec3 kfR; uniform float kfOn, kfKeep, kfAbove; varying float kfWy;\nvoid main() {\n  float kfA = 1.0; if (kfOn > 0.5 && kfWy > kfAbove) { vec2 kd = (gl_FragCoord.xy - kfC) / vec2(kfR.x, gl_FragCoord.y > kfC.y ? kfR.y : kfR.z); kfA = mix(kfKeep, 1.0, smoothstep(0.45, 1.0, dot(kd, kd))); }\n';
 function addFade(m) {
   if (m.userData.kidFade) return; m.userData.kidFade = true;
+  // already see-through materials (the shop shell, glows) keep their own alpha
+  if (m.transparent) return; m.alphaToCoverage = true;
   const prev = m.onBeforeCompile;
-  m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); Object.assign(sh.uniforms, KFU); sh.fragmentShader = sh.fragmentShader.replace('void main() {', KF_SRC); sh.vertexShader = 'varying float kfWy;\n' + sh.vertexShader.replace('#include <project_vertex>', KF_VS); };
+  m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); Object.assign(sh.uniforms, KFU); let f = sh.fragmentShader.replace('void main() {', KF_HEAD); const z = f.lastIndexOf('}'); sh.fragmentShader = f.slice(0, z) + '  gl_FragColor.a = kfA;\n}' + f.slice(z + 1); sh.vertexShader = 'varying float kfWy;\n' + sh.vertexShader.replace('#include <project_vertex>', KF_VS); };
   const pk = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => pk() + '|kidfade'; m.needsUpdate = true;
 }
 const kfA = new THREE.Vector3(), kfB = new THREE.Vector3(), kfS = new THREE.Vector2();
@@ -1342,13 +1351,35 @@ function drawKid() {
 // He stands where the player's view meets the glass: along the camera's heading, flattened in the room, his front just
 // outside the glass, upright in the room (he holds the globe, so the tilt turns him with the room), facing the camera.
 // His size is fixed in the world (eyes KS.eyeH above the floor); he rises up from behind the globe's edge over `ease`.
+// b94: at the start of a tell: the camera's place now and guessed a little ahead along the road, then the clearest gap
+function pickKidSpot(p) {
+  camera.getWorldDirection(kV); kidAz = Math.atan2(kV.x, kV.z); if (!CAMG || p.air || p.hop || kV.y < -0.95) return;
+  const rt = race.route, sp = Math.hypot(p.vel[0], p.vel[1], p.vel[2]), A = KS.spot.ahead; let n = 0, ax = 0, az = 0;
+  for (let i = 0; i < A.length; i++) {
+    if (A[i] === 0) { spotCam[n * 3] = camera.position.x; spotCam[n * 3 + 1] = camera.position.y; spotCam[n * 3 + 2] = camera.position.z; ax += kV.x; az += kV.z; n++; continue; }
+    const j = (p.ri + Math.round(sp * A[i] / rt.step)) % rt.n * 3;
+    for (let a = 0; a < 3; a++) spotCam[n * 3 + a] = rt.pos[j + a] - rt.tan[j + a] * R.camBack + rt.nrm[j + a] * R.camUp;
+    ax += rt.tan[j]; az += rt.tan[j + 2]; n++;
+  }
+  const sc = KS.eyeH / kidEye.y, eyeY = KS.eyeH - (kidEyeBox.min.y - KS.lidAbove / sc) * sc, eyeR = Math.sqrt(Math.max(0, TC.globeR * TC.globeR - (eyeY - TC.domeLift) ** 2)) + KS.gap;
+  if (Math.hypot(ax, az) > 0.2) kidAz = Math.atan2(ax, az);
+  kidAz += pickSpot(CAMG, spotCam, n, kidAz, eyeY, eyeR, Math.abs(kidEye.x) * sc); spotN++; spotCover += spotBest.cover; spotAhead += spotBest.ahead;
+}
 function placeKid(e) {
   // size: KS.eyeH sets his scale (eyes that high above his own base); he then stands lower, so the globe's floor edge
   // cuts across his lower lids (`lidAbove` above the floor) as the approved rim does
   const ee = e * e * (3 - 2 * e), sc = KS.eyeH / kidEye.y, down = (kidEyeBox.min.y - KS.lidAbove / sc) * sc;
   kUp.set(0, 1, 0).applyQuaternion(room.quaternion);
   camera.getWorldDirection(kV); kV.addScaledVector(kUp, -kV.dot(kUp));
-  if (kV.lengthSq() > 1e-6) kH.copy(kV.normalize());
+  if (kV.lengthSq() > 1e-6) {
+    kV.normalize();
+    // b94: he keeps the place he picked; only a view turned further than `hold` from it draws him along
+    if (SPOT && e > 0) {
+      const now = Math.atan2(kV.x, kV.z); let d = kidAz - now; d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (Math.abs(d) > KS.spot.hold) kidAz = now + Math.sign(d) * KS.spot.hold;
+      kH.set(Math.sin(kidAz), 0, Math.cos(kidAz)).addScaledVector(kUp, -(Math.sin(kidAz) * kUp.x + Math.cos(kidAz) * kUp.z)).normalize();
+    } else kH.copy(kV);
+  }
   // his front reaches kidBox.max.z (his units) toward us: put it KS.gap beyond the glass at his eye height
   const eyeY = KS.eyeH - down, r = Math.sqrt(Math.max(0, TC.globeR * TC.globeR - (eyeY - TC.domeLift) ** 2)) + KS.gap + kidBox.max.z * sc;
   // origin: the floor's centre
@@ -1526,7 +1557,7 @@ function loop(now) {
     // the view round the globe's centre (b58), so the full shot always gives the tell
     kidUp = camUp.dot(kUp.set(0, 1, 0).applyQuaternion(room.quaternion)) > KS.upright;
     // b58 (owner "just flip kid upside down"): no small strip; he stays upright in the room, so a view that is not upright shows him turned
-    const kWant = kidTell;
+    const kWant = kidTell; if (SPOT && kWant && kidE === 0) pickKidSpot(p);
     kidE = kWant ? Math.min(1, kidE + dtDraw / KS.ease) : Math.max(0, kidE - dtDraw / KS.ease);
     // while he is in, the view tilts up by `drop` of the screen (off-axis, no change of perspective) so his eyes sit in
     // the upper half and the kart lower down
@@ -1537,6 +1568,7 @@ function loop(now) {
     // b79w: kept in the scene between tells (KS.keep), sunk and unseen, in his rest pose (set once per gap)
     if (KID_KEEP && KID && kidE === 0 && !kidRest) { KID.pose({}); kidRest = true; } else if (kidE > 0) kidRest = false;
     if (kidE > 0 || (KID_KEEP && KID)) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidIn = false; KFU.kfOn.value = 0; }
+    if (kidGlass) kidGlass.update(dtDraw, kidE, kH.x, kH.z);
     if (BEN.on) BTS[4] = performance.now();
     const gqi = BEN.on ? gqBegin() : -1;
     if (!NO_RENDER) renderer.render(scene, camera); frames++;
@@ -1675,6 +1707,8 @@ window.__race = {
   roll: () => { const r = race.roll; return r ? { n: r.n, on: Array.from(r.on), moved: r.moved, hits: r.hits, releases: r.releases, released: r.released, vanished: r.vanished, full: r.full, src: r.src.map((o) => [o.cx, o.cz, o.hx, o.hz, o.rx, o.rz]), x: Array.from(r.x), z: Array.from(r.z), vx: Array.from(r.vx), vz: Array.from(r.vz), age: Array.from(r.age), drawn: rollMesh ? rollMesh.count : 0 } : null; },
   // b90 test hook: the camera's place after and before the impact shake this frame
   camPlace: () => [ipCamB.x, ipCamB.y, ipCamB.z, ipCamA.x, ipCamA.y, ipCamA.z],
+  // b94 (read-only): places picked, mean share of his eyes hidden there by the grid, where he stands and where the view faces
+  kidSpot: () => { camera.getWorldDirection(kV); return { on: SPOT, n: spotN, cover: spotN ? +(spotCover / spotN).toFixed(3) : 0, ahead: spotN ? +(spotAhead / spotN).toFixed(3) : 0, az: +kidAz.toFixed(3), view: +Math.atan2(kV.x, kV.z).toFixed(3), e: +kidE.toFixed(2), glass: kidGlass ? kidGlass.info() : null }; },
   // b92 (read-only): halos and glints made, and their draws
   sparkle: () => sparkle ? { halos: sparkle.halos, glints: sparkle.glints, draws: sparkle.objs.length, t: +sparkle.objs[0].material.uniforms.t.value.toFixed(2) } : null,
   // b91 (read-only): the parts that are on, the player's play state and the glow

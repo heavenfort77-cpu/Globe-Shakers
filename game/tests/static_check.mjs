@@ -1,7 +1,7 @@
 // Static perf gate (owner rule 24): no object creation, closures, array chains, name lookups,
 // audio-graph nodes or unchecked DOM writes inside FRAME and EVENT regions of main.js, race.js, dome_sim.js and dome_phys.js.
 import { readFileSync } from 'node:fs';
-const FILES = ['main.js', 'race.js', 'dome_sim.js', 'kid_play.js', 'kid_glow.js', 'sparkle.js', 'dome_phys.js', 'route_border.js', 'kid3d.js'];
+const FILES = ['main.js', 'race.js', 'dome_sim.js', 'kid_play.js', 'kid_glow.js', 'sparkle.js', 'kid_glass.js', 'kid_spot.js', 'dome_phys.js', 'route_border.js', 'kid3d.js'];
 const RULES = [
   [/\bnew\s+[A-Z]/, 'object creation'], [/=>/, 'closure'], [/\bfunction\s*\(/, 'closure'],
   [/\.(map|filter|reduce|forEach|slice|concat|sort|findIndex|find)\(/, 'array chain'],
