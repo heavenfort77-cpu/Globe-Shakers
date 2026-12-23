@@ -1,0 +1,13 @@
+SUITE (one job per list): 11 of 11 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   ride_props: rc=0 12s, FAIL lines 0
+OK   drop_view: rc=0 931s, FAIL lines 0
+OK   drop_view_mut: rc=0 76s, FAIL lines 1
+OK   camera_props_1: rc=0 936s, FAIL lines 0
+OK   camera_props_2: rc=0 1037s, FAIL lines 0
+OK   camera_props_3: rc=0 1259s, FAIL lines 0
+OK   camera_props_4: rc=0 1106s, FAIL lines 0
+OK   control_hold: rc=0 596s, FAIL lines 0
+OK   control_hold_mut: rc=0 583s, FAIL lines 0
+PASS every list returned

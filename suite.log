@@ -1,0 +1,58 @@
+=== static rc=0 0s
+static check: PASS over 1592 lines
+=== SUITE DONE
+=== config rc=0 0s
+config check: PASS (32 select captions, 78 race lines)
+=== SUITE DONE
+=== ride_props rc=0 12s
+ride props: PASS (31 of 31 rides clear by 5 mm, their camera by 4 mm and in sight of the kart)
+=== SUITE DONE
+=== drop_view rc=0 931s
+PASS workshop: drop view turns at most 216 deg/s, rolls 291 (limit 350), 32 frames; rest of the race to there at most 103 at t 4.58 (limit 650) 
+PASS ice: drop view turns at most 190 deg/s, rolls 232 (limit 350), 28 frames; rest of the race to there at most 536 at t 5.42 (limit 650) 
+PASS nye: drop view turns at most 313 deg/s, rolls 247 (limit 350), 29 frames; rest of the race to there at most 520 at t 6.03 (limit 650) 
+PASS lny: drop view turns at most 205 deg/s, rolls 252 (limit 350), 29 frames; rest of the race to there at most 60 at t 12.57 (limit 650) 
+PASS valentine: drop view turns at most 264 deg/s, rolls 237 (limit 350), 29 frames; rest of the race to there at most 74 at t 5.75 (limit 650) 
+PASS easter: drop view turns at most 210 deg/s, rolls 82 (limit 350), 28 frames; rest of the race to there at most 79 at t 11.88 (limit 650) 
+PASS halloween: drop view turns at most 185 deg/s, rolls 123 (limit 350), 30 frames; rest of the race to there at most 70 at t 4.9 (limit 650) 
+drop view: PASS (8 of 8)
+=== SUITE DONE
+=== drop_view_mut rc=0 76s
+FAIL village: drop view turns at most 874 deg/s, rolls 634 (limit 350), 28 frames; rest of the race to there at most 387 at t 5.5 (limit 650) 
+drop view mutation: PASS (caught)
+=== SUITE DONE
+=== camera_props_1 rc=0 936s
+PASS village/B: 847 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.9 mm, hard-arm snaps 6
+PASS workshop/A: 978 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.2 mm, hard-arm snaps 3
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_2 rc=0 1037s
+PASS ice/B: 839 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.8 mm, hard-arm snaps 2
+PASS nye/B: 716 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.2 mm, hard-arm snaps 1
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_3 rc=0 1259s
+PASS lny/B: 1028 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 3.1 mm, hard-arm snaps 13
+PASS valentine/B: 707 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.7 mm, hard-arm snaps 2
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_4 rc=0 1106s
+PASS easter/B: 1040 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 1000.0 mm, hard-arm snaps 0
+PASS halloween/B: 1035 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 7.0 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== control_hold rc=0 596s
+PASS phone (two touches: steer + GRIP): controls held every frame through 2 tilts and a shake: 0 frames off of 518 sampled to race t 23.6; first []
+PASS phone: no page errors: 
+PASS laptop (keys: Left + S): controls held every frame through 2 tilts and a shake: 0 frames off of 481 sampled to race t 23.0; first []
+PASS laptop: no page errors: 
+control hold: PASS (4 of 4)
+=== SUITE DONE
+=== control_hold_mut rc=0 583s
+PASS phone (two touches: steer + GRIP) mutation caught (one dropped GRIP is seen): 414 frames off of 531; first [{"t": 5.23, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.28, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.33, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}]
+PASS phone: no page errors: 
+PASS laptop (keys: Left + S) mutation caught (one dropped GRIP is seen): 7 frames off of 490; first [{"t": 5.08, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.13, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.18, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}]
+PASS laptop: no page errors: 
+control hold mutation: PASS (4 of 4)
+=== SUITE DONE
+=== SUITE DONE
