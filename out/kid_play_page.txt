@@ -1,0 +1,11 @@
+INFO {"braces": 2, "windAt": 0.5, "texts": {"The Kid is looking! Press now, before the mittens: PERFECT BRACE": 1, "The Kid is about to tip the globe: hold to wind up, let go facing downhill": 1, "PERFECT BRACE!": 1, "Let go when the floor runs downhill ahead: the slingshot flies fastest that way": 1, "The fuller it winds, the faster and longer you fly": 1, "A short burst of speed from the blue bar (gates and riding downhill fill it)": 1, "Tap S on the beat!": 1, "On the beat! 1": 1, "On the beat! 2": 1, "On the beat! 3": 1, "On the beat! 4": 1, "SUPER LANDING!": 1}, "glow": 352, "late": 0, "beatOn": 98, "done": 0, "q": {"on": [true, true, true, true], "seen": 2, "bluffs": 0, "bluff": false, "tilt": "wait", "eyesT": 3.7999999999999914, "m": 0.16, "braces": 2, "stunts": 2, "earned": 0, "hits": 4, "goodLand": 1, "wind": 0.5, "watched": false, "used": 1, "shake": 0, "shakeT": -0.016666666666653906, "glow": {"spot": 547, "shown": true, "amount": 1, "writes": 2}}, "t": 24.033333333333246}
+PASS GRIP pressed in the glance and held: a brace
+PASS the brace starts the slingshot wind
+PASS the prompt teaches the glance
+PASS the gold glow shows on the road
+PASS the beat ring shows in the shake
+PASS taps on the beat count (3 or 4 of 4)
+PASS and land well
+PASS GRIP pressed only at the mittens: no brace
+PASS no page errors
+kid play page: 9 of 9 pass
