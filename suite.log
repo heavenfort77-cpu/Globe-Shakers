@@ -1,0 +1,95 @@
+=== static rc=0 0s
+static check: PASS over 1282 lines
+=== SUITE DONE
+=== config rc=0 0s
+config check: PASS (32 select captions, 78 race lines)
+=== SUITE DONE
+=== moves rc=0 1s
+mutation hold: caught (2 checks fail)
+mutation stick: caught (3 checks fail)
+mutation wind: caught (3 checks fail)
+moves mutation: PASS (3 of 3 caught)
+=== SUITE DONE
+=== speed_fx rc=1 1480s
+PASS phone: streaks show at speed in a share of frames
+PASS phone: wind up at speed
+PASS phone: no spray and no wind on the grid
+PASS phone: a pass-by swoosh played
+PASS phone: swoosh is a named effect
+PASS phone: no page errors
+FAIL floor detail reaches the floor pixels (>= 1.3x the fine detail with it on): on 0.00, off 0.00
+speed fx test: FAIL (24 of 25)
+=== SUITE DONE
+=== tilt_fx rc=0 1501s
+PASS phone: pile grows past 0.4 in a held big tilt
+PASS phone: pile points downhill (and is up)
+PASS phone: pile flat and hidden on the grid (level)
+PASS phone: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS phone: pile never above 1
+PASS phone: gauge hidden at the finish
+PASS phone: no page errors
+tilt fx test: PASS (32 of 32)
+=== SUITE DONE
+=== impact_fx rc=0 231s
+PASS bumps and BOOST/slingshot starts shake the camera
+PASS bumps and BOOST/slingshot starts throw bursts
+PASS the burst pool never holds more than its 96
+PASS the burst pool empties again
+PASS the roll stays within maxRoll 1.5 deg
+PASS the shake never moves the camera's place (only turns the view)
+PASS no page errors
+impact fx: PASS (7 of 7)
+=== SUITE DONE
+=== impact_fx_mut rc=0 182s
+FAIL bumps and BOOST/slingshot starts shake the camera  [(0, 0)]
+FAIL bumps and BOOST/slingshot starts throw bursts  [(0, 0)]
+PASS the burst pool never holds more than its 96
+PASS the burst pool empties again
+PASS the roll stays within maxRoll 1.5 deg
+PASS the shake never moves the camera's place (only turns the view)
+PASS no page errors
+impact fx mutation: CAUGHT (2 of 2 effect lines failed with impactfx=0)
+=== SUITE DONE
+=== race_page rc=0 1052s
+race page: PASS (8 of 8)
+=== SUITE DONE
+=== camera_props_1 rc=0 1888s
+PASS village/B: 944 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.5 mm, hard-arm snaps 4
+PASS workshop/A: 1090 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 5.3 mm, hard-arm snaps 3
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_2 rc=0 1184s
+PASS ice/A: 845 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 7.0 mm, hard-arm snaps 3
+PASS nye/A: 797 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 7.1 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_3 rc=0 1631s
+PASS lny/A: 1009 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 2.7 mm, hard-arm snaps 9
+PASS valentine/A: 760 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 7.6 mm, hard-arm snaps 1
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_4 rc=0 2394s
+PASS easter/A: 1133 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 1000.0 mm, hard-arm snaps 0
+PASS halloween/A: 1055 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 7.9 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== sling_knock_fx rc=0 1542s
+PASS every knock on the player starts one hit-stop
+PASS every knock on the player flashes once
+PASS the hold covers at least one frame per hit-stop
+PASS a slingshot drew a ribbon (8+ points), laid by distance
+PASS no ribbon or flash left in the scene after the race
+PASS race result unchanged with the three off ([99.9, 92.85, 93.1667, 110.5667, 92.5833, 93.3167, 94.3833, 90.3833] vs [99.9, 92.85, 93.1667, 110.5667, 92.5833, 93.3167, 94.3833, 90.3833])
+PASS no page errors
+sling knock fx: PASS (7 of 7)
+=== SUITE DONE
+=== sling_knock_fx_mut rc=0 782s
+FAIL every knock on the player starts one hit-stop
+FAIL every knock on the player flashes once
+FAIL the hold covers at least one frame per hit-stop
+FAIL a slingshot drew a ribbon (8+ points), laid by distance
+PASS no ribbon or flash left in the scene after the race
+PASS no page errors
+sling knock fx (mutated): FAIL (2 of 6)
+=== SUITE DONE
+=== SUITE DONE

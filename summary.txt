@@ -1,0 +1,16 @@
+SUITE (one job per list): 13 of 14 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   moves: rc=0 1s, FAIL lines 0
+FAIL speed_fx: rc=1 1480s, FAIL lines 1
+OK   tilt_fx: rc=0 1501s, FAIL lines 0
+OK   impact_fx: rc=0 231s, FAIL lines 0
+OK   impact_fx_mut: rc=0 182s, FAIL lines 2
+OK   race_page: rc=0 1052s, FAIL lines 0
+OK   camera_props_1: rc=0 1888s, FAIL lines 0
+OK   camera_props_2: rc=0 1184s, FAIL lines 0
+OK   camera_props_3: rc=0 1631s, FAIL lines 0
+OK   camera_props_4: rc=0 2394s, FAIL lines 0
+OK   sling_knock_fx: rc=0 1542s, FAIL lines 0
+OK   sling_knock_fx_mut: rc=0 782s, FAIL lines 4
+PASS every list returned
