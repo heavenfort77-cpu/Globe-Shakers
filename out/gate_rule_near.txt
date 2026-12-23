@@ -1,0 +1,5 @@
+bots: gates counted from more than 40 route points away 0
+bots: gate-timeout put-backs 0, missed-gate pick-ups 19 (on the route line after driving through the gate: 0; on the line after passing it off the route: 2) (18 races, all karts)
+hand steer: delay 0.4 s look 0.02 knock true: gate misses 11 in 18 races (crossed 34 mm from centre median, gate counts within 30 mm); 25 s timeout put-backs 10; behind winner median 43.9 s, worst 89.5 s
+FAIL hand-steering player had 10 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (3 of 4 pass)

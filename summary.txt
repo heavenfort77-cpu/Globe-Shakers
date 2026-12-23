@@ -1,0 +1,86 @@
+SUITE (one job per list): 66 of 84 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   ride_props: rc=0 13s, FAIL lines 0
+FAIL track: rc=1 3s, FAIL lines 3
+OK   dome_sim: rc=0 46s, FAIL lines 0
+OK   moves: rc=0 0s, FAIL lines 0
+OK   moves_mut: rc=0 1s, FAIL lines 0
+OK   perks: rc=0 177s, FAIL lines 0
+OK   gate_rule: rc=0 18s, FAIL lines 2
+OK   gate_rule_near: rc=0 16s, FAIL lines 1
+OK   gate_rule_passr: rc=0 19s, FAIL lines 3
+OK   learn_controls: rc=0 18s, FAIL lines 0
+OK   boost: rc=0 9s, FAIL lines 0
+OK   fall_call: rc=0 17s, FAIL lines 0
+OK   overtake: rc=0 19s, FAIL lines 0
+OK   fairness: rc=0 15s, FAIL lines 0
+OK   knock_report: rc=0 5s, FAIL lines 0
+OK   hill_report: rc=0 9s, FAIL lines 0
+FAIL flow: rc=1 104s, FAIL lines 0
+OK   pick_focus: rc=0 140s, FAIL lines 0
+OK   pick_focus_mut: rc=0 125s, FAIL lines 5
+OK   key_go: rc=0 606s, FAIL lines 0
+OK   key_go_mut: rc=0 77s, FAIL lines 2
+MISSING speed_fx
+OK   speed_fx_mut: rc=0 1071s, FAIL lines 5
+FAIL tilt_fx: rc=1 1234s, FAIL lines 0
+OK   tilt_fx_mut: rc=0 1344s, FAIL lines 2
+OK   roll_village: rc=0 947s, FAIL lines 0
+MISSING roll_workshop
+OK   roll_halloween: rc=0 1375s, FAIL lines 0
+OK   roll_easter: rc=0 952s, FAIL lines 0
+OK   roll_mut_village: rc=0 523s, FAIL lines 6
+MISSING roll_mut_workshop
+OK   roll_mut_halloween: rc=0 631s, FAIL lines 6
+OK   roll_mut_easter: rc=0 676s, FAIL lines 6
+OK   impact_fx: rc=0 184s, FAIL lines 0
+OK   impact_fx_mut: rc=0 227s, FAIL lines 2
+OK   kid_play: rc=0 75s, FAIL lines 0
+OK   kid_play_mut: rc=0 30s, FAIL lines 1
+OK   kid_play_page: rc=0 602s, FAIL lines 0
+OK   kid_play_page_mut: rc=0 509s, FAIL lines 4
+OK   sparkle: rc=0 264s, FAIL lines 0
+OK   sparkle_mut: rc=0 54s, FAIL lines 2
+OK   roll_reach: rc=0 43s, FAIL lines 0
+OK   roll_reach_mut: rc=0 29s, FAIL lines 7
+OK   narrator: rc=0 938s, FAIL lines 0
+OK   journey: rc=0 305s, FAIL lines 0
+FAIL race_page: rc=1 1004s, FAIL lines 0
+OK   sound: rc=0 113s, FAIL lines 0
+OK   audio_unlock: rc=0 40s, FAIL lines 0
+MISSING controls
+OK   knock_page: rc=0 377s, FAIL lines 0
+OK   teach: rc=0 298s, FAIL lines 0
+FAIL finish: rc=1 1079s, FAIL lines 0
+FAIL track_stills: rc=1 1619s, FAIL lines 0
+OK   camera_props_1: rc=0 1206s, FAIL lines 0
+OK   camera_props_2: rc=0 833s, FAIL lines 0
+OK   camera_props_3: rc=0 1025s, FAIL lines 0
+OK   camera_props_4: rc=0 1701s, FAIL lines 0
+OK   ring_stills: rc=0 337s, FAIL lines 0
+OK   retired_words: rc=0 290s, FAIL lines 0
+FAIL load_film: rc=1 62s, FAIL lines 1
+FAIL results_board: rc=1 578s, FAIL lines 1
+OK   start_view: rc=0 371s, FAIL lines 0
+OK   start_view_control: rc=0 413s, FAIL lines 7
+OK   load_film_mut: rc=0 92s, FAIL lines 1
+OK   retired_words_mut: rc=0 363s, FAIL lines 5
+MISSING results_board_mut
+MISSING sling_knock_fx
+MISSING sling_knock_fx_mut
+OK   load_resize: rc=0 27s, FAIL lines 0
+OK   load_resize_mut: rc=0 42s, FAIL lines 1
+OK   kid_cover_village: rc=0 446s, FAIL lines 0
+OK   kid_cover_workshop: rc=0 630s, FAIL lines 0
+MISSING kid_cover_ice
+OK   kid_cover_nye: rc=0 531s, FAIL lines 0
+OK   kid_cover_lny: rc=0 468s, FAIL lines 0
+OK   kid_cover_valentine: rc=0 651s, FAIL lines 0
+OK   kid_cover_easter: rc=0 763s, FAIL lines 0
+OK   kid_cover_halloween: rc=0 589s, FAIL lines 0
+MISSING kid_cover_mut
+OK   kid_flip: rc=0 572s, FAIL lines 0
+MISSING control_hold
+OK   control_hold_mut: rc=0 539s, FAIL lines 0
+FAIL lists missing: speed_fx, roll_workshop, roll_mut_workshop, controls, results_board_mut, sling_knock_fx, sling_knock_fx_mut, kid_cover_ice, kid_cover_mut, control_hold
