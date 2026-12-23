@@ -46,7 +46,10 @@ with sync_playwright() as p:
     for T, (SMIN, RMAX) in GLOBES.items():
         pg = b.new_page(viewport={'width': 960, 'height': 540}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(BASE.replace('%T%', T) + '&fast=4' + ('&roll=0' if MUT else '')); pg.wait_for_function("window.__race && typeof window.__race.roll === 'function'", timeout=600000)  # a string that evaluates to a function is called by Playwright: roll() is null with roll=0
-        pg.evaluate(JS); pg.wait_for_function('window.__race.state().t >= 60', timeout=2400000, polling=1000)
+        pg.evaluate(JS)
+        # b93: 60 s, and on until a ball has gone out (at most to 110 s): the Kid's glances (b91) moved seed 5's first long tilt on
+        # Halloween to 49 s, so at 60 s 7 balls were out and none had ended yet (node, 10 seeds: balls roll and go out in every race)
+        pg.wait_for_function('(() => { const t = window.__race.state().t, r = window.__race.roll(); return t >= 60 && (!r || r.vanished > 0 || t >= 110 || window.__race.state().phase === "done"); })()', timeout=2400000, polling=1000)
         S = pg.evaluate('window.__rl'); R = pg.evaluate('window.__race.roll()'); D = pg.evaluate('window.__race.rollDraw()'); f = max(1, S['f'])
         print(f"INFO {T} part 1: frames {S['f']}, near {100 * S['near'] / f:.1f}%, touch {100 * S['touch'] / f:.1f}%, in play max {S['onMax']}, roll {R and {k: R[k] for k in ('n', 'releases', 'released', 'vanished', 'full', 'hits')}}, draw bound {D and D['bound']}", flush=True)
         src = R['src'] if R else []

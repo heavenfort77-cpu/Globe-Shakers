@@ -1438,7 +1438,9 @@ function loop(now) {
   requestAnimationFrame(loop);
   try {
     if (BEN.on) BTS[0] = performance.now();
-    const dt = (now - last) / 1000; last = now; dtDraw = Math.min(dt, R.maxFrame);
+    // b93: never negative (cause: the first frame's time stamp can lie before `last`, set when loading ended: -0.16 s on a
+    // slow machine, which ran every draw clock backwards once / found by sparkle_test halloween)
+    const dt = Math.max(0, (now - last) / 1000); last = now; dtDraw = Math.min(dt, R.maxFrame);
     if (paused || contextLost || portraitBlock) return;
     // b64 test-only: ?stopat=T holds the race at race time T (same-moment stills across views)
     if (STOP_AT >= 0 && race.t >= STOP_AT) return;
