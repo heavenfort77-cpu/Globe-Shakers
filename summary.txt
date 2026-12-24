@@ -1,0 +1,110 @@
+SUITE (one job per list): 63 of 108 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   ride_props: rc=0 11s, FAIL lines 0
+FAIL track: rc=1 14s, FAIL lines 3
+OK   dome_sim: rc=0 83s, FAIL lines 0
+OK   moves: rc=0 1s, FAIL lines 0
+OK   moves_mut: rc=0 1s, FAIL lines 0
+OK   perks: rc=0 254s, FAIL lines 0
+OK   gate_rule: rc=0 20s, FAIL lines 2
+OK   gate_rule_near: rc=0 17s, FAIL lines 1
+OK   gate_rule_passr: rc=0 26s, FAIL lines 3
+OK   learn_controls: rc=0 15s, FAIL lines 0
+OK   boost: rc=0 9s, FAIL lines 0
+OK   fall_call: rc=0 14s, FAIL lines 0
+OK   overtake: rc=0 14s, FAIL lines 0
+OK   fairness: rc=0 15s, FAIL lines 0
+OK   knock_report: rc=0 11s, FAIL lines 0
+OK   hill_report: rc=0 11s, FAIL lines 0
+OK   flow: rc=0 199s, FAIL lines 0
+OK   pick_focus: rc=0 268s, FAIL lines 0
+OK   pick_focus_mut: rc=0 190s, FAIL lines 5
+OK   key_go: rc=0 397s, FAIL lines 0
+OK   key_go_mut: rc=0 113s, FAIL lines 1
+OK   speed_fx: rc=0 905s, FAIL lines 0
+OK   speed_fx_mut: rc=0 741s, FAIL lines 5
+OK   tilt_fx: rc=0 941s, FAIL lines 0
+MISSING tilt_fx_mut
+OK   roll_village: rc=0 852s, FAIL lines 0
+OK   roll_workshop: rc=0 1058s, FAIL lines 0
+OK   roll_halloween: rc=0 956s, FAIL lines 0
+OK   roll_easter: rc=0 943s, FAIL lines 0
+OK   roll_mut_village: rc=0 776s, FAIL lines 6
+OK   roll_mut_workshop: rc=0 549s, FAIL lines 6
+MISSING roll_mut_halloween
+OK   roll_mut_easter: rc=0 572s, FAIL lines 6
+OK   impact_fx: rc=0 172s, FAIL lines 0
+OK   impact_fx_mut: rc=0 218s, FAIL lines 2
+OK   kid_play: rc=0 182s, FAIL lines 0
+OK   kid_play_mut: rc=0 25s, FAIL lines 1
+OK   kid_play_page: rc=0 549s, FAIL lines 0
+OK   kid_play_page_mut: rc=0 359s, FAIL lines 3
+OK   sparkle: rc=0 210s, FAIL lines 0
+OK   sparkle_mut: rc=0 53s, FAIL lines 2
+OK   kid_outside: rc=0 432s, FAIL lines 0
+OK   kid_outside_mut: rc=0 174s, FAIL lines 3
+OK   shake_ride: rc=0 17s, FAIL lines 0
+OK   shake_ride_mut: rc=0 9s, FAIL lines 1
+MISSING drop_view
+OK   drop_view_mut: rc=0 87s, FAIL lines 1
+OK   snow_road_village: rc=0 63s, FAIL lines 0
+OK   snow_road_workshop: rc=0 74s, FAIL lines 0
+OK   snow_road_ice: rc=0 61s, FAIL lines 0
+OK   snow_road_nye: rc=0 96s, FAIL lines 0
+OK   snow_road_lny: rc=0 100s, FAIL lines 0
+OK   snow_road_valentine: rc=0 59s, FAIL lines 0
+OK   snow_road_halloween: rc=0 101s, FAIL lines 0
+OK   ease_halloween: rc=0 115s, FAIL lines 0
+OK   train: rc=0 122s, FAIL lines 0
+OK   train_mut: rc=0 9s, FAIL lines 3
+OK   train_page: rc=0 129s, FAIL lines 0
+OK   fire: rc=0 115s, FAIL lines 0
+OK   fire_mut: rc=0 11s, FAIL lines 2
+OK   fire_page: rc=0 238s, FAIL lines 0
+OK   works: rc=0 112s, FAIL lines 0
+MISSING works_mut
+MISSING works_page
+MISSING snow_road_mut
+MISSING roll_reach
+MISSING roll_reach_mut
+MISSING narrator
+MISSING journey
+MISSING race_page
+MISSING sound
+OK   audio_unlock: rc=0 31s, FAIL lines 0
+OK   controls: rc=0 394s, FAIL lines 0
+MISSING knock_page
+MISSING teach
+MISSING finish
+MISSING track_stills
+MISSING camera_props_1
+MISSING camera_props_2
+MISSING camera_props_3
+MISSING camera_props_4
+MISSING ring_stills
+MISSING retired_words
+MISSING load_film
+MISSING results_board
+OK   start_view: rc=0 281s, FAIL lines 0
+MISSING start_view_control
+MISSING load_film_mut
+MISSING retired_words_mut
+MISSING results_board_mut
+MISSING sling_knock_fx
+MISSING sling_knock_fx_mut
+MISSING load_resize
+MISSING load_resize_mut
+MISSING kid_cover_village
+MISSING kid_cover_workshop
+MISSING kid_cover_ice
+MISSING kid_cover_nye
+MISSING kid_cover_lny
+MISSING kid_cover_valentine
+MISSING kid_cover_easter
+MISSING kid_cover_halloween
+MISSING kid_cover_mut
+MISSING kid_flip
+MISSING control_hold
+MISSING control_hold_mut
+FAIL lists missing: tilt_fx_mut, roll_mut_halloween, drop_view, works_mut, works_page, snow_road_mut, roll_reach, roll_reach_mut, narrator, journey, race_page, sound, knock_page, teach, finish, track_stills, camera_props_1, camera_props_2, camera_props_3, camera_props_4, ring_stills, retired_words, load_film, results_board, start_view_control, load_film_mut, retired_words_mut, results_board_mut, sling_knock_fx, sling_knock_fx_mut, load_resize, load_resize_mut, kid_cover_village, kid_cover_workshop, kid_cover_ice, kid_cover_nye, kid_cover_lny, kid_cover_valentine, kid_cover_easter, kid_cover_halloween, kid_cover_mut, kid_flip, control_hold, control_hold_mut

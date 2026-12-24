@@ -1,0 +1,490 @@
+=== static rc=0 0s
+static check: PASS over 1790 lines
+=== SUITE DONE
+=== config rc=0 0s
+config check: PASS (32 select captions, 78 race lines)
+=== SUITE DONE
+=== ride_props rc=0 11s
+ride props: PASS (32 of 32 rides clear by 5 mm, their camera by 4 mm and in sight of the kart)
+=== SUITE DONE
+=== track rc=1 14s
+FAIL easter/A floor share 54%
+FAIL easter/B floor share 47%
+FAIL difficulty order 1:village 16.7 2:workshop 19.6 3:easter 24.2 4:lny 25.6 5:valentine 42.1 6:nye 51.9 7:halloween 34.7 8:ice 48.6
+track check: FAIL (259 of 262)
+summary: 1 village A 37.3s B 36.5s glass 34% Rmin 0.10u DI 16.7 | 2 workshop A 39.5s B 40.7s glass 20% Rmin 0.10u DI 19.6 | 3 easter A 36.5s B 37.4s glass 46% Rmin 0.10u DI 24.2 | 4 lny A 40.4s B 42.0s glass 21% Rmin 0.09u DI 25.6 | 5 valentine A 36.5s B 36.0s glass 33% Rmin 0.09u DI 42.1 | 6 nye A 36.8s B 36.4s glass 32% Rmin 0.09u DI 51.9 | 7 halloween A 39.4s B 41.9s glass 28% Rmin 0.09u DI 34.7 | 8 ice A 36.8s B 40.4s glass 13% Rmin 0.09u DI 48.6
+=== SUITE DONE
+=== dome_sim rc=0 83s
+landings moved by a bump in the same step (reported, not failed): 0
+dome race sim: PASS (34 of 34) in 83.2 s
+=== SUITE DONE
+=== moves rc=0 1s
+moves gate: PASS (53 of 53)
+=== SUITE DONE
+=== moves_mut rc=0 1s
+mutation hold: caught (1 checks fail)
+mutation stick: caught (1 checks fail)
+mutation wind: caught (3 checks fail)
+moves mutation: PASS (3 of 3 caught)
+=== SUITE DONE
+=== perks rc=0 254s
+perk gate: PASS (no rider or vehicle more than 1.0 place from level)
+=== SUITE DONE
+=== gate_rule rc=0 20s
+bots: gate-timeout put-backs 2, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL bots had 2 gate-timeout put-backs
+FAIL hand-steering player had 1 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== SUITE DONE
+=== gate_rule_near rc=0 17s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL hand-steering player had 1 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (3 of 4 pass)
+=== SUITE DONE
+=== gate_rule_passr rc=0 26s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 1550 (on the route line after driving through the gate: 1548; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL 1548 pick-ups of karts that drove through their gate on the route line
+FAIL 8 gates counted from another part of the track
+FAIL hand-steering player had 1 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (1 of 4 pass)
+=== SUITE DONE
+=== learn_controls rc=0 15s
+learn controls gate: PASS (0 failing)
+=== SUITE DONE
+=== boost rc=0 9s
+boost gate: PASS (0 failing)
+=== SUITE DONE
+=== fall_call rc=0 14s
+fall call gate: FAIL (no Globe Shake lift happened: not measured)
+=== SUITE DONE
+=== overtake rc=0 14s
+190 overtaken calls in 48 races (4.0 a race); passer distance median 0.010, p90 0.039 (camera 0.03 behind, globe radius 0.28)
+  plain pass nearby (<= 0.08): 174 (92%)
+  passer riding a snow current or in the air: 16 (8%)
+overtake call gate: PASS (0 calls in a Shake or the player's air)
+=== SUITE DONE
+=== fairness rc=0 15s
+=== SUITE DONE
+=== knock_report rc=0 11s
+=== SUITE DONE
+=== hill_report rc=0 11s
+=== SUITE DONE
+=== flow rc=0 199s
+PASS phone sideways: focused globe centred and big, swipe sideways browses, tap grabs, no errors, look A (no blur)
+PASS phone upright: details card clear of the globe and its track loop
+PASS phone upright: focused globe centred and big, swipe sideways browses, tap grabs, no errors, look A (no blur)
+PASS Claude app sideways 800x305: HUD boxes do not overlap and leave the picked globes clear
+PASS phone sideways 844x390: HUD boxes do not overlap and leave the picked globes clear
+PASS phone upright 390x844: HUD boxes do not overlap and leave the picked globes clear
+PASS mitten file blocked: stand-in used, game plays
+flow test: 27 of 27 pass
+=== SUITE DONE
+=== pick_focus rc=0 268s
+pick focus test: 19 of 19 pass
+=== SUITE DONE
+=== pick_focus_mut rc=0 190s
+FAIL 1366x768 globe 3: mouse over the whole screen never focuses the picked globe (123 points, first [(1100, 260), (1190, 260), (1280, 260)])
+FAIL 1366x768 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL 1920x1080 globe 3: mouse over the whole screen never focuses the picked globe (247 points, first [(1550, 380), (1640, 380), (1730, 380)])
+FAIL 1920x1080 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL the table tap was tested at least once (0 taps)
+pick focus test: 12 of 17 pass
+=== SUITE DONE
+=== key_go rc=0 397s
+key go test: 8 of 8 pass
+=== SUITE DONE
+=== key_go_mut rc=0 113s
+FAIL village santa sleigh seed 1 slot 7: no key held, player moved 0 mm from 0.5 s to 3 s []
+key go test: 1 of 2 pass
+=== SUITE DONE
+=== speed_fx rc=0 905s
+PASS phone: streaks show at speed in a share of frames
+PASS phone: wind up at speed
+PASS phone: no spray and no wind on the grid
+PASS phone: a pass-by swoosh played
+PASS phone: swoosh is a named effect
+PASS phone: no page errors
+PASS floor detail reaches the floor pixels (>= 1.3x the fine detail with it on)
+speed fx test: PASS (25 of 25)
+=== SUITE DONE
+=== speed_fx_mut rc=0 741s
+FAIL phone: streaks show at speed in a share of frames: 18 of 148
+FAIL phone: wind up at speed: 0
+PASS phone: no spray and no wind on the grid
+FAIL phone: a pass-by swoosh played: 0
+FAIL phone: swoosh is a named effect: ['beep', 'go', 'eyes', 'hand', 'tilt', 'gate', 'surf', 'hop', 'land', 'bump', 'fall', 'shake', 'finish', 'whistle', 'chug']
+PASS phone: no page errors
+FAIL floor detail reaches the floor pixels (>= 1.3x the fine detail with it on): on 1.52, off 1.60
+speed fx mutation: CAUGHT (17 of 17 part-on lines failed)
+=== SUITE DONE
+=== tilt_fx rc=0 941s
+PASS phone: pile grows past 0.4 in a held big tilt
+PASS phone: pile points downhill (and is up)
+PASS phone: pile flat and hidden on the grid (level)
+PASS phone: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS phone: pile never above 1
+PASS phone: gauge hidden at the finish
+PASS phone: no page errors
+tilt fx test: PASS (32 of 32)
+=== SUITE DONE
+=== roll_village rc=0 852s
+PASS village: none past the foot of the glass
+PASS village: none older than lifeMax + popOut
+PASS village: the culling sphere covers the floor (b83c)
+PASS village: no page errors (part 1)
+PASS village: every kart finishes with balls on
+PASS village: put-backs with balls no more than without + 2
+PASS village: no page errors (part 2)
+roll test: PASS (11 of 11)
+=== SUITE DONE
+=== roll_workshop rc=0 1058s
+PASS workshop: none past the foot of the glass
+PASS workshop: none older than lifeMax + popOut
+PASS workshop: the culling sphere covers the floor (b83c)
+PASS workshop: no page errors (part 1)
+PASS workshop: every kart finishes with balls on
+PASS workshop: put-backs with balls no more than without + 2
+PASS workshop: no page errors (part 2)
+roll test: PASS (11 of 11)
+=== SUITE DONE
+=== roll_halloween rc=0 956s
+PASS halloween: none past the foot of the glass
+PASS halloween: none older than lifeMax + popOut
+PASS halloween: the culling sphere covers the floor (b83c)
+PASS halloween: no page errors (part 1)
+PASS halloween: every kart finishes with balls on
+PASS halloween: put-backs with balls no more than without + 2
+PASS halloween: no page errors (part 2)
+roll test: PASS (11 of 11)
+=== SUITE DONE
+=== roll_easter rc=0 943s
+PASS easter: none past the foot of the glass
+PASS easter: none older than lifeMax + popOut
+PASS easter: the culling sphere covers the floor (b83c)
+PASS easter: no page errors (part 1)
+PASS easter: every kart finishes with balls on
+PASS easter: put-backs with balls no more than without + 2
+PASS easter: no page errors (part 2)
+roll test: PASS (11 of 11)
+=== SUITE DONE
+=== roll_mut_village rc=0 776s
+FAIL village: balls are let go and go out again: None
+FAIL village: never more in play than the pool: (0, 0)
+FAIL village: none in play on the grid: (0, 0)
+FAIL village: none past the foot of the glass: 0
+FAIL village: none older than lifeMax + popOut: 0
+FAIL village: the culling sphere covers the floor (b83c): None
+PASS village: no page errors (part 1)
+roll mutation: CAUGHT (3 of 3 ball lines failed)
+=== SUITE DONE
+=== roll_mut_workshop rc=0 549s
+FAIL workshop: balls are let go and go out again: None
+FAIL workshop: never more in play than the pool: (0, 0)
+FAIL workshop: none in play on the grid: (0, 0)
+FAIL workshop: none past the foot of the glass: 0
+FAIL workshop: none older than lifeMax + popOut: 0
+FAIL workshop: the culling sphere covers the floor (b83c): None
+PASS workshop: no page errors (part 1)
+roll mutation: CAUGHT (3 of 3 ball lines failed)
+=== SUITE DONE
+=== roll_mut_easter rc=0 572s
+FAIL easter: balls are let go and go out again: None
+FAIL easter: never more in play than the pool: (0, 0)
+FAIL easter: none in play on the grid: (0, 0)
+FAIL easter: none past the foot of the glass: 0
+FAIL easter: none older than lifeMax + popOut: 0
+FAIL easter: the culling sphere covers the floor (b83c): None
+PASS easter: no page errors (part 1)
+roll mutation: CAUGHT (3 of 3 ball lines failed)
+=== SUITE DONE
+=== impact_fx rc=0 172s
+PASS bumps and BOOST/slingshot starts shake the camera
+PASS bumps and BOOST/slingshot starts throw bursts
+PASS the burst pool never holds more than its 96
+PASS the burst pool empties again
+PASS the roll stays within maxRoll 1.5 deg
+PASS the shake never moves the camera's place (only turns the view)
+PASS no page errors
+impact fx: PASS (7 of 7)
+=== SUITE DONE
+=== impact_fx_mut rc=0 218s
+FAIL bumps and BOOST/slingshot starts shake the camera  [(0, 0)]
+FAIL bumps and BOOST/slingshot starts throw bursts  [(0, 0)]
+PASS the burst pool never holds more than its 96
+PASS the burst pool empties again
+PASS the roll stays within maxRoll 1.5 deg
+PASS the shake never moves the camera's place (only turns the view)
+PASS no page errors
+impact fx mutation: CAUGHT (2 of 2 effect lines failed with impactfx=0)
+=== SUITE DONE
+=== kid_play rc=0 182s
+PASS every race has a Globe Shake
+PASS the first shake comes after 18 s on average
+PASS a player who uses no moves places no worse than 10 points below kid play off
+PASS a skilled player gains or holds, and does not run away with it
+PASS a skilled player earns a shake in one race of three or more
+PASS a skilled player lands two braces a race or more
+PASS kid play off: none of it runs
+kid play gate: PASS (7 of 7)
+=== SUITE DONE
+=== kid_play_mut rc=0 25s
+PASS the first shake comes after 18 s on average
+PASS a player who uses no moves places no worse than 10 points below kid play off
+PASS a skilled player gains or holds, and does not run away with it
+FAIL a skilled player earns a shake in one race of three or more
+PASS a skilled player lands two braces a race or more
+PASS kid play off: none of it runs
+kid play gate: FAIL (6 of 7)
+PASS mutation caught
+=== SUITE DONE
+=== kid_play_page rc=0 549s
+PASS the gold glow shows on the road
+PASS the beat ring shows in the shake
+PASS taps on the beat count (3 or 4 of 4)
+PASS b97: upside down on the ceiling, camera too, the glowing track shown
+PASS and land well
+PASS GRIP pressed only at the mittens: no brace
+PASS no page errors
+kid play page: 10 of 10 pass
+=== SUITE DONE
+=== kid_play_page_mut rc=0 359s
+FAIL the beat ring shows in the shake  [0]
+FAIL taps on the beat count (3 or 4 of 4)  [0]
+PASS b97: upside down on the ceiling, camera too, the glowing track shown
+FAIL and land well  [0]
+PASS GRIP pressed only at the mittens: no brace
+PASS no page errors
+kid play page: 3 of 10 pass
+PASS mutation caught
+=== SUITE DONE
+=== sparkle rc=0 210s
+PASS lny: no graphics or page error
+PASS valentine: halos on lit parts, glints, two draws, moving
+PASS valentine: no graphics or page error
+PASS easter: halos on lit parts, glints, two draws, moving
+PASS easter: no graphics or page error
+PASS halloween: halos on lit parts, glints, two draws, moving
+PASS halloween: no graphics or page error
+sparkle: 16 of 16 pass
+=== SUITE DONE
+=== sparkle_mut rc=0 53s
+FAIL village: halos on lit parts, glints, two draws, moving  [None]
+PASS village: no graphics or page error
+FAIL nye: halos on lit parts, glints, two draws, moving  [None]
+PASS nye: no graphics or page error
+sparkle: 2 of 4 pass
+PASS mutation caught
+=== SUITE DONE
+=== kid_outside rc=0 432s
+PASS nye: his gap hides him no more than straight ahead
+PASS nye: no graphics or page error
+PASS valentine: he keeps his place while the view turns
+PASS valentine: hazed glass and the rim in front of him
+PASS valentine: his gap hides him no more than straight ahead
+PASS valentine: no graphics or page error
+PASS over the globes: at least a tenth less hidden than straight ahead
+kid outside: 13 of 13 pass
+=== SUITE DONE
+=== kid_outside_mut rc=0 174s
+FAIL nye: he keeps his place while the view turns  [{'tells': 3, 'moved': 0, 'turned': 0.246, 'k': 0, 'frames': 102, 'q': {'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': -1.47, 'e': 0, 'glass': None}}]
+FAIL nye: hazed glass and the rim in front of him  [{'tells': 3, 'moved': 0, 'turned': 0.246, 'k': 0, 'frames': 102, 'q': {'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': -1.47, 'e': 0, 'glass': None}}]
+FAIL nye: his gap hides him no more than straight ahead  [{'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': -1.47, 'e': 0, 'glass': None}]
+PASS nye: no graphics or page error
+kid outside: 1 of 4 pass
+PASS mutation caught
+=== SUITE DONE
+=== shake_ride rc=0 17s
+PASS easter: nobody finishes in a shake, all 8 finish after it
+PASS halloween: every kart races on the ceiling for 4 s or more
+PASS halloween: the running order is kept on the way down
+PASS halloween: flights stay inside the globe
+PASS halloween: sky_picks.js fits the routes
+PASS halloween: flights clear of props (at most 6% brush one)
+PASS halloween: nobody finishes in a shake, all 8 finish after it
+shake ride: PASS (0 failing, 816 kart rides)
+=== SUITE DONE
+=== shake_ride_mut rc=0 9s
+FAIL halloween: every kart races on the ceiling for 4 s or more  [0 of 24, least 0.0 s]
+PASS halloween: the running order is kept on the way down
+PASS halloween: flights stay inside the globe
+PASS halloween: sky_picks.js fits the routes
+PASS halloween: flights clear of props (at most 6% brush one)
+PASS halloween: nobody finishes in a shake, all 8 finish after it
+shake ride: FAIL (8 failing, 192 kart rides)
+PASS mutation caught
+=== SUITE DONE
+=== drop_view_mut rc=0 87s
+FAIL village: drop view turns at most 792 deg/s, rolls 551 (limit 350), 29 frames; rest of the race to there at most 144 at t 5.6 (limit 650) 
+drop view mutation: PASS (caught)
+=== SUITE DONE
+=== snow_road_village rc=0 63s
+village controlled pass, s (mean depth): line 2.13 (0.00) 2.13 (0.00) 2.15 (0.00) 2.15 (0.00) 2.12 (0.00) 2.12 (0.00) 2.13 (0.00) 2.13 (0.00) | far 2.80 (0.74) 2.80 (0.74) 2.85 (0.74) 2.85 (0.74) 2.82 (0.73) 2.82 (0.73) 2.87 (0.74) 2.87 (0.74) | boost 2.28 (0.74) 2.28 (0.74) 2.25 (0.73) 2.25 (0.73) 2.30 (0.74) 2.30 (0.74) 2.27 (0.73) 2.27 (0.73)
+village one pass: line 2.03 s (972), deep 2.13 s (1016), boost 1.76 s (59)
+PASS village: deep snow costs at least 15% more time than the clear line
+PASS village: BOOST through saves at least 60% of what the deep snow costs
+PASS village: rivals take the clear line most of the time
+PASS village: top 4 within 15 points of the same races without
+PASS village: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== snow_road_workshop rc=0 74s
+workshop controlled pass, s (mean depth): line 2.10 (0.00) 2.10 (0.00) 2.13 (0.00) 2.13 (0.00) 2.10 (0.00) 2.10 (0.00) 2.02 (0.00) 2.02 (0.00) | far 2.90 (0.74) 2.90 (0.74) 2.43 (0.89) 3.30 (0.90) 2.87 (0.74) 2.87 (0.74) 3.08 (0.74) 3.08 (0.74) | boost 2.32 (0.73) 2.32 (0.73) 1.93 (0.85) 2.78 (0.89) 2.28 (0.72) 2.28 (0.72) 2.48 (0.73) 2.48 (0.73)
+workshop one pass: line 1.94 s (3606), deep 2.24 s (123), boost 1.63 s (5)
+PASS workshop: deep snow costs at least 15% more time than the clear line
+PASS workshop: BOOST through saves at least 60% of what the deep snow costs
+PASS workshop: rivals take the clear line most of the time
+PASS workshop: top 4 within 15 points of the same races without
+PASS workshop: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== snow_road_ice rc=0 61s
+ice controlled pass, s (mean depth): line 2.10 (0.00) 2.10 (0.00) 2.18 (0.00) 2.18 (0.00) 2.10 (0.00) 2.10 (0.00) | far 2.90 (0.75) 2.90 (0.75) 2.65 (0.74) 2.65 (0.74) 2.90 (0.75) 2.90 (0.75) | boost 2.33 (0.75) 2.33 (0.75) 2.15 (0.73) 2.15 (0.73) 2.33 (0.75) 2.33 (0.75)
+ice one pass: line 2.24 s (1031), deep 2.31 s (1184), boost 1.66 s (115)
+PASS ice: deep snow costs at least 15% more time than the clear line
+PASS ice: BOOST through saves at least 60% of what the deep snow costs
+PASS ice: rivals take the clear line most of the time
+PASS ice: top 4 within 15 points of the same races without
+PASS ice: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== snow_road_nye rc=0 96s
+nye controlled pass, s (mean depth): line 2.13 (0.00) 2.13 (0.00) 2.13 (0.00) 2.13 (0.00) | far 2.87 (0.71) 2.87 (0.71) 2.83 (0.74) 2.83 (0.74) | boost 2.20 (0.62) 2.20 (0.62) 2.25 (0.72) 2.25 (0.72)
+nye one pass: line 1.98 s (2193), deep 2.11 s (98), boost 1.61 s (10)
+PASS nye: deep snow costs at least 15% more time than the clear line
+PASS nye: BOOST through saves at least 60% of what the deep snow costs
+PASS nye: rivals take the clear line most of the time
+PASS nye: top 4 within 15 points of the same races without
+PASS nye: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== snow_road_lny rc=0 100s
+lny controlled pass, s (mean depth): line 2.13 (0.00) 2.13 (0.00) 2.13 (0.00) 2.13 (0.00) 2.13 (0.00) 2.13 (0.00) 2.15 (0.00) 2.15 (0.00) | far 2.82 (0.74) 2.82 (0.74) 2.83 (0.75) 2.83 (0.75) 2.85 (0.74) 2.85 (0.74) 2.78 (0.74) 2.78 (0.74) | boost 2.23 (0.73) 2.23 (0.73) 2.23 (0.73) 2.23 (0.73) 2.25 (0.72) 2.25 (0.72) 2.22 (0.72) 2.22 (0.72)
+lny one pass: line 1.96 s (3982), deep 2.17 s (656), boost 1.81 s (9)
+PASS lny: deep snow costs at least 15% more time than the clear line
+PASS lny: BOOST through saves at least 60% of what the deep snow costs
+PASS lny: rivals take the clear line most of the time
+PASS lny: top 4 within 15 points of the same races without
+PASS lny: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== snow_road_valentine rc=0 59s
+valentine controlled pass, s (mean depth): line 2.12 (0.00) 2.12 (0.00) 2.12 (0.00) 2.12 (0.00) | far 2.92 (0.89) 2.45 (0.43) 2.93 (0.89) 2.43 (0.47) | boost 2.43 (0.88) 2.20 (0.34) 2.45 (0.88) 2.18 (0.36)
+valentine one pass: line 2.13 s (165), deep 2.29 s (217), boost 1.72 s (672)
+PASS valentine: deep snow costs at least 15% more time than the clear line
+PASS valentine: BOOST through saves at least 60% of what the deep snow costs
+PASS valentine: rivals take the clear line most of the time
+PASS valentine: top 4 within 15 points of the same races without
+PASS valentine: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== snow_road_halloween rc=0 101s
+halloween controlled pass, s (mean depth): line 2.10 (0.00) 2.10 (0.00) 2.15 (0.00) 2.15 (0.00) 2.12 (0.00) 2.12 (0.00) 2.13 (0.00) 2.13 (0.00) | far 2.88 (0.74) 2.88 (0.74) 2.75 (0.74) 2.75 (0.74) 2.85 (0.74) 2.85 (0.74) 2.73 (0.74) 2.73 (0.74) | boost 2.30 (0.73) 2.30 (0.73) 2.18 (0.74) 2.18 (0.74) 2.28 (0.73) 2.28 (0.73) 2.22 (0.74) 2.22 (0.74)
+halloween one pass: line 2.12 s (2834), deep 2.24 s (241), boost 2.30 s (1)
+PASS halloween: deep snow costs at least 15% more time than the clear line
+PASS halloween: BOOST through saves at least 60% of what the deep snow costs
+PASS halloween: rivals take the clear line most of the time
+PASS halloween: top 4 within 15 points of the same races without
+PASS halloween: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== ease_halloween rc=0 115s
+PASS halloween: a player who uses no moves makes top 4 in 38% (at least 33%) and is at most 1.8 s behind the winner (2.6)
+=== SUITE DONE
+=== train rc=0 122s
+PASS no kart is ever inside it  [0 steps]
+PASS it matters: at least one kart a race meets it  [4.8]
+PASS the player is bumped now and then, not all the time  [0.09]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+train: PASS (11 of 11)
+=== SUITE DONE
+=== train_mut rc=0 9s
+PASS it matters: at least one kart a race meets it  [5.4]
+FAIL the player is bumped now and then, not all the time  [0.00]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+FAIL pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+train: FAIL (7 of 11)
+PASS mutation caught
+=== SUITE DONE
+=== train_page rc=0 129s
+PASS drawn where the sim has it  [0]
+PASS both lamps flash in the warning  [{'0': 1, '1': 1}]
+PASS it goes home, lamps off
+PASS six draws at most  [6]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+train page: PASS (8 of 8)
+=== SUITE DONE
+=== fire rc=0 115s
+PASS the clear side is at least 8 mm wide (a kart: 4.6)  [9.5 mm]
+PASS it matters: at least one kart a race passes during a breath  [4.5]
+PASS most who see it get by, some are caught  [18%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+fire: PASS (11 of 11)
+=== SUITE DONE
+=== fire_mut rc=0 11s
+PASS it matters: at least one kart a race passes during a breath  [6.4]
+FAIL most who see it get by, some are caught  [78%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+FAIL pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+fire: FAIL (8 of 11)
+PASS mutation caught
+=== SUITE DONE
+=== fire_page rc=0 238s
+PASS flames on that side while it burns  [84 of 84 frames]
+PASS both sides in turn
+PASS all gone at rest  [325 of 325 frames]
+PASS five draws at most  [5]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+fire page: PASS (9 of 9)
+=== SUITE DONE
+=== works rc=0 112s
+PASS the clear side is at least 8 mm wide (a kart: 4.6)  [9.5 mm]
+PASS it matters: at least one kart a race passes a burst  [3.4]
+PASS most who see it get by, some are caught  [50%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+fireworks: PASS (11 of 11)
+=== SUITE DONE
+=== audio_unlock rc=0 31s
+PASS phone touch: after one touch the sound runs (context running, song playing True, at 1.89 s)
+PASS phone touch: no page errors 
+PASS laptop key: after one key press the sound runs (context running, song playing True, at 4.10 s)
+PASS laptop key: no page errors 
+audio unlock: PASS (4 of 4)
+=== SUITE DONE
+=== controls rc=0 394s
+PASS desktop: card fits, Start visible without scrolling, >= 44 px
+PASS desktop: second race on this device starts without the card
+PASS desktop: race starts after the card
+PASS desktop: HUD and buttons inside the screen
+PASS desktop: nothing overlaps
+PASS desktop: every Kid caption fits (78 lines)
+PASS desktop: pause card Resume visible without scrolling
+controls audit: 34 of 35 pass
+=== SUITE DONE
+=== start_view rc=0 281s
+PASS valentine seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 23: at the start no kart stands between the camera and the player, YOU marker on
+start view: PASS (17 of 17)
+=== SUITE DONE
+=== SUITE DONE

@@ -1,0 +1,29 @@
+INFO laptop: race t 25.0, frames racing 522, fast frames 231, live max 0, fov max 68.44, streak frames 34, wind max 0, swooshes 0, posts 0
+INFO phone: race t 25.0, frames racing 553, fast frames 148, live max 0, fov max 68.45, streak frames 18, wind max 0, swooshes 0, posts 0
+INFO floor detail: high-pass std of floor pixels on 1.52 (326056 px), off 1.60 (302805 px)
+FAIL laptop: floor detail installed
+FAIL laptop: rhythm posts on the border: 0
+PASS laptop: the race ran at speed (>= 0.6 of top) for 30+ frames
+FAIL laptop: spray has live flakes at speed: 0
+PASS laptop: spray never exceeds its pool
+FAIL laptop: view wider than 68 deg at speed without boost: 68.44
+FAIL laptop: streaks show at speed in a share of frames: 34 of 231
+FAIL laptop: wind up at speed: 0
+PASS laptop: no spray and no wind on the grid
+FAIL laptop: a pass-by swoosh played: 0
+FAIL laptop: swoosh is a named effect: ['beep', 'go', 'eyes', 'hand', 'tilt', 'gate', 'surf', 'hop', 'land', 'bump', 'fall', 'shake', 'finish', 'whistle', 'chug']
+PASS laptop: no page errors
+FAIL phone: floor detail installed
+FAIL phone: rhythm posts on the border: 0
+PASS phone: the race ran at speed (>= 0.6 of top) for 30+ frames
+FAIL phone: spray has live flakes at speed: 0
+PASS phone: spray never exceeds its pool
+FAIL phone: view wider than 68 deg at speed without boost: 68.45
+FAIL phone: streaks show at speed in a share of frames: 18 of 148
+FAIL phone: wind up at speed: 0
+PASS phone: no spray and no wind on the grid
+FAIL phone: a pass-by swoosh played: 0
+FAIL phone: swoosh is a named effect: ['beep', 'go', 'eyes', 'hand', 'tilt', 'gate', 'surf', 'hop', 'land', 'bump', 'fall', 'shake', 'finish', 'whistle', 'chug']
+PASS phone: no page errors
+FAIL floor detail reaches the floor pixels (>= 1.3x the fine detail with it on): on 1.52, off 1.60
+speed fx mutation: CAUGHT (17 of 17 part-on lines failed)

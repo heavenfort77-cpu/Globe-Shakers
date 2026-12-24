@@ -1,0 +1,57 @@
+INFO village: 104 kart rides, on the ceiling at least 5.8 s; 2 of 209 flights brush a prop (0.2 s in all); put-backs 0.0 a race
+PASS village: every kart races on the ceiling for 4 s or more
+PASS village: the running order is kept on the way down
+PASS village: flights stay inside the globe
+PASS village: sky_picks.js fits the routes
+PASS village: flights clear of props (at most 6% brush one)
+PASS village: nobody finishes in a shake, all 8 finish after it
+INFO workshop: 104 kart rides, on the ceiling at least 5.5 s; 9 of 211 flights brush a prop (0.7 s in all); put-backs 0.3 a race
+PASS workshop: every kart races on the ceiling for 4 s or more
+PASS workshop: the running order is kept on the way down
+PASS workshop: flights stay inside the globe
+PASS workshop: sky_picks.js fits the routes
+PASS workshop: flights clear of props (at most 6% brush one)
+PASS workshop: nobody finishes in a shake, all 8 finish after it
+INFO ice: 104 kart rides, on the ceiling at least 5.7 s; 2 of 208 flights brush a prop (0.2 s in all); put-backs 0.0 a race
+PASS ice: every kart races on the ceiling for 4 s or more
+PASS ice: the running order is kept on the way down
+PASS ice: flights stay inside the globe
+PASS ice: sky_picks.js fits the routes
+PASS ice: flights clear of props (at most 6% brush one)
+PASS ice: nobody finishes in a shake, all 8 finish after it
+INFO nye: 104 kart rides, on the ceiling at least 5.4 s; 1 of 210 flights brush a prop (0.0 s in all); put-backs 0.3 a race
+PASS nye: every kart races on the ceiling for 4 s or more
+PASS nye: the running order is kept on the way down
+PASS nye: flights stay inside the globe
+PASS nye: sky_picks.js fits the routes
+PASS nye: flights clear of props (at most 6% brush one)
+PASS nye: nobody finishes in a shake, all 8 finish after it
+INFO lny: 104 kart rides, on the ceiling at least 5.5 s; 10 of 227 flights brush a prop (0.5 s in all); put-backs 0.0 a race
+PASS lny: every kart races on the ceiling for 4 s or more
+PASS lny: the running order is kept on the way down
+PASS lny: flights stay inside the globe
+PASS lny: sky_picks.js fits the routes
+PASS lny: flights clear of props (at most 6% brush one)
+PASS lny: nobody finishes in a shake, all 8 finish after it
+INFO valentine: 88 kart rides, on the ceiling at least 5.8 s; 2 of 176 flights brush a prop (0.5 s in all); put-backs 0.3 a race
+PASS valentine: every kart races on the ceiling for 4 s or more
+PASS valentine: the running order is kept on the way down
+PASS valentine: flights stay inside the globe
+PASS valentine: sky_picks.js fits the routes
+PASS valentine: flights clear of props (at most 6% brush one)
+PASS valentine: nobody finishes in a shake, all 8 finish after it
+INFO easter: 104 kart rides, on the ceiling at least 5.5 s; 0 of 208 flights brush a prop (0.0 s in all); put-backs 0.0 a race
+PASS easter: every kart races on the ceiling for 4 s or more
+PASS easter: the running order is kept on the way down
+PASS easter: flights stay inside the globe
+PASS easter: sky_picks.js fits the routes
+PASS easter: flights clear of props (at most 6% brush one)
+PASS easter: nobody finishes in a shake, all 8 finish after it
+INFO halloween: 104 kart rides, on the ceiling at least 5.7 s; 3 of 209 flights brush a prop (0.2 s in all); put-backs 0.0 a race
+PASS halloween: every kart races on the ceiling for 4 s or more
+PASS halloween: the running order is kept on the way down
+PASS halloween: flights stay inside the globe
+PASS halloween: sky_picks.js fits the routes
+PASS halloween: flights clear of props (at most 6% brush one)
+PASS halloween: nobody finishes in a shake, all 8 finish after it
+shake ride: PASS (0 failing, 816 kart rides)

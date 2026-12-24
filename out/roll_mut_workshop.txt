@@ -1,0 +1,10 @@
+INFO workshop part 1: frames 904, near 0.0%, touch 0.0%, in play max 0, roll None, draw bound None
+FAIL workshop: at least 3 sources, each 4-30 mm from the road: []
+FAIL workshop: balls are let go and go out again: None
+FAIL workshop: never more in play than the pool: (0, 0)
+FAIL workshop: none in play on the grid: (0, 0)
+FAIL workshop: none past the foot of the glass: 0
+FAIL workshop: none older than lifeMax + popOut: 0
+FAIL workshop: the culling sphere covers the floor (b83c): None
+PASS workshop: no page errors (part 1)
+roll mutation: CAUGHT (3 of 3 ball lines failed)
