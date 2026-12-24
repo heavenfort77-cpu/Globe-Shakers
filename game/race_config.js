@@ -980,6 +980,46 @@ export const SET_PIECE = {
     // the pill the first time it whistles with the player on the way to it
     text: 'Train! BOOST past or swing round',
   },
+  // b104 Lunar New Year: the dance dragon breathes fire over one side of the road; the glow on the road shows which side first
+  fire: {
+    on: true,
+    globe: 'lny',
+    // seconds: first run after GO, rest between runs, warning, fire; least rest after a Globe Shake
+    first: 9,
+    wait: 5,
+    tell: 1.2,
+    burn: 1.8,
+    afterShake: 4,
+    // its mouth, and where on the road it aims (world units)
+    mouth: [0.1445, 0.086, 0.0528],
+    aim: [0.193, 0.067],
+    // the burning patch: length along the road; how far past the middle it reaches (the rest of the road stays clear)
+    len: 0.028,
+    past: 0.0012,
+    // a kart caught in it: share of top speed, for so many seconds. BOOST blows through unhurt
+    slow: 0.62,
+    slowT: 1.2,
+    // drivers: how far before it they pick the clear side, and how far from the middle they drive there
+    aiLook: 0.1,
+    lane: 0.0062,
+    // the drawing: flames in the air and on the road, size, colours from the inside out; glow colour, eyes
+    jet: 16,
+    patch: 20,
+    r: 0.0048,
+    colours: ['#fff1a8', '#ffc23d', '#ff8a1f', '#f2541b'],
+    glow: '#ffd24a',
+    // in the warning small flames already stand on the side that will burn (share of their full height): the flat glow alone
+    // could not be seen from behind a kart
+    ember: 0.55,
+    eye: '#ff3b1f',
+    smoke: { n: 6, r: 0.0028, life: 0.8 },
+    // loudness of the breath in and the roar
+    huff: 0.45,
+    roar: 0.6,
+    text: 'Dragon fire! Take the clear side or BOOST',
+    caught: 'Toasty! Slowed for a moment',
+    blown: 'Blew right through!',
+  },
 };
 export const BORDER = {
   // on/off (off: the painted line and gate bar come back)

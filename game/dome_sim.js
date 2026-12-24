@@ -7,7 +7,7 @@ import { RIDE_PICKS } from './ride_picks.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
 import { buildLayout, surfaceAt, WALL } from './track_geom.js';
 import { ROAD_SNOW as RS, SNOW_ROAD as SR } from './race_config.js';
-import { hasTrain, createTrain, crossingOf, trainStep, trainHit, trainWait } from './set_piece.js';
+import { hasFire, createFire, fireAt, fireStep, fireLane, hasTrain, createTrain, crossingOf, trainStep, trainHit, trainWait } from './set_piece.js';
 import { prepBanks, prepStretches, stretchAt, snowAt, latAt } from './road_shape.js';
 import { ceilingTwin, skyOf, createFlight, setFlight, flightAt, lapShare, atShare } from './shake_ride.js';
 import { createKidPlay, createKartPlay, glance, move, botBrace, kartPlay, earner, shakeBegins, shakeEnds } from './kid_play.js';
@@ -118,11 +118,12 @@ export function createDomeRace(opts) {
   if (RS.on) { prepBanks(routes.A); prepBanks(routes.B); }
   if (RS.on && SR.on && SR.globes[def.id] && opts.snowRoad !== false) { prepStretches(routes.A, SR.globes[def.id]); prepStretches(routes.B, SR.globes[def.id]); }
   if (G.shakeRide) for (const L of ['A', 'B']) { routes[L].up = ceilingTwin(routes[L]); routes[L].sky = skyOf(def.id, L, routes[L].n); }
+  if (hasFire(def.id)) for (const L of ['A', 'B']) routes[L].fire = fireAt(routes[L]);
   if (hasTrain(def.id)) for (const L of ['A', 'B']) routes[L].cross = crossingOf(routes[L]);
   const race = {
     def, routes, layout: opts.layout || 'A', route: routes[opts.layout || 'A'], t: -R.countdown, phase: 'countdown', rand, karts: [], order: [],
     // tilt as a vector in degrees (x and z lean); the eyes look at lookX/lookZ before the hand and the tilt come
-    g: [0, -G.gravity, 0], train: opts.setPiece !== false && hasTrain(def.id) ? createTrain() : null, tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0, e: 0, de: 0, knockS: 0 },
+    g: [0, -G.gravity, 0], train: opts.setPiece !== false && hasTrain(def.id) ? createTrain() : null, fire: opts.setPiece !== false && hasFire(def.id) ? createFire() : null, tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0, e: 0, de: 0, knockS: 0 },
     shake: { phase: 0, t: 0, by: -1, used: 0 }, events: [], evN: 0, ringUsed: { A: [0, 0, 0, 0, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0, 0] }, finishedN: 0, player: 0, stepN: 0, phys: null, putBacks: 0, gateMisses: 0,
     // b91 the Kid's eyes and shake as play (kid_play.js); autoP: the player is on autopilot (bot taps)
     kp: createKidPlay(opts, rng), autoP: true,
@@ -154,7 +155,7 @@ export function createDomeRace(opts) {
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
-      kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0, snowR: 0, trainFix: false, wait: false, swing: false,
+      kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0, snowR: 0, trainFix: false, burnT: 0, fireRun: 0, wait: false, swing: false,
       hop: false, hopI: 0, hopFrom: 0, hopT: 0, hopSp: 0,
     });
     race.order.push(i);
@@ -171,7 +172,7 @@ const SH = { gate: 0, ri: 0 }, V3 = [0, 0, 0];  // b97: scratch for the ceiling 
 function emit(race, type, kart, other) { if (race.evN >= EVENTS) return; const e = race.events[race.evN++]; e.type = type; e.kart = kart; e.other = other; }
 // b87 rubber band: k.rb scales a rival's top speed by its gap to the player (set in rank; 1 for the player and when off)
 // b86: k.snow slows a kart in deep snow beside the road (1 on the road, in the air, on the glass)
-function top(k) { return TC.vMax * k.cl.top * k.rb * k.snow * k.kp.daze * (k.lap >= R.laps - 1 ? k.pk.lastTop : 1); }
+function top(k) { return TC.vMax * k.cl.top * k.rb * k.snow * k.kp.daze * (k.burnT > 0 ? SET_PIECE.fire.slow : 1) * (k.lap >= R.laps - 1 ? k.pk.lastTop : 1); }
 // b87: the speed cap stays on the kart's own top speed (cause: dome_sim_test 'over the speed cap 1.43-1.54x' with rb > 1 /
 // removed by: caps read capOf, not top * boostCap / proof: dome_sim_test speed-cap lines)
 function capOf(k) { return TC.vMax * k.cl.top * R.boostCap; }
@@ -261,6 +262,8 @@ function drive(race, k) {
   // is on that side
   k.wait = race.train ? trainWait(race, k, sp) : false; k.swing = k.wait && (k.i === race.player || k.lineOff * rt.crossSide > 0);
   if (k.swing) off = rt.crossSide * SET_PIECE.train.swing;
+  // b104: the dragon's fire ahead: over to the clear side
+  if (race.fire) { const ln = fireLane(race, k, sp); if (ln) off = ln; }
   const rn3 = t3, rlx = rt.nrm[rn3 + 1] * rt.tan[rn3 + 2] - rt.nrm[rn3 + 2] * rt.tan[rn3 + 1], rly = rt.nrm[rn3 + 2] * rt.tan[rn3] - rt.nrm[rn3] * rt.tan[rn3 + 2], rlz = rt.nrm[rn3] * rt.tan[rn3 + 1] - rt.nrm[rn3 + 1] * rt.tan[rn3];
   let dx = rt.pos[t3] + rlx * off - k.p[0], dy = rt.pos[t3 + 1] + rly * off - k.p[1], dz = rt.pos[t3 + 2] + rlz * off - k.p[2];
   const dn = dx * k.n[0] + dy * k.n[1] + dz * k.n[2]; dx -= dn * k.n[0]; dy -= dn * k.n[1]; dz -= dn * k.n[2];
@@ -296,6 +299,7 @@ function drive(race, k) {
 }
 
 function stepKart(race, k, dt) {
+  if (k.burnT > 0) k.burnT -= dt;
   k.p0[0] = k.p[0]; k.p0[1] = k.p[1]; k.p0[2] = k.p[2]; k.v0[0] = k.vel[0]; k.v0[1] = k.vel[1]; k.v0[2] = k.vel[2];
   if (k.putT > 0) {
     k.putT -= dt;
@@ -646,6 +650,7 @@ export function stepDome(race, playerInput) {
   race.autoP = !playerInput || !!playerInput.auto;
   for (let j = 0; j < ks.length; j++) { kartPlay(race, ks[j], dt, emit); stepKart(race, ks[j], dt); }
   if (race.phys) race.phys.resolve(race, dt);
+  if (race.fire) fireStep(race, dt, emit);
   if (race.train) { trainStep(race, dt, emit); trainHit(race, emit); for (let j = 0; j < ks.length; j++) if (ks[j].trainFix) { ks[j].trainFix = false; if (!ks[j].air) stickToSurface(ks[j]); } }
   for (let j = 0; j < ks.length; j++) { const k = ks[j]; gateCheck(race, k); stuckCheck(race, k, dt); }
   shakeStep(race, dt); rank(race);
