@@ -10,9 +10,11 @@ BASE, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 # back, like his rim-peek gif (wider lens, fov in degrees; the game's is 68)
 # cover v4 (owner 2026-12-15 16:02: Santa must show over the sleigh, the Kid further back, like his rim-peek gif): camera
 # ahead of the pack, higher, wider lens (fov in degrees; the game's is 68), race time 13.0 s
-TIMES = [13.0]
+# cover v5 (b116): Easter's start straight at 2.4 s, Santa in front; the Kid is held in view of this backward camera with the game's
+# test switches (kidhold, kidspot=0), because in play he now stands ahead of the karts
+TIMES = [2.4]
 CAMS = {
-    'wideA': {'back': -0.012, 'up': 0.0065, 'side': 0.005, 'look': 0.0, 'lookUp': 0.004, 'fov': 84},
+    'wideA': {'back': -0.013, 'up': 0.0062, 'side': 0.005, 'look': 0.0, 'lookUp': 0.004, 'fov': 84},
 }
 INIT = ("window.__cb = null; window.__film = false; const RAF = window.requestAnimationFrame.bind(window);"
         "window.requestAnimationFrame = (f) => { if (!window.__film) return RAF(f); window.__cb = f; return 1; };")
@@ -22,7 +24,7 @@ TICK = """([cine, save, rate]) => { window.__cine = cine; window.__now += 1000 /
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'])
     pg = b.new_page(viewport={'width': 1260, 'height': 1000}); pg.add_init_script(INIT)
-    pg.goto(BASE + 'race.html?track=village&seed=5&auto=1&hints=0&teach=0&film=0&tier=lock&cine=1')
+    pg.goto(BASE + 'race.html?track=easter&driver=santa&vehicle=sleigh&seed=5&auto=1&hints=0&teach=0&film=0&tier=lock&cine=1&kidhold=1&kidspot=0')
     pg.wait_for_function('window.__race && __race.state().phase', timeout=600000, polling=300)
     pg.wait_for_timeout(3000); pg.evaluate('window.__film = true; window.__now = performance.now()')
     for _ in range(300):
