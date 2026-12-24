@@ -1,0 +1,11190 @@
+{
+ "parts": {
+  "base": {
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "gates": [
+    {
+     "gate": "real GPU",
+     "pass": true,
+     "detail": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)"
+    },
+    {
+     "gate": "shelf fps >= 55 and >= 0.9 x ref",
+     "pass": true,
+     "detail": "59.5 fps (ref 59.3)"
+    },
+    {
+     "gate": "shelf p95 <= 20 ms",
+     "pass": true,
+     "detail": "17.8 ms"
+    },
+    {
+     "gate": "shelf worst <= 100 ms",
+     "pass": true,
+     "detail": "65.3 ms, 0 frames over 100 ms"
+    },
+    {
+     "gate": "shelf calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "26 calls, 36890 tris"
+    },
+    {
+     "gate": "play fps >= 55 and >= 0.9 x ref",
+     "pass": true,
+     "detail": "58.7 fps (ref 59.3)"
+    },
+    {
+     "gate": "play p95 <= 20 ms",
+     "pass": true,
+     "detail": "17.9 ms"
+    },
+    {
+     "gate": "play worst <= 100 ms",
+     "pass": true,
+     "detail": "86.1 ms, 0 frames over 100 ms"
+    },
+    {
+     "gate": "play calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "51 calls, 123244 tris"
+    },
+    {
+     "gate": "memory flat over play",
+     "pass": true,
+     "detail": "[90, 90, 17, 17, 21, 21]"
+    },
+    {
+     "gate": "no page errors, tier stayed medium",
+     "pass": true,
+     "detail": "tier medium; "
+    },
+    {
+     "gate": "race lny fps >= 55 and >= 0.9 x ref",
+     "pass": true,
+     "detail": "59.8 fps (ref 59.3)"
+    },
+    {
+     "gate": "race lny p95 <= 20 ms",
+     "pass": true,
+     "detail": "17.9 ms"
+    },
+    {
+     "gate": "race lny worst <= 100 ms",
+     "pass": true,
+     "detail": "49.3 ms, 0 frames over 100 ms"
+    },
+    {
+     "gate": "race lny calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "61 calls, 269102 tris"
+    },
+    {
+     "gate": "race lny memory flat, no page errors",
+     "pass": true,
+     "detail": "geometries 71 -> 71; "
+    },
+    {
+     "gate": "race lny r2 fps >= 55 and >= 0.9 x ref",
+     "pass": true,
+     "detail": "59.1 fps (ref 59.3)"
+    },
+    {
+     "gate": "race lny r2 p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.1 ms"
+    },
+    {
+     "gate": "race lny r2 worst <= 100 ms",
+     "pass": true,
+     "detail": "61.2 ms, 0 frames over 100 ms"
+    },
+    {
+     "gate": "race lny r2 calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "64 calls, 269246 tris"
+    },
+    {
+     "gate": "race lny r2 memory flat, no page errors",
+     "pass": true,
+     "detail": "geometries 71 -> 71; "
+    },
+    {
+     "gate": "race village fps >= 55 and >= 0.9 x ref",
+     "pass": true,
+     "detail": "59.9 fps (ref 59.3)"
+    },
+    {
+     "gate": "race village p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.8 ms"
+    },
+    {
+     "gate": "race village worst <= 100 ms",
+     "pass": true,
+     "detail": "26.8 ms, 0 frames over 100 ms"
+    },
+    {
+     "gate": "race village calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "60 calls, 236986 tris"
+    },
+    {
+     "gate": "race village memory flat, no page errors",
+     "pass": true,
+     "detail": "geometries 72 -> 72; "
+    },
+    {
+     "gate": "race village r2 fps >= 55 and >= 0.9 x ref",
+     "pass": true,
+     "detail": "60.0 fps (ref 59.3)"
+    },
+    {
+     "gate": "race village r2 p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.7 ms"
+    },
+    {
+     "gate": "race village r2 worst <= 100 ms",
+     "pass": true,
+     "detail": "23.3 ms, 0 frames over 100 ms"
+    },
+    {
+     "gate": "race village r2 calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "55 calls, 240274 tris"
+    },
+    {
+     "gate": "race village r2 memory flat, no page errors",
+     "pass": true,
+     "detail": "geometries 72 -> 72; "
+    }
+   ],
+   "caps": {
+    "EXT_disjoint_timer_query_webgl2": true,
+    "KHR_parallel_shader_compile": true,
+    "WEBGL_debug_renderer_info": true
+   },
+   "ref": {
+    "frames": 1186,
+    "fps": 59.299703501482576,
+    "p95": 18.100000000000364,
+    "worst": 118.79999999999927,
+    "over100": 1
+   },
+   "shelf": {
+    "frames": 1190,
+    "fps": 59.45035895027668,
+    "p95": 17.80000000000109,
+    "worst": 65.30000000000109,
+    "over100": 0,
+    "calls": 26,
+    "tris": 36890,
+    "memory": [
+     90,
+     90,
+     17,
+     17,
+     21,
+     21
+    ]
+   },
+   "play": {
+    "frames": 1175,
+    "fps": 58.7001049108258,
+    "p95": 17.900000000001455,
+    "worst": 86.10000000000582,
+    "over100": 0,
+    "calls": 51,
+    "tris": 123244,
+    "memory": [
+     90,
+     90,
+     17,
+     17,
+     21,
+     21
+    ]
+   },
+   "tier": "medium",
+   "errors": [],
+   "race_lny": {
+    "track": "lny",
+    "frames": 1196,
+    "fps": 59.8,
+    "p95": 17.9,
+    "worst": 49.3,
+    "over100": 0,
+    "calls": 61,
+    "triangles": 269102,
+    "geometriesStart": 71,
+    "geometriesEnd": 71,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.7,
+    "cpuWorst": 27.8,
+    "long": [
+     {
+      "sec": [
+       1.1,
+       1.2,
+       0,
+       0,
+       0.2,
+       1,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       12.5,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 2.07,
+      "ms": 49.3,
+      "cpu": 3.6,
+      "prevCpu": 13.5,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       15.4,
+       0.3,
+       0,
+       0,
+       0.2,
+       1.3,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.8,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 3.22,
+      "ms": 48.4,
+      "cpu": 17.3,
+      "prevCpu": 1.9,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       7.1,
+       0.9,
+       0,
+       0,
+       0.3,
+       0.9,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       15.4,
+       0.3,
+       0,
+       0,
+       0.2,
+       1.3,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 3.25,
+      "ms": 33.8,
+      "cpu": 9.3,
+      "prevCpu": 17.3,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       15.8,
+       0.4,
+       0,
+       0,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.8,
+       0.5,
+       0,
+       0.1,
+       0.1,
+       1.3,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 6.7,
+      "ms": 22.8,
+      "cpu": 16.7,
+      "prevCpu": 2.8,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       3,
+       0.1,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       26.3,
+       0.2,
+       0,
+       0.1,
+       0.1,
+       1.1,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 6.76,
+      "ms": 26.2,
+      "cpu": 3.7,
+      "prevCpu": 27.8,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       3.6,
+       0.3,
+       0,
+       0,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       1,
+       0.3,
+       0,
+       0,
+       0,
+       1.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 7.8,
+      "ms": 22.4,
+      "cpu": 4.4,
+      "prevCpu": 2.8,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       3.4,
+       0.4,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.3,
+       0.2,
+       0,
+       0.1,
+       0,
+       0.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 15.2,
+      "ms": 22.7,
+      "cpu": 4.5,
+      "prevCpu": 1.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.5,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.7,
+       0,
+       0
+      ],
+      "prevSec": [
+       4.4,
+       0.3,
+       0,
+       0,
+       0,
+       0.9,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 18.91,
+      "ms": 24.6,
+      "cpu": 2.5,
+      "prevCpu": 5.6,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1195,
+    "gpuP50": 4.4,
+    "gpuP95": 6.82,
+    "hide": "",
+    "kid": {
+     "frames": 106,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 17.7,
+     "worst": 18.4,
+     "cpuP50": 1.9,
+     "cpuP95": 3.5,
+     "gpuFrames": 106,
+     "gpuP50": 6.45,
+     "gpuP95": 7.13
+    },
+    "noKid": {
+     "frames": 1090,
+     "fps": 59.7,
+     "p50": 16.7,
+     "p95": 17.9,
+     "worst": 49.3,
+     "cpuP50": 1.9,
+     "cpuP95": 3.7,
+     "gpuFrames": 1089,
+     "gpuP50": 4.32,
+     "gpuP95": 6.34
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 1,
+     "worst": 17.7
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.49,
+      "kidMax": 4.1,
+      "noKidMean": 0.72,
+      "noKidMax": 26.3
+     },
+     "sim": {
+      "kidMean": 0.39,
+      "kidMax": 1.5,
+      "noKidMean": 0.35,
+      "noKidMax": 2.1
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.5
+     },
+     "kartsTrack": {
+      "kidMean": 0.05,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.4
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.17,
+      "kidMax": 1.8,
+      "noKidMean": 0.12,
+      "noKidMax": 3.3
+     },
+     "renderMain": {
+      "kidMean": 0.98,
+      "kidMax": 3.6,
+      "noKidMean": 0.96,
+      "noKidMax": 7.2
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.03,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.8
+     }
+    },
+    "heapMB": 47.9,
+    "errors": [],
+    "upMs": 0
+   },
+   "race_lny_r2": {
+    "track": "lny",
+    "frames": 1183,
+    "fps": 59.1,
+    "p95": 18.1,
+    "worst": 61.2,
+    "over100": 0,
+    "calls": 64,
+    "triangles": 269246,
+    "geometriesStart": 71,
+    "geometriesEnd": 71,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 4,
+    "cpuWorst": 26,
+    "long": [
+     {
+      "sec": [
+       0.7,
+       0.8,
+       0,
+       0.1,
+       0,
+       1.3,
+       0,
+       0.4
+      ],
+      "prevSec": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 0.03,
+      "ms": 33.4,
+      "cpu": 3.3,
+      "prevCpu": 0,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1,
+       0.7,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.9,
+       0.3,
+       0,
+       0,
+       0.1,
+       1.1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 0.74,
+      "ms": 31.7,
+      "cpu": 2.5,
+      "prevCpu": 3.5,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       15.1,
+       0.9,
+       0,
+       0.1,
+       0.2,
+       1.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.3,
+       0.7,
+       0,
+       0,
+       0.2,
+       1.7,
+       0,
+       0.2
+      ],
+      "kidE": 0,
+      "t": 1.49,
+      "ms": 22.4,
+      "cpu": 18.1,
+      "prevCpu": 4.1,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.6,
+       0.6,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.7,
+       1.1,
+       0,
+       0.1,
+       0.1,
+       1.9,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 1.58,
+      "ms": 61.2,
+      "cpu": 2.9,
+      "prevCpu": 4.9,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.3,
+       1.5,
+       0,
+       0.1,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.9,
+       0,
+       0,
+       0.1,
+       0.2,
+       1.8,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 1.64,
+      "ms": 54,
+      "cpu": 3.4,
+      "prevCpu": 3,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.8,
+       0.4,
+       0,
+       0,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.3,
+       1.5,
+       0,
+       0.1,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 1.67,
+      "ms": 32.1,
+      "cpu": 1.8,
+      "prevCpu": 3.4,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       4,
+       0.3,
+       0,
+       0.1,
+       0.1,
+       0.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.6,
+       0.2,
+       0,
+       0,
+       0.1,
+       7.1,
+       0.1,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 2.7,
+      "ms": 32.6,
+      "cpu": 5.1,
+      "prevCpu": 8.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.3,
+       0,
+       0.1,
+       0.1,
+       0.4,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.9,
+       1,
+       0,
+       0,
+       0.1,
+       1.1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 2.75,
+      "ms": 26.9,
+      "cpu": 1.9,
+      "prevCpu": 4.2,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       16.5,
+       0.6,
+       0,
+       0,
+       0,
+       0.7,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.5,
+       0.6,
+       0,
+       0,
+       0.1,
+       1.2,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 3.03,
+      "ms": 50.7,
+      "cpu": 17.8,
+      "prevCpu": 2.5,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       17.6,
+       0.7,
+       0,
+       0,
+       0.1,
+       0.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.4,
+       0.5,
+       0,
+       0,
+       0.2,
+       1.3,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 3.43,
+      "ms": 24.3,
+      "cpu": 19.2,
+      "prevCpu": 2.4,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       3.3,
+       0.9,
+       0.1,
+       0.1,
+       0.1,
+       3.2,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       2.4,
+       0.2,
+       0,
+       0.1,
+       0,
+       1.2,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 3.48,
+      "ms": 36.9,
+      "cpu": 7.8,
+      "prevCpu": 3.9,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       4.4,
+       0.7,
+       0,
+       0,
+       0.2,
+       0.8,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       24,
+       0.3,
+       0,
+       0,
+       0,
+       1.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 3.52,
+      "ms": 23.7,
+      "cpu": 6.2,
+      "prevCpu": 26,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       8.3,
+       8.4,
+       0,
+       0.1,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.2,
+       0.4,
+       0,
+       0,
+       0.1,
+       1.1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 3.56,
+      "ms": 20.5,
+      "cpu": 17.3,
+      "prevCpu": 2.9,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.7,
+       0.4,
+       0,
+       0,
+       0.2,
+       0.4,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1,
+       0.7,
+       0,
+       0,
+       0.1,
+       2.1,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 3.62,
+      "ms": 32.6,
+      "cpu": 1.8,
+      "prevCpu": 3.9,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": "overtaken"
+     },
+     {
+      "sec": [
+       14.5,
+       0.2,
+       0,
+       0,
+       0,
+       0.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       7.3,
+       1.5,
+       0,
+       0.1,
+       0.3,
+       1.3,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 5.02,
+      "ms": 21.2,
+      "cpu": 15.3,
+      "prevCpu": 10.5,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.7,
+       0.3,
+       0,
+       0,
+       0,
+       0.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.4,
+       0.2,
+       0,
+       0,
+       0.2,
+       2.4,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 5.19,
+      "ms": 25.4,
+      "cpu": 1.4,
+      "prevCpu": 3.2,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.7,
+       0.7,
+       0,
+       0,
+       0.2,
+       1.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.4,
+       0.2,
+       0,
+       0.1,
+       0.1,
+       1.9,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 5.85,
+      "ms": 20.2,
+      "cpu": 5.1,
+      "prevCpu": 2.8,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.7,
+       0.7,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.7,
+       0.6,
+       0,
+       0,
+       0.1,
+       1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 5.98,
+      "ms": 47.1,
+      "cpu": 3.1,
+      "prevCpu": 2.5,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.8,
+       0.6,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       2.5,
+       0.7,
+       0,
+       0,
+       0.1,
+       1.9,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 6.04,
+      "ms": 49.8,
+      "cpu": 2.2,
+      "prevCpu": 5.2,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.6,
+       3.1,
+       0,
+       0,
+       0.1,
+       1.6,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.8,
+       0.6,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 6.09,
+      "ms": 53.6,
+      "cpu": 6.5,
+      "prevCpu": 2.2,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.6,
+       0.4,
+       0,
+       0,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       1,
+       0,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 6.16,
+      "ms": 26.8,
+      "cpu": 1.5,
+      "prevCpu": 1.7,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.5,
+       0.4,
+       0,
+       0.1,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       1,
+       0.1,
+       0,
+       0.1,
+       0.1,
+       0.3,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 6.74,
+      "ms": 20.5,
+      "cpu": 2.5,
+      "prevCpu": 1.6,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       4.4,
+       0.8,
+       0,
+       0,
+       0.3,
+       1.7,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.5,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0.1
+      ],
+      "kidE": 1,
+      "t": 19.8,
+      "ms": 20.9,
+      "cpu": 7.3,
+      "prevCpu": 1.5,
+      "steps": 2,
+      "tilt": "eyes",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1182,
+    "gpuP50": 4.44,
+    "gpuP95": 6.57,
+    "hide": "",
+    "kid": {
+     "frames": 131,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 17.8,
+     "worst": 20.9,
+     "cpuP50": 1.9,
+     "cpuP95": 3.7,
+     "gpuFrames": 130,
+     "gpuP50": 5.9,
+     "gpuP95": 6.7
+    },
+    "noKid": {
+     "frames": 1052,
+     "fps": 59,
+     "p50": 16.7,
+     "p95": 18.2,
+     "worst": 61.2,
+     "cpuP50": 1.9,
+     "cpuP95": 4.1,
+     "gpuFrames": 1052,
+     "gpuP50": 4.37,
+     "gpuP95": 6.32
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 20.9
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.6,
+      "kidMax": 4.4,
+      "noKidMean": 0.68,
+      "noKidMax": 24
+     },
+     "sim": {
+      "kidMean": 0.42,
+      "kidMax": 1.5,
+      "noKidMean": 0.39,
+      "noKidMax": 8.4
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.05,
+      "noKidMax": 1.3
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.17,
+      "kidMax": 2,
+      "noKidMean": 0.11,
+      "noKidMax": 0.6
+     },
+     "renderMain": {
+      "kidMean": 0.94,
+      "kidMax": 2,
+      "noKidMean": 0.98,
+      "noKidMax": 8.3
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.05,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.5
+     }
+    },
+    "heapMB": 48,
+    "errors": [],
+    "upMs": 0
+   },
+   "profile_lny": {
+    "sampled_ms": 20028.7,
+    "window_ms": 20000,
+    "self": [
+     [
+      "(idle) -:0:0",
+      17652.3,
+      88.1
+     ],
+     [
+      "(program) -:0:0",
+      594.4,
+      3.0
+     ],
+     [
+      "renderBufferDirect three.module.js:4225:29306",
+      126.5,
+      0.6
+     ],
+     [
+      "loop race.js:1500:14",
+      80.4,
+      0.4
+     ],
+     [
+      "L three.module.js:4174:2273",
+      61.5,
+      0.3
+     ],
+     [
+      "uo three.module.js:4225:41804",
+      52.6,
+      0.3
+     ],
+     [
+      "Hn three.module.js:4225:34806",
+      50.2,
+      0.3
+     ],
+     [
+      "updateMatrixWorld three.core.js:5:64385",
+      48.7,
+      0.2
+     ],
+     [
+      "bindVertexArray -:0:0",
+      45.5,
+      0.2
+     ],
+     [
+      "sn three.module.js:4225:38719",
+      44.7,
+      0.2
+     ],
+     [
+      "stepDome dome_sim.js:625:25",
+      37.5,
+      0.2
+     ],
+     [
+      "bufferSubData -:0:0",
+      35.5,
+      0.2
+     ],
+     [
+      "uniformMatrix4fv -:0:0",
+      33.6,
+      0.2
+     ],
+     [
+      "u three.module.js:4077:6214",
+      26.7,
+      0.1
+     ],
+     [
+      "Rc three.module.js:4123:2705",
+      25.6,
+      0.1
+     ],
+     [
+      "O three.module.js:4174:9253",
+      23.7,
+      0.1
+     ],
+     [
+      "multiplyMatrices three.core.js:5:50046",
+      22.5,
+      0.1
+     ],
+     [
+      "intersectsObject three.core.js:5:162682",
+      22.3,
+      0.1
+     ],
+     [
+      "clear -:0:0",
+      22.1,
+      0.1
+     ],
+     [
+      "at three.module.js:4123:2249",
+      20.6,
+      0.1
+     ],
+     [
+      "on three.module.js:4123:1931",
+      20.5,
+      0.1
+     ],
+     [
+      "upload three.module.js:4123:10098",
+      18.1,
+      0.1
+     ],
+     [
+      "sr three.module.js:4225:38137",
+      17.2,
+      0.1
+     ],
+     [
+      "useProgram -:0:0",
+      16.5,
+      0.1
+     ],
+     [
+      "m three.module.js:3823:14271",
+      16.4,
+      0.1
+     ]
+    ],
+    "inclusive": [
+     [
+      "(idle) -:0:0",
+      17652.3,
+      88.1
+     ],
+     [
+      "loop race.js:1500:14",
+      1765.2,
+      8.8
+     ],
+     [
+      "render three.module.js:4225:32680",
+      1207.5,
+      6.0
+     ],
+     [
+      "ar three.module.js:4225:35947",
+      893.6,
+      4.5
+     ],
+     [
+      "gn three.module.js:4225:37881",
+      879.8,
+      4.4
+     ],
+     [
+      "sr three.module.js:4225:38137",
+      865.6,
+      4.3
+     ],
+     [
+      "renderBufferDirect three.module.js:4225:29306",
+      837.0,
+      4.2
+     ],
+     [
+      "(program) -:0:0",
+      594.4,
+      3.0
+     ],
+     [
+      "uo three.module.js:4225:41804",
+      524.2,
+      2.6
+     ],
+     [
+      "stepDome dome_sim.js:625:25",
+      254.6,
+      1.3
+     ],
+     [
+      "Hn three.module.js:4225:34806",
+      168.9,
+      0.8
+     ],
+     [
+      "resolve dome_phys.js:100:12",
+      155.9,
+      0.8
+     ],
+     [
+      "sn three.module.js:4225:38719",
+      152.6,
+      0.8
+     ],
+     [
+      "upload three.module.js:4123:10098",
+      137.9,
+      0.7
+     ],
+     [
+      "Jolt.$$.Step jolt-physics.wasm.js:1859:177",
+      105.9,
+      0.5
+     ],
+     [
+      "wasm-function[3611] jolt-physics.wasm.wasm:1:1703264",
+      105.1,
+      0.5
+     ],
+     [
+      "m three.module.js:3823:14271",
+      104.6,
+      0.5
+     ],
+     [
+      "wasm-function[3397] jolt-physics.wasm.wasm:1:1679245",
+      89.8,
+      0.4
+     ],
+     [
+      "setValue three.module.js:4123:9960",
+      88.9,
+      0.4
+     ],
+     [
+      "u three.module.js:4077:6214",
+      88.7,
+      0.4
+     ],
+     [
+      "Lc three.module.js:4123:3683",
+      72.3,
+      0.4
+     ],
+     [
+      "L three.module.js:4174:2273",
+      65.4,
+      0.3
+     ],
+     [
+      "js-to-wasm:ifi: -:0:0",
+      65.3,
+      0.3
+     ],
+     [
+      "updateMatrixWorld three.core.js:5:64385",
+      61.1,
+      0.3
+     ],
+     [
+      "R three.module.js:3823:14549",
+      61.0,
+      0.3
+     ]
+    ],
+    "files": [
+     [
+      "(idle)",
+      17652.3,
+      88.1
+     ],
+     [
+      "three.module.js",
+      832.8,
+      4.2
+     ],
+     [
+      "(program)",
+      594.4,
+      3.0
+     ],
+     [
+      "-",
+      294.1,
+      1.5
+     ],
+     [
+      "three.core.js",
+      194.0,
+      1.0
+     ],
+     [
+      "race.js",
+      172.7,
+      0.9
+     ],
+     [
+      "jolt-physics.wasm.wasm",
+      142.7,
+      0.7
+     ],
+     [
+      "dome_sim.js",
+      88.2,
+      0.4
+     ],
+     [
+      "kid_glow.js",
+      8.5,
+      0.0
+     ],
+     [
+      "track_geom.js",
+      7.6,
+      0.0
+     ],
+     [
+      "dome_phys.js",
+      7.5,
+      0.0
+     ],
+     [
+      "jolt-physics.wasm.js",
+      7.1,
+      0.0
+     ]
+    ]
+   },
+   "race_lny_profiled": {
+    "track": "lny",
+    "frames": 1197,
+    "fps": 59.8,
+    "p95": 17.7,
+    "worst": 84.2,
+    "over100": 0,
+    "calls": 60,
+    "triangles": 265454,
+    "geometriesStart": 71,
+    "geometriesEnd": 71,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.7,
+    "cpuWorst": 98.4,
+    "long": [
+     {
+      "sec": [
+       18.1,
+       1.6,
+       0,
+       0.1,
+       0.2,
+       1.3,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       95.5,
+       0,
+       0,
+       0.2,
+       0.1,
+       1.8,
+       0,
+       0.8
+      ],
+      "kidE": 0,
+      "t": 0.1,
+      "ms": 84.2,
+      "cpu": 21.4,
+      "prevCpu": 98.4,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.8,
+       0.9,
+       0,
+       0,
+       0.1,
+       1.7,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.1,
+       0.6,
+       0,
+       0,
+       0.1,
+       5.1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 7.07,
+      "ms": 21,
+      "cpu": 4.6,
+      "prevCpu": 7,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.4,
+       0.3,
+       0,
+       0,
+       0.2,
+       0.7,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.6,
+       0.3,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 13.87,
+      "ms": 23.6,
+      "cpu": 1.6,
+      "prevCpu": 1.7,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1,
+       0.8,
+       0,
+       0.1,
+       0.2,
+       1.3,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.5,
+       0.4,
+       0,
+       0,
+       0.1,
+       1.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 14.25,
+      "ms": 20.4,
+      "cpu": 3.4,
+      "prevCpu": 2.6,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       7.8,
+       0.5,
+       0,
+       0,
+       0.1,
+       0.7,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.5,
+       0.3,
+       0,
+       0.1,
+       0.1,
+       2.2,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 19.1,
+      "ms": 20.8,
+      "cpu": 9.2,
+      "prevCpu": 3.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1196,
+    "gpuP50": 4.3,
+    "gpuP95": 5.78,
+    "hide": "",
+    "kid": {
+     "frames": 129,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 17.7,
+     "worst": 18.2,
+     "cpuP50": 2,
+     "cpuP95": 3.9,
+     "gpuFrames": 128,
+     "gpuP50": 5.61,
+     "gpuP95": 6.36
+    },
+    "noKid": {
+     "frames": 1068,
+     "fps": 59.8,
+     "p50": 16.7,
+     "p95": 17.7,
+     "worst": 84.2,
+     "cpuP50": 1.9,
+     "cpuP95": 3.7,
+     "gpuFrames": 1068,
+     "gpuP50": 4.25,
+     "gpuP95": 5.11
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 18.2
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.59,
+      "kidMax": 3,
+      "noKidMean": 0.68,
+      "noKidMax": 95.5
+     },
+     "sim": {
+      "kidMean": 0.44,
+      "kidMax": 2.7,
+      "noKidMean": 0.37,
+      "noKidMax": 3.5
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.5,
+      "noKidMean": 0.04,
+      "noKidMax": 0.7
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.17,
+      "kidMax": 0.9,
+      "noKidMean": 0.12,
+      "noKidMax": 2.7
+     },
+     "renderMain": {
+      "kidMean": 0.92,
+      "kidMax": 7,
+      "noKidMean": 1,
+      "noKidMax": 5.1
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.8
+     }
+    },
+    "heapMB": 50.7,
+    "errors": [],
+    "upMs": 0
+   },
+   "race_village": {
+    "track": "village",
+    "frames": 1199,
+    "fps": 59.9,
+    "p95": 18.8,
+    "worst": 26.8,
+    "over100": 0,
+    "calls": 60,
+    "triangles": 236986,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.9,
+    "cpuWorst": 28.9,
+    "long": [
+     {
+      "sec": [
+       12,
+       0.8,
+       0,
+       0.1,
+       0.3,
+       2.2,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       9.5,
+       0,
+       0,
+       0,
+       0.2,
+       9.1,
+       0,
+       0
+      ],
+      "kidE": 0.89,
+      "t": 11.29,
+      "ms": 20.1,
+      "cpu": 15.5,
+      "prevCpu": 18.8,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": "tilt brace stunt"
+     },
+     {
+      "sec": [
+       11.6,
+       0.9,
+       0,
+       0,
+       0.3,
+       2.7,
+       0,
+       0
+      ],
+      "prevSec": [
+       6.8,
+       2.5,
+       0,
+       0.1,
+       0.5,
+       1.4,
+       0,
+       4.1
+      ],
+      "kidE": 0.6,
+      "t": 11.34,
+      "ms": 20.4,
+      "cpu": 15.6,
+      "prevCpu": 15.4,
+      "steps": 1,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       4.7,
+       1.9,
+       0,
+       0.2,
+       0.3,
+       12.1,
+       0,
+       0
+      ],
+      "prevSec": [
+       11.6,
+       0.9,
+       0,
+       0,
+       0.3,
+       2.7,
+       0,
+       0
+      ],
+      "kidE": 0.45,
+      "t": 11.37,
+      "ms": 26.8,
+      "cpu": 19.2,
+      "prevCpu": 15.6,
+      "steps": 1,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1198,
+    "gpuP50": 4.41,
+    "gpuP95": 6.83,
+    "hide": "",
+    "kid": {
+     "frames": 171,
+     "fps": 59.6,
+     "p50": 16.7,
+     "p95": 18.8,
+     "worst": 26.8,
+     "cpuP50": 2.2,
+     "cpuP95": 10.7,
+     "gpuFrames": 170,
+     "gpuP50": 5.96,
+     "gpuP95": 7.28
+    },
+    "noKid": {
+     "frames": 1028,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18.8,
+     "worst": 19.9,
+     "cpuP50": 2.2,
+     "cpuP95": 3.8,
+     "gpuFrames": 1028,
+     "gpuP50": 4.33,
+     "gpuP95": 6.04
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 19.4
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 1.1,
+      "kidMax": 19.9,
+      "noKidMean": 0.59,
+      "noKidMax": 13.1
+     },
+     "sim": {
+      "kidMean": 0.41,
+      "kidMax": 3.6,
+      "noKidMean": 0.42,
+      "noKidMax": 3.1
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.05,
+      "kidMax": 0.2,
+      "noKidMean": 0.05,
+      "noKidMax": 0.5
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.18,
+      "kidMax": 1.8,
+      "noKidMean": 0.13,
+      "noKidMax": 1.6
+     },
+     "renderMain": {
+      "kidMean": 1.31,
+      "kidMax": 12.1,
+      "noKidMean": 1.08,
+      "noKidMax": 4.6
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.07,
+      "kidMax": 4.1,
+      "noKidMean": 0.05,
+      "noKidMax": 0.5
+     }
+    },
+    "heapMB": 51.3,
+    "errors": [],
+    "upMs": 0
+   },
+   "race_village_r2": {
+    "track": "village",
+    "frames": 1201,
+    "fps": 60,
+    "p95": 18.7,
+    "worst": 23.3,
+    "over100": 0,
+    "calls": 55,
+    "triangles": 240274,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.4,
+    "cpuWorst": 8.4,
+    "long": [
+     {
+      "sec": [
+       0.8,
+       0.4,
+       0,
+       0,
+       0.2,
+       0.9,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.5,
+       0,
+       0,
+       0,
+       0.3,
+       1.1,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 5.2,
+      "ms": 23.3,
+      "cpu": 2.3,
+      "prevCpu": 1.9,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1200,
+    "gpuP50": 4.57,
+    "gpuP95": 5.99,
+    "hide": "",
+    "kid": {
+     "frames": 212,
+     "fps": 59.9,
+     "p50": 16.7,
+     "p95": 18.7,
+     "worst": 19.4,
+     "cpuP50": 2,
+     "cpuP95": 3.3,
+     "gpuFrames": 212,
+     "gpuP50": 5.45,
+     "gpuP95": 6.41
+    },
+    "noKid": {
+     "frames": 989,
+     "fps": 60,
+     "p50": 16.6,
+     "p95": 18.7,
+     "worst": 23.3,
+     "cpuP50": 2,
+     "cpuP95": 3.4,
+     "gpuFrames": 988,
+     "gpuP50": 4.47,
+     "gpuP95": 5.56
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 19.2
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.43,
+      "kidMax": 1.4,
+      "noKidMean": 0.45,
+      "noKidMax": 1.7
+     },
+     "sim": {
+      "kidMean": 0.46,
+      "kidMax": 1.7,
+      "noKidMean": 0.48,
+      "noKidMax": 2.5
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.05,
+      "kidMax": 0.3,
+      "noKidMean": 0.05,
+      "noKidMax": 0.6
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.16,
+      "kidMax": 1.5,
+      "noKidMean": 0.12,
+      "noKidMax": 2.4
+     },
+     "renderMain": {
+      "kidMean": 0.93,
+      "kidMax": 2.3,
+      "noKidMean": 0.98,
+      "noKidMax": 4
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 1.1
+     }
+    },
+    "heapMB": 48.3,
+    "errors": [],
+    "upMs": 0
+   },
+   "profile_village": {
+    "sampled_ms": 20025.1,
+    "window_ms": 20000,
+    "self": [
+     [
+      "(idle) -:0:0",
+      17868.5,
+      89.2
+     ],
+     [
+      "(program) -:0:0",
+      625.6,
+      3.1
+     ],
+     [
+      "renderBufferDirect three.module.js:4225:29306",
+      120.9,
+      0.6
+     ],
+     [
+      "loop race.js:1500:14",
+      69.5,
+      0.3
+     ],
+     [
+      "L three.module.js:4174:2273",
+      66.7,
+      0.3
+     ],
+     [
+      "sn three.module.js:4225:38719",
+      59.3,
+      0.3
+     ],
+     [
+      "uo three.module.js:4225:41804",
+      47.7,
+      0.2
+     ],
+     [
+      "uniformMatrix4fv -:0:0",
+      43.4,
+      0.2
+     ],
+     [
+      "updateMatrixWorld three.core.js:5:64385",
+      40.2,
+      0.2
+     ],
+     [
+      "Hn three.module.js:4225:34806",
+      39.7,
+      0.2
+     ],
+     [
+      "bindVertexArray -:0:0",
+      38.0,
+      0.2
+     ],
+     [
+      "upload three.module.js:4123:10098",
+      27.5,
+      0.1
+     ],
+     [
+      "s three.module.js:4225:9744",
+      27.2,
+      0.1
+     ],
+     [
+      "u three.module.js:4077:6214",
+      24.6,
+      0.1
+     ],
+     [
+      "stepDome dome_sim.js:625:25",
+      24.1,
+      0.1
+     ],
+     [
+      "at three.module.js:4123:2249",
+      23.7,
+      0.1
+     ],
+     [
+      "stepKart dome_sim.js:290:18",
+      20.7,
+      0.1
+     ],
+     [
+      "O three.module.js:4174:9253",
+      20.0,
+      0.1
+     ],
+     [
+      "bufferSubData -:0:0",
+      19.8,
+      0.1
+     ],
+     [
+      "drawElements -:0:0",
+      19.8,
+      0.1
+     ],
+     [
+      "rt three.module.js:4123:2136",
+      19.4,
+      0.1
+     ],
+     [
+      "useProgram -:0:0",
+      16.4,
+      0.1
+     ],
+     [
+      "f three.module.js:4174:9571",
+      16.3,
+      0.1
+     ],
+     [
+      "sr three.module.js:4225:38137",
+      16.3,
+      0.1
+     ],
+     [
+      "clear -:0:0",
+      15.0,
+      0.1
+     ]
+    ],
+    "inclusive": [
+     [
+      "(idle) -:0:0",
+      17868.5,
+      89.2
+     ],
+     [
+      "loop race.js:1500:14",
+      1520.8,
+      7.6
+     ],
+     [
+      "render three.module.js:4225:32680",
+      1108.0,
+      5.5
+     ],
+     [
+      "ar three.module.js:4225:35947",
+      882.5,
+      4.4
+     ],
+     [
+      "gn three.module.js:4225:37881",
+      878.2,
+      4.4
+     ],
+     [
+      "sr three.module.js:4225:38137",
+      873.6,
+      4.4
+     ],
+     [
+      "renderBufferDirect three.module.js:4225:29306",
+      840.0,
+      4.2
+     ],
+     [
+      "(program) -:0:0",
+      625.6,
+      3.1
+     ],
+     [
+      "uo three.module.js:4225:41804",
+      570.3,
+      2.8
+     ],
+     [
+      "stepDome dome_sim.js:625:25",
+      191.1,
+      1.0
+     ],
+     [
+      "sn three.module.js:4225:38719",
+      180.5,
+      0.9
+     ],
+     [
+      "upload three.module.js:4123:10098",
+      144.9,
+      0.7
+     ],
+     [
+      "Hn three.module.js:4225:34806",
+      117.6,
+      0.6
+     ],
+     [
+      "resolve dome_phys.js:100:12",
+      98.5,
+      0.5
+     ],
+     [
+      "setValue three.module.js:4123:9960",
+      94.4,
+      0.5
+     ],
+     [
+      "Lc three.module.js:4123:3683",
+      83.2,
+      0.4
+     ],
+     [
+      "m three.module.js:3823:14271",
+      80.1,
+      0.4
+     ],
+     [
+      "L three.module.js:4174:2273",
+      66.7,
+      0.3
+     ],
+     [
+      "Jolt.$$.Step jolt-physics.wasm.js:1859:177",
+      66.2,
+      0.3
+     ],
+     [
+      "wasm-function[3611] jolt-physics.wasm.wasm:1:1703264",
+      64.0,
+      0.3
+     ],
+     [
+      "u three.module.js:4077:6214",
+      60.3,
+      0.3
+     ],
+     [
+      "wasm-function[3397] jolt-physics.wasm.wasm:1:1679245",
+      59.4,
+      0.3
+     ],
+     [
+      "updateMatrixWorld three.core.js:5:64385",
+      47.0,
+      0.2
+     ],
+     [
+      "R three.module.js:3823:14549",
+      46.3,
+      0.2
+     ],
+     [
+      "O three.module.js:4174:9253",
+      45.5,
+      0.2
+     ]
+    ],
+    "files": [
+     [
+      "(idle)",
+      17868.5,
+      89.2
+     ],
+     [
+      "three.module.js",
+      804.9,
+      4.0
+     ],
+     [
+      "(program)",
+      625.6,
+      3.1
+     ],
+     [
+      "-",
+      268.3,
+      1.3
+     ],
+     [
+      "race.js",
+      134.5,
+      0.7
+     ],
+     [
+      "three.core.js",
+      111.0,
+      0.6
+     ],
+     [
+      "jolt-physics.wasm.wasm",
+      88.5,
+      0.4
+     ],
+     [
+      "dome_sim.js",
+      84.0,
+      0.4
+     ],
+     [
+      "(garbage",
+      8.2,
+      0.0
+     ],
+     [
+      "dome_phys.js",
+      7.6,
+      0.0
+     ],
+     [
+      "kid_play.js",
+      6.8,
+      0.0
+     ],
+     [
+      "track_geom.js",
+      6.4,
+      0.0
+     ]
+    ]
+   },
+   "race_village_profiled": {
+    "track": "village",
+    "frames": 1196,
+    "fps": 59.8,
+    "p95": 19,
+    "worst": 81.6,
+    "over100": 0,
+    "calls": 58,
+    "triangles": 240130,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.6,
+    "cpuWorst": 96.5,
+    "long": [
+     {
+      "sec": [
+       18.6,
+       0.5,
+       0,
+       0,
+       0,
+       0.9,
+       0,
+       0
+      ],
+      "prevSec": [
+       95.2,
+       0.1,
+       0,
+       0.1,
+       0,
+       1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 0.1,
+      "ms": 81.6,
+      "cpu": 20,
+      "prevCpu": 96.5,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.5,
+       0.4,
+       0,
+       0.1,
+       0.1,
+       1,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       18.6,
+       0.5,
+       0,
+       0,
+       0,
+       0.9,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 0.12,
+      "ms": 20.5,
+      "cpu": 4.2,
+      "prevCpu": 20,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.2,
+       0.5,
+       0,
+       0,
+       0.1,
+       0.9,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.5,
+       1,
+       0,
+       0,
+       0.2,
+       1.4,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 17.48,
+      "ms": 32.3,
+      "cpu": 2.7,
+      "prevCpu": 3.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1195,
+    "gpuP50": 4.27,
+    "gpuP95": 5.46,
+    "hide": "",
+    "kid": {
+     "frames": 105,
+     "fps": 60,
+     "p50": 16.6,
+     "p95": 19,
+     "worst": 19.6,
+     "cpuP50": 2.2,
+     "cpuP95": 3.2,
+     "gpuFrames": 105,
+     "gpuP50": 5.42,
+     "gpuP95": 6.14
+    },
+    "noKid": {
+     "frames": 1091,
+     "fps": 59.7,
+     "p50": 16.7,
+     "p95": 19,
+     "worst": 81.6,
+     "cpuP50": 2.1,
+     "cpuP95": 3.6,
+     "gpuFrames": 1090,
+     "gpuP50": 4.22,
+     "gpuP95": 4.96
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 1,
+     "worst": 19.2
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.65,
+      "kidMax": 1.9,
+      "noKidMean": 0.74,
+      "noKidMax": 95.2
+     },
+     "sim": {
+      "kidMean": 0.42,
+      "kidMax": 1.1,
+      "noKidMean": 0.42,
+      "noKidMax": 3.4
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.05,
+      "kidMax": 0.2,
+      "noKidMean": 0.05,
+      "noKidMax": 0.3
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.17,
+      "kidMax": 0.6,
+      "noKidMean": 0.12,
+      "noKidMax": 0.9
+     },
+     "renderMain": {
+      "kidMean": 0.93,
+      "kidMax": 2.1,
+      "noKidMean": 0.97,
+      "noKidMax": 4.5
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.05,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.4
+     }
+    },
+    "heapMB": 52.2,
+    "errors": [],
+    "upMs": 0
+   },
+   "hide_none": {
+    "track": "village",
+    "frames": 1201,
+    "fps": 60,
+    "p95": 18.7,
+    "worst": 20.7,
+    "over100": 0,
+    "calls": 58,
+    "triangles": 240346,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.3,
+    "cpuWorst": 30.1,
+    "long": [
+     {
+      "sec": [
+       10.9,
+       2.5,
+       0,
+       0.4,
+       0.5,
+       3.7,
+       0,
+       0.6
+      ],
+      "prevSec": [
+       20.7,
+       1.2,
+       0,
+       0.1,
+       0.5,
+       7.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 13.2,
+      "ms": 20.7,
+      "cpu": 18.6,
+      "prevCpu": 30.1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1200,
+    "gpuP50": 4.33,
+    "gpuP95": 6.05,
+    "hide": "",
+    "kid": {
+     "frames": 106,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18.5,
+     "worst": 19.4,
+     "cpuP50": 2.3,
+     "cpuP95": 3.3,
+     "gpuFrames": 106,
+     "gpuP50": 6.08,
+     "gpuP95": 6.89
+    },
+    "noKid": {
+     "frames": 1095,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18.7,
+     "worst": 20.7,
+     "cpuP50": 2,
+     "cpuP95": 3.3,
+     "gpuFrames": 1094,
+     "gpuP50": 4.29,
+     "gpuP95": 4.98
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 1,
+     "worst": 18.4
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.53,
+      "kidMax": 1.2,
+      "noKidMean": 0.63,
+      "noKidMax": 20.7
+     },
+     "sim": {
+      "kidMean": 0.54,
+      "kidMax": 1.3,
+      "noKidMean": 0.44,
+      "noKidMax": 2.5
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.05,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.4
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.13,
+      "kidMax": 0.8,
+      "noKidMean": 0.1,
+      "noKidMax": 0.7
+     },
+     "renderMain": {
+      "kidMean": 0.97,
+      "kidMax": 1.9,
+      "noKidMean": 0.94,
+      "noKidMax": 7.5
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.6
+     }
+    },
+    "heapMB": 46.1,
+    "errors": [],
+    "upMs": 0
+   },
+   "hide_boost": {
+    "track": "village",
+    "frames": 1200,
+    "fps": 60,
+    "p95": 18.8,
+    "worst": 19.6,
+    "over100": 0,
+    "calls": 61,
+    "triangles": 236434,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.3,
+    "cpuWorst": 23.6,
+    "long": [],
+    "gpuFrames": 1199,
+    "gpuP50": 4.28,
+    "gpuP95": 5.39,
+    "hide": "boost",
+    "kid": {
+     "frames": 165,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18.6,
+     "worst": 19.4,
+     "cpuP50": 2.3,
+     "cpuP95": 3.2,
+     "gpuFrames": 164,
+     "gpuP50": 5.17,
+     "gpuP95": 5.88
+    },
+    "noKid": {
+     "frames": 1035,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18.8,
+     "worst": 19.6,
+     "cpuP50": 2.1,
+     "cpuP95": 3.3,
+     "gpuFrames": 1035,
+     "gpuP50": 4.23,
+     "gpuP95": 4.91
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 18.7
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.7,
+      "kidMax": 5,
+      "noKidMean": 0.75,
+      "noKidMax": 21.6
+     },
+     "sim": {
+      "kidMean": 0.39,
+      "kidMax": 1.6,
+      "noKidMean": 0.39,
+      "noKidMax": 1.7
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.03,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.2
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.13,
+      "kidMax": 0.7,
+      "noKidMean": 0.09,
+      "noKidMax": 0.5
+     },
+     "renderMain": {
+      "kidMean": 0.97,
+      "kidMax": 2.8,
+      "noKidMean": 0.92,
+      "noKidMax": 5.1
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.05,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.7
+     }
+    },
+    "heapMB": 56.4,
+    "errors": [],
+    "upMs": 0
+   },
+   "hide_karts": {
+    "track": "village",
+    "frames": 1200,
+    "fps": 60,
+    "p95": 18.7,
+    "worst": 21,
+    "over100": 0,
+    "calls": 47,
+    "triangles": 141784,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.2,
+    "cpuWorst": 9.3,
+    "long": [
+     {
+      "sec": [
+       0.4,
+       0.5,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 0.02,
+      "ms": 21,
+      "cpu": 1.6,
+      "prevCpu": 0,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1199,
+    "gpuP50": 4.1,
+    "gpuP95": 5.06,
+    "hide": "karts",
+    "kid": {
+     "frames": 209,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18.7,
+     "worst": 19.2,
+     "cpuP50": 2.1,
+     "cpuP95": 3.1,
+     "gpuFrames": 208,
+     "gpuP50": 4.81,
+     "gpuP95": 5.37
+    },
+    "noKid": {
+     "frames": 991,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18.7,
+     "worst": 21,
+     "cpuP50": 2.1,
+     "cpuP95": 3.2,
+     "gpuFrames": 991,
+     "gpuP50": 4.02,
+     "gpuP95": 4.57
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 3,
+     "worst": 19.2
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.58,
+      "kidMax": 1.6,
+      "noKidMean": 0.56,
+      "noKidMax": 6.1
+     },
+     "sim": {
+      "kidMean": 0.41,
+      "kidMax": 1.4,
+      "noKidMean": 0.45,
+      "noKidMax": 4.1
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.05,
+      "noKidMax": 0.4
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.15,
+      "kidMax": 1.5,
+      "noKidMean": 0.12,
+      "noKidMax": 1
+     },
+     "renderMain": {
+      "kidMean": 0.89,
+      "kidMax": 2.5,
+      "noKidMean": 0.93,
+      "noKidMax": 5.5
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.05,
+      "kidMax": 0.2,
+      "noKidMean": 0.05,
+      "noKidMax": 0.5
+     }
+    },
+    "heapMB": 34.9,
+    "errors": [],
+    "upMs": 0
+   },
+   "ladder_village_select_open": {
+    "track": "village",
+    "frames": 1201,
+    "fps": 60,
+    "p95": 18.8,
+    "worst": 21.4,
+    "over100": 0,
+    "calls": 64,
+    "triangles": 240562,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 4.7,
+    "cpuWorst": 20.3,
+    "long": [
+     {
+      "sec": [
+       6.7,
+       0.9,
+       0,
+       0.1,
+       0.2,
+       2.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.1,
+       0,
+       0,
+       0,
+       0.3,
+       1.5,
+       0,
+       0
+      ],
+      "kidE": 0.42,
+      "t": 10.15,
+      "ms": 21.4,
+      "cpu": 10.3,
+      "prevCpu": 2.9,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1200,
+    "gpuP50": 2.75,
+    "gpuP95": 5.71,
+    "hide": "",
+    "kid": {
+     "frames": 202,
+     "fps": 59.9,
+     "p50": 16.7,
+     "p95": 18.9,
+     "worst": 21.4,
+     "cpuP50": 2.3,
+     "cpuP95": 4.1,
+     "gpuFrames": 201,
+     "gpuP50": 3.88,
+     "gpuP95": 5.99
+    },
+    "noKid": {
+     "frames": 999,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18.8,
+     "worst": 19.9,
+     "cpuP50": 2.5,
+     "cpuP95": 4.9,
+     "gpuFrames": 999,
+     "gpuP50": 2.64,
+     "gpuP95": 5.53
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 19.2
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 1.02,
+      "kidMax": 13.2,
+      "noKidMean": 1.12,
+      "noKidMax": 6
+     },
+     "sim": {
+      "kidMean": 0.37,
+      "kidMax": 1.3,
+      "noKidMean": 0.43,
+      "noKidMax": 4.8
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.2
+     },
+     "kartsTrack": {
+      "kidMean": 0.05,
+      "kidMax": 0.8,
+      "noKidMean": 0.05,
+      "noKidMax": 1.6
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.15,
+      "kidMax": 1.1,
+      "noKidMean": 0.12,
+      "noKidMax": 6.6
+     },
+     "renderMain": {
+      "kidMean": 0.9,
+      "kidMax": 2.4,
+      "noKidMean": 1.01,
+      "noKidMax": 15.1
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.05,
+      "kidMax": 0.3,
+      "noKidMean": 0.04,
+      "noKidMax": 0.6
+     }
+    },
+    "heapMB": 49.6,
+    "errors": [],
+    "upMs": 0
+   },
+   "ref_end": {
+    "frames": 1198,
+    "fps": 59.851221254677476,
+    "p95": 18.80000000000109,
+    "worst": 59.30000000000018,
+    "over100": 0
+   }
+  },
+  "kid-1080": {
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "gates": [
+    {
+     "gate": "real GPU",
+     "pass": true,
+     "detail": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)"
+    },
+    {
+     "gate": "Kid workshop 1920x1080x1 in-view p95 <= 20 ms",
+     "pass": true,
+     "detail": "18 ms over 186 Kid frames (no-Kid p95 18)"
+    },
+    {
+     "gate": "Kid workshop 1920x1080x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+     "pass": true,
+     "detail": "worst 18 ms over 2 appearances"
+    },
+    {
+     "gate": "Kid workshop 1920x1080x1 calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "60 calls, 195702 tris"
+    },
+    {
+     "gate": "Kid village 1920x1080x1 in-view p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.1 ms over 212 Kid frames (no-Kid p95 18.1)"
+    },
+    {
+     "gate": "Kid village 1920x1080x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+     "pass": true,
+     "detail": "worst 19.5 ms over 2 appearances"
+    },
+    {
+     "gate": "Kid village 1920x1080x1 calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "62 calls, 240490 tris"
+    },
+    {
+     "gate": "Kid lny 1920x1080x1 in-view p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.4 ms over 104 Kid frames (no-Kid p95 18)"
+    },
+    {
+     "gate": "Kid lny 1920x1080x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+     "pass": false,
+     "detail": "worst 39.1 ms over 1 appearances"
+    },
+    {
+     "gate": "Kid lny 1920x1080x1 calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "57 calls, 265382 tris"
+    },
+    {
+     "gate": "Shake village 1920x1080x1 measured upside down for 3 s or more",
+     "pass": true,
+     "detail": "6900 ms"
+    },
+    {
+     "gate": "Shake village 1920x1080x1 fps >= 55, p95 <= 20 ms",
+     "pass": true,
+     "detail": "60.0 fps, p95 18.0 ms, GPU p50 4.02"
+    },
+    {
+     "gate": "Shake village 1920x1080x1 worst <= 100 ms",
+     "pass": true,
+     "detail": "20.0 ms"
+    },
+    {
+     "gate": "Shake village 1920x1080x1 calls < 500, tris < 0.5M, memory flat, no errors",
+     "pass": true,
+     "detail": "65 calls, 237500 tris, geometries 72 -> 72; "
+    },
+    {
+     "gate": "Shake nye 1920x1080x1 measured upside down for 3 s or more",
+     "pass": true,
+     "detail": "7200 ms"
+    },
+    {
+     "gate": "Shake nye 1920x1080x1 fps >= 55, p95 <= 20 ms",
+     "pass": true,
+     "detail": "59.4 fps, p95 18.1 ms, GPU p50 3.87"
+    },
+    {
+     "gate": "Shake nye 1920x1080x1 worst <= 100 ms",
+     "pass": false,
+     "detail": "178.3 ms"
+    },
+    {
+     "gate": "Shake nye 1920x1080x1 calls < 500, tris < 0.5M, memory flat, no errors",
+     "pass": true,
+     "detail": "62 calls, 197352 tris, geometries 72 -> 72; "
+    }
+   ],
+   "caps": {
+    "EXT_disjoint_timer_query_webgl2": true,
+    "KHR_parallel_shader_compile": true,
+    "WEBGL_debug_renderer_info": true
+   },
+   "ref": {
+    "frames": 1188,
+    "fps": 59.34925638579027,
+    "p95": 18,
+    "worst": 113,
+    "over100": 1
+   },
+   "kidrace_workshop_kid_1920x1080x1_split": {
+    "track": "workshop",
+    "frames": 1197,
+    "fps": 59.8,
+    "p95": 18,
+    "worst": 41.7,
+    "over100": 0,
+    "calls": 60,
+    "triangles": 195702,
+    "geometriesStart": 74,
+    "geometriesEnd": 74,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.3,
+    "cpuWorst": 28.2,
+    "long": [
+     {
+      "sec": [
+       1.8,
+       2.1,
+       0,
+       0.1,
+       0.3,
+       4.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       6.1,
+       0,
+       0,
+       0,
+       0.1,
+       2.1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 1.66,
+      "ms": 41.7,
+      "cpu": 9.1,
+      "prevCpu": 8.4,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.6,
+       0,
+       0.2,
+       0.2,
+       1.9,
+       0,
+       0
+      ],
+      "prevSec": [
+       3,
+       0.2,
+       0,
+       0,
+       0.1,
+       1.3,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 11.1,
+      "ms": 36.6,
+      "cpu": 3.8,
+      "prevCpu": 4.7,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.5,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.5,
+       0.2,
+       0,
+       0,
+       0,
+       0.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 11.37,
+      "ms": 20.2,
+      "cpu": 1.5,
+      "prevCpu": 1.4,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.3,
+       0.7,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.9,
+       0.2,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 14.59,
+      "ms": 20.8,
+      "cpu": 2.7,
+      "prevCpu": 2.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.5,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.3,
+       0.7,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 14.62,
+      "ms": 31.7,
+      "cpu": 2.4,
+      "prevCpu": 2.7,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       4.5,
+       0.6,
+       0,
+       0,
+       0.1,
+       0.9,
+       0,
+       0
+      ],
+      "prevSec": [
+       24.6,
+       0.6,
+       0,
+       0.1,
+       0,
+       2.8,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 14.92,
+      "ms": 24.4,
+      "cpu": 6.1,
+      "prevCpu": 28.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1196,
+    "gpuP50": 4.15,
+    "gpuP95": 5.44,
+    "hide": "",
+    "kid": {
+     "frames": 186,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18,
+     "worst": 19.5,
+     "cpuP50": 1.5,
+     "cpuP95": 3,
+     "gpuFrames": 185,
+     "gpuP50": 5.08,
+     "gpuP95": 5.69
+    },
+    "noKid": {
+     "frames": 1011,
+     "fps": 59.8,
+     "p50": 16.7,
+     "p95": 18,
+     "worst": 41.7,
+     "cpuP50": 1.5,
+     "cpuP95": 3.3,
+     "gpuFrames": 1011,
+     "gpuP50": 4.05,
+     "gpuP95": 5.01
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 18
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.38,
+      "kidMax": 0.8,
+      "noKidMean": 0.48,
+      "noKidMax": 24.6
+     },
+     "sim": {
+      "kidMean": 0.35,
+      "kidMax": 1.3,
+      "noKidMean": 0.4,
+      "noKidMax": 11.7
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.2
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.3
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.11,
+      "kidMax": 1.5,
+      "noKidMean": 0.09,
+      "noKidMax": 3.9
+     },
+     "renderMain": {
+      "kidMean": 0.76,
+      "kidMax": 2.1,
+      "noKidMean": 0.79,
+      "noKidMax": 4.8
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.03,
+      "kidMax": 0.2,
+      "noKidMean": 0.03,
+      "noKidMax": 1
+     }
+    },
+    "heapMB": 38.4,
+    "errors": [],
+    "upMs": 0
+   },
+   "kidrace_village_kid_1920x1080x1_split": {
+    "track": "village",
+    "frames": 1184,
+    "fps": 59.2,
+    "p95": 18.1,
+    "worst": 200.1,
+    "over100": 1,
+    "calls": 62,
+    "triangles": 240490,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.5,
+    "cpuWorst": 27.6,
+    "long": [
+     {
+      "sec": [
+       0.9,
+       0.3,
+       0,
+       0,
+       1.4,
+       0.7,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.7,
+       0.3,
+       0,
+       0.1,
+       0,
+       1.3,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 4.46,
+      "ms": 27.9,
+      "cpu": 3.4,
+      "prevCpu": 2.4,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.2,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       2.6,
+       0.9,
+       0,
+       0,
+       0.1,
+       1.8,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 4.49,
+      "ms": 24.5,
+      "cpu": 1.8,
+      "prevCpu": 5.4,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       9.4,
+       0.7,
+       0,
+       0.1,
+       0.1,
+       2.6,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.2,
+       0.7,
+       0,
+       0.1,
+       0.3,
+       1.9,
+       0,
+       0.2
+      ],
+      "kidE": 0,
+      "t": 10.1,
+      "ms": 200.1,
+      "cpu": 13,
+      "prevCpu": 4.4,
+      "steps": 3,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": "",
+      "before": []
+     },
+     {
+      "sec": [
+       1.2,
+       1.3,
+       0,
+       0,
+       0.2,
+       1.1,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.4,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 11.47,
+      "ms": 56.4,
+      "cpu": 3.9,
+      "prevCpu": 1.5,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.7,
+       0.6,
+       0,
+       0,
+       0.1,
+       1.2,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.6,
+       0.8,
+       0,
+       0.1,
+       0.1,
+       1.4,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 11.98,
+      "ms": 30.2,
+      "cpu": 2.6,
+      "prevCpu": 3,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.8,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.3,
+       0,
+       0
+      ],
+      "prevSec": [
+       1,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 12.47,
+      "ms": 23.6,
+      "cpu": 1.5,
+      "prevCpu": 1.9,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       6,
+       0.7,
+       0,
+       0.1,
+       0.2,
+       1.9,
+       0,
+       0
+      ],
+      "prevSec": [
+       25.4,
+       0.4,
+       0,
+       0.3,
+       0,
+       1.4,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 15.84,
+      "ms": 23.9,
+      "cpu": 8.9,
+      "prevCpu": 27.6,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1,
+       0.3,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.8,
+       0.3,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 16.28,
+      "ms": 28.8,
+      "cpu": 2,
+      "prevCpu": 1.8,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.6,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.3,
+       0,
+       0,
+       0,
+       0.1,
+       1.4,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 16.33,
+      "ms": 48,
+      "cpu": 2.2,
+      "prevCpu": 1.8,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.2,
+       0.7,
+       0,
+       0.1,
+       0.2,
+       1.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       1,
+       0.4,
+       0,
+       0.1,
+       0.6,
+       0.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 18.64,
+      "ms": 28.5,
+      "cpu": 3.6,
+      "prevCpu": 2.8,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.5,
+       0.4,
+       0,
+       0,
+       0.2,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.5,
+       0,
+       0,
+       0.1,
+       0,
+       0.9,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 18.69,
+      "ms": 40.4,
+      "cpu": 1.7,
+      "prevCpu": 1.6,
+      "steps": 3,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.3,
+       0.4,
+       0,
+       0.1,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.3,
+       0.2,
+       0,
+       0.1,
+       0.1,
+       0.9,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 18.77,
+      "ms": 20.2,
+      "cpu": 1.3,
+      "prevCpu": 1.7,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.2,
+       0,
+       0.1,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.3,
+       0.4,
+       0,
+       0.1,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 18.8,
+      "ms": 29.5,
+      "cpu": 1.8,
+      "prevCpu": 1.3,
+      "steps": 1,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.6,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.5,
+       0.3,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 19.72,
+      "ms": 20.4,
+      "cpu": 1.6,
+      "prevCpu": 1.5,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1183,
+    "gpuP50": 4.43,
+    "gpuP95": 6.06,
+    "hide": "",
+    "kid": {
+     "frames": 212,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18.1,
+     "worst": 19.5,
+     "cpuP50": 1.4,
+     "cpuP95": 3.4,
+     "gpuFrames": 212,
+     "gpuP50": 5.64,
+     "gpuP95": 6.35
+    },
+    "noKid": {
+     "frames": 972,
+     "fps": 59,
+     "p50": 16.7,
+     "p95": 18.1,
+     "worst": 200.1,
+     "cpuP50": 1.5,
+     "cpuP95": 3.5,
+     "gpuFrames": 971,
+     "gpuP50": 4.33,
+     "gpuP95": 5.11
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 19.5
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.49,
+      "kidMax": 2.4,
+      "noKidMean": 0.66,
+      "noKidMax": 25.4
+     },
+     "sim": {
+      "kidMean": 0.33,
+      "kidMax": 0.9,
+      "noKidMean": 0.35,
+      "noKidMax": 3.1
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.03,
+      "kidMax": 0.6,
+      "noKidMean": 0.04,
+      "noKidMax": 1.5
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.11,
+      "kidMax": 0.7,
+      "noKidMean": 0.09,
+      "noKidMax": 1.4
+     },
+     "renderMain": {
+      "kidMean": 0.71,
+      "kidMax": 2.6,
+      "noKidMean": 0.72,
+      "noKidMax": 5
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.03,
+      "kidMax": 0.3,
+      "noKidMean": 0.03,
+      "noKidMax": 1.9
+     }
+    },
+    "heapMB": 48.3,
+    "errors": [],
+    "upMs": 0
+   },
+   "kidrace_lny_kid_1920x1080x1_split": {
+    "track": "lny",
+    "frames": 1194,
+    "fps": 59.7,
+    "p95": 18,
+    "worst": 39.1,
+    "over100": 0,
+    "calls": 57,
+    "triangles": 265382,
+    "geometriesStart": 71,
+    "geometriesEnd": 71,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.4,
+    "cpuWorst": 27.6,
+    "long": [
+     {
+      "sec": [
+       0.4,
+       16.5,
+       0,
+       0,
+       0.1,
+       1,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.4,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.4,
+       0.1,
+       0
+      ],
+      "kidE": 0,
+      "t": 2.81,
+      "ms": 21.2,
+      "cpu": 18.1,
+      "prevCpu": 1.3,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       4,
+       0.2,
+       0,
+       0,
+       0,
+       0.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.4,
+       16.5,
+       0,
+       0,
+       0.1,
+       1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 2.83,
+      "ms": 27.8,
+      "cpu": 4.6,
+      "prevCpu": 18.1,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.2,
+       0.3,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       4,
+       0.2,
+       0,
+       0,
+       0,
+       0.4,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 2.85,
+      "ms": 20.5,
+      "cpu": 1.3,
+      "prevCpu": 4.6,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2,
+       0.7,
+       0,
+       0,
+       0.2,
+       1,
+       0,
+       0
+      ],
+      "prevSec": [
+       12.1,
+       0.3,
+       0,
+       0,
+       14,
+       1.1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 2.94,
+      "ms": 26.8,
+      "cpu": 3.9,
+      "prevCpu": 27.6,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": "overtaken"
+     },
+     {
+      "sec": [
+       2.2,
+       0.4,
+       0,
+       0.1,
+       0.2,
+       3.3,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.4,
+       0,
+       0,
+       0.1,
+       0,
+       0.7,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 2.99,
+      "ms": 38.1,
+      "cpu": 6.3,
+      "prevCpu": 1.2,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.7,
+       0.2,
+       0,
+       0,
+       0.2,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.8,
+       0.1,
+       0,
+       0,
+       0.1,
+       2.1,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 4.48,
+      "ms": 25.3,
+      "cpu": 1.7,
+      "prevCpu": 3.1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.5,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       2.7,
+       0.5,
+       0,
+       0,
+       0.3,
+       0.9,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 4.58,
+      "ms": 33,
+      "cpu": 2.4,
+      "prevCpu": 4.5,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.3,
+       0.2,
+       0,
+       0.1,
+       0,
+       0.4,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.7,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.8,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 5.32,
+      "ms": 21.2,
+      "cpu": 1.1,
+      "prevCpu": 1.9,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.4,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.8,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 5.45,
+      "ms": 30,
+      "cpu": 1.3,
+      "prevCpu": 1.6,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.7,
+       0.6,
+       0,
+       0,
+       0.2,
+       0.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.9,
+       1.1,
+       0,
+       0,
+       0.2,
+       1.2,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 5.7,
+      "ms": 21.9,
+      "cpu": 2.3,
+      "prevCpu": 3.5,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.6,
+       0.2,
+       0,
+       0.1,
+       0,
+       0.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.7,
+       0.6,
+       0,
+       0,
+       0.2,
+       0.8,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 5.73,
+      "ms": 28.5,
+      "cpu": 1.3,
+      "prevCpu": 2.3,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       15.5,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.4,
+       0.1,
+       0,
+       0.1,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 6.49,
+      "ms": 20.9,
+      "cpu": 16.3,
+      "prevCpu": 1.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.5,
+       0.3,
+       0,
+       0,
+       0,
+       0.7,
+       0,
+       0
+      ],
+      "prevSec": [
+       5.5,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 6.54,
+      "ms": 24.2,
+      "cpu": 1.5,
+      "prevCpu": 6.3,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       5.8,
+       0.8,
+       0,
+       0,
+       0.2,
+       1.3,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       2.1,
+       1,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0.69,
+      "t": 8.32,
+      "ms": 25.2,
+      "cpu": 8.3,
+      "prevCpu": 3.8,
+      "steps": 2,
+      "tilt": "eyes",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.1,
+       1.2,
+       0,
+       0.1,
+       0.1,
+       0.9,
+       0,
+       0
+      ],
+      "prevSec": [
+       3.2,
+       0,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0.96,
+      "t": 8.37,
+      "ms": 39.1,
+      "cpu": 3.4,
+      "prevCpu": 3.9,
+      "steps": 3,
+      "tilt": "eyes",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       6.1,
+       0.3,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 1,
+      "t": 8.43,
+      "ms": 25.6,
+      "cpu": 1.9,
+      "prevCpu": 7.1,
+      "steps": 2,
+      "tilt": "eyes",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       7.4,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0.1
+      ],
+      "kidE": 1,
+      "t": 8.48,
+      "ms": 34.7,
+      "cpu": 1.8,
+      "prevCpu": 8.4,
+      "steps": 2,
+      "tilt": "eyes",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.3,
+       0.4,
+       0,
+       0.2,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.9,
+       0.3,
+       0,
+       0,
+       0.2,
+       1.4,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 10.5,
+      "ms": 27.5,
+      "cpu": 1.5,
+      "prevCpu": 2.8,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.4,
+       0.3,
+       0,
+       0,
+       0,
+       0.7,
+       0,
+       0.2
+      ],
+      "prevSec": [
+       0.8,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.9,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 19.65,
+      "ms": 20.5,
+      "cpu": 1.6,
+      "prevCpu": 2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1193,
+    "gpuP50": 4.25,
+    "gpuP95": 5.83,
+    "hide": "",
+    "kid": {
+     "frames": 104,
+     "fps": 58.9,
+     "p50": 16.7,
+     "p95": 18.4,
+     "worst": 39.1,
+     "cpuP50": 1.7,
+     "cpuP95": 7.1,
+     "gpuFrames": 104,
+     "gpuP50": 5.47,
+     "gpuP95": 6.57
+    },
+    "noKid": {
+     "frames": 1090,
+     "fps": 59.8,
+     "p50": 16.7,
+     "p95": 18,
+     "worst": 38.1,
+     "cpuP50": 1.6,
+     "cpuP95": 3.2,
+     "gpuFrames": 1089,
+     "gpuP50": 4.2,
+     "gpuP95": 5.1
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 1,
+     "worst": 39.1
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 1.02,
+      "kidMax": 12.8,
+      "noKidMean": 0.58,
+      "noKidMax": 16.4
+     },
+     "sim": {
+      "kidMean": 0.51,
+      "kidMax": 6.6,
+      "noKidMean": 0.33,
+      "noKidMax": 16.5
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.4
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.14,
+      "kidMax": 0.5,
+      "noKidMean": 0.11,
+      "noKidMax": 14
+     },
+     "renderMain": {
+      "kidMean": 0.81,
+      "kidMax": 3,
+      "noKidMean": 0.81,
+      "noKidMax": 6.2
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.05,
+      "kidMax": 0.3,
+      "noKidMean": 0.04,
+      "noKidMax": 0.3
+     }
+    },
+    "heapMB": 38.4,
+    "errors": [],
+    "upMs": 0
+   },
+   "shakerace_village_1920x1080x1": {
+    "track": "village",
+    "frames": 1200,
+    "fps": 60,
+    "p95": 18,
+    "worst": 20,
+    "over100": 0,
+    "calls": 65,
+    "triangles": 237500,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.4,
+    "cpuWorst": 13,
+    "long": [],
+    "gpuFrames": 1199,
+    "gpuP50": 4.02,
+    "gpuP95": 6.13,
+    "hide": "",
+    "kid": {
+     "frames": 206,
+     "fps": 60,
+     "p50": 16.6,
+     "p95": 18.3,
+     "worst": 19.4,
+     "cpuP50": 1.6,
+     "cpuP95": 3.2,
+     "gpuFrames": 206,
+     "gpuP50": 5.78,
+     "gpuP95": 6.47
+    },
+    "noKid": {
+     "frames": 994,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 17.9,
+     "worst": 20,
+     "cpuP50": 1.7,
+     "cpuP95": 3.5,
+     "gpuFrames": 993,
+     "gpuP50": 3.9,
+     "gpuP95": 4.91
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 18.4
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.5,
+      "kidMax": 1.3,
+      "noKidMean": 0.56,
+      "noKidMax": 6.3
+     },
+     "sim": {
+      "kidMean": 0.36,
+      "kidMax": 2.2,
+      "noKidMean": 0.37,
+      "noKidMax": 4.2
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.3,
+      "noKidMean": 0.05,
+      "noKidMax": 0.5
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.14,
+      "kidMax": 0.9,
+      "noKidMean": 0.11,
+      "noKidMax": 1.5
+     },
+     "renderMain": {
+      "kidMean": 0.72,
+      "kidMax": 2.1,
+      "noKidMean": 0.81,
+      "noKidMax": 6.8
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.03,
+      "noKidMax": 0.3
+     }
+    },
+    "heapMB": 55,
+    "errors": [],
+    "upMs": 6900
+   },
+   "shakerace_nye_1920x1080x1": {
+    "track": "nye",
+    "frames": 1192,
+    "fps": 59.4,
+    "p95": 18.1,
+    "worst": 178.3,
+    "over100": 1,
+    "calls": 62,
+    "triangles": 197352,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "1920x1080",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.4,
+    "cpuWorst": 33.2,
+    "long": [
+     {
+      "sec": [
+       0.8,
+       0.3,
+       0,
+       0.1,
+       0.1,
+       0.6,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.8,
+       0,
+       0,
+       0,
+       0.2,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 0.42,
+      "ms": 20.5,
+      "cpu": 2,
+      "prevCpu": 1.6,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.5,
+       0,
+       0,
+       0.2,
+       0.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.8,
+       0.3,
+       0,
+       0.1,
+       0.1,
+       0.4,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 5.39,
+      "ms": 20.4,
+      "cpu": 2,
+      "prevCpu": 1.7,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 2,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.6,
+       4,
+       0,
+       0,
+       0.1,
+       0.7,
+       0,
+       0
+      ],
+      "prevSec": [
+       1,
+       0.2,
+       0,
+       0,
+       0.2,
+       1.5,
+       0,
+       0
+      ],
+      "kidE": 1,
+      "t": 13.07,
+      "ms": 22.3,
+      "cpu": 6.4,
+      "prevCpu": 2.9,
+      "steps": 2,
+      "tilt": "hand",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.3,
+       0.5,
+       0,
+       0.1,
+       0.3,
+       2,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       17.7,
+       0.4,
+       0,
+       0.1,
+       0.3,
+       1.2,
+       0,
+       0.1
+      ],
+      "kidE": 1,
+      "t": 13.12,
+      "ms": 29.2,
+      "cpu": 4.3,
+      "prevCpu": 19.8,
+      "steps": 1,
+      "tilt": "hand",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       31.4,
+       0.1,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.2,
+       0.1,
+       0,
+       0.1,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 18.44,
+      "ms": 20.4,
+      "cpu": 32.2,
+      "prevCpu": 2,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       4.4,
+       0.2,
+       0,
+       0,
+       0,
+       0.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       31.4,
+       0.1,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 18.47,
+      "ms": 29.1,
+      "cpu": 5,
+      "prevCpu": 32.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.3,
+       0,
+       0.2,
+       0.1,
+       1.2,
+       0,
+       0.2
+      ],
+      "prevSec": [
+       1.3,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 18.7,
+      "ms": 21.2,
+      "cpu": 2.9,
+      "prevCpu": 2.2,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       6.3,
+       4.8,
+       0,
+       0.6,
+       0.1,
+       0.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       32,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.9,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 19.87,
+      "ms": 31.6,
+      "cpu": 12.4,
+      "prevCpu": 33.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       5.3,
+       0.3,
+       0,
+       0,
+       0,
+       3.2,
+       0,
+       0
+      ],
+      "prevSec": [
+       6.3,
+       4.8,
+       0,
+       0.6,
+       0.1,
+       0.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 19.89,
+      "ms": 23.2,
+      "cpu": 8.8,
+      "prevCpu": 12.4,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       11.4,
+       0.3,
+       0,
+       0,
+       0.2,
+       1.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.6,
+       4.9,
+       0,
+       0,
+       0.1,
+       0.8,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 20.08,
+      "ms": 178.3,
+      "cpu": 13.5,
+      "prevCpu": 7.5,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": "",
+      "before": [
+       [
+        19.906,
+        15.8,
+        7.5,
+        1,
+        ""
+       ],
+       [
+        19.89,
+        23.2,
+        8.8,
+        1,
+        ""
+       ]
+      ]
+     }
+    ],
+    "gpuFrames": 1190,
+    "gpuP50": 3.87,
+    "gpuP95": 5.57,
+    "hide": "",
+    "kid": {
+     "frames": 206,
+     "fps": 59.7,
+     "p50": 16.7,
+     "p95": 18,
+     "worst": 29.2,
+     "cpuP50": 2.1,
+     "cpuP95": 4.3,
+     "gpuFrames": 206,
+     "gpuP50": 5.2,
+     "gpuP95": 6.56
+    },
+    "noKid": {
+     "frames": 986,
+     "fps": 59.3,
+     "p50": 16.7,
+     "p95": 18.1,
+     "worst": 178.3,
+     "cpuP50": 1.6,
+     "cpuP95": 3.3,
+     "gpuFrames": 984,
+     "gpuP50": 3.78,
+     "gpuP95": 4.67
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 19
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.88,
+      "kidMax": 17.7,
+      "noKidMean": 0.78,
+      "noKidMax": 32
+     },
+     "sim": {
+      "kidMean": 0.36,
+      "kidMax": 4,
+      "noKidMean": 0.27,
+      "noKidMax": 4.9
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.2
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.6
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.16,
+      "kidMax": 1.5,
+      "noKidMean": 0.1,
+      "noKidMax": 1
+     },
+     "renderMain": {
+      "kidMean": 0.86,
+      "kidMax": 2.9,
+      "noKidMean": 0.74,
+      "noKidMax": 3.8
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.03,
+      "noKidMax": 0.3
+     }
+    },
+    "heapMB": 50.7,
+    "errors": [],
+    "upMs": 7200
+   }
+  },
+  "kid-1440": {
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "gates": [
+    {
+     "gate": "real GPU",
+     "pass": true,
+     "detail": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)"
+    },
+    {
+     "gate": "Kid workshop 2560x1440x1 in-view p95 <= 20 ms",
+     "pass": true,
+     "detail": "17.9 ms over 173 Kid frames (no-Kid p95 17.9)"
+    },
+    {
+     "gate": "Kid workshop 2560x1440x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+     "pass": true,
+     "detail": "worst 18.2 ms over 2 appearances"
+    },
+    {
+     "gate": "Kid workshop 2560x1440x1 calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "64 calls, 204116 tris"
+    },
+    {
+     "gate": "Kid village 2560x1440x1 in-view p95 <= 20 ms",
+     "pass": true,
+     "detail": "17.7 ms over 135 Kid frames (no-Kid p95 17.8)"
+    },
+    {
+     "gate": "Kid village 2560x1440x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+     "pass": true,
+     "detail": "worst 17.8 ms over 2 appearances"
+    },
+    {
+     "gate": "Kid village 2560x1440x1 calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "62 calls, 240418 tris"
+    },
+    {
+     "gate": "Kid lny 2560x1440x1 in-view p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.2 ms over 177 Kid frames (no-Kid p95 18)"
+    },
+    {
+     "gate": "Kid lny 2560x1440x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+     "pass": true,
+     "detail": "worst 19.3 ms over 2 appearances"
+    },
+    {
+     "gate": "Kid lny 2560x1440x1 calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "58 calls, 265454 tris"
+    },
+    {
+     "gate": "Shake village 2560x1440x1 measured upside down for 3 s or more",
+     "pass": true,
+     "detail": "6900 ms"
+    },
+    {
+     "gate": "Shake village 2560x1440x1 fps >= 55, p95 <= 20 ms",
+     "pass": true,
+     "detail": "59.9 fps, p95 18.0 ms, GPU p50 5.34"
+    },
+    {
+     "gate": "Shake village 2560x1440x1 worst <= 100 ms",
+     "pass": true,
+     "detail": "49.5 ms"
+    },
+    {
+     "gate": "Shake village 2560x1440x1 calls < 500, tris < 0.5M, memory flat, no errors",
+     "pass": true,
+     "detail": "60 calls, 234908 tris, geometries 72 -> 72; "
+    },
+    {
+     "gate": "Shake nye 2560x1440x1 measured upside down for 3 s or more",
+     "pass": true,
+     "detail": "7000 ms"
+    },
+    {
+     "gate": "Shake nye 2560x1440x1 fps >= 55, p95 <= 20 ms",
+     "pass": true,
+     "detail": "59.9 fps, p95 18.6 ms, GPU p50 5.15"
+    },
+    {
+     "gate": "Shake nye 2560x1440x1 worst <= 100 ms",
+     "pass": true,
+     "detail": "42.5 ms"
+    },
+    {
+     "gate": "Shake nye 2560x1440x1 calls < 500, tris < 0.5M, memory flat, no errors",
+     "pass": true,
+     "detail": "61 calls, 190458 tris, geometries 72 -> 72; "
+    }
+   ],
+   "caps": {
+    "EXT_disjoint_timer_query_webgl2": true,
+    "KHR_parallel_shader_compile": true,
+    "WEBGL_debug_renderer_info": true
+   },
+   "ref": {
+    "frames": 1190,
+    "fps": 59.38983186189625,
+    "p95": 18.299999999999272,
+    "worst": 88.5,
+    "over100": 0
+   },
+   "kidrace_workshop_kid_2560x1440x1_split": {
+    "track": "workshop",
+    "frames": 1194,
+    "fps": 59.7,
+    "p95": 17.9,
+    "worst": 76.1,
+    "over100": 0,
+    "calls": 64,
+    "triangles": 204116,
+    "geometriesStart": 74,
+    "geometriesEnd": 74,
+    "pixelRatio": 1,
+    "screen": "2560x1440",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3,
+    "cpuWorst": 22.9,
+    "long": [
+     {
+      "sec": [
+       1.6,
+       0.7,
+       0,
+       0.2,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.3,
+       0.6,
+       0,
+       0,
+       0.1,
+       4.8,
+       0,
+       0.2
+      ],
+      "kidE": 0,
+      "t": 0.2,
+      "ms": 31,
+      "cpu": 3.2,
+      "prevCpu": 7,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.3,
+       13.8,
+       0,
+       0,
+       0,
+       1.9,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.6,
+       0.9,
+       0,
+       0.1,
+       0.1,
+       0.4,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 0.7,
+      "ms": 20.6,
+      "cpu": 16,
+      "prevCpu": 2.2,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.7,
+       0.3,
+       0,
+       0.2,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.4,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.2,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 0.74,
+      "ms": 26.6,
+      "cpu": 1.8,
+      "prevCpu": 2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.6,
+       0,
+       0,
+       0.1,
+       2.2,
+       19.9,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 0.77,
+      "ms": 23.4,
+      "cpu": 3,
+      "prevCpu": 22.9,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.6,
+       0.9,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.6,
+       0.8,
+       0,
+       0,
+       0.2,
+       1.4,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 1.23,
+      "ms": 33.6,
+      "cpu": 4.2,
+      "prevCpu": 3,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.8,
+       1.8,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       2.6,
+       0.9,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 1.26,
+      "ms": 27,
+      "cpu": 3.4,
+      "prevCpu": 4.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.7,
+       0.5,
+       0,
+       0,
+       0.1,
+       1.1,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       5.7,
+       0.1,
+       0,
+       0,
+       0.1,
+       0.8,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 1.29,
+      "ms": 28.7,
+      "cpu": 2.5,
+      "prevCpu": 6.7,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.5,
+       0,
+       0.1,
+       0.1,
+       1.2,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.6,
+       0.5,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 1.37,
+      "ms": 28.6,
+      "cpu": 2.9,
+      "prevCpu": 1.8,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.6,
+       0,
+       0,
+       0.2,
+       1,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.9,
+       0.5,
+       0.1,
+       0,
+       0,
+       0.7,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 2.45,
+      "ms": 20.5,
+      "cpu": 2.8,
+      "prevCpu": 2.2,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.4,
+       0.4,
+       0,
+       0,
+       0.1,
+       10.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.7,
+       0.2,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 1,
+      "t": 7.14,
+      "ms": 27,
+      "cpu": 12.3,
+      "prevCpu": 1.6,
+      "steps": 2,
+      "tilt": "eyes",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.4,
+       0.8,
+       0,
+       0.1,
+       0.2,
+       1.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       3,
+       0,
+       0,
+       0,
+       0.1,
+       1.3,
+       0,
+       0
+      ],
+      "kidE": 1,
+      "t": 7.23,
+      "ms": 76.1,
+      "cpu": 4.3,
+      "prevCpu": 4.4,
+      "steps": 3,
+      "tilt": "eyes",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.2,
+       1.8,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.4,
+       0.8,
+       0,
+       0.1,
+       0.2,
+       1.8,
+       0,
+       0
+      ],
+      "kidE": 1,
+      "t": 7.27,
+      "ms": 39.4,
+      "cpu": 4.8,
+      "prevCpu": 4.3,
+      "steps": 3,
+      "tilt": "eyes",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       10,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.4,
+       0.1,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 11.19,
+      "ms": 21.4,
+      "cpu": 10.8,
+      "prevCpu": 1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.6,
+       0,
+       0,
+       0,
+       0,
+       0.7,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 11.23,
+      "ms": 29.4,
+      "cpu": 1.8,
+      "prevCpu": 1.3,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1,
+       0.5,
+       0,
+       0,
+       0,
+       0.9,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.2,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0.2
+      ],
+      "kidE": 0,
+      "t": 11.7,
+      "ms": 21.6,
+      "cpu": 2.4,
+      "prevCpu": 1.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.1,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.6,
+       0.3,
+       0,
+       0,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 12.01,
+      "ms": 22.6,
+      "cpu": 1.5,
+      "prevCpu": 1.4,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1193,
+    "gpuP50": 5.81,
+    "gpuP95": 7.34,
+    "hide": "",
+    "kid": {
+     "frames": 173,
+     "fps": 58.4,
+     "p50": 16.7,
+     "p95": 17.9,
+     "worst": 76.1,
+     "cpuP50": 1.4,
+     "cpuP95": 2.7,
+     "gpuFrames": 173,
+     "gpuP50": 6.7,
+     "gpuP95": 7.94
+    },
+    "noKid": {
+     "frames": 1021,
+     "fps": 59.9,
+     "p50": 16.7,
+     "p95": 17.9,
+     "worst": 33.6,
+     "cpuP50": 1.5,
+     "cpuP95": 3,
+     "gpuFrames": 1020,
+     "gpuP50": 5.72,
+     "gpuP95": 6.55
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 18.2
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.42,
+      "kidMax": 3,
+      "noKidMean": 0.5,
+      "noKidMax": 10
+     },
+     "sim": {
+      "kidMean": 0.37,
+      "kidMax": 1.8,
+      "noKidMean": 0.36,
+      "noKidMax": 13.8
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.03,
+      "kidMax": 0.3,
+      "noKidMean": 0.04,
+      "noKidMax": 0.6
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.12,
+      "kidMax": 1.2,
+      "noKidMean": 0.1,
+      "noKidMax": 5.4
+     },
+     "renderMain": {
+      "kidMean": 0.72,
+      "kidMax": 10.4,
+      "noKidMean": 0.8,
+      "noKidMax": 19.9
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.03,
+      "kidMax": 0.2,
+      "noKidMean": 0.03,
+      "noKidMax": 1
+     }
+    },
+    "heapMB": 47.9,
+    "errors": [],
+    "upMs": 0
+   },
+   "kidrace_village_kid_2560x1440x1_split": {
+    "track": "village",
+    "frames": 1200,
+    "fps": 60,
+    "p95": 17.8,
+    "worst": 35,
+    "over100": 0,
+    "calls": 62,
+    "triangles": 240418,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "2560x1440",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.1,
+    "cpuWorst": 9.3,
+    "long": [
+     {
+      "sec": [
+       0.8,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       1,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.7,
+       0,
+       0
+      ],
+      "kidE": 1,
+      "t": 9.7,
+      "ms": 20.5,
+      "cpu": 1.6,
+      "prevCpu": 2,
+      "steps": 1,
+      "tilt": "eyes",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.1,
+       0.4,
+       0,
+       0.1,
+       0.1,
+       0.7,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.9,
+       1.4,
+       0,
+       0,
+       0,
+       0.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 11.97,
+      "ms": 35,
+      "cpu": 2.4,
+      "prevCpu": 3,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.5,
+       0.4,
+       0,
+       0,
+       0,
+       0.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       2,
+       0.3,
+       0,
+       0,
+       0,
+       6.4,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 13.66,
+      "ms": 26.8,
+      "cpu": 1.7,
+      "prevCpu": 8.7,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.3,
+       0.3,
+       0,
+       0,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.5,
+       0.3,
+       0,
+       0,
+       0,
+       0.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 13.71,
+      "ms": 23.5,
+      "cpu": 3.2,
+      "prevCpu": 2.4,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1199,
+    "gpuP50": 5.75,
+    "gpuP95": 7.84,
+    "hide": "",
+    "kid": {
+     "frames": 135,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 17.7,
+     "worst": 20.5,
+     "cpuP50": 1.8,
+     "cpuP95": 3.5,
+     "gpuFrames": 134,
+     "gpuP50": 7.31,
+     "gpuP95": 8.39
+    },
+    "noKid": {
+     "frames": 1065,
+     "fps": 59.9,
+     "p50": 16.7,
+     "p95": 17.8,
+     "worst": 35,
+     "cpuP50": 1.7,
+     "cpuP95": 3.1,
+     "gpuFrames": 1065,
+     "gpuP50": 5.7,
+     "gpuP95": 6.91
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 17.8
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.73,
+      "kidMax": 2.4,
+      "noKidMean": 0.73,
+      "noKidMax": 8.7
+     },
+     "sim": {
+      "kidMean": 0.37,
+      "kidMax": 0.9,
+      "noKidMean": 0.32,
+      "noKidMax": 1.5
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.8,
+      "noKidMean": 0.03,
+      "noKidMax": 0.3
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.12,
+      "kidMax": 0.9,
+      "noKidMean": 0.08,
+      "noKidMax": 2.4
+     },
+     "renderMain": {
+      "kidMean": 0.72,
+      "kidMax": 2.6,
+      "noKidMean": 0.67,
+      "noKidMax": 6.4
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.03,
+      "kidMax": 0.2,
+      "noKidMean": 0.03,
+      "noKidMax": 1
+     }
+    },
+    "heapMB": 33.9,
+    "errors": [],
+    "upMs": 0
+   },
+   "kidrace_lny_kid_2560x1440x1_split": {
+    "track": "lny",
+    "frames": 1199,
+    "fps": 59.9,
+    "p95": 18,
+    "worst": 32.2,
+    "over100": 0,
+    "calls": 58,
+    "triangles": 265454,
+    "geometriesStart": 71,
+    "geometriesEnd": 71,
+    "pixelRatio": 1,
+    "screen": "2560x1440",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 2.9,
+    "cpuWorst": 31.3,
+    "long": [
+     {
+      "sec": [
+       0.8,
+       13.1,
+       0,
+       0.1,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.8,
+       0.2,
+       0,
+       0,
+       0,
+       0.7,
+       0.1,
+       0
+      ],
+      "kidE": 0,
+      "t": 1.55,
+      "ms": 32.2,
+      "cpu": 14.5,
+      "prevCpu": 1.8,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.7,
+       0.5,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       30.4,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 1.61,
+      "ms": 30.3,
+      "cpu": 2.7,
+      "prevCpu": 31.3,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.5,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       5.2,
+       0,
+       0,
+       0,
+       0.1,
+       0.8,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 1.64,
+      "ms": 24.6,
+      "cpu": 3.6,
+      "prevCpu": 6.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.8,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.6,
+       0.5,
+       0,
+       0,
+       0.1,
+       0.9,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 2.96,
+      "ms": 20.3,
+      "cpu": 1.6,
+      "prevCpu": 3.2,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1198,
+    "gpuP50": 5.8,
+    "gpuP95": 7.7,
+    "hide": "",
+    "kid": {
+     "frames": 177,
+     "fps": 60,
+     "p50": 16.6,
+     "p95": 18.2,
+     "worst": 19.3,
+     "cpuP50": 1.7,
+     "cpuP95": 3,
+     "gpuFrames": 177,
+     "gpuP50": 7.21,
+     "gpuP95": 8.74
+    },
+    "noKid": {
+     "frames": 1022,
+     "fps": 59.9,
+     "p50": 16.7,
+     "p95": 18,
+     "worst": 32.2,
+     "cpuP50": 1.6,
+     "cpuP95": 2.9,
+     "gpuFrames": 1021,
+     "gpuP50": 5.7,
+     "gpuP95": 6.53
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 19.3
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.59,
+      "kidMax": 6.4,
+      "noKidMean": 0.6,
+      "noKidMax": 30.4
+     },
+     "sim": {
+      "kidMean": 0.33,
+      "kidMax": 1.5,
+      "noKidMean": 0.34,
+      "noKidMax": 13.1
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.3,
+      "noKidMean": 0.04,
+      "noKidMax": 0.5
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.19,
+      "kidMax": 9.2,
+      "noKidMean": 0.1,
+      "noKidMax": 1.1
+     },
+     "renderMain": {
+      "kidMean": 0.75,
+      "kidMax": 1.9,
+      "noKidMean": 0.76,
+      "noKidMax": 5
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.03,
+      "kidMax": 0.2,
+      "noKidMean": 0.03,
+      "noKidMax": 0.7
+     }
+    },
+    "heapMB": 49.4,
+    "errors": [],
+    "upMs": 0
+   },
+   "shakerace_village_2560x1440x1": {
+    "track": "village",
+    "frames": 1199,
+    "fps": 59.9,
+    "p95": 18,
+    "worst": 49.5,
+    "over100": 0,
+    "calls": 60,
+    "triangles": 234908,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "2560x1440",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.3,
+    "cpuWorst": 12.9,
+    "long": [
+     {
+      "sec": [
+       2.3,
+       0.2,
+       0,
+       0.1,
+       0.1,
+       1.2,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.1,
+       0.2,
+       0,
+       0,
+       0.1,
+       2.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 10.33,
+      "ms": 26.3,
+      "cpu": 3.9,
+      "prevCpu": 4.1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 3,
+      "hop": false,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       7.4,
+       2.5,
+       0,
+       0.1,
+       0.3,
+       2.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.3,
+       0.3,
+       0,
+       0.1,
+       0.1,
+       0.7,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 13.77,
+      "ms": 49.5,
+      "cpu": 12.9,
+      "prevCpu": 2.5,
+      "steps": 3,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.7,
+       0.3,
+       0,
+       0,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.3,
+       0.1,
+       0,
+       0,
+       0.2,
+       1.3,
+       0,
+       0.5
+      ],
+      "kidE": 0,
+      "t": 17.87,
+      "ms": 23.2,
+      "cpu": 3.5,
+      "prevCpu": 3.4,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1198,
+    "gpuP50": 5.34,
+    "gpuP95": 7.79,
+    "hide": "",
+    "kid": {
+     "frames": 206,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18,
+     "worst": 19.5,
+     "cpuP50": 1.7,
+     "cpuP95": 3.8,
+     "gpuFrames": 206,
+     "gpuP50": 7.25,
+     "gpuP95": 8.32
+    },
+    "noKid": {
+     "frames": 993,
+     "fps": 59.9,
+     "p50": 16.7,
+     "p95": 17.9,
+     "worst": 49.5,
+     "cpuP50": 1.7,
+     "cpuP95": 3.2,
+     "gpuFrames": 992,
+     "gpuP50": 5.19,
+     "gpuP95": 6.55
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 18.3
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.79,
+      "kidMax": 2.9,
+      "noKidMean": 0.83,
+      "noKidMax": 9
+     },
+     "sim": {
+      "kidMean": 0.37,
+      "kidMax": 2.2,
+      "noKidMean": 0.3,
+      "noKidMax": 2.5
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.03,
+      "kidMax": 0.3,
+      "noKidMean": 0.04,
+      "noKidMax": 0.5
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.13,
+      "kidMax": 1.2,
+      "noKidMean": 0.09,
+      "noKidMax": 0.5
+     },
+     "renderMain": {
+      "kidMean": 0.69,
+      "kidMax": 5.5,
+      "noKidMean": 0.66,
+      "noKidMax": 3.9
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.03,
+      "kidMax": 0.2,
+      "noKidMean": 0.03,
+      "noKidMax": 0.5
+     }
+    },
+    "heapMB": 54.4,
+    "errors": [],
+    "upMs": 6900
+   },
+   "shakerace_nye_2560x1440x1": {
+    "track": "nye",
+    "frames": 1199,
+    "fps": 59.9,
+    "p95": 18.6,
+    "worst": 42.5,
+    "over100": 0,
+    "calls": 61,
+    "triangles": 190458,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1,
+    "screen": "2560x1440",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.3,
+    "cpuWorst": 14.2,
+    "long": [
+     {
+      "sec": [
+       2.1,
+       0.7,
+       0,
+       0.3,
+       0.1,
+       2.3,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       2.4,
+       0.2,
+       0,
+       0.2,
+       0.1,
+       0.7,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 1.39,
+      "ms": 42.5,
+      "cpu": 5.6,
+      "prevCpu": 3.7,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2,
+       0.1,
+       0,
+       0.1,
+       0,
+       1.1,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.5,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 1.67,
+      "ms": 22.4,
+      "cpu": 3.4,
+      "prevCpu": 1.3,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1198,
+    "gpuP50": 5.15,
+    "gpuP95": 7.31,
+    "hide": "",
+    "kid": {
+     "frames": 206,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18.3,
+     "worst": 19.6,
+     "cpuP50": 1.9,
+     "cpuP95": 3.4,
+     "gpuFrames": 206,
+     "gpuP50": 6.97,
+     "gpuP95": 8.01
+    },
+    "noKid": {
+     "frames": 993,
+     "fps": 59.9,
+     "p50": 16.7,
+     "p95": 18.6,
+     "worst": 42.5,
+     "cpuP50": 1.8,
+     "cpuP95": 3.2,
+     "gpuFrames": 992,
+     "gpuP50": 4.97,
+     "gpuP95": 5.94
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 18.7
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.83,
+      "kidMax": 2.9,
+      "noKidMean": 0.86,
+      "noKidMax": 10.8
+     },
+     "sim": {
+      "kidMean": 0.3,
+      "kidMax": 0.9,
+      "noKidMean": 0.27,
+      "noKidMax": 1.4
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.03,
+      "noKidMax": 0.3
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.13,
+      "kidMax": 1.9,
+      "noKidMean": 0.09,
+      "noKidMax": 0.5
+     },
+     "renderMain": {
+      "kidMean": 0.78,
+      "kidMax": 4.1,
+      "noKidMean": 0.67,
+      "noKidMax": 3
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.03,
+      "noKidMax": 0.2
+     }
+    },
+    "heapMB": 46.8,
+    "errors": [],
+    "upMs": 7000
+   }
+  },
+  "kid-phone": {
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "gates": [
+    {
+     "gate": "real GPU",
+     "pass": true,
+     "detail": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)"
+    },
+    {
+     "gate": "Kid workshop 800x305x2.625t in-view p95 <= 20 ms",
+     "pass": true,
+     "detail": "17.9 ms over 212 Kid frames (no-Kid p95 17.9)"
+    },
+    {
+     "gate": "Kid workshop 800x305x2.625t appears without a spike (worst of first 0.5 s <= 25 ms)",
+     "pass": true,
+     "detail": "worst 19.7 ms over 2 appearances"
+    },
+    {
+     "gate": "Kid workshop 800x305x2.625t calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "64 calls, 207932 tris"
+    },
+    {
+     "gate": "Kid village 800x305x2.625t in-view p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.1 ms over 181 Kid frames (no-Kid p95 18)"
+    },
+    {
+     "gate": "Kid village 800x305x2.625t appears without a spike (worst of first 0.5 s <= 25 ms)",
+     "pass": true,
+     "detail": "worst 18.7 ms over 2 appearances"
+    },
+    {
+     "gate": "Kid village 800x305x2.625t calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "63 calls, 223232 tris"
+    },
+    {
+     "gate": "Kid lny 800x305x2.625t in-view p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.1 ms over 123 Kid frames (no-Kid p95 18.6)"
+    },
+    {
+     "gate": "Kid lny 800x305x2.625t appears without a spike (worst of first 0.5 s <= 25 ms)",
+     "pass": true,
+     "detail": "worst 18.2 ms over 2 appearances"
+    },
+    {
+     "gate": "Kid lny 800x305x2.625t calls < 500, tris < 0.5M",
+     "pass": true,
+     "detail": "60 calls, 256952 tris"
+    },
+    {
+     "gate": "Shake village 800x305x2.625t measured upside down for 3 s or more",
+     "pass": true,
+     "detail": "6900 ms"
+    },
+    {
+     "gate": "Shake village 800x305x2.625t fps >= 55, p95 <= 20 ms",
+     "pass": true,
+     "detail": "60.0 fps, p95 17.9 ms, GPU p50 2.08"
+    },
+    {
+     "gate": "Shake village 800x305x2.625t worst <= 100 ms",
+     "pass": true,
+     "detail": "33.1 ms"
+    },
+    {
+     "gate": "Shake village 800x305x2.625t calls < 500, tris < 0.5M, memory flat, no errors",
+     "pass": true,
+     "detail": "62 calls, 238114 tris, geometries 72 -> 72; "
+    },
+    {
+     "gate": "Shake nye 800x305x2.625t measured upside down for 3 s or more",
+     "pass": true,
+     "detail": "6800 ms"
+    },
+    {
+     "gate": "Shake nye 800x305x2.625t fps >= 55, p95 <= 20 ms",
+     "pass": true,
+     "detail": "59.1 fps, p95 18.5 ms, GPU p50 2.08"
+    },
+    {
+     "gate": "Shake nye 800x305x2.625t worst <= 100 ms",
+     "pass": true,
+     "detail": "93.4 ms"
+    },
+    {
+     "gate": "Shake nye 800x305x2.625t calls < 500, tris < 0.5M, memory flat, no errors",
+     "pass": true,
+     "detail": "62 calls, 197280 tris, geometries 72 -> 72; "
+    }
+   ],
+   "caps": {
+    "EXT_disjoint_timer_query_webgl2": true,
+    "KHR_parallel_shader_compile": true,
+    "WEBGL_debug_renderer_info": true
+   },
+   "ref": {
+    "frames": 1195,
+    "fps": 59.696571568446366,
+    "p95": 17.799999999999272,
+    "worst": 45.30000000000291,
+    "over100": 0
+   },
+   "kidrace_workshop_kid_800x305x2.625t_split": {
+    "track": "workshop",
+    "frames": 1199,
+    "fps": 59.9,
+    "p95": 17.9,
+    "worst": 42.1,
+    "over100": 0,
+    "calls": 64,
+    "triangles": 207932,
+    "geometriesStart": 74,
+    "geometriesEnd": 74,
+    "pixelRatio": 1.25,
+    "screen": "800x305",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.5,
+    "cpuWorst": 25.8,
+    "long": [
+     {
+      "sec": [
+       2.4,
+       1.6,
+       0,
+       0.1,
+       0.2,
+       1,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.5,
+       0.3,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 0.24,
+      "ms": 38.1,
+      "cpu": 5.3,
+      "prevCpu": 1.5,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.5,
+       1.9,
+       0,
+       0,
+       0.2,
+       0.9,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.5,
+       0.4,
+       0,
+       0.1,
+       0,
+       1.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 3.07,
+      "ms": 24.4,
+      "cpu": 3.6,
+      "prevCpu": 2.7,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.7,
+       0.8,
+       0,
+       0,
+       0.1,
+       0.9,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.8,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 4.67,
+      "ms": 20.2,
+      "cpu": 2.5,
+      "prevCpu": 1.8,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.4,
+       0.6,
+       0,
+       0,
+       0.1,
+       0.7,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.2,
+       0.3,
+       0,
+       0.1,
+       0.1,
+       0.8,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 4.79,
+      "ms": 20.5,
+      "cpu": 3.9,
+      "prevCpu": 2.5,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.4,
+       0.9,
+       0,
+       0.1,
+       0.1,
+       0.6,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       2.4,
+       0.6,
+       0,
+       0.2,
+       0.1,
+       0.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 8.83,
+      "ms": 42.1,
+      "cpu": 3.2,
+      "prevCpu": 4,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       14.9,
+       0.8,
+       0,
+       0,
+       0.1,
+       1.7,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.5,
+       0.3,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 9.54,
+      "ms": 21.5,
+      "cpu": 17.6,
+      "prevCpu": 1.5,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.9,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       23.9,
+       0,
+       0,
+       0.2,
+       0,
+       1.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 9.59,
+      "ms": 26.5,
+      "cpu": 2.9,
+      "prevCpu": 25.8,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.3,
+       0.3,
+       0,
+       0,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.5,
+       0.4,
+       0,
+       0,
+       0.1,
+       1.1,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 15.62,
+      "ms": 23.5,
+      "cpu": 1.2,
+      "prevCpu": 2.1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1198,
+    "gpuP50": 2.42,
+    "gpuP95": 3.96,
+    "hide": "",
+    "kid": {
+     "frames": 212,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 17.9,
+     "worst": 19.7,
+     "cpuP50": 1.9,
+     "cpuP95": 3.1,
+     "gpuFrames": 212,
+     "gpuP50": 2.68,
+     "gpuP95": 3.46
+    },
+    "noKid": {
+     "frames": 987,
+     "fps": 59.9,
+     "p50": 16.7,
+     "p95": 17.9,
+     "worst": 42.1,
+     "cpuP50": 1.9,
+     "cpuP95": 3.6,
+     "gpuFrames": 986,
+     "gpuP50": 2.36,
+     "gpuP95": 3.98
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 19.7
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.5,
+      "kidMax": 1.1,
+      "noKidMean": 0.61,
+      "noKidMax": 23.9
+     },
+     "sim": {
+      "kidMean": 0.39,
+      "kidMax": 1.2,
+      "noKidMean": 0.43,
+      "noKidMax": 14.3
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 4.2
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.14,
+      "kidMax": 1.9,
+      "noKidMean": 0.1,
+      "noKidMax": 4.8
+     },
+     "renderMain": {
+      "kidMean": 0.9,
+      "kidMax": 4.5,
+      "noKidMean": 0.98,
+      "noKidMax": 12.7
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.05,
+      "kidMax": 0.5,
+      "noKidMean": 0.04,
+      "noKidMax": 0.9
+     }
+    },
+    "heapMB": 52.9,
+    "errors": [],
+    "upMs": 0
+   },
+   "kidrace_village_kid_800x305x2.625t_split": {
+    "track": "village",
+    "frames": 1193,
+    "fps": 59.6,
+    "p95": 18,
+    "worst": 83.2,
+    "over100": 0,
+    "calls": 63,
+    "triangles": 223232,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1.25,
+    "screen": "800x305",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.3,
+    "cpuWorst": 18.1,
+    "long": [
+     {
+      "sec": [
+       1.4,
+       0.5,
+       0,
+       0.1,
+       0.2,
+       0.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       2.1,
+       0.5,
+       0,
+       0.1,
+       0,
+       0.7,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 1.03,
+      "ms": 44.2,
+      "cpu": 3,
+      "prevCpu": 3.5,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.8,
+       5.5,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.7,
+       0.6,
+       0,
+       0,
+       0.2,
+       1,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 4.35,
+      "ms": 21.5,
+      "cpu": 6.9,
+      "prevCpu": 3.5,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.6,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       2.6,
+       0.1,
+       0,
+       0,
+       0.1,
+       1.3,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 12.95,
+      "ms": 34.9,
+      "cpu": 1.5,
+      "prevCpu": 4.1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.9,
+       0.6,
+       0,
+       0.1,
+       2.8,
+       1.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.4,
+       0.2,
+       0,
+       0.1,
+       0.1,
+       0.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 13.06,
+      "ms": 29.2,
+      "cpu": 8.2,
+      "prevCpu": 1.5,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.7,
+       0.8,
+       0,
+       0,
+       0.1,
+       1.4,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       3.1,
+       0,
+       0,
+       0,
+       0.1,
+       0.9,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 13.11,
+      "ms": 37.4,
+      "cpu": 4.1,
+      "prevCpu": 4.1,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       4,
+       0,
+       8.2,
+       0.1,
+       1.1,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.7,
+       0.8,
+       0,
+       0.1,
+       0.2,
+       1.7,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 13.49,
+      "ms": 20.5,
+      "cpu": 14.3,
+      "prevCpu": 3.5,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.7,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       2.4,
+       0.6,
+       0,
+       0.2,
+       0.2,
+       1.7,
+       0,
+       0.2
+      ],
+      "kidE": 0,
+      "t": 13.53,
+      "ms": 28.9,
+      "cpu": 2.8,
+      "prevCpu": 5.3,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.6,
+       0.3,
+       0,
+       0.1,
+       0,
+       1.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       8.4,
+       0.2,
+       0,
+       0,
+       0.1,
+       1.8,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 14.74,
+      "ms": 27.3,
+      "cpu": 2.5,
+      "prevCpu": 10.5,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.7,
+       0.2,
+       0,
+       1.4,
+       0.1,
+       0.8,
+       0,
+       0.2
+      ],
+      "prevSec": [
+       1.5,
+       0.2,
+       0,
+       0.1,
+       0,
+       0.8,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 15.29,
+      "ms": 21.6,
+      "cpu": 4.4,
+      "prevCpu": 2.6,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.6,
+       0.5,
+       0,
+       0,
+       0.1,
+       0.7,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.6,
+       0.5,
+       0,
+       0.1,
+       0.2,
+       1.7,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 16.25,
+      "ms": 20.5,
+      "cpu": 1.9,
+      "prevCpu": 3.2,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       16.4,
+       0.8,
+       0,
+       0,
+       0,
+       0.8,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.8,
+       1,
+       0,
+       0.1,
+       0.1,
+       1.8,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 16.98,
+      "ms": 83.2,
+      "cpu": 18.1,
+      "prevCpu": 3.8,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       6.6,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.7,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       16.4,
+       0.8,
+       0,
+       0,
+       0,
+       0.8,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 17.02,
+      "ms": 34.7,
+      "cpu": 7.9,
+      "prevCpu": 18.1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1192,
+    "gpuP50": 2.38,
+    "gpuP95": 3.27,
+    "hide": "",
+    "kid": {
+     "frames": 181,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 18.1,
+     "worst": 19.5,
+     "cpuP50": 1.9,
+     "cpuP95": 3.2,
+     "gpuFrames": 180,
+     "gpuP50": 2.48,
+     "gpuP95": 3.61
+    },
+    "noKid": {
+     "frames": 1012,
+     "fps": 59.5,
+     "p50": 16.7,
+     "p95": 18,
+     "worst": 83.2,
+     "cpuP50": 1.8,
+     "cpuP95": 3.3,
+     "gpuFrames": 1012,
+     "gpuP50": 2.36,
+     "gpuP95": 3.24
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 18.7
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.54,
+      "kidMax": 2.3,
+      "noKidMean": 0.63,
+      "noKidMax": 16.4
+     },
+     "sim": {
+      "kidMean": 0.47,
+      "kidMax": 1.2,
+      "noKidMean": 0.39,
+      "noKidMax": 5.5
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.05,
+      "kidMax": 0.4,
+      "noKidMean": 0.05,
+      "noKidMax": 8.2
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.14,
+      "kidMax": 1.4,
+      "noKidMean": 0.1,
+      "noKidMax": 2.8
+     },
+     "renderMain": {
+      "kidMean": 0.84,
+      "kidMax": 3.4,
+      "noKidMean": 0.9,
+      "noKidMax": 10.7
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.05,
+      "kidMax": 0.2,
+      "noKidMean": 0.04,
+      "noKidMax": 0.4
+     }
+    },
+    "heapMB": 39.9,
+    "errors": [],
+    "upMs": 0
+   },
+   "kidrace_lny_kid_800x305x2.625t_split": {
+    "track": "lny",
+    "frames": 1182,
+    "fps": 59.1,
+    "p95": 18.6,
+    "worst": 48.9,
+    "over100": 0,
+    "calls": 60,
+    "triangles": 256952,
+    "geometriesStart": 71,
+    "geometriesEnd": 71,
+    "pixelRatio": 1.25,
+    "screen": "800x305",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 4.1,
+    "cpuWorst": 27.3,
+    "long": [
+     {
+      "sec": [
+       0.5,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.7,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.6,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 0.4,
+      "ms": 20.5,
+      "cpu": 1.5,
+      "prevCpu": 1.7,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.5,
+       0.4,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.7,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.9,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 0.9,
+      "ms": 31.1,
+      "cpu": 1.6,
+      "prevCpu": 3,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1,
+       0.3,
+       0,
+       0,
+       0.2,
+       1.2,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.5,
+       0.4,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 0.92,
+      "ms": 22.2,
+      "cpu": 2.8,
+      "prevCpu": 1.6,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.5,
+       0.3,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.5,
+       0,
+       0,
+       0.1,
+       0.1,
+       0.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 1.99,
+      "ms": 40.8,
+      "cpu": 1.5,
+      "prevCpu": 1.3,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1,
+       0.8,
+       0,
+       0,
+       0.1,
+       0.7,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.5,
+       0,
+       0,
+       0,
+       0.1,
+       5.7,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 3.25,
+      "ms": 20.7,
+      "cpu": 2.7,
+      "prevCpu": 6.3,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.6,
+       0.4,
+       0,
+       0,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       2.5,
+       0,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 3.32,
+      "ms": 39.9,
+      "cpu": 2.6,
+      "prevCpu": 3.1,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       3.3,
+       0.3,
+       0,
+       0,
+       0,
+       0.4,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       7.4,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 3.36,
+      "ms": 22,
+      "cpu": 4.1,
+      "prevCpu": 8.3,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.8,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       3.3,
+       0.3,
+       0,
+       0,
+       0,
+       0.4,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 3.39,
+      "ms": 33.2,
+      "cpu": 1.7,
+      "prevCpu": 4.1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.3,
+       0.4,
+       0,
+       0,
+       0.2,
+       11,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.6,
+       0.4,
+       0,
+       0,
+       0.6,
+       0.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 4.04,
+      "ms": 20.8,
+      "cpu": 14,
+      "prevCpu": 2.2,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.7,
+       0.4,
+       0,
+       0.1,
+       0.1,
+       1.1,
+       0,
+       0.2
+      ],
+      "prevSec": [
+       2,
+       0.3,
+       0,
+       0.2,
+       0.1,
+       1.4,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 4.09,
+      "ms": 26.2,
+      "cpu": 3.6,
+      "prevCpu": 4.1,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       6,
+       0.8,
+       0,
+       0,
+       0.3,
+       1,
+       0,
+       0.2
+      ],
+      "prevSec": [
+       0.6,
+       0,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 4.15,
+      "ms": 22.2,
+      "cpu": 8.3,
+      "prevCpu": 1.3,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": "stunt"
+     },
+     {
+      "sec": [
+       1.7,
+       0.3,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       2.2,
+       0,
+       0.1,
+       0,
+       0.1,
+       1.4,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 4.2,
+      "ms": 20.3,
+      "cpu": 2.7,
+      "prevCpu": 3.9,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.3,
+       0.1,
+       0,
+       0.1,
+       2,
+       1.7,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.5,
+       0.2,
+       0,
+       0.1,
+       0.2,
+       0.8,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 5.57,
+      "ms": 30.7,
+      "cpu": 4.3,
+      "prevCpu": 1.9,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1,
+       0.2,
+       0,
+       0.1,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       3.5,
+       0.1,
+       0,
+       0,
+       0.2,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 5.63,
+      "ms": 31.9,
+      "cpu": 2,
+      "prevCpu": 4.4,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.8,
+       1.4,
+       0,
+       0,
+       0.2,
+       2.1,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.7,
+       0.8,
+       0,
+       0.1,
+       0.1,
+       19,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 6.8,
+      "ms": 21,
+      "cpu": 5.6,
+      "prevCpu": 20.8,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       3.9,
+       0.5,
+       0.1,
+       0,
+       0.2,
+       1.3,
+       0,
+       0
+      ],
+      "prevSec": [
+       2.3,
+       0.6,
+       0,
+       0,
+       0.5,
+       23.1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 6.84,
+      "ms": 26.7,
+      "cpu": 6,
+      "prevCpu": 26.6,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.3,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.8,
+       0.3,
+       0,
+       0,
+       0.2,
+       0.9,
+       0,
+       0.1
+      ],
+      "kidE": 1,
+      "t": 8.42,
+      "ms": 34.6,
+      "cpu": 2.3,
+      "prevCpu": 2.3,
+      "steps": 2,
+      "tilt": "hand",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.6,
+       0.7,
+       0,
+       0.1,
+       0.1,
+       0.7,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.3,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0.1
+      ],
+      "kidE": 0.78,
+      "t": 8.46,
+      "ms": 39.3,
+      "cpu": 2.3,
+      "prevCpu": 2.3,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": "tilt"
+     },
+     {
+      "sec": [
+       3.5,
+       0.5,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       21.8,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0.6,
+      "t": 8.49,
+      "ms": 21.6,
+      "cpu": 4.7,
+      "prevCpu": 22.7,
+      "steps": 1,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.7,
+       0.4,
+       0,
+       0.1,
+       0.1,
+       1.3,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.6,
+       0,
+       0,
+       0.1,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0.26,
+      "t": 8.55,
+      "ms": 35.4,
+      "cpu": 3.6,
+      "prevCpu": 1.4,
+      "steps": 3,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.3,
+       0.9,
+       0,
+       0.2,
+       0.1,
+       1.3,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1,
+       0.3,
+       0,
+       0.1,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 8.65,
+      "ms": 36.1,
+      "cpu": 3.9,
+      "prevCpu": 2.1,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.1,
+       1,
+       0,
+       0.1,
+       0.3,
+       1,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.3,
+       0.9,
+       0,
+       0.2,
+       0.1,
+       1.3,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 8.69,
+      "ms": 37.6,
+      "cpu": 3.5,
+      "prevCpu": 3.9,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.7,
+       0.6,
+       0,
+       0,
+       0.2,
+       1,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.7,
+       0,
+       0,
+       0.1,
+       9.2,
+       1.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 9.39,
+      "ms": 26.3,
+      "cpu": 3.6,
+      "prevCpu": 11.5,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.2,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.3,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0.3
+      ],
+      "kidE": 0,
+      "t": 9.44,
+      "ms": 22.8,
+      "cpu": 2.2,
+      "prevCpu": 1.6,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.7,
+       0.3,
+       0,
+       0,
+       11.1,
+       0.6,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.6,
+       0.2,
+       0,
+       0,
+       0.2,
+       0.7,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 9.49,
+      "ms": 20.5,
+      "cpu": 12.8,
+      "prevCpu": 2.8,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.9,
+       0.3,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       19.4,
+       0,
+       0,
+       0.1,
+       0.3,
+       1.2,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 9.57,
+      "ms": 21.8,
+      "cpu": 1.9,
+      "prevCpu": 21.1,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.8,
+       0.3,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.4,
+       0.2,
+       0.1,
+       0,
+       7.9,
+       12.3,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 10.88,
+      "ms": 24.2,
+      "cpu": 3.9,
+      "prevCpu": 21.9,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.8,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.7,
+       0,
+       0
+      ],
+      "prevSec": [
+       6.1,
+       19.4,
+       0.1,
+       0,
+       0.1,
+       1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 10.92,
+      "ms": 27.9,
+      "cpu": 4,
+      "prevCpu": 26.8,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.4,
+       0.9,
+       0,
+       0.1,
+       0.1,
+       1.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       5.9,
+       0.3,
+       0,
+       0.1,
+       19.9,
+       0.7,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 10.97,
+      "ms": 30.4,
+      "cpu": 4.1,
+      "prevCpu": 27,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.8,
+       0.5,
+       0,
+       0.1,
+       0.1,
+       1.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       2,
+       0.6,
+       0,
+       0.1,
+       0.1,
+       1.2,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 11.03,
+      "ms": 33.1,
+      "cpu": 5,
+      "prevCpu": 4.1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.5,
+       0.7,
+       0.1,
+       0,
+       0.1,
+       0.7,
+       0,
+       0
+      ],
+      "prevSec": [
+       2.8,
+       0.5,
+       0,
+       0.1,
+       0.1,
+       1.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 11.07,
+      "ms": 37.8,
+      "cpu": 3.1,
+      "prevCpu": 5,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       5.8,
+       0.7,
+       0.1,
+       0,
+       0.2,
+       1,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.9,
+       0,
+       0,
+       0.1,
+       0.1,
+       0.4,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 11.11,
+      "ms": 29.5,
+      "cpu": 7.8,
+      "prevCpu": 1.6,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.7,
+       0.3,
+       0,
+       0.1,
+       0.1,
+       1.4,
+       0,
+       0
+      ],
+      "prevSec": [
+       2.4,
+       0,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 11.18,
+      "ms": 48.9,
+      "cpu": 2.6,
+      "prevCpu": 3.1,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.4,
+       0.6,
+       0,
+       0,
+       0.1,
+       1.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.8,
+       0,
+       0,
+       0,
+       0.1,
+       3.3,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 11.27,
+      "ms": 31.8,
+      "cpu": 3.6,
+      "prevCpu": 4.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.7,
+       0.2,
+       0,
+       0,
+       0.1,
+       1.2,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       25.7,
+       0,
+       0,
+       0,
+       0.2,
+       0.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 14.31,
+      "ms": 25.4,
+      "cpu": 3.3,
+      "prevCpu": 26.6,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       5.2,
+       0.3,
+       0,
+       0,
+       0,
+       1.4,
+       0,
+       0.2
+      ],
+      "prevSec": [
+       25.6,
+       0.5,
+       0,
+       0,
+       0.4,
+       0.7,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 14.34,
+      "ms": 23.7,
+      "cpu": 7.1,
+      "prevCpu": 27.3,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       1.3,
+       0.3,
+       0,
+       0.1,
+       0,
+       0.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.7,
+       0,
+       0,
+       0.1,
+       0,
+       1.7,
+       0,
+       0.2
+      ],
+      "kidE": 0,
+      "t": 14.38,
+      "ms": 32.3,
+      "cpu": 2.4,
+      "prevCpu": 2.7,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1181,
+    "gpuP50": 2.35,
+    "gpuP95": 3.59,
+    "hide": "",
+    "kid": {
+     "frames": 123,
+     "fps": 58.8,
+     "p50": 16.7,
+     "p95": 18.1,
+     "worst": 39.3,
+     "cpuP50": 2,
+     "cpuP95": 4.6,
+     "gpuFrames": 122,
+     "gpuP50": 2.59,
+     "gpuP95": 4.75
+    },
+    "noKid": {
+     "frames": 1059,
+     "fps": 59.1,
+     "p50": 16.7,
+     "p95": 18.6,
+     "worst": 48.9,
+     "cpuP50": 2,
+     "cpuP95": 4.1,
+     "gpuFrames": 1059,
+     "gpuP50": 2.32,
+     "gpuP95": 3.47
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 18.2
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.89,
+      "kidMax": 21.8,
+      "noKidMean": 0.83,
+      "noKidMax": 25.7
+     },
+     "sim": {
+      "kidMean": 0.43,
+      "kidMax": 1.3,
+      "noKidMean": 0.35,
+      "noKidMax": 19.4
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.05,
+      "noKidMax": 2.6
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.31,
+      "kidMax": 14.4,
+      "noKidMean": 0.18,
+      "noKidMax": 19.9
+     },
+     "renderMain": {
+      "kidMean": 0.83,
+      "kidMax": 1.6,
+      "noKidMean": 1.03,
+      "noKidMax": 23.1
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.04,
+      "kidMax": 0.4,
+      "noKidMean": 0.04,
+      "noKidMax": 0.4
+     }
+    },
+    "heapMB": 29.4,
+    "errors": [],
+    "upMs": 0
+   },
+   "shakerace_village_800x305x2.625t": {
+    "track": "village",
+    "frames": 1200,
+    "fps": 60,
+    "p95": 17.9,
+    "worst": 33.1,
+    "over100": 0,
+    "calls": 62,
+    "triangles": 238114,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1.25,
+    "screen": "800x305",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 3.4,
+    "cpuWorst": 22.5,
+    "long": [
+     {
+      "sec": [
+       0.6,
+       0.4,
+       0,
+       0,
+       0.1,
+       0.4,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.7,
+       0.3,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 9.64,
+      "ms": 20.3,
+      "cpu": 1.6,
+      "prevCpu": 1.8,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 2,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.3,
+       1,
+       0,
+       0.1,
+       0.2,
+       1.1,
+       0,
+       0
+      ],
+      "prevSec": [
+       1,
+       1.1,
+       0,
+       0.1,
+       0.3,
+       0.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 13.5,
+      "ms": 33.1,
+      "cpu": 2.7,
+      "prevCpu": 3.1,
+      "steps": 2,
+      "tilt": "tilt",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1199,
+    "gpuP50": 2.08,
+    "gpuP95": 3.22,
+    "hide": "",
+    "kid": {
+     "frames": 205,
+     "fps": 60,
+     "p50": 16.7,
+     "p95": 17.8,
+     "worst": 18.9,
+     "cpuP50": 1.8,
+     "cpuP95": 3.5,
+     "gpuFrames": 205,
+     "gpuP50": 2.7,
+     "gpuP95": 4
+    },
+    "noKid": {
+     "frames": 995,
+     "fps": 59.9,
+     "p50": 16.7,
+     "p95": 18,
+     "worst": 33.1,
+     "cpuP50": 1.6,
+     "cpuP95": 3.4,
+     "gpuFrames": 994,
+     "gpuP50": 2,
+     "gpuP95": 2.88
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 18.9
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.65,
+      "kidMax": 2.5,
+      "noKidMean": 0.58,
+      "noKidMax": 19.4
+     },
+     "sim": {
+      "kidMean": 0.42,
+      "kidMax": 2.5,
+      "noKidMean": 0.36,
+      "noKidMax": 6.5
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.04,
+      "kidMax": 0.2,
+      "noKidMean": 0.05,
+      "noKidMax": 0.8
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.14,
+      "kidMax": 2.9,
+      "noKidMean": 0.11,
+      "noKidMax": 1.6
+     },
+     "renderMain": {
+      "kidMean": 0.73,
+      "kidMax": 1.8,
+      "noKidMean": 0.75,
+      "noKidMax": 7.3
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.04,
+      "kidMax": 0.3,
+      "noKidMean": 0.04,
+      "noKidMax": 4.6
+     }
+    },
+    "heapMB": 32.5,
+    "errors": [],
+    "upMs": 6900
+   },
+   "shakerace_nye_800x305x2.625t": {
+    "track": "nye",
+    "frames": 1183,
+    "fps": 59.1,
+    "p95": 18.5,
+    "worst": 93.4,
+    "over100": 0,
+    "calls": 62,
+    "triangles": 197280,
+    "geometriesStart": 72,
+    "geometriesEnd": 72,
+    "pixelRatio": 1.25,
+    "screen": "800x305",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+    "cpuP95": 4.9,
+    "cpuWorst": 40.6,
+    "long": [
+     {
+      "sec": [
+       12,
+       0.5,
+       0,
+       0,
+       0.1,
+       0.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       6.1,
+       22.8,
+       0,
+       0.3,
+       0.1,
+       2.1,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 0.49,
+      "ms": 55.7,
+      "cpu": 13.4,
+      "prevCpu": 31.4,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.3,
+       0.4,
+       0,
+       0.1,
+       0.1,
+       0.8,
+       0,
+       1.9
+      ],
+      "prevSec": [
+       0.5,
+       0.2,
+       0,
+       0,
+       0.2,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0.48,
+      "t": 2.07,
+      "ms": 20.6,
+      "cpu": 5.6,
+      "prevCpu": 1.4,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 1,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       3.3,
+       3.4,
+       0,
+       0,
+       0.1,
+       0.7,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.7,
+       0.6,
+       0,
+       0,
+       0.3,
+       2.6,
+       0,
+       0
+      ],
+      "kidE": 0.87,
+      "t": 2.14,
+      "ms": 22.4,
+      "cpu": 7.6,
+      "prevCpu": 5.2,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 1,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2,
+       0.3,
+       0,
+       0.1,
+       0,
+       1.3,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.4,
+       0.9,
+       0,
+       0.1,
+       2.5,
+       1.6,
+       0,
+       7.1
+      ],
+      "kidE": 1,
+      "t": 2.43,
+      "ms": 93.4,
+      "cpu": 3.8,
+      "prevCpu": 13.6,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 1,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       7.8,
+       1,
+       0,
+       0.1,
+       0.1,
+       2.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       2,
+       0.3,
+       0,
+       0.1,
+       0,
+       1.3,
+       0,
+       0.1
+      ],
+      "kidE": 1,
+      "t": 2.5,
+      "ms": 71.5,
+      "cpu": 11.6,
+      "prevCpu": 3.8,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 1,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.3,
+       2.2,
+       0.1,
+       0.1,
+       0.3,
+       1.6,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       0.9,
+       0.7,
+       0,
+       0,
+       0.1,
+       0.6,
+       0,
+       0.1
+      ],
+      "kidE": 1,
+      "t": 2.6,
+      "ms": 46.5,
+      "cpu": 6.7,
+      "prevCpu": 2.4,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 1,
+      "hop": true,
+      "air": true,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.7,
+       0.8,
+       0,
+       0.1,
+       0.1,
+       2.6,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.1,
+       0.4,
+       0,
+       0.1,
+       0.1,
+       1.3,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 11.33,
+      "ms": 34.6,
+      "cpu": 4.3,
+      "prevCpu": 3.1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.3,
+       0.3,
+       0,
+       0,
+       0.1,
+       1.6,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       1.1,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.9,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 17.12,
+      "ms": 20.9,
+      "cpu": 2.4,
+      "prevCpu": 2.3,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       10.3,
+       0.3,
+       0,
+       0,
+       0.2,
+       3.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.5,
+       0.6,
+       0,
+       0,
+       0.2,
+       1.1,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 17.79,
+      "ms": 89.2,
+      "cpu": 14.6,
+      "prevCpu": 2.4,
+      "steps": 3,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       2.6,
+       0.2,
+       0,
+       0,
+       0.1,
+       0.5,
+       0,
+       0
+      ],
+      "prevSec": [
+       0.8,
+       0.3,
+       0,
+       0,
+       0,
+       0.5,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 17.85,
+      "ms": 20.6,
+      "cpu": 3.4,
+      "prevCpu": 1.6,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       8.9,
+       0.3,
+       0,
+       0,
+       0.6,
+       0.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       1.1,
+       1.3,
+       0,
+       0,
+       0.1,
+       21.1,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 17.89,
+      "ms": 24.1,
+      "cpu": 10.6,
+      "prevCpu": 23.6,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.6,
+       0.1,
+       0,
+       0.1,
+       0.1,
+       0.8,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       10.7,
+       1.2,
+       0,
+       0,
+       0.1,
+       0.8,
+       0,
+       0.5
+      ],
+      "kidE": 0,
+      "t": 18.57,
+      "ms": 21.8,
+      "cpu": 1.8,
+      "prevCpu": 13.3,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       20.8,
+       2.5,
+       0.1,
+       0,
+       0.1,
+       1.5,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       12.3,
+       0.3,
+       0,
+       0,
+       0.3,
+       3.3,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 18.92,
+      "ms": 20.9,
+      "cpu": 25.1,
+      "prevCpu": 16.2,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       5.6,
+       0.4,
+       0,
+       0.1,
+       0.1,
+       0.8,
+       0,
+       0
+      ],
+      "prevSec": [
+       20.8,
+       2.5,
+       0.1,
+       0,
+       0.1,
+       1.5,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 18.94,
+      "ms": 23.4,
+      "cpu": 7,
+      "prevCpu": 25.1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       8.1,
+       0.4,
+       0,
+       0.1,
+       0,
+       1.6,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       28.2,
+       2.5,
+       0,
+       0,
+       0.2,
+       7.1,
+       0,
+       0.1
+      ],
+      "kidE": 0,
+      "t": 19.18,
+      "ms": 39.2,
+      "cpu": 10.3,
+      "prevCpu": 38.1,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       0.6,
+       0.3,
+       0,
+       0,
+       0.3,
+       1.2,
+       0,
+       0
+      ],
+      "prevSec": [
+       18.5,
+       0.1,
+       0,
+       0,
+       0.1,
+       0.9,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 19.22,
+      "ms": 32.3,
+      "cpu": 2.4,
+      "prevCpu": 19.6,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       5.1,
+       0.2,
+       0,
+       0,
+       0.1,
+       2.1,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       17.2,
+       0.2,
+       0,
+       0,
+       0,
+       5.9,
+       0,
+       1.8
+      ],
+      "kidE": 0,
+      "t": 19.29,
+      "ms": 25.3,
+      "cpu": 7.6,
+      "prevCpu": 25.1,
+      "steps": 1,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     },
+     {
+      "sec": [
+       8.5,
+       0.4,
+       0,
+       0,
+       0.2,
+       1.8,
+       0,
+       0.1
+      ],
+      "prevSec": [
+       38.7,
+       0.3,
+       0,
+       0,
+       0,
+       1.6,
+       0,
+       0
+      ],
+      "kidE": 0,
+      "t": 19.36,
+      "ms": 38.2,
+      "cpu": 11,
+      "prevCpu": 40.6,
+      "steps": 2,
+      "tilt": "wait",
+      "shake": 0,
+      "hop": false,
+      "air": false,
+      "ev": ""
+     }
+    ],
+    "gpuFrames": 1182,
+    "gpuP50": 2.08,
+    "gpuP95": 3.08,
+    "hide": "",
+    "kid": {
+     "frames": 202,
+     "fps": 57.7,
+     "p50": 16.6,
+     "p95": 18.2,
+     "worst": 93.4,
+     "cpuP50": 1.7,
+     "cpuP95": 7.6,
+     "gpuFrames": 202,
+     "gpuP50": 2.4,
+     "gpuP95": 3.64
+    },
+    "noKid": {
+     "frames": 981,
+     "fps": 59.4,
+     "p50": 16.7,
+     "p95": 18.5,
+     "worst": 89.2,
+     "cpuP50": 1.9,
+     "cpuP95": 4.4,
+     "gpuFrames": 980,
+     "gpuP50": 2,
+     "gpuP95": 2.95
+    },
+    "kidHold": false,
+    "kidAppear": {
+     "n": 2,
+     "worst": 93.4
+    },
+    "sections": {
+     "beforeLoop": {
+      "kidMean": 0.91,
+      "kidMax": 9.4,
+      "noKidMean": 1.03,
+      "noKidMax": 38.7
+     },
+     "sim": {
+      "kidMean": 0.46,
+      "kidMax": 9,
+      "noKidMean": 0.35,
+      "noKidMax": 22.8
+     },
+     "teachSound": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0.1
+     },
+     "kartsTrack": {
+      "kidMean": 0.05,
+      "kidMax": 1.4,
+      "noKidMean": 0.04,
+      "noKidMax": 3.6
+     },
+     "kidRoomCamera": {
+      "kidMean": 0.15,
+      "kidMax": 2.5,
+      "noKidMean": 0.11,
+      "noKidMax": 1.1
+     },
+     "renderMain": {
+      "kidMean": 1.03,
+      "kidMax": 14.6,
+      "noKidMean": 0.91,
+      "noKidMax": 21.1
+     },
+     "renderKid": {
+      "kidMean": 0,
+      "kidMax": 0.1,
+      "noKidMean": 0,
+      "noKidMax": 0
+     },
+     "hud": {
+      "kidMean": 0.09,
+      "kidMax": 7.1,
+      "noKidMean": 0.05,
+      "noKidMax": 5.6
+     }
+    },
+    "heapMB": 34.6,
+    "errors": [],
+    "upMs": 6800
+   }
+  },
+  "finish": {
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "gates": [
+    {
+     "gate": "real GPU",
+     "pass": true,
+     "detail": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)"
+    },
+    {
+     "gate": "finish banner this browser p95 <= 20 ms",
+     "pass": true,
+     "detail": "18 ms over 299 frames (1 s before to 4 s after)"
+    },
+    {
+     "gate": "finish banner this browser worst <= 100 ms, warm-up ran, no page errors",
+     "pass": true,
+     "detail": "18.9 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; "
+    },
+    {
+     "gate": "finish banner cold 1 p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.7 ms over 299 frames (1 s before to 4 s after)"
+    },
+    {
+     "gate": "finish banner cold 1 worst <= 100 ms, warm-up ran, no page errors",
+     "pass": true,
+     "detail": "32.8 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; "
+    },
+    {
+     "gate": "finish banner cold 2 p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.9 ms over 299 frames (1 s before to 4 s after)"
+    },
+    {
+     "gate": "finish banner cold 2 worst <= 100 ms, warm-up ran, no page errors",
+     "pass": true,
+     "detail": "19.5 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; "
+    },
+    {
+     "gate": "finish banner cold 3 p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.9 ms over 300 frames (1 s before to 4 s after)"
+    },
+    {
+     "gate": "finish banner cold 3 worst <= 100 ms, warm-up ran, no page errors",
+     "pass": true,
+     "detail": "23.3 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; "
+    },
+    {
+     "gate": "finish banner cold 4 p95 <= 20 ms",
+     "pass": true,
+     "detail": "18.8 ms over 299 frames (1 s before to 4 s after)"
+    },
+    {
+     "gate": "finish banner cold 4 worst <= 100 ms, warm-up ran, no page errors",
+     "pass": true,
+     "detail": "19.8 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; "
+    }
+   ],
+   "caps": {
+    "EXT_disjoint_timer_query_webgl2": true,
+    "KHR_parallel_shader_compile": true,
+    "WEBGL_debug_renderer_info": true
+   },
+   "ref": {
+    "frames": 1198,
+    "fps": 59.960260061361794,
+    "p95": 18.099999999998545,
+    "worst": 33.70000000000073,
+    "over100": 0
+   },
+   "finish_banner": {
+    "frames": 299,
+    "p95": 18,
+    "worst": 18.9,
+    "over100": 0,
+    "long": [
+     [
+      -13100,
+      67.3
+     ]
+    ],
+    "prefetch": {
+     "globe": "ice",
+     "files": 2,
+     "done": 2
+    },
+    "warm": 3
+   },
+   "finish_cold_1": {
+    "frames": 299,
+    "p95": 18.7,
+    "worst": 32.8,
+    "over100": 0,
+    "long": [
+     [
+      -2171,
+      62.8
+     ]
+    ],
+    "prefetch": {
+     "globe": "ice",
+     "files": 2,
+     "done": 2
+    },
+    "warm": 3
+   },
+   "finish_cold_2": {
+    "frames": 299,
+    "p95": 18.9,
+    "worst": 19.5,
+    "over100": 0,
+    "long": [],
+    "prefetch": {
+     "globe": "ice",
+     "files": 2,
+     "done": 2
+    },
+    "warm": 3
+   },
+   "finish_cold_3": {
+    "frames": 300,
+    "p95": 18.9,
+    "worst": 23.3,
+    "over100": 0,
+    "long": [],
+    "prefetch": {
+     "globe": "ice",
+     "files": 2,
+     "done": 2
+    },
+    "warm": 3
+   },
+   "finish_cold_4": {
+    "frames": 299,
+    "p95": 18.8,
+    "worst": 19.8,
+    "over100": 0,
+    "long": [],
+    "prefetch": {
+     "globe": "ice",
+     "files": 2,
+     "done": 2
+    },
+    "warm": 3
+   }
+  }
+ },
+ "gates": [
+  {
+   "gate": "real GPU",
+   "pass": true,
+   "detail": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "part": "base"
+  },
+  {
+   "gate": "shelf fps >= 55 and >= 0.9 x ref",
+   "pass": true,
+   "detail": "59.5 fps (ref 59.3)",
+   "part": "base"
+  },
+  {
+   "gate": "shelf p95 <= 20 ms",
+   "pass": true,
+   "detail": "17.8 ms",
+   "part": "base"
+  },
+  {
+   "gate": "shelf worst <= 100 ms",
+   "pass": true,
+   "detail": "65.3 ms, 0 frames over 100 ms",
+   "part": "base"
+  },
+  {
+   "gate": "shelf calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "26 calls, 36890 tris",
+   "part": "base"
+  },
+  {
+   "gate": "play fps >= 55 and >= 0.9 x ref",
+   "pass": true,
+   "detail": "58.7 fps (ref 59.3)",
+   "part": "base"
+  },
+  {
+   "gate": "play p95 <= 20 ms",
+   "pass": true,
+   "detail": "17.9 ms",
+   "part": "base"
+  },
+  {
+   "gate": "play worst <= 100 ms",
+   "pass": true,
+   "detail": "86.1 ms, 0 frames over 100 ms",
+   "part": "base"
+  },
+  {
+   "gate": "play calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "51 calls, 123244 tris",
+   "part": "base"
+  },
+  {
+   "gate": "memory flat over play",
+   "pass": true,
+   "detail": "[90, 90, 17, 17, 21, 21]",
+   "part": "base"
+  },
+  {
+   "gate": "no page errors, tier stayed medium",
+   "pass": true,
+   "detail": "tier medium; ",
+   "part": "base"
+  },
+  {
+   "gate": "race lny fps >= 55 and >= 0.9 x ref",
+   "pass": true,
+   "detail": "59.8 fps (ref 59.3)",
+   "part": "base"
+  },
+  {
+   "gate": "race lny p95 <= 20 ms",
+   "pass": true,
+   "detail": "17.9 ms",
+   "part": "base"
+  },
+  {
+   "gate": "race lny worst <= 100 ms",
+   "pass": true,
+   "detail": "49.3 ms, 0 frames over 100 ms",
+   "part": "base"
+  },
+  {
+   "gate": "race lny calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "61 calls, 269102 tris",
+   "part": "base"
+  },
+  {
+   "gate": "race lny memory flat, no page errors",
+   "pass": true,
+   "detail": "geometries 71 -> 71; ",
+   "part": "base"
+  },
+  {
+   "gate": "race lny r2 fps >= 55 and >= 0.9 x ref",
+   "pass": true,
+   "detail": "59.1 fps (ref 59.3)",
+   "part": "base"
+  },
+  {
+   "gate": "race lny r2 p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.1 ms",
+   "part": "base"
+  },
+  {
+   "gate": "race lny r2 worst <= 100 ms",
+   "pass": true,
+   "detail": "61.2 ms, 0 frames over 100 ms",
+   "part": "base"
+  },
+  {
+   "gate": "race lny r2 calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "64 calls, 269246 tris",
+   "part": "base"
+  },
+  {
+   "gate": "race lny r2 memory flat, no page errors",
+   "pass": true,
+   "detail": "geometries 71 -> 71; ",
+   "part": "base"
+  },
+  {
+   "gate": "race village fps >= 55 and >= 0.9 x ref",
+   "pass": true,
+   "detail": "59.9 fps (ref 59.3)",
+   "part": "base"
+  },
+  {
+   "gate": "race village p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.8 ms",
+   "part": "base"
+  },
+  {
+   "gate": "race village worst <= 100 ms",
+   "pass": true,
+   "detail": "26.8 ms, 0 frames over 100 ms",
+   "part": "base"
+  },
+  {
+   "gate": "race village calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "60 calls, 236986 tris",
+   "part": "base"
+  },
+  {
+   "gate": "race village memory flat, no page errors",
+   "pass": true,
+   "detail": "geometries 72 -> 72; ",
+   "part": "base"
+  },
+  {
+   "gate": "race village r2 fps >= 55 and >= 0.9 x ref",
+   "pass": true,
+   "detail": "60.0 fps (ref 59.3)",
+   "part": "base"
+  },
+  {
+   "gate": "race village r2 p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.7 ms",
+   "part": "base"
+  },
+  {
+   "gate": "race village r2 worst <= 100 ms",
+   "pass": true,
+   "detail": "23.3 ms, 0 frames over 100 ms",
+   "part": "base"
+  },
+  {
+   "gate": "race village r2 calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "55 calls, 240274 tris",
+   "part": "base"
+  },
+  {
+   "gate": "race village r2 memory flat, no page errors",
+   "pass": true,
+   "detail": "geometries 72 -> 72; ",
+   "part": "base"
+  },
+  {
+   "gate": "real GPU",
+   "pass": true,
+   "detail": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Kid workshop 1920x1080x1 in-view p95 <= 20 ms",
+   "pass": true,
+   "detail": "18 ms over 186 Kid frames (no-Kid p95 18)",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Kid workshop 1920x1080x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+   "pass": true,
+   "detail": "worst 18 ms over 2 appearances",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Kid workshop 1920x1080x1 calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "60 calls, 195702 tris",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Kid village 1920x1080x1 in-view p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.1 ms over 212 Kid frames (no-Kid p95 18.1)",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Kid village 1920x1080x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+   "pass": true,
+   "detail": "worst 19.5 ms over 2 appearances",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Kid village 1920x1080x1 calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "62 calls, 240490 tris",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Kid lny 1920x1080x1 in-view p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.4 ms over 104 Kid frames (no-Kid p95 18)",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Kid lny 1920x1080x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+   "pass": false,
+   "detail": "worst 39.1 ms over 1 appearances",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Kid lny 1920x1080x1 calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "57 calls, 265382 tris",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Shake village 1920x1080x1 measured upside down for 3 s or more",
+   "pass": true,
+   "detail": "6900 ms",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Shake village 1920x1080x1 fps >= 55, p95 <= 20 ms",
+   "pass": true,
+   "detail": "60.0 fps, p95 18.0 ms, GPU p50 4.02",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Shake village 1920x1080x1 worst <= 100 ms",
+   "pass": true,
+   "detail": "20.0 ms",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Shake village 1920x1080x1 calls < 500, tris < 0.5M, memory flat, no errors",
+   "pass": true,
+   "detail": "65 calls, 237500 tris, geometries 72 -> 72; ",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Shake nye 1920x1080x1 measured upside down for 3 s or more",
+   "pass": true,
+   "detail": "7200 ms",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Shake nye 1920x1080x1 fps >= 55, p95 <= 20 ms",
+   "pass": true,
+   "detail": "59.4 fps, p95 18.1 ms, GPU p50 3.87",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Shake nye 1920x1080x1 worst <= 100 ms",
+   "pass": false,
+   "detail": "178.3 ms",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "Shake nye 1920x1080x1 calls < 500, tris < 0.5M, memory flat, no errors",
+   "pass": true,
+   "detail": "62 calls, 197352 tris, geometries 72 -> 72; ",
+   "part": "kid-1080"
+  },
+  {
+   "gate": "real GPU",
+   "pass": true,
+   "detail": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Kid workshop 2560x1440x1 in-view p95 <= 20 ms",
+   "pass": true,
+   "detail": "17.9 ms over 173 Kid frames (no-Kid p95 17.9)",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Kid workshop 2560x1440x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+   "pass": true,
+   "detail": "worst 18.2 ms over 2 appearances",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Kid workshop 2560x1440x1 calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "64 calls, 204116 tris",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Kid village 2560x1440x1 in-view p95 <= 20 ms",
+   "pass": true,
+   "detail": "17.7 ms over 135 Kid frames (no-Kid p95 17.8)",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Kid village 2560x1440x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+   "pass": true,
+   "detail": "worst 17.8 ms over 2 appearances",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Kid village 2560x1440x1 calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "62 calls, 240418 tris",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Kid lny 2560x1440x1 in-view p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.2 ms over 177 Kid frames (no-Kid p95 18)",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Kid lny 2560x1440x1 appears without a spike (worst of first 0.5 s <= 25 ms)",
+   "pass": true,
+   "detail": "worst 19.3 ms over 2 appearances",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Kid lny 2560x1440x1 calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "58 calls, 265454 tris",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Shake village 2560x1440x1 measured upside down for 3 s or more",
+   "pass": true,
+   "detail": "6900 ms",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Shake village 2560x1440x1 fps >= 55, p95 <= 20 ms",
+   "pass": true,
+   "detail": "59.9 fps, p95 18.0 ms, GPU p50 5.34",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Shake village 2560x1440x1 worst <= 100 ms",
+   "pass": true,
+   "detail": "49.5 ms",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Shake village 2560x1440x1 calls < 500, tris < 0.5M, memory flat, no errors",
+   "pass": true,
+   "detail": "60 calls, 234908 tris, geometries 72 -> 72; ",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Shake nye 2560x1440x1 measured upside down for 3 s or more",
+   "pass": true,
+   "detail": "7000 ms",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Shake nye 2560x1440x1 fps >= 55, p95 <= 20 ms",
+   "pass": true,
+   "detail": "59.9 fps, p95 18.6 ms, GPU p50 5.15",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Shake nye 2560x1440x1 worst <= 100 ms",
+   "pass": true,
+   "detail": "42.5 ms",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "Shake nye 2560x1440x1 calls < 500, tris < 0.5M, memory flat, no errors",
+   "pass": true,
+   "detail": "61 calls, 190458 tris, geometries 72 -> 72; ",
+   "part": "kid-1440"
+  },
+  {
+   "gate": "real GPU",
+   "pass": true,
+   "detail": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Kid workshop 800x305x2.625t in-view p95 <= 20 ms",
+   "pass": true,
+   "detail": "17.9 ms over 212 Kid frames (no-Kid p95 17.9)",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Kid workshop 800x305x2.625t appears without a spike (worst of first 0.5 s <= 25 ms)",
+   "pass": true,
+   "detail": "worst 19.7 ms over 2 appearances",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Kid workshop 800x305x2.625t calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "64 calls, 207932 tris",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Kid village 800x305x2.625t in-view p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.1 ms over 181 Kid frames (no-Kid p95 18)",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Kid village 800x305x2.625t appears without a spike (worst of first 0.5 s <= 25 ms)",
+   "pass": true,
+   "detail": "worst 18.7 ms over 2 appearances",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Kid village 800x305x2.625t calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "63 calls, 223232 tris",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Kid lny 800x305x2.625t in-view p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.1 ms over 123 Kid frames (no-Kid p95 18.6)",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Kid lny 800x305x2.625t appears without a spike (worst of first 0.5 s <= 25 ms)",
+   "pass": true,
+   "detail": "worst 18.2 ms over 2 appearances",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Kid lny 800x305x2.625t calls < 500, tris < 0.5M",
+   "pass": true,
+   "detail": "60 calls, 256952 tris",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Shake village 800x305x2.625t measured upside down for 3 s or more",
+   "pass": true,
+   "detail": "6900 ms",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Shake village 800x305x2.625t fps >= 55, p95 <= 20 ms",
+   "pass": true,
+   "detail": "60.0 fps, p95 17.9 ms, GPU p50 2.08",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Shake village 800x305x2.625t worst <= 100 ms",
+   "pass": true,
+   "detail": "33.1 ms",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Shake village 800x305x2.625t calls < 500, tris < 0.5M, memory flat, no errors",
+   "pass": true,
+   "detail": "62 calls, 238114 tris, geometries 72 -> 72; ",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Shake nye 800x305x2.625t measured upside down for 3 s or more",
+   "pass": true,
+   "detail": "6800 ms",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Shake nye 800x305x2.625t fps >= 55, p95 <= 20 ms",
+   "pass": true,
+   "detail": "59.1 fps, p95 18.5 ms, GPU p50 2.08",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Shake nye 800x305x2.625t worst <= 100 ms",
+   "pass": true,
+   "detail": "93.4 ms",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "Shake nye 800x305x2.625t calls < 500, tris < 0.5M, memory flat, no errors",
+   "pass": true,
+   "detail": "62 calls, 197280 tris, geometries 72 -> 72; ",
+   "part": "kid-phone"
+  },
+  {
+   "gate": "real GPU",
+   "pass": true,
+   "detail": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "part": "finish"
+  },
+  {
+   "gate": "finish banner this browser p95 <= 20 ms",
+   "pass": true,
+   "detail": "18 ms over 299 frames (1 s before to 4 s after)",
+   "part": "finish"
+  },
+  {
+   "gate": "finish banner this browser worst <= 100 ms, warm-up ran, no page errors",
+   "pass": true,
+   "detail": "18.9 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; ",
+   "part": "finish"
+  },
+  {
+   "gate": "finish banner cold 1 p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.7 ms over 299 frames (1 s before to 4 s after)",
+   "part": "finish"
+  },
+  {
+   "gate": "finish banner cold 1 worst <= 100 ms, warm-up ran, no page errors",
+   "pass": true,
+   "detail": "32.8 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; ",
+   "part": "finish"
+  },
+  {
+   "gate": "finish banner cold 2 p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.9 ms over 299 frames (1 s before to 4 s after)",
+   "part": "finish"
+  },
+  {
+   "gate": "finish banner cold 2 worst <= 100 ms, warm-up ran, no page errors",
+   "pass": true,
+   "detail": "19.5 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; ",
+   "part": "finish"
+  },
+  {
+   "gate": "finish banner cold 3 p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.9 ms over 300 frames (1 s before to 4 s after)",
+   "part": "finish"
+  },
+  {
+   "gate": "finish banner cold 3 worst <= 100 ms, warm-up ran, no page errors",
+   "pass": true,
+   "detail": "23.3 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; ",
+   "part": "finish"
+  },
+  {
+   "gate": "finish banner cold 4 p95 <= 20 ms",
+   "pass": true,
+   "detail": "18.8 ms over 299 frames (1 s before to 4 s after)",
+   "part": "finish"
+  },
+  {
+   "gate": "finish banner cold 4 worst <= 100 ms, warm-up ran, no page errors",
+   "pass": true,
+   "detail": "19.8 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; ",
+   "part": "finish"
+  },
+  {
+   "gate": "every part returned its results",
+   "pass": true,
+   "detail": "5 of 5",
+   "part": "merge"
+  },
+  {
+   "gate": "Kid coverage: every required size and globe measured",
+   "pass": true,
+   "detail": "9 of 9",
+   "part": "merge"
+  }
+ ]
+}
