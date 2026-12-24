@@ -1,0 +1,13 @@
+INFO {"braces": 0, "windAt": -1, "texts": {"The Kid is about to tip the globe: hold to wind up, let go facing downhill": 1, "A short burst of speed from the blue bar (gates and riding downhill fill it)": 1}, "glow": 0, "late": 0, "beatOn": 0, "upside": 66, "done": 0, "q": {"on": [false, false, false, false], "seen": 3, "bluffs": 0, "bluff": false, "tilt": "tilt", "eyesT": 1.7499999999999987, "m": 0, "braces": 0, "stunts": 0, "earned": 0, "hits": 0, "goodLand": 0, "wind": 0.5, "watched": false, "used": 1, "shake": 0, "shakeT": -2.8449465006019636e-16, "beatE": 4.2, "glow": null}, "t": 24.166666666666572}
+FAIL GRIP pressed in the glance and held: a brace  [0]
+FAIL the brace starts the slingshot wind  [-1]
+FAIL the prompt teaches the glance  [['The Kid is about to tip the globe: hold to wind up, let go facing downhill', 'A short burst of speed from the blue bar (gates and riding downhill fill it)']]
+FAIL the gold glow shows on the road  [0]
+FAIL the beat ring shows in the shake  [0]
+FAIL taps on the beat count (3 or 4 of 4)  [0]
+PASS b97: upside down on the ceiling, camera too, the glowing track shown
+FAIL and land well  [0]
+PASS GRIP pressed only at the mittens: no brace
+PASS no page errors
+kid play page: 3 of 10 pass
+PASS mutation caught

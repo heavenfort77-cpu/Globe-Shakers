@@ -1,0 +1,8 @@
+PASS valentine held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2072, "covered": 550.25, "share": 0.2656, "floorHidden": 322, "propCovered": 256, "propShare": 0.1463, "kidSeen": 11797}
+PASS valentine held: no page errors: 
+INFO valentine shake: tell from race t 8.05 s, measured 0.6 s in
+PASS valentine shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1132, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 12584}
+PASS valentine shake: no page errors: 
+PASS valentine between tells: Kid kept in the scene and unseen: {"kid": {"eyesNdc": [-0.023, -0.727, 0.999577], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.9}, "eyes": {"eyePixels": 676, "covered": 676, "share": 1, "floorHidden": 676, "propCovered": 0, "propShare": 0, "kidSeen": 0}}
+PASS valentine between: no page errors: 
+kid cover: PASS (6 of 6)

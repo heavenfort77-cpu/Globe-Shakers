@@ -1,0 +1,10 @@
+PASS three lights and three rockets in the warning  [23 of 23 frames]
+PASS the lights never go dark in the warning  [0.33]
+PASS a burst for each one down, a light for each still to come  [49 of 49 frames]
+FAIL the first side changes
+PASS all gone at rest  [1287 of 1287 frames]
+PASS three draws at most  [3]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+fireworks page: FAIL (8 of 9)

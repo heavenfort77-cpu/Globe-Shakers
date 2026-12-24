@@ -1,0 +1,16 @@
+easter novice eggs ON  top4 53% win 28% race 82.3 s putbacks 0.13
+easter pro eggs ON  top4 70% win 23% race 81.4 s putbacks 0.08
+easter novice eggs off top4 50% win 17% race 82.5 s putbacks 0.15
+easter pro eggs off top4 63% win 18% race 81.3 s putbacks 0.08
+INFO a race: 2.8 runs, 24.1 times a kart meets an egg, 7.8 bumped (the player 1.33), 2.1 smashed
+PASS they wobble at least 0.4 s before they roll  [1.18 s]
+PASS not in the first 7 s  [20.3 s]
+PASS never starts in a Globe Shake
+PASS at least 8 mm beside an egg is free  [9.7 mm]
+PASS it matters: karts meet an egg at least 1.5 times a race  [24.1]
+PASS most get past, some are bumped  [32%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+eggs: PASS (10 of 10)
