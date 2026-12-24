@@ -1751,7 +1751,7 @@ window.__race = {
   camPlace: () => [ipCamB.x, ipCamB.y, ipCamB.z, ipCamA.x, ipCamA.y, ipCamA.z],
   // b97 (read-only): the player's flight, height, up direction and the ceiling track
   // b99 test hook: route samples from the player to the nearest deep snow stretch ahead (negative: inside it) and the snow under it
-  snowNext: () => { const p = race.karts[race.player], rt = race.route; let at = 0, d = 1e9; for (const q of rt.sdAt || []) { let e = q - p.ri; if (e < -SNOW_ROAD.len / rt.step) e += rt.n; if (e < d) { d = e; at = q; } } return { at, d, depth: p.snowR, slow: p.snow, told: snowTold }; },
+  snowNext: () => { const p = race.karts[race.player], rt = race.route; let at = 0, d = 1e9; for (const q of rt.sdAt || []) { let e = q - p.ri; if (e < -SNOW_ROAD.len / rt.step) e += rt.n; if (e < d) { d = e; at = q; } } return { at, d, ri: p.lap >= 0 ? p.ri : -1, depth: p.snowR, slow: p.snow, told: snowTold }; },
   ceiling: () => { const p = race.karts[race.player]; return { fl: p.fl.m, ft: +p.fl.t.toFixed(2), y: +p.p[1].toFixed(4), ny: +p.n[1].toFixed(3), camUpY: +camUp.y.toFixed(3), road: ceilRoad ? ceilRoad.info() : null, ups: race.karts.map((k) => +k.p[1].toFixed(3)) }; },
   // b94 (read-only): places picked, mean share of his eyes hidden there by the grid, where he stands and where the view faces
   kidSpot: () => { camera.getWorldDirection(kV); return { on: SPOT, n: spotN, cover: spotN ? +(spotCover / spotN).toFixed(3) : 0, ahead: spotN ? +(spotAhead / spotN).toFixed(3) : 0, az: +kidAz.toFixed(3), view: +Math.atan2(kV.x, kV.z).toFixed(3), e: +kidE.toFixed(2), glass: kidGlass ? kidGlass.info() : null }; },

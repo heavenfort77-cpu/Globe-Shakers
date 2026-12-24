@@ -15,15 +15,16 @@ function build(rt, look, floorHex) {
   const foot = new THREE.Color(floorHex), top = foot.clone().lerp(new THREE.Color('#ffffff'), RS.bank.topLift);
   const P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3();
   const rows = []; for (let i = 0; i < rt.n; i += stride) rows.push(i);
-  // road: columns across (edge, inner, inner, edge), lifted off the surface
-  const across = [-half, -half + RS.edgeW, half - RS.edgeW, half], rp = [], rc = [], ri = [];
+  // road: columns across (edge, inner ..., edge), lifted off the surface; six inner ones, so the strip follows the curve at the foot of
+  // the glass (b102: with two it bridged the curve and covered the Kid's gold road there)
+  const inner = half - RS.edgeW, across = [-half, -inner, -inner * 0.6, -inner * 0.2, inner * 0.2, inner * 0.6, inner, half], W = across.length, rp = [], rc = [], ri = [];
   const bp = [], bcol = [], bi = [];
   for (let r = 0; r < rows.length; r++) {
     const i = rows[r], i3 = i * 3;
     P.set(rt.pos[i3], rt.pos[i3 + 1], rt.pos[i3 + 2]); N.set(rt.nrm[i3], rt.nrm[i3 + 1], rt.nrm[i3 + 2]); T.set(rt.tan[i3], rt.tan[i3 + 1], rt.tan[i3 + 2]); B.crossVectors(N, T).normalize();
-    for (let c = 0; c < 4; c++) {
+    for (let c = 0; c < W; c++) {
       const o = across[c]; surfaceAt(P.x + B.x * o, P.y + B.y * o, P.z + B.z * o, S);
-      rp.push(S.x + S.nx * RS.lift, S.y + S.ny * RS.lift, S.z + S.nz * RS.lift); const k = c === 0 || c === 3 ? edge : col; rc.push(k.r, k.g, k.b);
+      rp.push(S.x + S.nx * RS.lift, S.y + S.ny * RS.lift, S.z + S.nz * RS.lift); const k = c === 0 || c === W - 1 ? edge : col; rc.push(k.r, k.g, k.b);
     }
     for (let s = 0; s < 2; s++) for (let c = 0; c < cols; c++) {
       const d = RS.bank.width * c / (cols - 1), o = (s ? 1 : -1) * (half + d);
@@ -33,13 +34,13 @@ function build(rt, look, floorHex) {
       const k = h / RS.bank.h; bcol.push(foot.r + (top.r - foot.r) * k, foot.g + (top.g - foot.g) * k, foot.b + (top.b - foot.b) * k);
     }
     if (r === 0) continue;
-    const a = (r - 1) * 4, b = r * 4;
-    for (let c = 0; c < 3; c++) ri.push(a + c, b + c, a + c + 1, a + c + 1, b + c, b + c + 1);
+    const a = (r - 1) * W, b = r * W;
+    for (let c = 0; c < W - 1; c++) ri.push(a + c, b + c, a + c + 1, a + c + 1, b + c, b + c + 1);
     quadsBank(bi, r - 1, r, cols);
   }
   // close the loop
   const L = rows.length - 1;
-  for (let c = 0; c < 3; c++) ri.push(L * 4 + c, c, L * 4 + c + 1, L * 4 + c + 1, c, c + 1);
+  for (let c = 0; c < W - 1; c++) ri.push(L * W + c, c, L * W + c + 1, L * W + c + 1, c, c + 1);
   quadsBank(bi, L, 0, cols);
   // b99: the deep snow stretches on the road, in the bank mesh (no extra draw): bare spots sink under the road strip
   const deep = new THREE.Color(SR.color), sEvery = Math.max(1, Math.round(SR.stake.every / rt.step)), stakes = [];

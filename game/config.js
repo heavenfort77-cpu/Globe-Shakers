@@ -16,7 +16,7 @@ export const CONFIG = {
   // to bends, narrowness, grip, rails, hazard). measured = the gate's numbers (b72 run on 9e9a76b); the gate fails when they go
   // stale. Easter's is from its old glass road: its label changes when the hills go in.
   difficulty: {
-    measured: { village: 16.7, workshop: 19.6, easter: 25.2, lny: 25.6, valentine: 42.1, nye: 51.9, halloween: 34.7, ice: 48.6 },
+    measured: { village: 16.7, workshop: 19.6, easter: 24.2, lny: 25.6, valentine: 42.1, nye: 51.9, halloween: 34.7, ice: 48.6 },
     // tier = first entry whose upper bound the DI is under: [upper bound, label key in TEXT.diffTiers, colour]
     tiers: [[22, 0, '#5fbf6a'], [40, 1, '#e8b23a'], [Infinity, 2, '#e0564a']],
   },
