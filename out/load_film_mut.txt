@@ -1,0 +1,13 @@
+PASS phone: film visible while loading, the phone file, faded in
+PASS phone: film playing while loading (clock 0 -> 2.78 s before the race was ready)
+PASS phone: "Loading..." above the film
+PASS phone first visit: the race waits for the film (race clock held, "Tap to skip", film on)
+FAIL phone first visit: film plays to its end, then gone (hidden, paused, let go): {'vis': True, 'on': True, 'src': 'assets/video/cutscene_phone.mp4', 't': 0, 'dur': 8.8, 'paused': True, 'w': 800, 'big': '', 'bigOnTop': False, 'ready': True, 'rt': 0.97, 'phase': 'race'}
+PASS phone first visit: race clock runs after the film
+FAIL phone second visit: no wait, film ends with the loading (gone within its fade): {'vis': True, 'on': True, 'src': 'assets/video/cutscene_phone.mp4', 't': 0, 'dur': 8.8, 'paused': True, 'w': 800, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -2.72, 'phase': 'countdown'}
+PASS phone: no page errors
+PASS phone: a tap skips the wait, the film goes and the race clock runs
+PASS desktop: the desktop file, faded in
+FAIL desktop: "Press Enter to skip", Enter skips, the race clock runs: {'vis': True, 'on': False, 'src': 'assets/video/cutscene_desktop.mp4', 't': 8.8, 'dur': 8.8, 'paused': True, 'w': 1280, 'big': '', 'bigOnTop': False, 'ready': True, 'rt': -3, 'phase': 'countdown'} {'vis': False, 'on': False, 'src': '', 't': 0, 'dur': 0, 'paused': True, 'w': 0, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -3, 'phase': 'countdown'} []
+PASS film blocked: the race still loads with no wait, film hidden, no page errors
+load film mutation: PASS (2 of 2 caught)
