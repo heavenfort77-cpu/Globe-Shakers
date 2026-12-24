@@ -4,7 +4,8 @@ import { SET_PIECE as SP, RACE as R, DOME as G } from './race_config.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 import { latAt } from './road_shape.js';
 
-const T = SP.train, F = SP.fire, W = SP.fireworks;
+const T = SP.train, F = SP.fire, W = SP.fireworks, H = SP.ghosts;
+export const hasGhosts = (track) => SP.on && H.on && H.globe === track;
 export const hasWorks = (track) => SP.on && W.on && W.globe === track;
 export const hasFire = (track) => SP.on && F.on && F.globe === track;
 export const hasTrain = (track) => SP.on && T.on && T.globe === track;
@@ -132,6 +133,55 @@ export function worksLane(race, k, sp) {
     // burnt out before they get there, or not yet landed when they are past: no matter, look at the next one
     const s = burstIn(fw, j); if ((d - W.len / 2) / v > s + W.burn + W.aiDoubt || (d + W.len / 2) / v < s - W.aiDoubt) continue;
     const ln = -sideOf(fw, j) * W.lane; return ln + (ln - latAt(rt, k.ri, k.p[0], k.p[1], k.p[2])) * W.aiHold;
+  }
+  return 0;
+}
+// FRAME-END
+
+// ---------- b107 ghosts that turn the lights down (Halloween) ----------
+// phase 0 rest and wait for the player, 1 warning (they rise beside the road, the lights dip), 2 drifting across; side: where the first one rises (+1:
+// along normal x tangent), the next ones on the other side; dark: seconds the player's lights stay out
+export function createGhosts() { return { ph: 0, t: H.first, side: 1, hits: 0, blown: 0, runs: 0, dark: 0 }; }
+const HN = H.aim.length, HD = [H.wait, H.tell, H.cross + H.later * (HN - 1)];
+export const ghostsAt = (rt) => H.aim.map((a) => routeAt(rt, a));
+// FRAME-START
+// how far across ghost j is (-1 where it rose, 1 at the far side), `ahead` seconds from now
+export function ghostU(gh, j, ahead) { const el = (gh.ph === 1 ? -gh.t : HD[2] - gh.t) + ahead - H.later * j; return Math.max(0, Math.min(1, el / H.cross)) * 2 - 1; }
+export function ghostLat(gh, j, ahead) { return -sideOf(gh, j) * ghostU(gh, j, ahead) * H.reach; }
+export function ghostsStep(race, dt, emit) {
+  const gh = race.ghosts; if (gh.dark > 0) gh.dark -= dt; if (race.phase === 'countdown') return;
+  if (race.shake.phase) gh.dark = 0;
+  if (race.shake.phase && gh.ph !== 2) { gh.ph = 0; gh.t = Math.max(gh.t, H.afterShake); return; }
+  gh.t -= dt;
+  // rested: they wait for the player to come near (on the road, not up on the ceiling)
+  if (gh.ph === 0 && gh.t <= 0) {
+    const rt = race.route, q = race.karts[race.player], d = rt.ceiling || q.finished ? 9 : ((rt.ghosts[0] - q.ri + rt.n) % rt.n) * rt.step;
+    if (d < H.near[0] || d > H.near[1]) { gh.t = 0; return; }
+  }
+  if (gh.t <= 0) { gh.ph = (gh.ph + 1) % 3; gh.t += HD[gh.ph]; if (gh.ph === 1) { gh.runs++; gh.side = -gh.side; emit(race, 'ghosts', -1, 0); } }
+  if (gh.ph !== 2 || race.route.ceiling) return;
+  const rt = race.route, half = H.along / rt.step;
+  for (let j = 0; j < HN; j++) {
+    const u = ghostU(gh, j, 0); if (u <= -1 || u >= 1) continue;
+    const at = ghostLat(gh, j, 0);
+    for (let i = 0; i < race.karts.length; i++) {
+      const k = race.karts[i]; if (k.air || k.hop || k.fl.m || k.putT > 0 || k.fireRun === gh.runs) continue;
+      let d = (k.ri - rt.ghosts[j] + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; if (Math.abs(d) > half) continue;
+      if (Math.abs(latAt(rt, k.ri, k.p[0], k.p[1], k.p[2]) - at) > H.touch) continue;
+      k.fireRun = gh.runs; if (k.surfT > 0) { gh.blown++; if (i === race.player) emit(race, 'fireBlown', i, -1); continue; }
+      gh.hits++; k.burnT = H.slowT; k.burnV = H.slow; if (i === race.player) { gh.dark = H.darkT; emit(race, 'burn', i, -1); }
+    }
+  }
+}
+// a driver on the way to a ghost, once they have had time to see it: the side with more room when they get there (0: no matter)
+export function ghostLane(race, k, sp) {
+  const gh = race.ghosts; if (!gh.ph || (gh.ph === 1 && HD[1] - gh.t < k.react) || race.route.ceiling) return 0;
+  const rt = race.route, v = Math.max(0.01, sp);
+  for (let j = 0; j < HN; j++) {
+    let d = (rt.ghosts[j] - k.ri + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; d *= rt.step; if (d < v * k.react - H.along) continue; if (d > H.aiLook) return 0;
+    const at = ghostLat(gh, j, Math.max(0, d) / v); if (Math.abs(at) > H.reach * 0.8) continue;
+    // in the middle of the road just then: pass behind it
+    const ln = (Math.abs(at) < 0.001 ? sideOf(gh, j) : -Math.sign(at)) * H.lane; return ln + (ln - latAt(rt, k.ri, k.p[0], k.p[1], k.p[2])) * H.aiHold;
   }
   return 0;
 }

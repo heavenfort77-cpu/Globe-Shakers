@@ -7,7 +7,7 @@ import { RIDE_PICKS } from './ride_picks.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
 import { buildLayout, surfaceAt, WALL } from './track_geom.js';
 import { ROAD_SNOW as RS, SNOW_ROAD as SR } from './race_config.js';
-import { hasWorks, createWorks, worksAt, worksStep, worksLane, hasFire, createFire, fireAt, fireStep, fireLane, hasTrain, createTrain, crossingOf, trainStep, trainHit, trainWait } from './set_piece.js';
+import { hasGhosts, createGhosts, ghostsAt, ghostsStep, ghostLane, hasWorks, createWorks, worksAt, worksStep, worksLane, hasFire, createFire, fireAt, fireStep, fireLane, hasTrain, createTrain, crossingOf, trainStep, trainHit, trainWait } from './set_piece.js';
 import { prepBanks, prepStretches, stretchAt, snowAt, latAt } from './road_shape.js';
 import { ceilingTwin, skyOf, createFlight, setFlight, flightAt, lapShare, atShare } from './shake_ride.js';
 import { createKidPlay, createKartPlay, glance, move, botBrace, kartPlay, earner, shakeBegins, shakeEnds } from './kid_play.js';
@@ -118,13 +118,14 @@ export function createDomeRace(opts) {
   if (RS.on) { prepBanks(routes.A); prepBanks(routes.B); }
   if (RS.on && SR.on && SR.globes[def.id] && opts.snowRoad !== false) { prepStretches(routes.A, SR.globes[def.id]); prepStretches(routes.B, SR.globes[def.id]); }
   if (G.shakeRide) for (const L of ['A', 'B']) { routes[L].up = ceilingTwin(routes[L]); routes[L].sky = skyOf(def.id, L, routes[L].n); }
+  if (hasGhosts(def.id)) for (const L of ['A', 'B']) routes[L].ghosts = ghostsAt(routes[L]);
   if (hasWorks(def.id)) for (const L of ['A', 'B']) routes[L].works = worksAt(routes[L]);
   if (hasFire(def.id)) for (const L of ['A', 'B']) routes[L].fire = fireAt(routes[L]);
   if (hasTrain(def.id)) for (const L of ['A', 'B']) routes[L].cross = crossingOf(routes[L]);
   const race = {
     def, routes, layout: opts.layout || 'A', route: routes[opts.layout || 'A'], t: -R.countdown, phase: 'countdown', rand, karts: [], order: [],
     // tilt as a vector in degrees (x and z lean); the eyes look at lookX/lookZ before the hand and the tilt come
-    g: [0, -G.gravity, 0], train: opts.setPiece !== false && hasTrain(def.id) ? createTrain() : null, fire: opts.setPiece !== false && hasFire(def.id) ? createFire() : null, fireworks: opts.setPiece !== false && hasWorks(def.id) ? createWorks() : null, tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0, e: 0, de: 0, knockS: 0 },
+    g: [0, -G.gravity, 0], train: opts.setPiece !== false && hasTrain(def.id) ? createTrain() : null, fire: opts.setPiece !== false && hasFire(def.id) ? createFire() : null, fireworks: opts.setPiece !== false && hasWorks(def.id) ? createWorks() : null, ghosts: opts.setPiece !== false && hasGhosts(def.id) ? createGhosts() : null, tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0, e: 0, de: 0, knockS: 0 },
     shake: { phase: 0, t: 0, by: -1, used: 0 }, events: [], evN: 0, ringUsed: { A: [0, 0, 0, 0, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0, 0] }, finishedN: 0, player: 0, stepN: 0, phys: null, putBacks: 0, gateMisses: 0,
     // b91 the Kid's eyes and shake as play (kid_play.js); autoP: the player is on autopilot (bot taps)
     kp: createKidPlay(opts, rng), autoP: true,
@@ -267,6 +268,8 @@ function drive(race, k) {
   if (race.fire) { const ln = fireLane(race, k, sp); if (ln) off = ln; }
   // b105: a rocket landing ahead: over to the clear side
   if (race.fireworks) { const ln = worksLane(race, k, sp); if (ln) off = ln; }
+  // b107: a ghost drifting over the road ahead: the side with more room
+  if (race.ghosts) { const ln = ghostLane(race, k, sp); if (ln) off = ln; }
   const rn3 = t3, rlx = rt.nrm[rn3 + 1] * rt.tan[rn3 + 2] - rt.nrm[rn3 + 2] * rt.tan[rn3 + 1], rly = rt.nrm[rn3 + 2] * rt.tan[rn3] - rt.nrm[rn3] * rt.tan[rn3 + 2], rlz = rt.nrm[rn3] * rt.tan[rn3 + 1] - rt.nrm[rn3 + 1] * rt.tan[rn3];
   let dx = rt.pos[t3] + rlx * off - k.p[0], dy = rt.pos[t3 + 1] + rly * off - k.p[1], dz = rt.pos[t3 + 2] + rlz * off - k.p[2];
   const dn = dx * k.n[0] + dy * k.n[1] + dz * k.n[2]; dx -= dn * k.n[0]; dy -= dn * k.n[1]; dz -= dn * k.n[2];
@@ -655,6 +658,7 @@ export function stepDome(race, playerInput) {
   if (race.phys) race.phys.resolve(race, dt);
   if (race.fire) fireStep(race, dt, emit);
   if (race.fireworks) worksStep(race, dt, emit);
+  if (race.ghosts) ghostsStep(race, dt, emit);
   if (race.train) { trainStep(race, dt, emit); trainHit(race, emit); for (let j = 0; j < ks.length; j++) if (ks[j].trainFix) { ks[j].trainFix = false; if (!ks[j].air) stickToSurface(ks[j]); } }
   for (let j = 0; j < ks.length; j++) { const k = ks[j]; gateCheck(race, k); stuckCheck(race, k, dt); }
   shakeStep(race, dt); rank(race);

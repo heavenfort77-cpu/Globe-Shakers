@@ -20,6 +20,7 @@ import { camBlocked, armReach, MOVER } from './cam_arm.js';
 import { createTrainArt } from './train_art.js';
 import { createFireArt } from './fire_art.js';
 import { createWorksArt } from './works_art.js';
+import { createGhostArt } from './ghost_art.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
 import { createDomePhysics } from './dome_phys.js';
@@ -79,7 +80,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(R.colours.room);
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, R.near, R.far);
-scene.add(new THREE.HemisphereLight('#fff4e6', '#6a5a7a', 1.6));
+const sky = new THREE.HemisphereLight('#fff4e6', '#6a5a7a', 1.6); scene.add(sky);
 const sun = new THREE.DirectionalLight('#fff2dd', 1.6); sun.position.set(0.3, 1, 0.5); scene.add(sun);
 // b77b: the snow's part of a resize is added where the snow exists (below): a resize while the page was still loading
 // (awaits at the interiors and the room) touched `snow` before its line ran (suite77 results_board: page error)
@@ -595,6 +596,10 @@ const train = race.train ? createTrainArt(scene, globe, race, Object.values(IN_M
 const fire = race.fire ? createFireArt(scene, race) : null;
 // b105 New Year's fireworks
 const works = race.fireworks ? createWorksArt(scene, race) : null;
+// b107 Halloween's ghosts: they turn the scene's two lights down (glowing things and the karts keep their light)
+const ghosts = race.ghosts ? createGhostArt(scene, race, [sky, sun]) : null;
+// the set-piece whose words a caught or lucky player reads
+const PIECE = race.ghosts ? SET_PIECE.ghosts : race.fireworks ? SET_PIECE.fireworks : SET_PIECE.fire;
 const sparkle = Q.get('sparkle') === '0' ? null : createSparkle(globe, glowMeshes, race, innerHeight * pixelRatio, [1, 1, 1]);
 if (sparkle) addEventListener('resize', () => { sparkle.vh.value = innerHeight * pixelRatio; });
 if (roadSnow && sfInstall) for (const m of roadSnow.mats) sfInstall(m, SFX.floorTop + ROAD_SNOW.bank.h);
@@ -809,6 +814,12 @@ async function initSound() {
     const W = SET_PIECE.fire;
     SND.huff = await renderSound(1.1, (oc) => { noise(oc, 0, 1.05, 0.5 * W.huff, 'bandpass', 500, 2400, 1.5); tone(oc, 110, 0.05, 0.9, 0.18 * W.huff, 'sawtooth', 190); });
     SND.roar = await renderSound(1.9, (oc) => { noise(oc, 0, 1.8, 0.8 * W.roar, 'lowpass', 1400, 420); noise(oc, 0, 1.6, 0.3 * W.roar, 'bandpass', 2600, 1500, 0.9); tone(oc, 95, 0, 1.2, 0.3 * W.roar, 'sawtooth', 58); });
+  }
+  if (ghosts) {
+    const W = SET_PIECE.ghosts;
+    // a wavering "wooo" that rises and falls (three voices), and a short falling "boo" with breath
+    SND.wooo = await renderSound(1.7, (oc) => { for (const [f, v, t0] of [[392, 0.3, 0], [587.3, 0.2, 0.15], [784, 0.14, 0.3]]) { const o = oc.createOscillator(), g = oc.createGain(), l = oc.createOscillator(), lg = oc.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t0); o.frequency.linearRampToValueAtTime(f * 1.5, t0 + 0.6); o.frequency.linearRampToValueAtTime(f * 1.1, t0 + 1.35); l.frequency.value = 6; lg.gain.value = f * 0.025; l.connect(lg).connect(o.frequency); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v * W.wooo, t0 + 0.25); g.gain.linearRampToValueAtTime(0, t0 + 1.35); o.connect(g).connect(oc.destination); o.start(t0); l.start(t0); o.stop(t0 + 1.4); l.stop(t0 + 1.4); } noise(oc, 0, 1.6, 0.16 * W.wooo, 'bandpass', 1200, 2200, 4); });
+    SND.boo = await renderSound(0.8, (oc) => { tone(oc, 520, 0, 0.6, 0.45 * W.boo, 'triangle', 240); tone(oc, 1040, 0, 0.45, 0.16 * W.boo, 'sine', 500); noise(oc, 0, 0.5, 0.3 * W.boo, 'bandpass', 2200, 800, 1.5); });
   }
   if (works) {
     const W = SET_PIECE.fireworks;
@@ -1304,6 +1315,7 @@ function drawGates() {
   if (ceilRoad) ceilRoad.update(race, p.gate, dtDraw);
   if (fire) fire.update(race.fire, dtDraw);
   if (works) works.update(race.fireworks, dtDraw);
+  if (ghosts) ghosts.update(race.ghosts, dtDraw, race.route.ceiling || race.karts[race.player].finished);
   if (train) {
     const T = SET_PIECE.train, tr = race.train; train.update(tr, dtDraw);
     MOVER.on = tr.off > 0; MOVER.x0 = T.x0 + tr.off - 0.003; MOVER.x1 = T.x1 + tr.off + 0.003; MOVER.z0 = T.z - T.halfZ - 0.003; MOVER.z1 = T.z + T.halfZ + 0.003; MOVER.h = 0.068;
@@ -1339,8 +1351,10 @@ function handleEvents() {
     else if (ev.type === 'fire') { const q = race.karts[race.player], F = SET_PIECE.fire, d = ((race.route.fire - q.ri + race.route.n) % race.route.n) * race.route.step; if (Math.hypot(q.p[0] - F.aim[0], q.p[2] - F.aim[1]) < 0.2) play(ev.other === 1 ? 'huff' : 'roar'); if (ev.other === 1 && !trainTold && d < 0.2 && !race.route.ceiling) { trainTold = true; kpSay(F.text); } }
     // b105 the fireworks: up they go, and each burst as it lands
     else if (ev.type === 'rockets' || ev.type === 'burst') { const q = race.karts[race.player], F = SET_PIECE.fireworks, up = ev.type === 'rockets', a = F.aim[up ? 1 : ev.other], d = race.route.ceiling ? 9 : ((race.route.works[0] - q.ri + race.route.n) % race.route.n) * race.route.step; if (Math.hypot(q.p[0] - a[0], q.p[2] - a[1]) < 0.2) play(up ? 'whizz' : 'bang'); if (up && !trainTold && d < 0.2) { trainTold = true; kpSay(F.text); } }
-    else if (ev.type === 'burn') { play('bump'); knockT = G.knockCamTime; knockA = 0.5; kpSay((works ? SET_PIECE.fireworks : SET_PIECE.fire).caught); }
-    else if (ev.type === 'fireBlown') { play('swoosh'); kpSay((works ? SET_PIECE.fireworks : SET_PIECE.fire).blown); }
+    // b107 the ghosts rise
+    else if (ev.type === 'ghosts') { const q = race.karts[race.player], F = SET_PIECE.ghosts, d = race.route.ceiling ? 9 : ((race.route.ghosts[0] - q.ri + race.route.n) % race.route.n) * race.route.step; if (Math.hypot(q.p[0] - F.aim[1][0], q.p[2] - F.aim[1][1]) < 0.2) play('wooo'); if (!trainTold && d < 0.2) { trainTold = true; kpSay(F.text); } }
+    else if (ev.type === 'burn') { play(ghosts ? 'boo' : 'bump'); knockT = G.knockCamTime; knockA = ghosts ? 0.25 : 0.5; kpSay(PIECE.caught); }
+    else if (ev.type === 'fireBlown') { play('swoosh'); kpSay(PIECE.blown); }
     else if (ev.type === 'trainHit') { play('bump'); knockT = G.knockCamTime; knockA = Math.max(0.3, ev.other / 100); }
     else if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
     // b65a: the tilt knock hits the player: bump sound and a camera jolt scaled by how square-on the shove came (0-150)
@@ -1683,6 +1697,7 @@ if (roadSnow) roadSnow.showAll();
 if (train) train.showAll();
 if (fire) fire.showAll();
 if (works) works.showAll();
+if (ghosts) ghosts.showAll();
 if (ceilRoad) ceilRoad.warm();
 if (kidGlow) kidGlow.warm();
 renderer.render(scene, camera);
@@ -1796,6 +1811,10 @@ window.__race = {
   // b97 (read-only): the player's flight, height, up direction and the ceiling track
   // b104 test hook: the fire's phase, side, who was caught, what is drawn
   fire: () => (fire ? { ph: race.fire.ph, t: +race.fire.t.toFixed(2), side: race.fire.side, hits: race.fire.hits, blown: race.fire.blown, ...fire.info(), meshes: fire.meshes.length } : null),
+  // b107 test hook: the ghosts' phase, first side, who was caught, seconds of dark left, the lights' share, what is drawn
+  ghosts: () => (ghosts ? { ph: race.ghosts.ph, t: +race.ghosts.t.toFixed(2), side: race.ghosts.side, hits: race.ghosts.hits, blown: race.ghosts.blown, dark: +race.ghosts.dark.toFixed(2), ...ghosts.info(), meshes: ghosts.meshes.length } : null),
+  // b107 test hook: the player's lights go out as if a ghost had touched them
+  ghostDark: () => { if (race.ghosts) race.ghosts.dark = SET_PIECE.ghosts.darkT; },
   // b105 test hook: the fireworks' phase, first side, landed, road to the first landing, who was caught, what is drawn
   works: () => (works ? { ahead: race.route.ceiling ? 9 : +((((race.route.works[0] - race.karts[race.player].ri + 1.5 * race.route.n) % race.route.n) - race.route.n / 2) * race.route.step).toFixed(3), ph: race.fireworks.ph, t: +race.fireworks.t.toFixed(2), side: race.fireworks.side, down: race.fireworks.down, hits: race.fireworks.hits, blown: race.fireworks.blown, ...works.info(), meshes: works.meshes.length } : null),
   // b103 test hook: the train's phase, how far out, its lamps, bumps, draws

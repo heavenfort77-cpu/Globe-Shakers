@@ -1074,6 +1074,57 @@ export const SET_PIECE = {
     caught: 'Sparkled! Slowed for a moment',
     blown: 'Blew right through!',
   },
+  // b107 Halloween: three ghosts rise beside the road and drift across it; the lights dip as a warning, and go out for a while
+  // around whoever touches one
+  ghosts: {
+    on: true,
+    globe: 'halloween',
+    // seconds: first time after GO, least rest between hauntings, rising beside the road, one ghost's way across, how much later each
+    // next ghost sets off; least rest after a Globe Shake
+    first: 8,
+    wait: 4.5,
+    tell: 1.4,
+    cross: 3,
+    later: 0.45,
+    afterShake: 4,
+    // they rise when the player is this far from the first of them (world units, from and to): on a fixed clock they met the pack
+    // in less than one race in two
+    near: [0.07, 0.125],
+    // where on the road they cross, in driving order (x, z)
+    aim: [[-0.162, 0.09], [-0.151, 0.045], [-0.138, 0.0]],
+    // how far from the middle of the road they rise and end (world units)
+    reach: 0.017,
+    // touching one: distance along and across the road between ghost and kart
+    along: 0.006,
+    touch: 0.0036,
+    // a kart that touched one: share of top speed, for so many seconds; once per haunting. BOOST goes through unhurt
+    slow: 0.74,
+    slowT: 1.0,
+    // drivers: how far before a ghost they pick a side, how far from the middle they drive there, how hard they hold that line
+    aiLook: 0.07,
+    lane: 0.0055,
+    aiHold: 1.2,
+    // the lights (share of normal): while the ghosts are out; for a player who touched one, and for how many seconds; how fast
+    // they change (a second)
+    dip: 0.72,
+    dark: 0.22,
+    darkT: 2.6,
+    ease: 5,
+    // the drawing: ghost height, how high it floats, how far it bobs, colours of body and glow, glow strength and size
+    h: 0.0135,
+    lift: 0.0022,
+    bob: 0.0012,
+    colour: '#eef0ff',
+    glow: '#9fb4ff',
+    glowOp: 0.5,
+    glowR: 0.012,
+    // loudness of the ghosts rising and of the "boo"
+    wooo: 0.4,
+    boo: 0.5,
+    text: 'Ghosts! Dodge them or BOOST',
+    caught: 'Boo! Who turned off the lights?',
+    blown: 'Blew right through!',
+  },
 };
 export const BORDER = {
   // on/off (off: the painted line and gate bar come back)
