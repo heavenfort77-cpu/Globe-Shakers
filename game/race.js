@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, SNOW_ROAD, SET_PIECE, IMPACT_FX as IFX0, RACE_MAP as RM, KID_PLAY as KPC, KID_GLASS as KGL, CEIL_ROAD as CRC } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, SNOW_ROAD, SET_PIECE, IMPACT_FX as IFX0, RACE_MAP as RM, CROSSING, KID_PLAY as KPC, KID_GLASS as KGL, CEIL_ROAD as CRC } from './race_config.js';
 import { createKidGlow } from './kid_glow.js';
 import { createSparkle } from './sparkle.js';
 import { createKidGlass } from './kid_glass.js';
@@ -26,6 +26,7 @@ import { createBeltArt } from './belt_art.js';
 import { createPuddleArt } from './puddle_art.js';
 import { createEggArt } from './egg_art.js';
 import { createBurnArt } from './burn_art.js';
+import { createCrossArt } from './cross_art.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createRaceMap } from './race_map.js';
 import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
@@ -621,6 +622,8 @@ const sparkle = Q.get('sparkle') === '0' ? null : createSparkle(globe, glowMeshe
 if (sparkle) addEventListener('resize', () => { sparkle.vh.value = innerHeight * pixelRatio; });
 if (roadSnow && sfInstall) for (const m of roadSnow.mats) sfInstall(m, SFX.floorTop + ROAD_SNOW.bank.h);
 const M4 = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), Lf = new THREE.Vector3(), Up = new THREE.Vector3();
+// b119: the crossing of a figure eight
+const crossArt = race.route.cross2 && race.route.cross2.length > 1 ? createCrossArt(scene, race) : null; let crossTold = false;
 // b118: the map of the road in the race
 const raceMap = RM.on && Q.get('map') !== '0' ? createRaceMap($('map'), race, TRACK, race.karts.map((k) => (DRIVERS.find((d) => d.id === k.driver) || DRIVERS[0]).colour)) : null;
 let gatesFor = null;
@@ -1382,6 +1385,7 @@ function drawGates() {
   if (fire) fire.update(race.fire, dtDraw);
   if (works) works.update(race.fireworks, dtDraw);
   if (burn) burn.update(race.karts, kartObjs, dtDraw);
+  if (crossArt) { crossArt.update(race, dtDraw); if (!crossTold && !race.route.ceiling && race.t > 2) for (let i = 0; i < 2; i++) if (((race.route.cross2[i] - p.ri + rt.n) % rt.n) * rt.step < CROSSING.tellAhead) { crossTold = true; kpSay(CROSSING.text); } }
   if (iceArt) iceFrame();
   if (puddles) puddleFrame(dtDraw);
   if (eggs) eggs.update(race.eggs, dtDraw, race.route);
@@ -1782,6 +1786,7 @@ if (train) train.showAll();
 if (fire) fire.showAll();
 if (works) works.showAll();
 if (burn) burn.showAll();
+if (crossArt) crossArt.showAll();
 if (ghosts) ghosts.showAll();
 if (iceArt) iceArt.showAll();
 if (belts) belts.showAll();
@@ -1904,6 +1909,8 @@ window.__race = {
   road: () => ({ off: race.karts[race.player].off, snow: race.karts[race.player].snow, burn: burn ? burn.info().lit : 0, dodges: race.dodges, tubes: race.route.currents ? race.route.currents.length : 0 }),
   // b118: the map: times drawn, layout shown, where a kart is on it (canvas px) and where its place on the road is
   map: (i = race.player) => (raceMap ? raceMap.info(race, i) : null),
+  // b119: the crossing: route points, which road's lamps are red
+  crossing: () => (crossArt ? { ...crossArt.info(race), told: crossTold } : null),
   puddles: () => (puddles ? { ahead: race.route.ceiling ? 9 : +(((race.route.puddles[0] - race.karts[race.player].ri + race.route.n) % race.route.n) * race.route.step).toFixed(3), ph: race.puddles.ph, t: +race.puddles.t.toFixed(2), up: +race.puddles.up.toFixed(2), lay: Array.from(race.puddles.lay).join(), laid: race.puddles.laid, in: race.puddles.in, hits: race.puddles.hits, splat: splatOn, ...puddles.info(), meshes: puddles.meshes.length } : null),
   splat: () => { splatT = SET_PIECE.puddles.splatT; },
   eggs: () => (eggs ? { ph: race.eggs.ph, t: +race.eggs.t.toFixed(2), out: Array.from(race.eggs.out, (v) => +v.toFixed(3)), gone: Array.from(race.eggs.gone), hits: race.eggs.hits, blown: race.eggs.blown, ahead: race.route.ceiling ? 9 : +(((race.route.eggs[0] - race.karts[race.player].ri + race.route.n) % race.route.n) * race.route.step - Math.max(0, race.eggs.out[0])).toFixed(3), ...eggs.info(), meshes: eggs.meshes.length } : null),

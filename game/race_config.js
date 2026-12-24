@@ -455,6 +455,33 @@ export const SPEED_FX = {
 // b82 (owner 2026-12-20 00:46 picks T3 "snow slides downhill: the whole snow cloud drifts and piles up on the low side" and
 // T4 "tilt gauge: a small globe icon on the HUD that tips with the real angle"; 08:07 "go"). The drift already exists (b64
 // option 2, DOWNHILL_VIEW.slide); b82 adds the pile and the gauge. race.html?tiltfx=0 turns both off (control runs).
+// b119 where a road runs over itself (tracks.js crossings; New Year's figure eight): the checkered square and its lamps
+export const CROSSING = {
+  // the square: share of the road's width, tiles each way, height over the road, colours
+  share: 0.96,
+  tiles: 6,
+  lift: 0.0006,
+  tileA: '#fff6df',
+  tileB: '#d99a2b',
+  // the lamps: distance before the crossing, outside the road's edge, post height and thickness, lamp size, colours (free, a kart is
+  // coming on the other road, between two blinks), blinks a second
+  before: 0.032,
+  out: 0.0042,
+  h: 0.0135,
+  post: 0.0011,
+  lamp: 0.0026,
+  postColour: '#2b2b38',
+  free: '#ffb43a',
+  coming: '#ff2b2b',
+  off: '#4a1414',
+  blink: 4,
+  // a kart counts as coming from this far before the crossing until this far past it (world units; 0.06 is about 1.2 s)
+  look: 0.06,
+  past: 0.01,
+  // the pill the first time it comes up: how far ahead, words
+  tellAhead: 0.09,
+  text: 'Crossroads! Red lamps: kart coming',
+};
 // b118 the map in the race (owner 2026-12-24 21:12 "track shown? how play er know"): this layout's road from above, you, the rivals, the
 // next hazard's place, the tube. Page: ?map=0 = off
 export const RACE_MAP = {
@@ -768,7 +795,8 @@ export const DOME = {
   // b115 easter 0.95: a ride now jumps the new meadow bend, so the front-runner got away (new player 3.7-5.1 s behind; 1.8-2.6 with it)
   // b117: every globe: with one tube, fewer hazards and slow glass a new player fell from 63 to 40% top 4 on the village, 79 to 38% on lny
   // (48 races a globe); with these 40-69% and 1.1-5.8 s behind the winner
-  rivalEase: { village: 0.95, workshop: 0.96, easter: 0.93, lny: 0.93, halloween: 0.9, valentine: 0.93, ice: 0.95, nye: 0.97 },
+  // b119: nye 0.97 -> 0.9 for the figure eight (48 races: new player top 4 27% -> 48%, 4.5 -> 1.9 s behind the winner)
+  rivalEase: { village: 0.95, workshop: 0.96, easter: 0.93, lny: 0.93, halloween: 0.9, valentine: 0.93, ice: 0.95, nye: 0.9 },
   rivalReact: { bunny: 0.3, elf: 0.33, frost: 0.35, lion: 0.37, cupid: 0.36, santa: 0.4, jack: 0.5, time: 0.6 },
   // b65c: on/off for the rival reaction time (off = they steer on the same step, as before)
   reactOn: true,
@@ -892,6 +920,8 @@ export const DOME = {
   // b117 (owner 2026-12-24 19:53 "is it because keep going up the tube and the sense of it being the same?"): tubes per lap. Every
   // layout had two, always over its sharpest bends: riding both flew over 22-37% of the lap. 2 = as before
   curMax: 1,
+  // b119: route points (2 mm each) a gate keeps from a crossing
+  crossGate: 24,
   // which of a layout's two picks to keep where it is not the first (late in the lap, a new player's first ride came after 70-91 s)
   curPick: { lny: { A: 1 }, nye: { A: 1, B: 1 }, easter: { A: 1, B: 1 }, halloween: { A: 1, B: 1 }, workshop: { A: 1 } },
 };
@@ -1110,7 +1140,8 @@ export const SET_PIECE = {
     near: [0.05, 0.095],
     // where on the road they land, in driving order (x, z), and where they start (x, y, z), distance between them there
     // (three, 44 mm apart, until b117)
-    aim: [[-0.015, 0.172], [-0.1, 0.163]],
+    // (b119: the start line moved 13 mm on with the figure eight, the landing spots with it)
+    aim: [[-0.036, 0.1733], [-0.12, 0.166]],
     from: [-0.03, 0.02, 0.1],
     fromGap: 0.01,
     // how high they fly over the straight line, rocket length (world units)

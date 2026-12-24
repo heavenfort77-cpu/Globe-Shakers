@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BORDER as BD } from './race_config.js';
+import { onOther } from './road_shape.js';
 
 // colour every vertex of a geometry (linear colour from an sRGB hex), or by a function of its position
 function paint(g, hex, fn) {
@@ -88,6 +89,8 @@ export function createBorder(scene, race, track, sp) {
     P.set(rt.pos[i3], rt.pos[i3 + 1], rt.pos[i3 + 2]).addScaledVector(B, off).addScaledVector(N, BD.lift);
     out.makeBasis(B, N, T); out.setPosition(P); return out;
   }
+  // b119: nothing stands on the other road at a crossing
+  const clash = (rt, i, m) => { const e = m.elements; return onOther(rt, i, e[12], e[13], e[14], BD.side + 0.002); };
   function build(rt) {
     const every = Math.max(1, Math.round(BD.step / rt.step)), gateGap = Math.ceil(BD.gateClear / rt.step), list = {};
     for (const t in geos) list[t] = [];
@@ -97,11 +100,11 @@ export function createBorder(scene, race, track, sp) {
       for (let i = 0; i < rt.n; i += every) {
         if (nearGate(i)) continue;
         const t = set.edge[k++ % set.edge.length];
-        list[t].push(frame(rt, i, side * BD.side, new THREE.Matrix4()));
+        const m = frame(rt, i, side * BD.side, new THREE.Matrix4()); if (!clash(rt, i, m)) list[t].push(m);
       }
     }
     for (const g of rt.gates) for (const side of [-1, 1]) list[set.gate].push(frame(rt, g, side * (BD.side + BD.lantern.out), new THREE.Matrix4()));
-    if (posts) for (let i = 0; i < rt.n; i += every * sp.postEvery) { if (nearGate(i)) continue; for (const side of [-1, 1]) list.__post.push(frame(rt, i, side * (BD.side + sp.postOut), new THREE.Matrix4())); }
+    if (posts) for (let i = 0; i < rt.n; i += every * sp.postEvery) { if (nearGate(i)) continue; for (const side of [-1, 1]) { const m = frame(rt, i, side * (BD.side + sp.postOut), new THREE.Matrix4()); if (!clash(rt, i, m)) list.__post.push(m); } }
     const group = new THREE.Group(), meshes = []; let gateMesh = null;
     for (const t in list) {
       if (!list[t].length) continue;

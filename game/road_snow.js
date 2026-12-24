@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { ROAD_SNOW as RS, SNOW_ROAD as SR } from './race_config.js';
 import { GLOBES } from './config.js';
 import { surfaceAt } from './track_geom.js';
-import { ROAD_HALF, bankH, prepBanks, stretchAt } from './road_shape.js';
+import { ROAD_HALF, bankH, prepBanks, stretchAt, onOther } from './road_shape.js';
 
 const S = {};
 function build(rt, look, floorHex) {
@@ -24,7 +24,7 @@ function build(rt, look, floorHex) {
     P.set(rt.pos[i3], rt.pos[i3 + 1], rt.pos[i3 + 2]); N.set(rt.nrm[i3], rt.nrm[i3 + 1], rt.nrm[i3 + 2]); T.set(rt.tan[i3], rt.tan[i3 + 1], rt.tan[i3 + 2]); B.crossVectors(N, T).normalize();
     for (let c = 0; c < W; c++) {
       const o = across[c]; surfaceAt(P.x + B.x * o, P.y + B.y * o, P.z + B.z * o, S);
-      rp.push(S.x + S.nx * RS.lift, S.y + S.ny * RS.lift, S.z + S.nz * RS.lift); const k = c === 0 || c === W - 1 ? edge : col; rc.push(k.r, k.g, k.b);
+      rp.push(S.x + S.nx * RS.lift, S.y + S.ny * RS.lift, S.z + S.nz * RS.lift); const k = (c === 0 || c === W - 1) && !onOther(rt, i, S.x, S.y, S.z, half - RS.edgeW) ? edge : col; rc.push(k.r, k.g, k.b);
     }
     for (let s = 0; s < 2; s++) for (let c = 0; c < cols; c++) {
       const d = RS.bank.width * c / (cols - 1), o = (s ? 1 : -1) * (half + d);

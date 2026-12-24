@@ -107,6 +107,15 @@ def pinch_report(t, a, w, lay):  # per pinch: a prop really stands in the lane (
         out.append((p, bool(near), real, shut))
     return out
 
+# b119 (owner 2026-12-24 21:55 "go": New Year's figure eight): a declared crossing is a place where the road runs over itself on the level. It
+# has to be there and steep enough to read as a crossroads (crossMin degrees); only the samples round it are left out of the overlap check
+CROSS_R, CROSS_MIN = 0.13, 50
+def crossing_report(t, a, lay):
+    out = []
+    for p in [q for q in t.get('crossings', []) if q.get('lay', lay) == lay]:
+        d = np.hypot(a['UV'][:, 0] - p['x'], a['UV'][:, 1] - p['z']); i = int(d.argmin()); idx = np.arange(a['n']); sep = np.minimum(abs(idx - i), a['n'] - abs(idx - i)); e = np.where(sep > 60, d, 9.0); j = int(e.argmin())
+        ang = math.degrees(math.acos(min(1, abs(float(np.dot(a['Tg'][i], a['Tg'][j])))))); out.append((p, d[i], e[j], ang, i, j))
+    return out
 def overlaps(a, w):
     P = a['P']; n = a['n']; gap = int(3 * w / a['ds']) + 5; bad = []
     for i in range(0, n, 2):
@@ -142,7 +151,11 @@ for t in D['tracks']:
             check(f"{tag} pinch {p['x']},{p['z']} on route", onr, 'no floor sample within pinchR')
             check(f"{tag} pinch {p['x']},{p['z']} real", real, 'no prop stands in the lane there')
             check(f"{tag} pinch {p['x']},{p['z']} open", not shut, f"{len(shut)} samples: centre line closer than pinchClear")
-        o = overlaps(a, w); a['over'] = o
+        o = overlaps(a, w)
+        for p, d1, d2, ang, ci, cj in crossing_report(t, a, lay):
+            check(f"{tag} crossing {p['x']},{p['z']}", d1 < 0.04 and d2 < 0.04 and ang >= CROSS_MIN, f'strands {d1:.3f} and {d2:.3f} u away, {ang:.0f} deg')
+            o = [i for i in o if math.hypot(a['UV'][i, 0] - p['x'], a['UV'][i, 1] - p['z']) >= CROSS_R]
+        a['over'] = o
         check(f'{tag} no overlap', not o, f"{len(o)} samples, at uv " + ' '.join(str(a['UV'][i, :2].round(2).tolist()) for k, i in enumerate(o) if k == 0 or i - o[k - 1] > 6))
         gf = a['glass'].mean(); check(f'{tag} glass run', gf >= C['glassMin'], f'{gf:.0%}')
         check(f'{tag} floor share', 1 - gf >= C['floorMin'], f'{1 - gf:.0%}')

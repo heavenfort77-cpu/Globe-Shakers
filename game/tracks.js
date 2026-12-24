@@ -107,7 +107,7 @@ export const TRACKS = [
     B: { from: 17, to: 29, pts: [[0.345, -0.496, 0], [0.311, -0.354, 0], [0.268, -0.225, 0], [0.152, -0.152, 0], [0.004, -0.12, 0], [-0.156, -0.12, 0], [-0.316, -0.122, 0], [-0.468, -0.157, 0], [-0.577, -0.274, 0], [-0.718, -0.344, 0], [-0.856, -0.313, 0], [-0.926, -0.169, 0], [-0.921, -0.01, 0]] },
   },
   {
-    id: 'valentine', rank: 6, name: "Valentine's", width: 0.09, grip: 1.0, rails: 0.8, hazardLevel: 2,
+    id: 'valentine', rank: 7, name: "Valentine's", width: 0.09, grip: 1.0, rails: 0.8, hazardLevel: 2,
     refs: 'Monaco (Ste Devote, tunnel, swimming-pool chicane, Rascasse), Mario Kart Sweet Sweet Canyon',
     zones: [],
     pinches: [],
@@ -115,16 +115,17 @@ export const TRACKS = [
     B: { from: 6, to: 20, pts: [[-0.351, -1.18, 0], [-0.496, -1.228, 0], [-0.641, -1.241, 0], [-0.787, -1.183, 0], [-0.93, -1.12, 0], [-1.024, -0.963, 0], [-1.138, -0.847, 0], [-1.186, -0.705, 0], [-1.27, -0.572, 0], [-1.274, -0.423, 0], [-1.158, -0.322, 0], [-1.061, -0.202, 0], [-0.903, -0.13, 0], [-0.747, -0.1, 0]] },
   },
   {
-    id: 'nye', rank: 8, name: "New Year's Eve", width: 0.075, grip: 1.0, rails: 0.5, hazardLevel: 3,
+    id: 'nye', rank: 5, name: "New Year's Eve", width: 0.075, grip: 1.0, rails: 0.5, hazardLevel: 3,
     refs: 'Suzuka (figure-eight crossover, Esses, Spoon), Monza Parabolica, Trackmania',
     zones: [],
-    pinches: [{ x: 0.42, z: 0.71, why: 'the confetti cannon: the front weave passes it close' }, { x: 0.55, z: -0.45, why: 'the party lights at the top-right squeeze' }],
-    A: [[-0.031, 0.769, 0], [-0.19, 0.785, 0], [-0.366, 0.78, 0], [-0.495, 0.716, 0], [-0.656, 0.717, 0], [-0.841, 0.729, 0], [-0.94, 0.645, 0], [-1.074, 0.589, 0], [-1.14, 0.436, 0], [-1.11, 0.284, 0], [-1.033, 0.171, 0], [-0.948, 0.055, 0], [-0.815, -0.028, 0], [-0.676, -0.091, 0], [-0.551, -0.085, 0], [-0.432, -0.08, 0], [-0.29, -0.107, 0], [-0.157, -0.079, 0], [-0.076, -0.051, 0], [0.087, -0.087, 0], [0.236, -0.074, 0], [0.331, -0.145, 0], [0.378, -0.288, 0], [0.436, -0.424, 0], [0.607, -0.455, 0], [0.722, -0.423, 0], [0.772, -0.281, 0], [0.722, -0.154, 0], [0.578, -0.067, 0], [0.554, 0.057, 0], [0.66, 0.167, 0], [0.781, 0.257, 0], [0.967, 0.262, 0], [1.08, 0.382, 0], [1.037, 0.523, 0], [0.882, 0.589, 0], [0.714, 0.64, 0], [0.589, 0.71, 0], [0.426, 0.682, 0], [0.283, 0.736, 0], [0.144, 0.748, 0]],
-    B: { from: 11, to: 22, pts: [[-0.79, -0.044, 0], [-0.66, -0.138, 0], [-0.488, -0.155, 0], [-0.346, -0.156, 0], [-0.185, -0.155, 0], [-0.056, -0.095, 0], [0.11, -0.072, 0], [0.235, -0.069, 0], [0.339, -0.159, 0]] },
+    pinches: [],
+    crossings: [{ x: 0.428, z: -0.077 }],
+    A: [[-0.09, 0.775, 0], [-0.189, 0.783, 0], [-0.293, 0.792, 0], [-0.405, 0.789, 0], [-0.523, 0.757, 0], [-0.658, 0.716, 0], [-0.842, 0.73, 0], [-0.973, 0.658, 0], [-1.036, 0.559, 0], [-1.072, 0.432, 0], [-1.054, 0.279, 0], [-0.995, 0.153, 0], [-0.914, 0.027, 0], [-0.757, -0.099, 0], [-0.586, -0.153, 0], [-0.414, -0.099, 0], [-0.234, 0.005, 0], [-0.054, -0.045, 0], [0.126, -0.135, 0], [0.297, -0.117, 0], [0.495, -0.068, 0], [0.676, -0.059, 0], [0.842, -0.036, 0], [0.982, -0.063, 0], [1.063, -0.171, 0], [1.086, -0.315, 0], [1.041, -0.459, 0], [0.932, -0.541, 0], [0.802, -0.514, 0], [0.685, -0.446, 0], [0.586, -0.432, 0], [0.491, -0.459, 0], [0.405, -0.423, 0], [0.369, -0.333, 0], [0.378, -0.216, 0], [0.414, -0.095, 0], [0.464, 0.027, 0], [0.559, 0.135, 0], [0.676, 0.198, 0], [0.811, 0.243, 0], [0.878, 0.347, 0], [0.865, 0.477, 0], [0.775, 0.613, 0], [0.671, 0.689, 0], [0.572, 0.703, 0], [0.468, 0.673, 0], [0.374, 0.676, 0], [0.284, 0.718, 0], [0.194, 0.749, 0], [0.099, 0.759, 0], [0.005, 0.767, 0]],
+    B: { from: 22, to: 42, pts: [[0.923, -0.086, 0], [0.959, -0.198, 0], [0.919, -0.324, 0], [0.811, -0.419, 0], [0.685, -0.446, 0], [0.586, -0.432, 0], [0.491, -0.459, 0], [0.405, -0.423, 0], [0.369, -0.333, 0], [0.378, -0.216, 0], [0.414, -0.095, 0], [0.464, 0.027, 0], [0.559, 0.126, 0], [0.685, 0.207, 0], [0.856, 0.243, 0], [1.0, 0.279, 0], [1.09, 0.378, 0], [1.054, 0.505, 0], [0.919, 0.568, 0]] },
   },
   {
     // b68: A points 31-32 and B points 0-1 moved 0.04 u west at Les Combes (away from the palace tower): prop hits 6-19 -> 4-9
-    id: 'ice', rank: 7, name: 'Ice Palace', width: 0.09, grip: 0.9, rails: 0.5, hazardLevel: 2,
+    id: 'ice', rank: 8, name: 'Ice Palace', width: 0.09, grip: 0.9, rails: 0.5, hazardLevel: 2,
     refs: 'Spa-Francorchamps (La Source, Eau Rouge and Raidillon, Kemmel, Pouhon, Bus Stop), Initial D Akina downhill (hairpins), Mario Kart Sherbet Land',
     zones: [],
     pinches: [{ x: 0.43, z: -0.58, why: 'Raidillon: the squeeze between the palace tower and the ice crystals' }, { x: -0.43, z: -0.56, why: 'Les Combes: between the palace tower and the frozen tree' }],
@@ -133,7 +134,7 @@ export const TRACKS = [
   },
   {
     // b68: A points 31-33 moved by hand away from the big pumpkin (pinch dropped): prop hits 10-24 -> 5-11 a race
-    id: 'halloween', rank: 5, name: 'Halloween', width: 0.085, grip: 1.0, rails: 0.35, hazardLevel: 3,
+    id: 'halloween', rank: 6, name: 'Halloween', width: 0.085, grip: 1.0, rails: 0.35, hazardLevel: 3,
     refs: 'Nurburgring Nordschleife (blind crests, Karussell, Flugplatz jump), Mario Kart Twisted Mansion and Boo Lake',
     zones: [],
     pinches: [{ x: -0.66, z: -0.09, why: 'a gravestone on the narrow left run' }, { x: 0.34, z: 0.62, why: 'the lamp the last hairpin turns round' }, { x: -0.32, z: 0.77, why: 'the gravestone beside the start straight' }, { x: -0.66, z: 0.63, why: 'the lamp on the front-left bend' }],

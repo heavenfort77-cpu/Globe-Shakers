@@ -39,6 +39,10 @@ function prepRoute(def, layout) {
   const rt = { track: def.id, n, step: b.step, L: b.length, pos: b.pos, nrm: b.nrm, tan, gates, s: sArr, th, currents: [], room,
     // b72: tools/ride_picks.mjs tests arcs itself while it chooses (RIDE_PICKS.check); the game builds the chosen arcs
     ban: RIDE_PICKS.check ? { has: (key, pts, n0, n1) => RIDE_PICKS.check(def.id, layout, key, pts, n0, n1) } : null, picks: (RIDE_PICKS[def.id] || {})[layout] };
+  // b119: where the road runs over itself (tracks.js crossings): route points of both strands; no tube flies over one
+  rt.cross2 = []; for (const c of def.crossings || []) { let at = -1; for (let i = 0; i < n; i++) if (Math.hypot(b.uv[i * 3] - c.x, b.uv[i * 3 + 1] - c.z) < 0.03 && (at < 0 || i - at > 60)) { at = i; rt.cross2.push(i); } }
+  // no gate at a crossing: its lanterns would stand on the other road
+  for (let g = 1; g < gates.length; g++) for (const c of rt.cross2) if (Math.abs(gates[g] - c) < G.crossGate) gates[g] = gates[g] < c ? c - G.crossGate : c + G.crossGate;
   rt.currents = buildCurrents(rt);
   return rt;
 }
@@ -60,6 +64,7 @@ function buildCurrents(rt) {
   const n = rt.n, jMin = Math.round(G.curDMin / rt.step), jMax = Math.round(G.curDMax / rt.step), cands = [];
   for (let i = 0; i < n; i += 2) for (let j = jMin; j <= jMax; j += 2) {
     const k = (i + j) % n, c = Math.hypot(rt.pos[k * 3] - rt.pos[i * 3], rt.pos[k * 3 + 1] - rt.pos[i * 3 + 1], rt.pos[k * 3 + 2] - rt.pos[i * 3 + 2]);
+    if (rt.cross2.some((q) => (q - i + n) % n < j)) continue;
     const r = c / (j * rt.step); if (r <= (G.curRatioFor[rt.track] ?? G.curRatioMax)) cands.push({ i, j, k, r });
   }
   cands.sort((a, b) => a.r - b.r);

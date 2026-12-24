@@ -101,6 +101,13 @@ export function offRoad(rt, i, x, y, z) {
   return smooth(F.start, F.full, Math.sqrt(best) - ROAD_HALF);
 }
 
+// b119: at a crossing, whether a point lies on the other strand's road (within r of its middle); i: the point's own sample
+export function onOther(rt, i, x, y, z, r) {
+  if (!rt.cross2 || rt.cross2.length < 2) return false; const n = rt.n, P = rt.pos, near = (a, b) => Math.min(Math.abs(a - b), n - Math.abs(a - b));
+  for (const c of rt.cross2) { if (near(c, i) < 40) continue; if (!rt.cross2.some((o) => near(o, i) < 40)) return false; for (let j = c - 30; j <= c + 30; j++) { const a = ((j + n) % n) * 3; if (Math.hypot(P[a] - x, P[a + 1] - y, P[a + 2] - z) < r) return true; } }
+  return false;
+}
+
 // signed distance of a world point across the route at sample i
 export function latAt(rt, i, x, y, z) {
   const i3 = i * 3, nx = rt.nrm[i3], ny = rt.nrm[i3 + 1], nz = rt.nrm[i3 + 2], tx = rt.tan[i3], ty = rt.tan[i3 + 1], tz = rt.tan[i3 + 2];

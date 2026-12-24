@@ -93,6 +93,11 @@ run fire_page python3 -I tests/fire_page_test.py
 # b105 set-piece: New Year's fireworks
 run works node tests/works_test.mjs 60 --gate
 run works_mut bash -c 'node tests/works_test.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
+# b119: the figure eight: the crossing in the race logic, its lamps and square on the page
+run cross node tests/cross_test.mjs 24
+run cross_mut node tests/cross_test.mjs 2 --mutate
+run cross_page python3 -I tests/cross_page_test.py
+run cross_page_mut python3 -I tests/cross_page_test.py --mutate
 run works_page python3 -I tests/works_page_test.py
 # b107 set-piece: Halloween's ghosts
 run ghosts node tests/ghosts_test.mjs 60 --gate

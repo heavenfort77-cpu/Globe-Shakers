@@ -16,7 +16,7 @@ export const CONFIG = {
   // to bends, narrowness, grip, rails, hazard). measured = the gate's numbers (b72 run on 9e9a76b); the gate fails when they go
   // stale. Easter's is from its old glass road: its label changes when the hills go in.
   difficulty: {
-    measured: { village: 16.7, workshop: 19.6, easter: 24.4, lny: 25.6, valentine: 42.1, nye: 51.9, halloween: 34.7, ice: 48.6 },
+    measured: { village: 16.7, workshop: 19.6, easter: 24.4, lny: 25.6, valentine: 42.1, nye: 33.4, halloween: 34.7, ice: 48.6 },
     // tier = first entry whose upper bound the DI is under: [upper bound, label key in TEXT.diffTiers, colour]
     tiers: [[22, 0, '#5fbf6a'], [40, 1, '#e8b23a'], [Infinity, 2, '#e0564a']],
   },
@@ -243,7 +243,7 @@ export const GLOBES = [
   { id: 'ice', watch: 'Bare ice', song: 'Above the Frostline', name: 'Ice palace', cup: 'Winter Cup', driver: 'frost', base: '#3e6fbf', floor: '#dff0ff', flake: '#bfe6ff',
     drifts: [[-0.08, 0.12, 1.0], [0.1, 0.16, 0.9], [-0.05, 0.07, 0.6], [0.06, 0.08, 0.7], [0.16, -0.1, 0.8]],
     props: [['cone', '#cfeaff', -0.07, 0.11, 0, 0.05, 0.2, 0.05], ['cone', '#9cccff', 0.03, 0.14, -0.04, 0.06, 0.26, 0.06], ['cone', '#cfeaff', 0.1, 0.09, 0.03, 0.04, 0.16, 0.04]] },
-  { id: 'nye', watch: 'Fireworks', song: 'Ticking at the Redline', name: "New Year's Eve", cup: 'Winter Cup', driver: 'time', base: '#2b2b4a', floor: '#3a3a5c', flake: '#f2d36b',
+  { id: 'nye', watch: 'Crossroads and fireworks', song: 'Ticking at the Redline', name: "New Year's Eve", cup: 'Winter Cup', driver: 'time', base: '#2b2b4a', floor: '#3a3a5c', flake: '#f2d36b',
     props: [['box', '#c9b68a', 0, 0.1, -0.03, 0.08, 0.2, 0.08], ['cyl', '#fff3e6', 0, 0.17, 0.015, 0.06, 0.012, 0.06], ['box', '#e06fd0', 0.1, 0.01, 0.06, 0.06, 0.02, 0.06]] },
   { id: 'lny', watch: 'Dragon fire', song: '油门到底', name: 'Lunar New Year', cup: 'World Festival Cup', driver: 'lion', base: '#a40d26', floor: '#e8c99a', flake: '#ff3b30',
     props: [['sphere', '#e0302a', -0.07, 0.14, 0, 0.06, 0.05, 0.06], ['sphere', '#e0302a', 0.07, 0.14, 0, 0.06, 0.05, 0.06], ['box', '#7f4a34', 0, 0.06, -0.06, 0.22, 0.12, 0.05]] },

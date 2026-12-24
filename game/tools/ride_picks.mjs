@@ -9,7 +9,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { RIDE_PICKS } from '../ride_picks.js';
 import { createDomeRace } from '../dome_sim.js';
-import { RACE as R } from '../race_config.js';
+import { RACE as R, DOME } from '../race_config.js';
+// b119: always write two picks a layout; the game takes DOME.curMax of them (DOME.curPick says which)
+DOME.curMax = 2;
 import { camBlocked, armReach } from '../cam_arm.js';
 // a ride stays this far (m) from any prop triangle: the kart's bounding sphere is 4.7 mm (race_config kartHalfW/H/L 2.3, 2.5, 3.2 mm)
 const CLEAR = 0.005;
