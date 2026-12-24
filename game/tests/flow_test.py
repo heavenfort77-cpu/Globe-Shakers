@@ -165,7 +165,9 @@ with sync_playwright() as p:
         pg.mouse.move(w * 0.7, h * 0.4); pg.mouse.down(); pg.mouse.move(w * 0.3, h * 0.4, steps=4); pg.mouse.up(); settle(pg, 1); inside = inside and centred(pg, 1)
         pg.mouse.move(w * 0.3, h * 0.4); pg.mouse.down(); pg.mouse.move(w * 0.7, h * 0.4, steps=4); pg.mouse.up(); settle(pg, 0)
         pos = pg.evaluate("window.__game.screenOf('globe', 0)")
-        pg.touchscreen.tap(pos['x'], pos['y']); pg.touchscreen.tap(pos['x'], pos['y'])
+        # b113: one tap (the globe is in focus, so one tap grabs it). A second one was sent straight after: ignored while the
+        # mitten moves, but on a slow runner the first grab had ended and it sent the globe back (suite-b111, 60 s time-out)
+        pg.touchscreen.tap(pos['x'], pos['y'])
         pg.wait_for_function("window.__game.picks.cup.length === 1 && !window.__game.busy", timeout=60000)
         check(f'{nm}: focused globe centred and big, swipe sideways browses, tap grabs, no errors, look A (no blur)', inside and not errs and pg.evaluate('window.__game.dof') is False, '; '.join(errs)[:200])
         shots.append(pg.screenshot())

@@ -32,7 +32,7 @@ with sync_playwright() as p:
                 pg.wait_for_function('window.__race', timeout=400000, polling=500); pg.evaluate(WATCH)
                 pg.wait_for_function('window.__kb.end > 0 && window.__race.state().t - window.__kb.end > 0.6 && !window.__race.kid().shot', timeout=600000, polling=100)
                 both = pg.evaluate('({ kid: window.__race.kid(), eyes: window.__race.kidCover() })')
-                if not MUT: check(f'{t} between tells: Kid kept in the scene and unseen', both['kid']['inScene'] and not both['kid']['shot'] and (both['eyes'] or {}).get('kidSeen', 1) == 0, json.dumps(both)[:300])
+                if not MUT: check(f'{t} between tells: Kid kept in the scene and unseen', both['kid']['inScene'] and not both['kid']['shot'] and (both['eyes'] or {}).get('kidSeen', 1) == 0, f"seen at [x, up, with him, without] {(both['eyes'] or {}).get('seenAt')} t {pg.evaluate('window.__race.state().t'):.2f} " + json.dumps(both)[:300])
             else:
                 # b89: the shake case holds the race 0.6 s into the FIRST Globe Shake tell, whoever starts it (shake=8 forces
                 # one at 8 s if none came before). Cause (suite-b86final and b89 kid_cover_workshop shake: eyePixels 0): b85-b87

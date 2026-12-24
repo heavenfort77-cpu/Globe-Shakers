@@ -1931,14 +1931,14 @@ window.__race = {
     // full-screen pixels in a 240-wide target, so faded props counted as covering him)
     const S1 = new Uint8Array(w * h * 4), S0 = new Uint8Array(w * h * 4); draw(S1); for (const m of KID.drawn) m.visible = false; draw(S0); for (const m of KID.drawn) m.visible = true;
     KFU.kfC.value.copy(c0); KFU.kfR.value.copy(r0);
-    let kidSeen = 0; for (let j = 0; j < S1.length; j += 4) if (Math.abs(S1[j] - S0[j]) + Math.abs(S1[j + 1] - S0[j + 1]) + Math.abs(S1[j + 2] - S0[j + 2]) > 12) kidSeen++;
+    let kidSeen = 0; const seenAt = []; for (let j = 0; j < S1.length; j += 4) if (Math.abs(S1[j] - S0[j]) + Math.abs(S1[j + 1] - S0[j + 1]) + Math.abs(S1[j + 2] - S0[j + 2]) > 12) { if (kidSeen++ < 3) seenAt.push([j / 4 % w, Math.floor(j / 4 / w), S1[j], S1[j + 1], S1[j + 2], S0[j], S0[j + 1], S0[j + 2]]); }
     for (const o of hid) o.visible = true; scene.background = bg; renderer.setRenderTarget(null); rt.dispose();
     // b96: the fade is by covered samples (b94), so this target needs samples too (without them no prop faded, not even for
     // the floor-only picture F, and propCovered was always 0). A pixel one sample in four of which is a prop counts a quarter
     const mag = (X, j) => X[j] > 200 && X[j + 1] < 60 && X[j + 2] > 200, hid1 = (X, j) => mag(X, j) ? 0 : X[j] > 150 && X[j + 1] < 100 && X[j + 2] > 150 ? 0.25 : 1; let eyePx = 0, cov = 0, floorPx = 0, propPx = 0;
     for (let i = 0; i < w * h; i++) { const j = i * 4; if (!mag(B, j)) continue; eyePx++; const c = hid1(A, j); cov += c; if (!mag(F, j)) floorPx++; else propPx += c; }
     const open = eyePx - floorPx;
-    return { eyePixels: eyePx, covered: cov, share: eyePx ? +(cov / eyePx).toFixed(4) : 0, floorHidden: floorPx, propCovered: propPx, propShare: open ? +(propPx / open).toFixed(4) : 0, kidSeen };
+    return { eyePixels: eyePx, covered: cov, share: eyePx ? +(cov / eyePx).toFixed(4) : 0, floorHidden: floorPx, propCovered: propPx, propShare: open ? +(propPx / open).toFixed(4) : 0, kidSeen, seenAt };
   },
   // b55 test hook: share of the Kid's outline not hidden by the globe's props and floor, from the current camera
   // (a small mask render; built on first use, not part of play)
