@@ -58,8 +58,10 @@ with sync_playwright() as p:
     fd = {}
     for mode in ('on', 'off'):
         pg = b.new_page(viewport={'width': 1366, 'height': 768})
-        pg.goto(URL + ('&speedfx=0' if mode == 'off' and not MUT else '')); pg.wait_for_function('window.__race && window.__race.speedfx', timeout=300000)
+        pg.goto(URL + '&seed=5' + ('&speedfx=0' if mode == 'off' and not MUT else '')); pg.wait_for_function('window.__race && window.__race.speedfx', timeout=300000)
         pg.wait_for_function("window.__race.state().phase === 'countdown' || window.__race.state().phase === 'race'", timeout=300000); pg.wait_for_timeout(500)
+        # b113: both pictures of the same grid: no seed was set, so each load drew its own (285,636 against 325,311 floor pixels
+        # in suite-b108) and two views were compared. The camera stands still through the countdown
         # b82c: the frame is read from the game's canvas inside an animation frame queued after the game's own (it draws first,
         # and the buffer is still the one just drawn): page screenshots on the GitHub runner caught blank or flat frames (suite
         # run 11: 0 floor pixels; run 13: 'on' flat 0.05). Up to 5 frames 0.3 s apart until the floor mask has pixels; none = 0 px
