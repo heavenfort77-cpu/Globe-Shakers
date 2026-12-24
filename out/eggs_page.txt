@@ -1,0 +1,8 @@
+PASS two eggs stand at the top in the warning  [26 of 26 frames]
+PASS every egg still rolling is drawn  [130 of 130 frames]
+PASS none at rest  [478 of 478 frames]
+PASS three draws at most  [3]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+eggs page: PASS (7 of 7)

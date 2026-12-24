@@ -1,0 +1,17 @@
+INFO village {'tells': 3, 'moved': 0, 'turned': 0.753, 'k': 1, 'frames': 112, 'q': {'on': True, 'n': 3, 'cover': 0.744, 'ahead': 0.915, 'az': 2.762, 'view': 2.395, 'e': 0, 'glass': {'k': 0, 'rim': 0.013}}}
+PASS village: he keeps his place while the view turns
+PASS village: hazed glass and the rim in front of him
+PASS village: his gap hides him no more than straight ahead
+PASS village: no graphics or page error
+INFO nye {'tells': 3, 'moved': 0, 'turned': 0.42699999999999994, 'k': 1, 'frames': 107, 'q': {'on': True, 'n': 2, 'cover': 0.295, 'ahead': 0.577, 'az': -0.938, 'view': -1.579, 'e': 0, 'glass': {'k': 0, 'rim': 0.013}}}
+PASS nye: he keeps his place while the view turns
+PASS nye: hazed glass and the rim in front of him
+PASS nye: his gap hides him no more than straight ahead
+PASS nye: no graphics or page error
+INFO valentine {'tells': 3, 'moved': 0, 'turned': 0.5800000000000001, 'k': 1, 'frames': 100, 'q': {'on': True, 'n': 3, 'cover': 0.179, 'ahead': 0.248, 'az': -1.609, 'view': -1.618, 'e': 0, 'glass': {'k': 0, 'rim': 0.013}}}
+PASS valentine: he keeps his place while the view turns
+PASS valentine: hazed glass and the rim in front of him
+PASS valentine: his gap hides him no more than straight ahead
+PASS valentine: no graphics or page error
+PASS over the globes: at least a tenth less hidden than straight ahead
+kid outside: 13 of 13 pass
