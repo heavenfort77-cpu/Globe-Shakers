@@ -1,0 +1,10 @@
+INFO halloween part 1: frames 901, near 0.0%, touch 0.0%, in play max 0, roll None, draw bound None
+FAIL halloween: at least 3 sources, each 4-30 mm from the road: []
+FAIL halloween: balls are let go and go out again: None
+FAIL halloween: never more in play than the pool: (0, 0)
+FAIL halloween: none in play on the grid: (0, 0)
+FAIL halloween: none past the foot of the glass: 0
+FAIL halloween: none older than lifeMax + popOut: 0
+FAIL halloween: the culling sphere covers the floor (b83c): None
+PASS halloween: no page errors (part 1)
+roll mutation: CAUGHT (3 of 3 ball lines failed)

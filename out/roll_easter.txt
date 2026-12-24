@@ -1,0 +1,14 @@
+INFO easter part 1: frames 902, near 1.9%, touch 0.0%, in play max 5, roll {'n': 5, 'releases': 32, 'released': 32, 'vanished': 28, 'full': 1139, 'hits': 1323}, draw bound 0.28
+INFO easter part 2: with balls finished 8 put-backs 0; without finished 8 put-backs 0
+PASS easter: at least 3 sources, each 4-60 mm from the road
+PASS easter: balls are let go and go out again
+PASS easter: never more in play than the pool
+PASS easter: none in play on the grid
+PASS easter: none past the foot of the glass
+PASS easter: none older than lifeMax + popOut
+PASS easter: the culling sphere covers the floor (b83c)
+PASS easter: no page errors (part 1)
+PASS easter: every kart finishes with balls on
+PASS easter: put-backs with balls no more than without + 2
+PASS easter: no page errors (part 2)
+roll test: PASS (11 of 11)

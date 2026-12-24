@@ -1,0 +1,14 @@
+PASS workshop A: 1 of up to 1 stretches, at 82% of the lap
+PASS workshop B: 1 of up to 1 stretches, at 82% of the lap
+workshop novice ON  top4 40% win 3% behind 3.93 s race 97.2 s putbacks 0.29 | of time in a stretch, deep: player 0%, rivals 0%
+workshop pro ON     top4 93% win 48% behind 0.76 s race 92.0 s putbacks 0.31 | of time in a stretch, deep: player 0%, rivals 0%
+workshop novice off top4 40% win 3% behind 3.33 s race 96.8 s putbacks 0.23
+workshop pro off    top4 85% win 45% behind 1.08 s race 92.5 s putbacks 0.31
+workshop controlled pass, s (mean depth): line 2.12 (0.00) 2.12 (0.00) 2.12 (0.00) 2.12 (0.00) | far 2.78 (0.65) 2.78 (0.65) 2.78 (0.65) 2.78 (0.65) | boost 2.22 (0.62) 2.22 (0.62) 2.22 (0.62) 2.22 (0.62)
+workshop one pass: line 1.90 s (3291), deep 1.65 s (1), boost NaN s (0)
+PASS workshop: deep snow costs at least 15% more time than the clear line
+PASS workshop: BOOST through saves at least 60% of what the deep snow costs
+PASS workshop: rivals take the clear line most of the time
+PASS workshop: top 4 within 15 points of the same races without
+PASS workshop: no more put-backs
+snow road: PASS (7 of 7)

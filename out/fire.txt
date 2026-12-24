@@ -1,0 +1,17 @@
+lny novice fire ON  top4 63% win 10% race 98.9 s putbacks 0.03
+lny pro fire ON  top4 88% win 42% race 96.6 s putbacks 0.03
+lny novice fire off top4 73% win 18% race 98.6 s putbacks 0.00
+lny pro fire off top4 85% win 33% race 96.7 s putbacks 0.03
+INFO a race: 1.2 breaths, 2.3 karts pass during one, 0.4 caught (the player 0.02), 0.0 blew through on BOOST
+PASS the warning comes at least 0.4 s before the fire  [1.18 s]
+PASS not in the first 7 s  [32.2 s]
+PASS the other side every time
+PASS never starts in a Globe Shake
+PASS the clear side is at least 8 mm wide (a kart: 4.6)  [13.7 mm]
+PASS it matters: at least one kart a race passes during a breath  [2.3]
+PASS most who see it get by, some are caught  [19%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+fire: PASS (11 of 11)

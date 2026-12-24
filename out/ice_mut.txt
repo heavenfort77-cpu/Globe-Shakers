@@ -1,0 +1,15 @@
+ice novice ICE  top4 25% win 0% race 85.5 s putbacks 0.25 | on the sheets, player / rivals: slide 0.13 / 0.09, left the road 22% / 12%, 1.98 / 1.92 s, rivals GRIP 34% of it (139 passes)
+ice pro ICE  top4 50% win 25% race 82.3 s putbacks 0.00 | on the sheets, player / rivals: slide 0.04 / 0.08, left the road 0% / 11%, 1.72 / 1.78 s, rivals GRIP 31% of it (94 passes)
+ice novice road top4 0% win 0% race 85.7 s putbacks 0.00 | on the sheets, player / rivals: slide 0.17 / 0.09, left the road 20% / 8%, 2.12 / 1.89 s, rivals GRIP 27% of it (120 passes)
+ice pro road top4 100% win 50% race 80.5 s putbacks 0.00 | on the sheets, player / rivals: slide 0.03 / 0.09, left the road 0% / 14%, 1.77 / 1.87 s, rivals GRIP 27% of it (137 passes)
+FAIL without GRIP a kart slides clearly more than on the road  [0.13 against 0.17 of its speed]
+PASS a player who uses GRIP leaves the road no more often than one who does not  [0% against 22%]
+PASS without GRIP at least 4 passes in 10 stay on the road  [78%]
+PASS rivals stay on the road in at least 6 passes of 10  [89%]
+PASS no trap: a pass takes at most a quarter longer than on the road  [1.98 s against 2.12 s]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+FAIL pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+ice: FAIL (6 of 9)
+PASS mutation caught

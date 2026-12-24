@@ -1,0 +1,8 @@
+PASS nye held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1398, "covered": 411, "share": 0.294, "floorHidden": 98, "propCovered": 337, "propShare": 0.2592, "kidSeen": 6276, "seenAt": [[0, 9, 167, 165, 161, 38, 59, 73], [1, 9, 160, 148, 135, 74, 78, 76], [0, 10, 167, 164, 161, 38, 59, 73]]}
+PASS nye held: no page errors: 
+INFO nye shake: tell from race t 8.03 s, measured 0.6 s in
+PASS nye shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1771, "covered": 237.25, "share": 0.134, "floorHidden": 0, "propCovered": 237.25, "propShare": 0.134, "kidSeen": 8254, "seenAt": [[0, 0, 243, 203, 173, 0, 0, 0], [1, 0, 242, 201, 171, 0, 0, 0], [2, 0, 244, 206, 176, 0, 0, 0]]}
+PASS nye shake: no page errors: 
+PASS nye between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.30 {"kid": {"eyesNdc": [0.605, -1.152, 0.99898], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.89}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS nye between: no page errors: 
+kid cover: PASS (6 of 6)

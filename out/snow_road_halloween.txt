@@ -1,0 +1,14 @@
+PASS halloween A: 1 of up to 1 stretches, at 27% of the lap
+PASS halloween B: 1 of up to 1 stretches, at 71% of the lap
+halloween novice ON  top4 50% win 8% behind 2.57 s race 96.2 s putbacks 0.00 | of time in a stretch, deep: player 5%, rivals 7%
+halloween pro ON     top4 94% win 60% behind 0.41 s race 92.2 s putbacks 0.01 | of time in a stretch, deep: player 0%, rivals 7%
+halloween novice off top4 50% win 11% behind 2.27 s race 95.7 s putbacks 0.00
+halloween pro off    top4 78% win 51% behind 0.76 s race 92.4 s putbacks 0.03
+halloween controlled pass, s (mean depth): line 2.10 (0.00) 2.10 (0.00) 2.13 (0.00) 2.13 (0.00) | far 2.82 (0.66) 2.82 (0.66) 2.75 (0.65) 2.75 (0.65) | boost 2.25 (0.64) 2.25 (0.64) 2.18 (0.62) 2.18 (0.62)
+halloween one pass: line 1.99 s (2284), deep 1.91 s (37), boost NaN s (0)
+PASS halloween: deep snow costs at least 15% more time than the clear line
+PASS halloween: BOOST through saves at least 60% of what the deep snow costs
+PASS halloween: rivals take the clear line most of the time
+FAIL halloween: top 4 within 15 points of the same races without
+PASS halloween: no more put-backs
+snow road: FAIL (6 of 7)

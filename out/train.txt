@@ -1,0 +1,17 @@
+village novice train ON  top4 67% win 8% race 85.6 s putbacks 0.05
+village pro train ON  top4 75% win 23% race 83.3 s putbacks 0.10
+village novice train off top4 58% win 12% race 85.6 s putbacks 0.13
+village pro train off top4 72% win 17% race 83.5 s putbacks 0.20
+INFO a race: 6.3 runs, 9.9 karts meet it, 5.8 bumps in all, the player 0.34
+PASS the warning comes at least 0.4 s before it moves  [1.30 s]
+PASS never in the first 8 s (karts on the grid)  [11.0 s]
+PASS never starts in a Globe Shake
+PASS noses into the road when out, leaves it clear when parked  [nose at 118 / 84 mm]
+PASS no kart is ever inside it  [0 steps]
+PASS it matters: at least one kart a race meets it  [9.9]
+PASS the player is bumped now and then, not all the time  [0.34]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+train: PASS (11 of 11)

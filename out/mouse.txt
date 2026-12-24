@@ -1,0 +1,10 @@
+PASS left button held: GRIP, no BOOST  [[True, False]]
+PASS right button too: GRIP and BOOST  [[True, True]]
+PASS left let go: BOOST only  [[False, True]]
+PASS both let go: neither  [[False, False]]
+PASS right-click opens no browser menu
+PASS S still grips
+PASS the pause card fits  [7-353 of 360]
+FAIL a click on a card is not GRIP
+PASS no page errors
+mouse: FAIL (8 of 9)
