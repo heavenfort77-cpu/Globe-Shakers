@@ -80,6 +80,8 @@ function gate() {
     if (grip && !p.air) { const v0 = Math.hypot(...p.vel); stepDome(race, { steer: 0, go: 1, grip: false }); out.jump = (Math.hypot(...p.vel) - v0) / top(p); out.flings = p.flings; }
     return out;
   }
+  // b117: these karts stand high on the glass, off every road: the moves are measured without the off-road slow-down
+  const far = ROAD_SNOW.far.on; ROAD_SNOW.far.on = false;
   // near the ceiling (where the pull off the glass is nearly full gravity, more than the toy-magic stick alone)
   const sHigh = S_TOP - 0.06;
   const held = place(sHigh, 0.3, 0.3, true, 1.5), loose = place(sHigh, 0.3, 0.3, false, 1.5);
@@ -88,6 +90,7 @@ function gate() {
   const wall = place(WALL.sFillet + TC.globeR * 1.2, 0.3, 0.3, true, 1.5);
   ok(wall.wind >= 0.9 * G.windMax, `slingshot: gripping on the wall winds the tyres (${wall.wind.toFixed(2)} of ${G.windMax})`);
   ok(wall.jump >= 0.8 * G.windMax && wall.flings === 1, `slingshot: letting go flings the kart forward (+${wall.jump.toFixed(2)}x top, flings ${wall.flings})`);
+  ROAD_SNOW.far.on = far;
   const sideG = place(0.1, 1.0, 0.5, true, 0.3, 0.5), sideF = place(0.1, 1.0, 0.5, false, 0.3, 0.5);
   ok(sideG.side < 0.05 * sideG.side0 && sideF.side > 0.08 * sideF.side0, `grip: sideways slide dies within 0.3 s while gripping (${(sideG.side / sideG.side0).toFixed(3)} left) and not without (${(sideF.side / sideF.side0).toFixed(3)})`);
   const flat = place(0.1, 1.0, 0.5, true, 1.0);
