@@ -25,6 +25,7 @@ import { createIceArt } from './ice_art.js';
 import { createBeltArt } from './belt_art.js';
 import { createPuddleArt } from './puddle_art.js';
 import { createEggArt } from './egg_art.js';
+import { createBurnArt } from './burn_art.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
 import { createDomePhysics } from './dome_phys.js';
@@ -427,7 +428,8 @@ function drawSpray(p, dt) {
   const sp = Math.hypot(p.vel[0], p.vel[1], p.vel[2]) / (R.vMaxRef * p.cl.top), on = race.phase === 'race' && !p.air && !p.hop && !p.finished && p.putT <= 0;
   if (on) {
     const share = Math.min(1, Math.max(0, (sp - SFX.sprayFrom) / (SFX.sprayFull - SFX.sprayFrom))), turn = Math.max(Math.abs(input.steer), input.grip ? 1 : 0) * Math.min(1, sp);
-    sprAcc += (SFX.sprayRate * share + SFX.sprayTurnRate * turn) * dt + sprBurst; sprBurst = 0;
+    // b117: ploughing along off the road throws up more
+    sprAcc += (SFX.sprayRate * share + SFX.sprayTurnRate * turn + SFX.sprayOff * p.off) * dt + sprBurst; sprBurst = 0;
     // thrown to the outside of the turn (steer 1 = left, so to the right); gripping alone throws to both sides
     const side = input.steer ? -Math.sign(input.steer) * turn : turn;
     let n = Math.min(SPN, Math.floor(sprAcc)); sprAcc -= n;
@@ -610,6 +612,8 @@ const belts = race.belts ? createBeltArt(scene, race) : null; let beltTold = fal
 const puddles = race.puddles ? createPuddleArt(scene, race) : null, splatEl = $('splat'); let splatT = 0, splatOn = 0, pudTold = false;
 function setSplat(o) { if (o !== splatOn) { splatOn = o; splatEl.style.opacity = o; } }
 const eggs = race.eggs ? createEggArt(scene) : null;
+// b117: flames on karts the dragon or a firework caught; the pill the first time the player leaves the road
+const burn = race.fire || race.fireworks ? createBurnArt(scene, race.karts.length, race.fire ? SET_PIECE.fire.colours : SET_PIECE.fireworks.colours) : null; let offTold = false, offT = 0;
 // the set-piece whose words a caught or lucky player reads
 const PIECE = race.eggs ? SET_PIECE.eggs : race.ghosts ? SET_PIECE.ghosts : race.fireworks ? SET_PIECE.fireworks : SET_PIECE.fire;
 const sparkle = Q.get('sparkle') === '0' ? null : createSparkle(globe, glowMeshes, race, innerHeight * pixelRatio, [1, 1, 1]);
@@ -932,7 +936,7 @@ const teach = { skill: '', t: 0, fl: 0, shownSkill: '', count: { surf: 0, grip: 
 let portraitBlock = false;
 function checkPortrait() { const b = touchMode && innerHeight > innerWidth; if (b !== portraitBlock) { portraitBlock = b; $('rotate').style.display = b ? 'flex' : 'none'; if (!b) last = performance.now(); } }
 const keys = {}, input = { steer: 0, go: 0, surf: false, auto: AUTO };
-let touchMode = matchMedia('(pointer: coarse)').matches, paused = false, steerTouch = null, steerX0 = 0, steerVal = 0, btnSurf = false, btnGrip = false, tapSurf = false;
+let touchMode = matchMedia('(pointer: coarse)').matches, paused = false, steerTouch = null, steerX0 = 0, steerVal = 0, btnSurf = false, btnGrip = false, tapSurf = false, mouseGrip = false, mouseSurf = false;
 if (touchMode) document.body.classList.add('touch');
 if (Q.get('from') === 'select' || CUP.length) { $('toSelect').style.display = ''; $('toSelect').href = 'index.html?from=race'; }
 // b66: the next globe of the cup keeps the player's driver and vehicle
@@ -953,7 +957,7 @@ addEventListener('keydown', (e) => {
   keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
-function releaseAll() { for (const k in keys) keys[k] = false; steerTouch = null; steerVal = 0; btnSurf = false; btnGrip = false; $('steerKnob').style.display = 'none'; }
+function releaseAll() { for (const k in keys) keys[k] = false; steerTouch = null; steerVal = 0; btnSurf = false; btnGrip = false; mouseGrip = false; mouseSurf = false; $('steerKnob').style.display = 'none'; }
 addEventListener('blur', () => { releaseAll(); setPaused(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); setPaused(true); } });
 // a touch counts as the player's go-ahead for sound on its release: retry there too (and on clicks)
@@ -968,6 +972,17 @@ for (const [id, set] of [['btnItem', (v) => { btnSurf = v; if (v) tapSurf = true
   const b = $(id); b.addEventListener('pointerdown', (e) => { set(true); b.setPointerCapture(e.pointerId); e.preventDefault(); });
   for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => set(false));
 }
+// b117 (owner 2026-12-24 19:58 "for desktop and laptop would mouse be better for grip and boost?"): left button held = GRIP, right button =
+// BOOST, anywhere but on a button or card; the keys stay. e.buttons is read on every mouse event, so a release that was missed (the
+// pointer left the window) is put right by the next move
+function readMouse(e) {
+  if (touchMode || !R.mouse) return;
+  const g = !!(e.buttons & 1), s = !!(e.buttons & 2); if (e.type === 'mousedown' && e.target.closest && e.target.closest('button, a, .card')) return;
+  if (e.type === 'mousemove') { if (!g) mouseGrip = false; if (!s) mouseSurf = false; return; }
+  if (s && !mouseSurf) tapSurf = true; mouseGrip = g && (mouseGrip || e.button === 0); mouseSurf = s && (mouseSurf || e.button === 2);
+}
+for (const ev of ['mousedown', 'mouseup', 'mousemove']) addEventListener(ev, readMouse);
+addEventListener('contextmenu', (e) => { if (!touchMode && R.mouse) e.preventDefault(); });
 $('btnPause').addEventListener('click', () => setPaused(!paused));
 $('btnResume').addEventListener('click', () => setPaused(false));
 $('btnGo').addEventListener('click', closeHints);
@@ -1363,6 +1378,7 @@ function drawGates() {
   if (ceilRoad) ceilRoad.update(race, p.gate, dtDraw);
   if (fire) fire.update(race.fire, dtDraw);
   if (works) works.update(race.fireworks, dtDraw);
+  if (burn) burn.update(race.karts, kartObjs, dtDraw);
   if (iceArt) iceFrame();
   if (puddles) puddleFrame(dtDraw);
   if (eggs) eggs.update(race.eggs, dtDraw, race.route);
@@ -1379,6 +1395,8 @@ function drawKidPlay(p, dt) {
   if (kidGlow) kidGlow.update(race, dt);
   // b99: once a race, as the first deep snow stretch comes up
   if (!snowTold && race.phase === 'race' && !race.shake.phase && !p.air && !p.hop && race.route.sdK && race.route.sdK[(p.ri + snowAhead) % race.route.n] > 0) { snowTold = true; kpSay(SNOW_ROAD.tell); }
+  // b117: off the road for a third of a second: say so, once a race
+  if (!offTold && race.phase === 'race' && !p.finished) { offT = p.off > 0.5 ? offT + dt : 0; if (offT > 0.33) { offTold = true; kpSay(ROAD_SNOW.far.text); } }
   if (kpMsgT > 0) kpMsgT -= dt;
   const kp = race.kp, live = race.phase === 'race' && !p.finished, w = live && kp.show && watched(race, p), up = race.shake.phase === 2 && kp.ride && live;
   const meter = live && kp.earn && race.shake.used < G.shakeMax && !race.shake.phase;
@@ -1412,6 +1430,8 @@ function handleEvents() {
     // b107 the ghosts rise
     else if (ev.type === 'ghosts') { const q = race.karts[race.player], F = SET_PIECE.ghosts, d = race.route.ceiling ? 9 : ((race.route.ghosts[0] - q.ri + race.route.n) % race.route.n) * race.route.step; if (Math.hypot(q.p[0] - F.aim[1][0], q.p[2] - F.aim[1][1]) < 0.2) play('wooo'); if (!trainTold && d < 0.2) { trainTold = true; kpSay(F.text); } }
     else if (ev.type === 'burn') { play(ghosts ? 'boo' : 'bump'); knockT = G.knockCamTime; knockA = ghosts ? 0.25 : 0.5; kpSay(PIECE.caught); }
+    // b117: past a live hazard untouched: BOOST filled
+    else if (ev.type === 'dodge') { play('gate'); kpSay(SET_PIECE.dodge.text); }
     else if (ev.type === 'fireBlown') { play(eggs ? 'crack' : 'swoosh'); kpSay(PIECE.blown); }
     else if (ev.type === 'trainHit') { play('bump'); knockT = G.knockCamTime; knockA = Math.max(0.3, ev.other / 100); }
     else if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
@@ -1634,7 +1654,7 @@ function loop(now) {
     const p = race.karts[race.player];
     input.steer = keys.ArrowLeft || keys.KeyA ? 1 : keys.ArrowRight || keys.KeyD ? -1 : steerVal;
     input.go = touchMode || R.keyAutoGo || keys.ArrowUp || keys.KeyW ? 1 : 0;
-    input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf || tapSurf); input.grip = !!(keys.KeyS || keys.ArrowDown || btnGrip);
+    input.surf = !!(keys.ShiftLeft || keys.ShiftRight || btnSurf || mouseSurf || tapSurf); input.grip = !!(keys.KeyS || keys.ArrowDown || btnGrip || mouseGrip);
     if (p.finished) input.auto = true;
     let steps = 0;
     if (held) heldFrames++;
@@ -1758,6 +1778,7 @@ if (roadSnow) roadSnow.showAll();
 if (train) train.showAll();
 if (fire) fire.showAll();
 if (works) works.showAll();
+if (burn) burn.showAll();
 if (ghosts) ghosts.showAll();
 if (iceArt) iceArt.showAll();
 if (belts) belts.showAll();
@@ -1876,6 +1897,8 @@ window.__race = {
   // b104 test hook: the fire's phase, side, who was caught, what is drawn
   fire: () => (fire ? { ph: race.fire.ph, t: +race.fire.t.toFixed(2), side: race.fire.side, hits: race.fire.hits, blown: race.fire.blown, ...fire.info(), meshes: fire.meshes.length } : null),
   // b110 test hooks: the puddles' phase, how far up, which halves, the player in one, the chocolate on the screen; the eggs' phase, how far, smashed
+  // b117: how far off the road the player is (0-1), karts burning, dodges so far, this layout's tubes
+  road: () => ({ off: race.karts[race.player].off, snow: race.karts[race.player].snow, burn: burn ? burn.info().lit : 0, dodges: race.dodges, tubes: race.route.currents ? race.route.currents.length : 0 }),
   puddles: () => (puddles ? { ahead: race.route.ceiling ? 9 : +(((race.route.puddles[0] - race.karts[race.player].ri + race.route.n) % race.route.n) * race.route.step).toFixed(3), ph: race.puddles.ph, t: +race.puddles.t.toFixed(2), up: +race.puddles.up.toFixed(2), lay: Array.from(race.puddles.lay).join(), laid: race.puddles.laid, in: race.puddles.in, hits: race.puddles.hits, splat: splatOn, ...puddles.info(), meshes: puddles.meshes.length } : null),
   splat: () => { splatT = SET_PIECE.puddles.splatT; },
   eggs: () => (eggs ? { ph: race.eggs.ph, t: +race.eggs.t.toFixed(2), out: Array.from(race.eggs.out, (v) => +v.toFixed(3)), gone: Array.from(race.eggs.gone), hits: race.eggs.hits, blown: race.eggs.blown, ahead: race.route.ceiling ? 9 : +(((race.route.eggs[0] - race.karts[race.player].ri + race.route.n) % race.route.n) * race.route.step - Math.max(0, race.eggs.out[0])).toFixed(3), ...eggs.info(), meshes: eggs.meshes.length } : null),

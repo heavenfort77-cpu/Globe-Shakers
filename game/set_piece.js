@@ -1,6 +1,6 @@
 // b103 set-pieces: one moving hazard per globe (owner 2026-12-20 picks G2; first: Snow Village's toy train). The sim part, no
 // three.js: runs in node tests. The drawing is train_art.js. Values: race_config SET_PIECE.
-import { SET_PIECE as SP, RACE as R } from './race_config.js';
+import { SET_PIECE as SP, RACE as R, DOME as G } from './race_config.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 import { latAt, ROAD_HALF } from './road_shape.js';
 
@@ -35,11 +35,13 @@ export function trainStep(race, dt, emit) {
   tr.off = T.reach * (tr.ph === 2 ? e : tr.ph === 3 ? 1 : tr.ph === 4 ? 1 - e : 0); tr.v = (tr.off - was) / dt;
 }
 // karts against the train's box, wherever it stands: pushed out the short way, the speed into it is lost (some comes back)
-export function trainHit(race, emit) {
+export function trainHit(race, dt, emit) {
   const tr = race.train, x0 = T.x0 + tr.off - T.pad, x1 = T.x1 + tr.off + T.pad, z0 = T.z - T.halfZ - T.pad, z1 = T.z + T.halfZ + T.pad;
   for (let i = 0; i < race.karts.length; i++) {
     const k = race.karts[i], p = k.p; if (k.putT > 0 || k.hop || k.fl.m || p[1] > T.h || race.route.ceiling) continue;
     if (p[0] <= x0 || p[0] >= x1 || p[2] <= z0 || p[2] >= z1) continue;
+    // b117: near its nose a kart is steered round it and keeps rolling (it stopped dead: slowest 6% of top speed)
+    if (x1 - p[0] < T.round) { p[0] += Math.min(x1 - p[0], TC.vMax * T.roundV * dt); if (k.vel[0] < 0) k.vel[0] = 0; k.vel[1] *= T.roundKeep; k.vel[2] *= T.roundKeep; if (race.t - k.lastHitT > R.hitGap) { k.propHits++; tr.hits++; if (tr.ph && i === race.player) emit(race, 'trainHit', i, 30); } k.lastHitT = race.t; k.trainFix = true; continue; }
     const a = p[0] - x0, b = x1 - p[0], c = p[2] - z0, d = z1 - p[2], m = Math.min(a, b, c, d), ax = m === a || m === b ? 0 : 2, sg = m === b || m === d ? 1 : -1;
     p[ax] += sg * m; const vb = ax === 0 ? tr.v : 0, into = (k.vel[ax] - vb) * sg;
     if (into < 0) k.vel[ax] = vb - into * T.bounce;
@@ -76,12 +78,14 @@ export function fireStep(race, dt, emit) {
   const fi = race.fire; if (race.phase === 'countdown') return;
   if (race.shake.phase && fi.ph !== 2) { fi.ph = 0; fi.t = Math.max(fi.t, F.afterShake); return; }
   fi.t -= dt;
+  // b117: rested, it waits for the player to come near
+  if (fi.ph === 0 && fi.t <= 0 && !playerNear(race, [race.route.fire], F.near)) { fi.t = 0; return; }
   if (fi.t <= 0) { fi.ph = (fi.ph + 1) % 3; fi.t += FD[fi.ph]; if (fi.ph === 1) { fi.runs++; fi.side = -fi.side; } if (fi.ph) emit(race, 'fire', -1, fi.ph); }
   if (fi.ph !== 2 || race.route.ceiling) return;
   const rt = race.route, half = F.len / 2 / rt.step;
   for (let i = 0; i < race.karts.length; i++) {
-    const k = race.karts[i]; if (k.air || k.hop || k.fl.m || k.putT > 0 || k.fireRun === fi.runs) continue;
-    let d = (k.ri - rt.fire + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; if (Math.abs(d) > half) continue;
+    const k = race.karts[i]; if (k.air || k.hop || k.fl.m || k.putT > 0) continue;
+    let d = (k.ri - rt.fire + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; const hit = k.fireRun === fi.runs; meets(race, k, fi.runs, Math.abs(d) <= half, hit, emit); if (hit || Math.abs(d) > half) continue;
     if (latAt(rt, k.ri, k.p[0], k.p[1], k.p[2]) * fi.side < -F.past) continue;
     k.fireRun = fi.runs; if (k.surfT > 0) { fi.blown++; if (i === race.player) emit(race, 'fireBlown', i, -1); continue; }
     fi.hits++; k.burnT = F.slowT; k.burnV = F.slow; if (i === race.player) emit(race, 'burn', i, -1);
@@ -92,7 +96,17 @@ export function fireLane(race, k, sp) {
   const fi = race.fire; if (!fi.ph || (fi.ph === 1 && FD[1] - fi.t < k.react) || race.route.ceiling) return 0;
   const rt = race.route, d = ((rt.fire - k.ri + rt.n) % rt.n) * rt.step; if (d > F.aiLook) return 0;
   // over before they get there: drive on
-  const to = (d - F.len / 2) / Math.max(0.01, sp), left = fi.ph === 1 ? fi.t + FD[2] : fi.t; return to > left ? 0 : -fi.side * F.lane;
+  const to = (d - F.len / 2) / Math.max(0.01, sp), left = fi.ph === 1 ? fi.t + FD[2] : fi.t; return to > left ? 0 : (k.i !== race.player && misses(k.i, fi.runs, F.aiMiss) ? fi.side : -fi.side) * F.lane;
+}
+// FRAME-END
+
+// b117: a kart beside a live hazard (inside) has met it; past it without a touch it has dodged it and gets some BOOST. id: this hazard, this
+// run (never 0)
+// FRAME-START
+function meets(race, k, id, inside, hit, emit) {
+  if (inside) { k.meet = id; return; }
+  if (k.meet !== id) return; k.meet = 0; if (hit || k.air || k.putT > 0) return;
+  race.dodges++; k.surf = Math.min(G.surfMax, k.surf + SP.dodge.surf * k.pk.fill); if (k.i === race.player) emit(race, 'dodge', k.i, -1);
 }
 // FRAME-END
 
@@ -125,8 +139,8 @@ export function worksStep(race, dt, emit) {
   for (let j = 0; j < fw.down; j++) {
     if (burstIn(fw, j) <= -W.burn) continue;
     for (let i = 0; i < race.karts.length; i++) {
-      const k = race.karts[i]; if (k.air || k.hop || k.fl.m || k.putT > 0 || k.fireRun === fw.runs) continue;
-      let d = (k.ri - rt.works[j] + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; if (Math.abs(d) > half) continue;
+      const k = race.karts[i]; if (k.air || k.hop || k.fl.m || k.putT > 0) continue;
+      let d = (k.ri - rt.works[j] + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; const hit = k.fireRun === fw.runs; meets(race, k, fw.runs * 8 + j, Math.abs(d) <= half, hit, emit); if (hit || Math.abs(d) > half) continue;
       if (latAt(rt, k.ri, k.p[0], k.p[1], k.p[2]) * sideOf(fw, j) < -W.past) continue;
       k.fireRun = fw.runs; if (k.surfT > 0) { fw.blown++; if (i === race.player) emit(race, 'fireBlown', i, -1); continue; }
       fw.hits++; k.burnT = W.slowT; k.burnV = W.slow; if (i === race.player) emit(race, 'burn', i, -1);
@@ -143,7 +157,7 @@ export function worksLane(race, k, sp) {
     // moved over, and 7 in 10 were caught)
     // burnt out before they get there, or not yet landed when they are past: no matter, look at the next one
     const s = burstIn(fw, j); if ((d - W.len / 2) / v > s + W.burn + W.aiDoubt || (d + W.len / 2) / v < s - W.aiDoubt) continue;
-    const ln = -sideOf(fw, j) * W.lane; return ln + (ln - latAt(rt, k.ri, k.p[0], k.p[1], k.p[2])) * W.aiHold;
+    const ln = (k.i !== race.player && misses(k.i + j * 11, fw.runs, W.aiMiss) ? 1 : -1) * sideOf(fw, j) * W.lane; return ln + (ln - latAt(rt, k.ri, k.p[0], k.p[1], k.p[2])) * W.aiHold;
   }
   return 0;
 }
@@ -158,7 +172,8 @@ export const ghostsAt = (rt) => H.aim.map((a) => routeAt(rt, a));
 // FRAME-START
 // how far across ghost j is (-1 where it rose, 1 at the far side), `ahead` seconds from now
 export function ghostU(gh, j, ahead) { const el = (gh.ph === 1 ? -gh.t : HD[2] - gh.t) + ahead - H.later * j; return Math.max(0, Math.min(1, el / H.cross)) * 2 - 1; }
-export function ghostLat(gh, j, ahead) { return -sideOf(gh, j) * ghostU(gh, j, ahead) * H.reach; }
+// b117: it peeks out over its own side of the road and slips back (it drifted right across: 7 mm free beside it)
+export function ghostLat(gh, j, ahead) { return sideOf(gh, j) * (H.reach - (H.reach - H.peek) * Math.cos(ghostU(gh, j, ahead) * Math.PI / 2)); }
 export function ghostsStep(race, dt, emit) {
   const gh = race.ghosts; if (gh.dark > 0) gh.dark -= dt; if (race.phase === 'countdown') return;
   if (race.shake.phase) gh.dark = 0;
@@ -175,15 +190,15 @@ export function ghostsStep(race, dt, emit) {
     const u = ghostU(gh, j, 0); if (u <= -1 || u >= 1) continue;
     const at = ghostLat(gh, j, 0);
     for (let i = 0; i < race.karts.length; i++) {
-      const k = race.karts[i]; if (k.air || k.hop || k.fl.m || k.putT > 0 || k.fireRun === gh.runs) continue;
-      let d = (k.ri - rt.ghosts[j] + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; if (Math.abs(d) > half) continue;
+      const k = race.karts[i]; if (k.air || k.hop || k.fl.m || k.putT > 0) continue;
+      let d = (k.ri - rt.ghosts[j] + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; const hit = k.fireRun === gh.runs; meets(race, k, gh.runs * 8 + j, Math.abs(d) <= half && Math.abs(at) < ROAD_HALF, hit, emit); if (hit || Math.abs(d) > half) continue;
       if (Math.abs(latAt(rt, k.ri, k.p[0], k.p[1], k.p[2]) - at) > H.touch) continue;
       k.fireRun = gh.runs; if (k.surfT > 0) { gh.blown++; if (i === race.player) emit(race, 'fireBlown', i, -1); continue; }
       gh.hits++; k.burnT = H.slowT; k.burnV = H.slow; if (i === race.player) { gh.dark = H.darkT; emit(race, 'burn', i, -1); }
     }
   }
 }
-// a driver on the way to a ghost, once they have had time to see it: the side with more room when they get there (0: no matter)
+// a driver on the way to a ghost, once they have had time to see it: the free side when they get there (0: no matter)
 export function ghostLane(race, k, sp) {
   const gh = race.ghosts; if (!gh.ph || (gh.ph === 1 && HD[1] - gh.t < k.react) || race.route.ceiling) return 0;
   const rt = race.route, v = Math.max(0.01, sp);
@@ -191,7 +206,7 @@ export function ghostLane(race, k, sp) {
     let d = (rt.ghosts[j] - k.ri + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; d *= rt.step; if (d < v * k.react - H.along) continue; if (d > H.aiLook) return 0;
     const at = ghostLat(gh, j, Math.max(0, d) / v); if (Math.abs(at) > H.reach * 0.8) continue;
     // in the middle of the road just then: pass behind it
-    const ln = (Math.abs(at) < 0.001 ? sideOf(gh, j) : -Math.sign(at)) * H.lane; return ln + (ln - latAt(rt, k.ri, k.p[0], k.p[1], k.p[2])) * H.aiHold;
+    const ln = (k.i !== race.player && misses(k.i + j * 11, gh.runs, H.aiMiss) ? 1 : -1) * sideOf(gh, j) * H.lane; return ln + (ln - latAt(rt, k.ri, k.p[0], k.p[1], k.p[2])) * H.aiHold;
   }
   return 0;
 }
@@ -317,8 +332,8 @@ export function eggsStep(race, dt, emit) {
     if (rt.ceiling) continue;
     const at = rt.eggs[0] - g.out[j] / rt.step, lat = eggLat(g, j);
     for (let i = 0; i < race.karts.length; i++) {
-      const k = race.karts[i]; if (k.air || k.hop || k.fl.m || k.putT > 0 || k.fireRun === g.runs * 8 + j) continue;
-      let d = (k.ri - at + 2 * rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; if (Math.abs(d) * rt.step > E.along) continue;
+      const k = race.karts[i]; if (k.air || k.hop || k.fl.m || k.putT > 0) continue;
+      let d = (k.ri - at + 2 * rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; const hit = k.fireRun === g.runs * 8 + j; meets(race, k, g.runs * 8 + j, Math.abs(d) * rt.step <= E.along, hit, emit); if (hit || Math.abs(d) * rt.step > E.along) continue;
       const e = latAt(rt, k.ri, k.p[0], k.p[1], k.p[2]) - lat; if (Math.abs(e) > E.touch) continue;
       k.fireRun = g.runs * 8 + j;
       if (k.surfT > 0) { g.blown++; g.gone[j] = 1; g.smashT[j] = 0; emit(race, i === race.player ? 'fireBlown' : 'eggSmash', i, j); break; }
@@ -341,3 +356,11 @@ export function eggLane(race, k, sp) {
   return ln ? ln + (ln - latAt(rt, k.ri, k.p[0], k.p[1], k.p[2])) * E.aiHold : 0;
 }
 // FRAME-END
+
+// b117: the stretches of road a globe's set-piece uses: [first route point, length in points] each
+export function busyOf(rt) {
+  const o = [], n = (l) => Math.round(l / rt.step), add = (at, l) => { if (at) for (const a of at) o.push([a, n(l)]); };
+  add(rt.puddles, 0); add(rt.belts, C.len); add(rt.iceAt, I.len); add(rt.ghosts, 0); add(rt.works, 0);
+  if (rt.eggs) o.push([(rt.eggs[0] - n(E.roll) + rt.n) % rt.n, n(E.roll)]); if (rt.fire !== undefined) o.push([rt.fire, 0]); if (rt.cross !== undefined) o.push([rt.cross, 0]);
+  return o;
+}

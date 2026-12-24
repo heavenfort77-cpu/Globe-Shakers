@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { SET_PIECE as SP } from './race_config.js';
 import { surfaceAt } from './track_geom.js';
+import { ROAD_HALF } from './road_shape.js';
 
 const U = SP.puddles, S = {}, N = U.at.length, UP = new THREE.Vector3(0, 1, 0);
 // a domed blob with a wavy rim (radius 1, height 1; vertex colours: a light ring where it catches the light)
@@ -26,7 +27,7 @@ export function createPuddleArt(scene, race) {
   const rt = race.routes.A, nB = U.bubbles, M4 = new THREE.Matrix4(), P = new THREE.Vector3(), K = new THREE.Vector3(), X = new THREE.Vector3(), Z = new THREE.Vector3();
   // each spot on the left and right half: place, tilt of the road, and the way the heart faces (back along the road)
   const spots = []; for (let j = 0; j < N; j++) for (const sd of [-1, 1]) { const i = rt.puddles[j] * 3, n = rt.nrm, t = rt.tan, bx = n[i + 1] * t[i + 2] - n[i + 2] * t[i + 1], by = n[i + 2] * t[i] - n[i] * t[i + 2], bz = n[i] * t[i + 1] - n[i + 1] * t[i]; surfaceAt(rt.pos[i] + bx * sd * U.side, rt.pos[i + 1] + by * sd * U.side, rt.pos[i + 2] + bz * sd * U.side, S);
-    const N0 = new THREE.Vector3(S.nx, S.ny, S.nz), F = new THREE.Vector3(t[i], t[i + 1], t[i + 2]); spots.push({ p: new THREE.Vector3(S.x + S.nx * 0.0004, S.y + S.ny * 0.0004, S.z + S.nz * 0.0004), q: new THREE.Quaternion().setFromUnitVectors(UP, N0), h: new THREE.Quaternion().setFromRotationMatrix(M4.makeBasis(X.crossVectors(UP, F).normalize(), UP, Z.crossVectors(X, UP).normalize())) }); }
+    const p0 = new THREE.Vector3(S.x + S.nx * 0.0004, S.y + S.ny * 0.0004, S.z + S.nz * 0.0004), N0 = new THREE.Vector3(S.nx, S.ny, S.nz), hl = sd * (ROAD_HALF + U.heart.out); surfaceAt(rt.pos[i] + bx * hl, rt.pos[i + 1] + by * hl, rt.pos[i + 2] + bz * hl, S); const m0 = new THREE.Vector3(S.x, S.y, S.z), F = new THREE.Vector3(t[i], t[i + 1], t[i + 2]); spots.push({ p: p0, m: m0, q: new THREE.Quaternion().setFromUnitVectors(UP, N0), h: new THREE.Quaternion().setFromRotationMatrix(M4.makeBasis(X.crossVectors(UP, F).normalize(), UP, Z.crossVectors(X, UP).normalize())) }); }
   const blobs = new THREE.InstancedMesh(blobGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.18, metalness: 0 }), N), hearts = new THREE.InstancedMesh(heartGeo(), new THREE.MeshBasicMaterial({ vertexColors: true }), N);
   const bub = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: U.light, roughness: 0.2, metalness: 0 }), N * nB), meshes = [blobs, hearts, bub];
   const ball = new THREE.Box3().setFromPoints(spots.map((s) => s.p)).expandByScalar(0.02).getBoundingSphere(new THREE.Sphere());
@@ -39,7 +40,7 @@ export function createPuddleArt(scene, race) {
     // the blobs and hearts are written only while they rise or sink; the bubbles always
     if (up !== last) {
       last = up;
-      for (let j = 0; j < N; j++) { const s = spots[j * 2 + (q.lay[j] > 0 ? 1 : 0)], r = U.r * e * wob; K.set(r, U.h * (0.3 + 0.7 * e), r); M4.compose(s.p, s.q, K); blobs.setMatrixAt(j, M4); K.set(e, e, e); P.copy(s.p); M4.compose(P, s.h, K); hearts.setMatrixAt(j, M4); }
+      for (let j = 0; j < N; j++) { const s = spots[j * 2 + (q.lay[j] > 0 ? 1 : 0)], r = U.r * e * wob; K.set(r, U.h * (0.3 + 0.7 * e), r); M4.compose(s.p, s.q, K); blobs.setMatrixAt(j, M4); K.set(e, e, e); M4.compose(s.m, s.h, K); hearts.setMatrixAt(j, M4); }
       blobs.instanceMatrix.needsUpdate = true; hearts.instanceMatrix.needsUpdate = true;
     }
     for (let j = 0; j < N; j++) { const s = spots[j * 2 + (q.lay[j] > 0 ? 1 : 0)]; for (let k = 0; k < nB; k++) { const u = (clock * 0.7 + k * 0.41 + j * 0.23) % 1, a = k * 2.4 + j, d = U.r * (0.35 + 0.35 * ((k * 0.37) % 1)), r = U.r * 0.16 * e * (u < 0.85 ? Math.sin(u / 0.85 * Math.PI * 0.5) : 0); P.set(s.p.x + Math.cos(a) * d, s.p.y + U.h * 0.75, s.p.z + Math.sin(a) * d); K.set(r, r, r); M4.compose(P, s.q, K); bub.setMatrixAt(j * nB + k, M4); } }

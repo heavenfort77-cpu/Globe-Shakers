@@ -54,6 +54,7 @@ export function prepStretches(rt, count) {
   const w = Math.round(SR.len / rt.step), cols = RS.bank.cols, bad = new Uint8Array(n), start = Math.round(SR.fromStart / rt.step), ride = Math.round(SR.fromRide / rt.step), apart = Math.round(SR.apart / rt.step);
   prepBanks(rt);
   for (let i = 0; i < n; i++) if (Math.min(i, n - i) < start || rt.bankK[i * 2 * cols] < 0.99 || rt.bankK[(i * 2 + 1) * cols] < 0.99) bad[i] = 1;
+  if (rt.busy) for (const [a, l] of rt.busy) for (let d = -Math.round(SR.fromPiece / rt.step); d <= l + Math.round(SR.fromPiece / rt.step); d++) bad[(a + d + 2 * n) % n] = 1;
   for (const c of rt.currents) { const end = c.i + Math.round(c.D / rt.step); for (const m of [c.i, end]) for (let d = -ride; d <= ride; d++) bad[(m + d + n) % n] = 1; }
   // how far the road turns over a stretch starting at i (radians)
   const bendOf = (i) => { let t = 0; for (let j = i; j <= i + w; j++) { const a = (j % n) * 3, b = ((j + 1) % n) * 3; t += Math.acos(Math.min(1, rt.tan[a] * rt.tan[b] + rt.tan[a + 1] * rt.tan[b + 1] + rt.tan[a + 2] * rt.tan[b + 2])); } return t; };
@@ -85,6 +86,14 @@ export function snowAt(rt, i, lat) {
   const cols = RS.bank.cols, f = d / RS.bank.width * (cols - 1), c = Math.floor(f), u = f - c, base = (i * 2 + (lat > 0 ? 1 : 0)) * cols;
   const k = rt.bankK[base + c] * (1 - u) + rt.bankK[base + Math.min(cols - 1, c + 1)] * u;
   return bankH(d) * k;
+}
+
+// b117: how far off every part of the road a point is: 0 on it (or just beside it), 1 well away from it. Only looked for when the
+// point is outside the road at its own sample; the nearest point of the whole route counts, so another strand is road too
+export function offRoad(rt, i, x, y, z) {
+  const F = RS.far; if (Math.abs(latAt(rt, i, x, y, z)) <= ROAD_HALF + F.start) return 0;
+  const P = rt.pos; let best = 1; for (let j = 0; j < rt.n; j += F.stride) { const a = j * 3, dx = P[a] - x, dy = P[a + 1] - y, dz = P[a + 2] - z, d = dx * dx + dy * dy + dz * dz; if (d < best) best = d; }
+  return smooth(F.start, F.full, Math.sqrt(best) - ROAD_HALF);
 }
 
 // signed distance of a world point across the route at sample i

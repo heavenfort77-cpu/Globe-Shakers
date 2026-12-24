@@ -7,8 +7,8 @@ import { RIDE_PICKS } from './ride_picks.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
 import { buildLayout, surfaceAt, WALL } from './track_geom.js';
 import { ROAD_SNOW as RS, SNOW_ROAD as SR } from './race_config.js';
-import { hasPuddles, createPuddles, puddlesAt, puddlesStep, puddleLane, hasEggs, createEggs, eggsAt, eggsStep, eggLane, hasBelts, createBelts, beltsAt, beltsStep, beltLane, hasIce, prepIce, iceUnder, hasGhosts, createGhosts, ghostsAt, ghostsStep, ghostLane, hasWorks, createWorks, worksAt, worksStep, worksLane, hasFire, createFire, fireAt, fireStep, fireLane, hasTrain, createTrain, crossingOf, trainStep, trainHit, trainWait } from './set_piece.js';
-import { prepBanks, prepStretches, stretchAt, snowAt, latAt } from './road_shape.js';
+import { busyOf, hasPuddles, createPuddles, puddlesAt, puddlesStep, puddleLane, hasEggs, createEggs, eggsAt, eggsStep, eggLane, hasBelts, createBelts, beltsAt, beltsStep, beltLane, hasIce, prepIce, iceUnder, hasGhosts, createGhosts, ghostsAt, ghostsStep, ghostLane, hasWorks, createWorks, worksAt, worksStep, worksLane, hasFire, createFire, fireAt, fireStep, fireLane, hasTrain, createTrain, crossingOf, trainStep, trainHit, trainWait } from './set_piece.js';
+import { prepBanks, prepStretches, stretchAt, snowAt, latAt, offRoad } from './road_shape.js';
 import { ceilingTwin, skyOf, createFlight, setFlight, flightAt, lapShare, atShare } from './shake_ride.js';
 import { createKidPlay, createKartPlay, glance, move, botBrace, kartPlay, earner, shakeBegins, shakeEnds } from './kid_play.js';
 
@@ -51,7 +51,7 @@ function buildCurrents(rt) {
   if (rt.picks && rt.picks.n === rt.n) {
     for (const key of rt.picks.rides) {
       const [i, k, tr] = key.split(':').map(Number), cur = makeCurrent(rt, { i, k, j: (k - i + rt.n) % rt.n }, tr);
-      if (cur) out.push(cur);
+      if (cur && out.length < G.curMax) out.push(cur);
     }
     return out;
   }
@@ -67,7 +67,7 @@ function buildCurrents(rt) {
   // (Open: the overlap test reads o.j, which built rings do not carry, so it never applies; left as before.)
   for (const spread of [G.curSpread, 0]) {
     for (const c of cands) {
-      if (out.length >= 2) break;
+      if (out.length >= G.curMax) break;
       if (out.some((o) => { const d = Math.abs(((c.i + c.j / 2) - (o.i + o.j / 2) + 1.5 * n) % n - n / 2); return d < (c.j + o.j) / 2 + gap; }) || out.some((o) => n / 2 - Math.abs(Math.abs((c.i + c.j / 2) - (o.i + ((o.k - o.i + n) % n) / 2)) % n - n / 2) < spread * n)) continue;
       // b59: the two rings must not start at the same place either (b53 put both rings of a layout at one spot on every track)
       if (out.some((o) => Math.abs((c.i - o.i + 1.5 * n) % n - n / 2) < gapStart)) continue;
@@ -116,7 +116,6 @@ export function createDomeRace(opts) {
   const def = TRACKS.find((t) => t.id === opts.track), rand = rng(opts.seed || 1);
   const routes = { A: prepRoute(def, 'A'), B: prepRoute(def, 'B') };
   if (RS.on) { prepBanks(routes.A); prepBanks(routes.B); }
-  if (RS.on && SR.on && SR.globes[def.id] && opts.snowRoad !== false) { prepStretches(routes.A, SR.globes[def.id]); prepStretches(routes.B, SR.globes[def.id]); }
   if (G.shakeRide) for (const L of ['A', 'B']) { routes[L].up = ceilingTwin(routes[L]); routes[L].sky = skyOf(def.id, L, routes[L].n); }
   if (hasPuddles(def.id)) for (const L of ['A', 'B']) routes[L].puddles = puddlesAt(routes[L]);
   if (hasEggs(def.id)) for (const L of ['A', 'B']) routes[L].eggs = eggsAt(routes[L]);
@@ -126,11 +125,13 @@ export function createDomeRace(opts) {
   if (hasWorks(def.id)) for (const L of ['A', 'B']) routes[L].works = worksAt(routes[L]);
   if (hasFire(def.id)) for (const L of ['A', 'B']) routes[L].fire = fireAt(routes[L]);
   if (hasTrain(def.id)) for (const L of ['A', 'B']) routes[L].cross = crossingOf(routes[L]);
+  // b117: the road's own deep snow keeps clear of the globe's set-piece (busy: start and length in route points)
+  if (RS.on && SR.on && SR.globes[def.id] && opts.snowRoad !== false) for (const L of ['A', 'B']) { const rt = routes[L]; rt.busy = busyOf(rt); prepStretches(rt, SR.globes[def.id]); }
   const race = {
     def, routes, layout: opts.layout || 'A', route: routes[opts.layout || 'A'], t: -R.countdown, phase: 'countdown', rand, karts: [], order: [],
     // tilt as a vector in degrees (x and z lean); the eyes look at lookX/lookZ before the hand and the tilt come
     g: [0, -G.gravity, 0], train: opts.setPiece !== false && hasTrain(def.id) ? createTrain() : null, fire: opts.setPiece !== false && hasFire(def.id) ? createFire() : null, fireworks: opts.setPiece !== false && hasWorks(def.id) ? createWorks() : null, ghosts: opts.setPiece !== false && hasGhosts(def.id) ? createGhosts() : null, belts: opts.setPiece !== false && hasBelts(def.id) ? createBelts() : null, puddles: opts.setPiece !== false && hasPuddles(def.id) ? createPuddles(opts.seed || 1) : null, eggs: opts.setPiece !== false && hasEggs(def.id) ? createEggs() : null, tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0, e: 0, de: 0, knockS: 0 },
-    shake: { phase: 0, t: 0, by: -1, used: 0 }, events: [], evN: 0, ringUsed: { A: [0, 0, 0, 0, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0, 0] }, finishedN: 0, player: 0, stepN: 0, phys: null, putBacks: 0, gateMisses: 0,
+    shake: { phase: 0, t: 0, by: -1, used: 0 }, events: [], evN: 0, ringUsed: { A: [0, 0, 0, 0, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0, 0] }, finishedN: 0, player: 0, stepN: 0, phys: null, dodges: 0, putBacks: 0, gateMisses: 0,
     // b91 the Kid's eyes and shake as play (kid_play.js); autoP: the player is on autopilot (bot taps)
     kp: createKidPlay(opts, rng), autoP: true,
   };
@@ -161,7 +162,7 @@ export function createDomeRace(opts) {
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
-      kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0, snowR: 0, trainFix: false, ice: 0, slide: 0, belt: 0, burnT: 0, burnV: 1, fireRun: 0, wait: false, swing: false,
+      kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0, snowR: 0, off: 0, meet: 0, trainFix: false, ice: 0, slide: 0, belt: 0, burnT: 0, burnV: 1, fireRun: 0, wait: false, swing: false,
       hop: false, hopI: 0, hopFrom: 0, hopT: 0, hopSp: 0,
     });
     race.order.push(i);
@@ -335,7 +336,9 @@ function stepKart(race, k, dt) {
     k.snowH = 0; k.snowR = 0;
     if (!race.route.ceiling && !k.air && !k.hop && k.s <= WALL.sFloor) { const lat = latAt(race.route, k.ri, k.p[0], k.p[1], k.p[2]); k.snowH = snowAt(race.route, k.ri, lat); k.snowR = stretchAt(race.route, k.ri, lat); }
     // b99: on the road's own deep snow BOOST ploughs through (SR.plough of the slow-down stays)
-    k.snow = 1 - RS.slow * k.pk.snowFeel * (k.snowH + k.snowR * (k.surfT > 0 ? SR.plough : 1)) / RS.bank.h; k.snowH += k.snowR;
+    // b117: off the road, wherever that is (glass, floor past the banks), slows as well; the bigger of the two counts
+    k.off = RS.far.on && race.phase === 'race' && !race.route.ceiling && !k.air && !k.hop && !k.fl.m ? offRoad(race.route, k.ri, k.p[0], k.p[1], k.p[2]) : 0;
+    k.snow = 1 - k.pk.snowFeel * Math.max(RS.slow * (k.snowH + k.snowR * (k.surfT > 0 ? SR.plough : 1)) / RS.bank.h, RS.far.slow * k.off); k.snowH += k.snowR;
   }
   // b108: bare ice under the kart: a little faster, unless GRIP bites
   k.ice = race.route.iceK ? iceUnder(race, k) : 0; const IC = SET_PIECE.ice;
@@ -678,7 +681,7 @@ export function stepDome(race, playerInput) {
   if (race.puddles) puddlesStep(race, dt, emit);
   if (race.eggs) eggsStep(race, dt, emit);
   if (race.belts) { beltsStep(race, dt, emit); for (let j = 0; j < ks.length; j++) if (ks[j].trainFix) { ks[j].trainFix = false; if (!ks[j].air) stickToSurface(ks[j]); } }
-  if (race.train) { trainStep(race, dt, emit); trainHit(race, emit); for (let j = 0; j < ks.length; j++) if (ks[j].trainFix) { ks[j].trainFix = false; if (!ks[j].air) stickToSurface(ks[j]); } }
+  if (race.train) { trainStep(race, dt, emit); trainHit(race, dt, emit); for (let j = 0; j < ks.length; j++) if (ks[j].trainFix) { ks[j].trainFix = false; if (!ks[j].air) stickToSurface(ks[j]); } }
   for (let j = 0; j < ks.length; j++) { const k = ks[j]; gateCheck(race, k); stuckCheck(race, k, dt); }
   shakeStep(race, dt); rank(race);
   const by = earner(race); if (by !== -1) startShake(race, by);

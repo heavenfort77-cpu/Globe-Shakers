@@ -47,7 +47,7 @@ with sync_playwright() as p:
         # b79t (owner 2026-12-16 07:53 "remove the slow motion for learning"): the race keeps its normal speed while a prompt is up
         check(f'{name}: race keeps normal speed while a prompt is up', S['inR'] > 0.5 and rout > 0 and 0.9 <= rin / rout <= 1.1, f'inside {rin:.2f}, outside {rout:.2f} race s per capped frame s')
         allt = ' '.join(t for v in S['texts'].values() for t in v)
-        want, wrong = (('Tap', 'Hold GRIP'), ('SPACE', 'SHIFT', 'Hold S')) if touch else (('Press', 'Hold S'), ('Tap', 'Hold GRIP'))
+        want, wrong = (('Tap', 'Hold GRIP'), ('SPACE', 'SHIFT', 'mouse')) if touch else (('Right-click', 'Hold left mouse'), ('Tap', 'Hold GRIP'))
         check(f"{name}: prompts name this device's controls", any(x in allt for x in want) and not any(x in allt for x in wrong), allt)
         if touch: check(f'{name}: the named button pulses', all(S['pulse'].get(k) for k in S['seen']), str(S['pulse']))
         taught = [x for x in st['taught'].split(',') if x]

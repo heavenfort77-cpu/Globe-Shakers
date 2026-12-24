@@ -105,6 +105,8 @@ export const RACE = {
   // b80c (owner 2026-12-18 18:10: his kart "was stuck in place" on the laptop: with keys it only went while Up or W was held):
   // true = the keyboard kart drives itself like the phone kart; false = hold Up or W to go
   keyAutoGo: true,
+  // b117 (owner 2026-12-24 19:58): on laptop and desktop the left mouse button held = GRIP, the right one = BOOST (keys work too)
+  mouse: true,
   // b75e (owner 09:40): cause: on the grid the chase camera (camBack 0.032) sits among the karts lined up behind the
   // player, so they fill the foreground. During the countdown the camera is this close behind (back) and this high (up)
   // over the player's own kart, then eases out to the normal chase over `blend` s after GO (slowly: owner 09:43)
@@ -255,16 +257,16 @@ export const TEACH = {
   // texts: [keyboard, touch]
   // b64 (owner 2026-12-13 14:11 "suft can replace with boost as frank there no sufting"): the SURF button is named BOOST
   // (name only: how it works is unchanged)
-  surf: ['Press SHIFT: BOOST!', 'Tap BOOST!'],
+  surf: ['Right-click or SHIFT: BOOST!', 'Tap BOOST!'],
   surfWhy: 'A short burst of speed from the blue bar (gates and riding downhill fill it)',
-  grip: ['Hold S: GRIP!', 'Hold GRIP!'],
+  grip: ['Hold left mouse or S: GRIP!', 'Hold GRIP!'],
   // b64 (owner 2026-12-13 14:11 "player need to know grip when tilt release at down"): hold through the tilt, let go facing downhill
   gripWhy: 'The Kid is about to tip the globe: hold to wind up, let go facing downhill',
   // b91: the same prompt while only the eyes have turned
   gripEyes: 'The Kid is looking! Press now, before the mittens: PERFECT BRACE',
-  gripGo: ['Let go of S: SLINGSHOT!', 'Let go: SLINGSHOT!'],
+  gripGo: ['Let go: SLINGSHOT!', 'Let go: SLINGSHOT!'],
   // b64: wound up but not facing downhill yet
-  gripTurn: ['Keep holding S: turn downhill', 'Keep holding: turn downhill'],
+  gripTurn: ['Keep holding: turn downhill', 'Keep holding: turn downhill'],
   gripTurnWhy: 'Let go when the floor runs downhill ahead: the slingshot flies fastest that way',
   // b62: why line under "let go": the slingshot is the fastest, longest boost
   gripGoWhy: 'The fuller it winds, the faster and longer you fly',
@@ -359,6 +361,8 @@ export const SPEED_FX = {
   sprayFull: 1.0,
   // extra flakes per second while turning hard or holding GRIP, thrown sideways
   sprayTurnRate: 160,
+  // b117: extra flakes a second when wholly off the road
+  sprayOff: 60,
   // flakes in one burst when the slingshot lets go
   sprayBurst: 60,
   // where the flakes start: behind the kart's centre, apart from the centre line, above the surface (world units)
@@ -485,17 +489,19 @@ export const ROLL = {
   // per globe (any other ROLL value may be overridden in a set): pool size (on the floor at once, fixed), colours and drawn shape (ball, egg, box = present, pumpkin); they all
   // roll and bump as balls of `radius` (b84, owner 2026-12-20 18:52 "go": Easter eggs, workshop presents, Halloween pumpkins)
   sets: {
-    village: { pool: 16, shape: 'ball', c: ['#d8262e', '#e8b730', '#2f8f4e', '#2c6fd1', '#e8e2d6'] },
+    // b117 pools 16 -> 5: owner 2026-12-24 19:48, too many obstacles for the lane
+    village: { pool: 5, shape: 'ball', c: ['#d8262e', '#e8b730', '#2f8f4e', '#2c6fd1', '#e8e2d6'] },
     // Easter's props are small and further from the road: smaller footprint, up to 60 mm away, closer together (1 source -> 4)
-    easter: { pool: 16, shape: 'egg', srcArea: 0.00003, srcRoadMax: 0.06, srcSpread: 0.05, srcGap: 0.02, c: ['#f6b8d0', '#b9e3f7', '#fff1a8', '#c8f0b4', '#e6c8f5'] },
+    easter: { pool: 5, shape: 'egg', srcArea: 0.00003, srcRoadMax: 0.06, srcSpread: 0.05, srcGap: 0.02, c: ['#f6b8d0', '#b9e3f7', '#fff1a8', '#c8f0b4', '#e6c8f5'] },
     // the workshop has many big props by the road (5 sources, pool full 1381 times in 60 s): one release every 1.6 s each
-    workshop: { pool: 16, shape: 'box', releaseGap: 1.6, c: ['#d8262e', '#2c6fd1', '#2f8f4e', '#e8b730', '#9b4fc8'] },
+    workshop: { pool: 5, shape: 'box', c: ['#d8262e', '#2c6fd1', '#2f8f4e', '#e8b730', '#9b4fc8'] },
     // Halloween: a smaller footprint gives 3 sources (2 at the default)
-    halloween: { pool: 16, shape: 'pumpkin', srcArea: 0.0001, c: ['#e8731e', '#f08a2a', '#d8621a'] },
+    halloween: { pool: 5, shape: 'pumpkin', srcArea: 0.0001, c: ['#e8731e', '#f08a2a', '#d8621a'] },
   },
   // ball radius (world units; a kart is 0.0046 wide) and mass (a kart is about 400 x its driver's weight)
   radius: 0.0026,
-  mass: 160,
+  // b117: 160 -> 25: karts knock them away instead of being stopped by them (owner 2026-12-24 19:44 "the egg stop too much")
+  mass: 25,
   // sources: props with a footprint of at least srcArea (world units squared), srcRoadMin to srcRoadMax from route A, at most
   // `sources` of them, at least srcSpread of a lap and srcGap apart (biggest first)
   srcArea: 0.00015,
@@ -509,7 +515,8 @@ export const ROLL = {
   // toward the road (world units per second)
   releaseShare: 0.4,
   releaseDot: 0.3,
-  releaseGap: 1.0,
+  // b117: 1.0 -> 3.0
+  releaseGap: 3.0,
   kick: 0.008,
   // a rolling ball takes this share of the downhill pull (a solid ball: 5/7), times gain (1 = real, more = livelier)
   rollShare: 0.714,
@@ -736,7 +743,9 @@ export const DOME = {
   // b101 (owner 2026-12-24 09:34): easier for new players on one globe: a rival ahead of the player keeps this share of its
   // top speed (full effect from half a gate ahead). Rivals behind are untouched, so a player in front gains nothing
   // b115 easter 0.95: a ride now jumps the new meadow bend, so the front-runner got away (new player 3.7-5.1 s behind; 1.8-2.6 with it)
-  rivalEase: { halloween: 0.9, easter: 0.95 },
+  // b117: every globe: with one tube, fewer hazards and slow glass a new player fell from 63 to 40% top 4 on the village, 79 to 38% on lny
+  // (48 races a globe); with these 40-69% and 1.1-5.8 s behind the winner
+  rivalEase: { village: 0.95, workshop: 0.96, easter: 0.93, lny: 0.93, halloween: 0.9, valentine: 0.93, ice: 0.95, nye: 0.97 },
   rivalReact: { bunny: 0.3, elf: 0.33, frost: 0.35, lion: 0.37, cupid: 0.36, santa: 0.4, jack: 0.5, time: 0.6 },
   // b65c: on/off for the rival reaction time (off = they steer on the same step, as before)
   reactOn: true,
@@ -857,6 +866,9 @@ export const DOME = {
   aiReactLook: 1,
   // b63: least distance between the two snow-current rings of a layout, as a share of the lap (centre to centre) [team]
   curSpread: 0.3,
+  // b117 (owner 2026-12-24 19:53 "is it because keep going up the tube and the sense of it being the same?"): tubes per lap. Every
+  // layout had two, always over its sharpest bends: riding both flew over 22-37% of the lap. 2 = as before
+  curMax: 1,
 };
 
 // Driver styles and vehicle classes and quirks (GDD 6). Numbers are [start].
@@ -881,6 +893,10 @@ export const ROAD_SNOW = {
   selfSkip: 0.04,
   // deep snow slows a kart: share of top speed lost at the bank's full height (scales with snow depth under the kart)
   slow: 0.35,
+  // b117 (owner 2026-12-24 19:44 "going on glass i can just ignore track"): anywhere off the road is slow, on the glass and on the
+  // floor past the banks too (measured: 84-100% of off-road glass cost nothing). Share of top speed lost; where it starts and where
+  // it is full (world units outside the road's edge); every how many route points the nearest road is looked for; the pill
+  far: { on: true, slow: 0.45, start: 0.002, full: 0.014, stride: 4, text: 'Off the road: slow! Get back on it' },
   // road colour per globe (owner 2026-12-20 23:12 picked look B, festival colour per globe; banks take the globe's floor
   // colour from GLOBES). NYE and Easter changed from the sample: their first road colours matched their floors.
   looks: {
@@ -903,15 +919,17 @@ export const SNOW_ROAD = {
   on: true,
   // globes that have them, and how many per lap at most (fewer where the road has no room clear of rides, crossings and the
   // start)
-  globes: { village: 2, workshop: 2, ice: 2, nye: 2, lny: 2, valentine: 2, easter: 2, halloween: 2 },
+  // (2 a lap until b117: owner 2026-12-24 19:48, too many obstacles for the lane)
+  globes: { village: 1, workshop: 1, ice: 1, nye: 1, lny: 1, valentine: 1, easter: 1, halloween: 1 },
   // length of a stretch, snow depth, ramp in and out along the road (world units)
   len: 0.1,
   h: 0.003,
   ramp: 0.012,
   // the clear line: half width, soft edge, and how far from the road's centre it starts (left) and ends (right): one sweep across
-  lineHalf: 0.005,
+  // (half width 0.005, sweep 0.0045 until b117: 10 of 21 mm clear)
+  lineHalf: 0.0072,
   lineEdge: 0.0016,
-  swing: 0.0045,
+  swing: 0.0035,
   // a road turning more than this over a stretch (radians) gets a straight lane down the middle
   sharp: 1.75,
   // share of the slow-down left while BOOST burns
@@ -919,6 +937,8 @@ export const SNOW_ROAD = {
   // placing: kept clear of the start line, and of the rings and landings of snow rides; least distance between two (world units)
   fromStart: 0.2,
   fromRide: 0.05,
+  // b117: and of the globe's own set-piece: one thing at a time on the road
+  fromPiece: 0.1,
   apart: 0.35,
   // rivals: how far before a stretch they line up (world units), share of their own line kept beside the clear line. They
   // get no special BOOST for the snow: with one, new players fell from 74% to 61% top 4 (80 races; without it 69%)
@@ -937,6 +957,11 @@ export const SNOW_ROAD = {
 // b103 set-pieces, one per globe (owner 2026-12-20 "G2", 12-24 "all go"). Page: ?setpiece=0 = off
 export const SET_PIECE = {
   on: true,
+  // b117 (owner 2026-12-24 19:44 "fire in the cny do what"): passing a hazard while it is live without touching it fills the BOOST meter
+  // by this much (seconds of BOOST) for whoever does it; the pill
+  dodge: { surf: 0.35, text: 'Dodged! BOOST filled' },
+  // b117: flames on a kart that was caught (fire: flames, fireworks: coloured sparks): how many per kart, size, height
+  burn: { n: 5, r: 0.0017, rise: 0.0065 },
   // Snow Village: the parked toy train whistles, rolls out over the road, waits and backs up
   train: {
     on: true,
@@ -956,16 +981,22 @@ export const SET_PIECE = {
     z: 0.15,
     halfZ: 0.014,
     h: 0.055,
-    reach: 0.054,
+    // (0.054 until b117: its nose closed the whole road; owner 2026-12-24 19:48 "the lane is not wide to have so much obstacle")
+    reach: 0.034,
     // kart size added round the box; share of the speed into it that comes back
     pad: 0.0035,
     bounce: 0.35,
+    // b117: a kart that meets the last bit of its nose (this long) slides round it: sideways speed (share of top speed), share of speed
+    // kept each step
+    round: 0.013,
+    roundV: 0.9,
+    roundKeep: 0.985,
     // where the road crosses the rails (x); rivals: how far before it they look, and how far short of it they stop
     crossX: 0.124,
     aiLook: 0.09,
     aiStop: 0.024,
     // how far to the outside of the road a driver swings to pass its nose (world units)
-    swing: 0.0185,
+    swing: 0.0055,
     // the rails over the road: from, to (x), height; colours of rail and boards
     railTo: 0.146,
     railH: 0.0011,
@@ -979,7 +1010,7 @@ export const SET_PIECE = {
     whistle: 0.5,
     chug: 0.35,
     // the pill the first time it whistles with the player on the way to it
-    text: 'Train! BOOST past or swing round',
+    text: 'Train! Swing round its nose',
   },
   // b104 Lunar New Year: the dance dragon breathes fire over one side of the road; the glow on the road shows which side first
   fire: {
@@ -987,7 +1018,9 @@ export const SET_PIECE = {
     globe: 'lny',
     // seconds: first run after GO, rest between runs, warning, fire; least rest after a Globe Shake
     first: 9,
-    wait: 5,
+    wait: 4,
+    // b117: it breathes when the player is this far before it (world units, from and to): on a clock it was often missed
+    near: [0.1, 0.16],
     tell: 1.2,
     burn: 1.8,
     afterShake: 4,
@@ -996,11 +1029,15 @@ export const SET_PIECE = {
     aim: [0.193, 0.067],
     // the burning patch: length along the road; how far past the middle it reaches (the rest of the road stays clear)
     len: 0.028,
-    past: 0.0012,
+    // (0.0012 until b117: over half the road; now its outer third: starts 3 mm to that side of the middle)
+    past: -0.003,
     // a kart caught in it: share of top speed, for so many seconds. BOOST blows through unhurt
-    slow: 0.62,
-    slowT: 1.2,
+    // (0.62 for 1.2 s until b117, when it met the player in few races)
+    slow: 0.7,
+    slowT: 1.0,
     // drivers: how far before it they pick the clear side, and how far from the middle they drive there
+    // b117: share of times a rival misjudges it and is caught, so a player sees what it does
+    aiMiss: 0.4,
     aiLook: 0.1,
     lane: 0.0062,
     // the drawing: flames in the air and on the road, size, colours from the inside out; glow colour, eyes
@@ -1017,8 +1054,8 @@ export const SET_PIECE = {
     // loudness of the breath in and the roar
     huff: 0.9,
     roar: 0.6,
-    text: 'Dragon fire! Take the clear side or BOOST',
-    caught: 'Toasty! Slowed for a moment',
+    text: 'Dragon fire! It burns: take the clear side',
+    caught: 'On fire! Slowed down',
     blown: 'Blew right through!',
   },
   // b105 New Year's Eve: three rockets fly up from the stage and land one after the other on the last straight, left, right,
@@ -1031,14 +1068,15 @@ export const SET_PIECE = {
     first: 8,
     wait: 4.5,
     tell: 1.4,
-    gap: 0.5,
+    gap: 0.9,
     burn: 1.2,
     afterShake: 4,
     // they go up when the player is this far from the first landing spot (world units, from and to; owner 12-24 13:00): on a
     // fixed clock they met 3.4 karts a race and caught the player in one race in five
     near: [0.05, 0.095],
     // where on the road they land, in driving order (x, z), and where they start (x, y, z), distance between them there
-    aim: [[-0.015, 0.172], [-0.059, 0.175], [-0.1, 0.163]],
+    // (three, 44 mm apart, until b117)
+    aim: [[-0.015, 0.172], [-0.1, 0.163]],
     from: [-0.03, 0.02, 0.1],
     fromGap: 0.01,
     // how high they fly over the straight line, rocket length (world units)
@@ -1046,13 +1084,15 @@ export const SET_PIECE = {
     rocket: 0.013,
     // a burst: length along the road that slows; how far past the middle it reaches (the rest of the road stays clear)
     len: 0.014,
-    past: 0.0012,
+    past: -0.003,
     // a kart caught in one: share of top speed, for so many seconds; once per run. BOOST blows through unhurt
     // (0.62 for 1 s until b108: once the rockets waited for the player it cost them 11-14 points of top 4)
     slow: 0.74,
     slowT: 0.8,
     // drivers: how far before a burst they pick the clear side, how far from the middle they drive there, seconds of doubt about
     // whether it will still burn (or burn already) when they arrive
+    // b117: share of times a rival misjudges it and is caught, so a player sees what it does
+    aiMiss: 0.3,
     aiLook: 0.06,
     lane: 0.0045,
     aiDoubt: 0.2,
@@ -1076,7 +1116,7 @@ export const SET_PIECE = {
     whizz: 0.8,
     bang: 0.6,
     text: 'Fireworks! Weave through or BOOST',
-    caught: 'Sparkled! Slowed for a moment',
+    caught: 'Singed! Slowed down',
     blown: 'Blew right through!',
   },
   // b107 Halloween: three ghosts rise beside the road and drift across it; the lights dip as a warning, and go out for a while
@@ -1090,15 +1130,18 @@ export const SET_PIECE = {
     wait: 4.5,
     tell: 1.4,
     cross: 3,
-    later: 0.45,
+    later: 0.9,
     afterShake: 4,
     // they rise when the player is this far from the first of them (world units, from and to): on a fixed clock they met the pack
     // in less than one race in two
     near: [0.07, 0.125],
     // where on the road they cross, in driving order (x, z)
-    aim: [[-0.162, 0.09], [-0.151, 0.045], [-0.138, 0.0]],
+    // (three, 45 mm apart, until b117)
+    aim: [[-0.162, 0.09], [-0.138, 0.0]],
     // how far from the middle of the road they rise and end (world units)
     reach: 0.017,
+    // b117: how near the middle of the road it comes before it slips back
+    peek: 0.0066,
     // touching one: distance along and across the road between ghost and kart
     along: 0.006,
     touch: 0.0036,
@@ -1106,6 +1149,8 @@ export const SET_PIECE = {
     slow: 0.74,
     slowT: 1.0,
     // drivers: how far before a ghost they pick a side, how far from the middle they drive there, how hard they hold that line
+    // b117: share of times a rival misjudges it and is caught, so a player sees what it does
+    aiMiss: 0.3,
     aiLook: 0.07,
     lane: 0.0055,
     // (1.2 until b113: they swerved so hard that a new player ended 2.7 s behind the winner; 0.5: 2.2 s)
@@ -1127,7 +1172,7 @@ export const SET_PIECE = {
     // loudness of the ghosts rising and of the "boo"
     wooo: 0.4,
     boo: 0.5,
-    text: 'Ghosts! Dodge them or BOOST',
+    text: 'Ghosts! Take the free side',
     caught: 'Boo! Who turned off the lights?',
     blown: 'Blew right through!',
   },
@@ -1219,9 +1264,10 @@ export const SET_PIECE = {
     // a new pattern only when no kart is this far before the first or between them (world units): nobody is ever surprised
     clear: 0.16,
     // where they lie on the road, in driving order (x, z); how far from the middle; size
-    at: [[0, -0.068], [0, -0.108], [0, -0.146], [-0.012, -0.183]],
-    side: 0.0053,
-    r: 0.0047,
+    // (four, 40 mm apart, each nearly half the road, until b117: owner 2026-12-24 19:44 "block the road too much")
+    at: [[0, -0.068], [0, -0.146]],
+    side: 0.0066,
+    r: 0.0036,
     // in the chocolate: share of top speed, and how long it still sticks after leaving. BOOST splashes through
     slow: 0.58,
     stick: 0.35,
@@ -1235,7 +1281,8 @@ export const SET_PIECE = {
     h: 0.0011,
     colour: '#5a2a16',
     light: '#8d4a2a',
-    heart: { h: 0.0125, r: 0.0031, colour: '#ff4f7d', stick: '#fff3e6' },
+    // b117: it stands outside the road's edge (out), no longer in the lane, and is smaller (h 0.0125, r 0.0031 before)
+    heart: { out: 0.0035, h: 0.0095, r: 0.0023, colour: '#ff4f7d', stick: '#fff3e6' },
     bubbles: 5,
     // chocolate on the screen after a splash: seconds, strength
     splatT: 1.6,
@@ -1243,7 +1290,7 @@ export const SET_PIECE = {
     // loudness
     squelch: 0.5,
     tellAhead: 0.1,
-    text: 'Chocolate puddles! Weave round or BOOST',
+    text: 'Chocolate puddles! Steer round',
   },
   // b110 Easter: giant painted eggs come rolling down the road toward the karts, one on each side
   eggs: {
@@ -1260,25 +1307,27 @@ export const SET_PIECE = {
     from: [-0.052, 0.191],
     roll: 0.17,
     speed: 0.034,
-    n: 2,
+    // (two, 27 mm apart, one on each side, until b117: owner 2026-12-24 19:44 "the egg stop too much")
+    n: 1,
     // they set off when the player is this far before their start (world units, from and to)
     near: [0.13, 0.19],
     // how far from the middle of the road they roll, and how far they sway
-    side: 0.0062,
-    sway: 0.0012,
+    side: 0.008,
+    sway: 0.0006,
     // touching one: distance along and across the road between egg and kart
-    along: 0.0075,
-    touch: 0.006,
+    along: 0.006,
+    touch: 0.0055,
     // a bumped kart: share of top speed, for so many seconds, push to the side (share of top speed). BOOST smashes the egg
-    slow: 0.7,
-    slowT: 0.8,
-    push: 0.7,
+    // (0.7 for 0.8 s and a push of 0.7 until b117: it threw the kart off the road)
+    slow: 0.86,
+    slowT: 0.5,
+    push: 0.3,
     // drivers: how far before an egg they pick the free half, how far from the middle they drive there, how hard they hold that line
     aiLook: 0.1,
     lane: 0.0055,
     aiHold: 1.1,
     // the drawing: thickness (half), length against thickness, colours (shell, band, dots) per egg, bits of shell when smashed
-    r: 0.0078,
+    r: 0.0052,
     long: 1.16,
     colours: [['#ff8fc0', '#fff27a', '#8fd4ff'], ['#8fd4ff', '#ff8fc0', '#fff6e0']],
     bits: 22,
@@ -1534,7 +1583,7 @@ export const KID_PLAY = {
     brace: 'PERFECT BRACE!',
     stunt: ['', 'Slingshot! Kid loves it', 'Snow ride! Kid loves it', 'Boost! Kid loves it', 'Nice pass! Kid loves it', 'PERFECT BRACE!'],
     earned: 'YOU made the Kid shake it!',
-    beat: ['Tap S on the beat!', 'Tap GRIP on the beat!'],
+    beat: ['Tap GRIP on the beat!', 'Tap GRIP on the beat!'],
     hit: ['', 'On the beat! 1', 'On the beat! 2', 'On the beat! 3', 'On the beat! 4'],
     miss: 'Off the beat!',
     landGood: 'SUPER LANDING!',

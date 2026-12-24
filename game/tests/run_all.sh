@@ -11,6 +11,10 @@ run() { name=$1; shift; if [ -n "$SUITE_ONLY" ] && [[ ",$SUITE_ONLY," != *",$nam
 B=http://127.0.0.1:8765
 run static node tests/static_check.mjs
 run config node tests/config_check.mjs
+# b117: room in the lane on every globe, one hazard and one tube, off the road slow everywhere; mouse GRIP and BOOST
+run lane_room node tests/lane_room_test.mjs
+run lane_room_mut node tests/lane_room_test.mjs --mutate
+run mouse python3 -I tests/mouse_test.py
 run ride_props python3 -I tools/ride_picks.py --check
 run track bash -c "node tests/track_sample.mjs /tmp/t.json >/dev/null && python3 -I tests/track_check.py /tmp/t.json"
 run dome_sim node tests/dome_sim_test.mjs
