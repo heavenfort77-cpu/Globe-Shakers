@@ -1,8 +1,18 @@
 # Globe Shakers GP
 
-A festive kart racer for Jamference 6 (theme: Tiny Worlds, restriction: witty narrator). Every track sits inside a globe on a child's shelf, and the Kid who owns them calls the race.
+A festive kart racer inside snow globes. Every track sits in a globe on a child's shelf, and the Kid who owns them tips them, shakes them and calls the race. Made for Jamference 6 (theme: Tiny Worlds; restriction: witty narrator).
 
-- Design, glossary, handoff and decisions live in the claude.ai Project "tiny world racing" (`claude/GDD.md`, `claude/HANDOFF.md`, `claude/GLOSSARY.md`, `claude/SOUNDTRACK.md`, `claude/adr/`).
-- `art/kid/`: the Kid, approved by the owner 2026-12-10. Model, textures, build scripts, viewer and the style study. Do not change it without telling the owner.
+Plays in the browser on phone (sideways), laptop and desktop. Built with three.js and Jolt Physics.
 
-No game code yet. Next: the Christmas village snow globe that houses the track.
+## Run it
+Serve the `game/` folder with any static server and open `index.html`:
+
+    cd game
+    python3 -m http.server 8765
+
+## What is where
+- `docs/`: the design, the tracks, the riders, the vehicles.
+- `game/`: the game, its tests (`game/tests/run_all.sh`) and its tools.
+- `art/`: models, build scripts and viewers for the Kid, the riders and the vehicles.
+
+Credits and licences: `game/tools/itch/credits.txt`.
