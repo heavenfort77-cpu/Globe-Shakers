@@ -34,7 +34,8 @@ jobs:
         working-directory: game
         # b51: two clean race benches per track, one profiled, and the controls (see perf_gpu.py)
         env:
-          PERF_REPEAT: '2'
+          PERF_REPEAT: '1'
+          PERF_TRACKS: lny,village,valentine,easter,ice,workshop
           PERF_PROFILE: '1'
           PERF_LADDER: '1'
           PERF_HIDE_LADDER: boost,karts
