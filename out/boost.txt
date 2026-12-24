@@ -1,0 +1,9 @@
+village    SURF usable 90% of race, used 7.5 a race; rival slingshots 9.9 a race each
+workshop   SURF usable 87% of race, used 10.0 a race; rival slingshots 12.0 a race each
+easter     SURF usable 91% of race, used 7.5 a race; rival slingshots 7.5 a race each
+lny        SURF usable 87% of race, used 10.5 a race; rival slingshots 11.1 a race each
+valentine  SURF usable 89% of race, used 9.0 a race; rival slingshots 7.5 a race each
+nye        SURF usable 90% of race, used 9.5 a race; rival slingshots 7.9 a race each
+ice        SURF usable 91% of race, used 9.5 a race; rival slingshots 7.4 a race each
+halloween  SURF usable 86% of race, used 8.0 a race; rival slingshots 10.1 a race each
+boost gate: PASS (0 failing)

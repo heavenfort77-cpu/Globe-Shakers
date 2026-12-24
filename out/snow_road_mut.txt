@@ -1,0 +1,15 @@
+PASS village A: 2 of up to 2 stretches, at 41% of the lap, 68% of the lap
+PASS village B: 2 of up to 2 stretches, at 39% of the lap, 67% of the lap
+village novice ON  top4 75% win 0% behind 4.38 s race 79.8 s putbacks 0.00 | of time in a stretch, deep: player 23%, rivals 25%
+village pro ON     top4 50% win 0% behind 5.47 s race 79.5 s putbacks 0.00 | of time in a stretch, deep: player 11%, rivals 31%
+village novice off top4 25% win 0% behind 5.60 s race 80.9 s putbacks 0.00
+village pro off    top4 75% win 25% behind 2.60 s race 76.8 s putbacks 0.00
+village controlled pass, s (mean depth): line 2.13 (0.00) 2.13 (0.00) 2.15 (0.00) 2.15 (0.00) 2.12 (0.00) 2.12 (0.00) 2.13 (0.00) 2.13 (0.00) | far 2.15 (0.72) 2.15 (0.72) 2.17 (0.71) 2.17 (0.71) 2.18 (0.72) 2.18 (0.72) 2.18 (0.71) 2.18 (0.71) | boost 1.88 (0.60) 1.88 (0.60) 1.88 (0.69) 1.88 (0.69) 1.90 (0.56) 1.90 (0.56) 1.90 (0.70) 1.90 (0.70)
+village one pass: line 1.97 s (46), deep 1.82 s (38), boost 1.67 s (3)
+FAIL village: deep snow costs at least 15% more time than the clear line
+PASS village: BOOST through saves at least 60% of what the deep snow costs
+PASS village: rivals take the clear line most of the time
+FAIL village: top 4 within 15 points of the same races without
+PASS village: no more put-backs
+snow road: FAIL (5 of 7)
+PASS mutation caught

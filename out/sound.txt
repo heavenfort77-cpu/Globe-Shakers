@@ -1,0 +1,2 @@
+FAIL 14 effects rendered (no engine), none silent {'beep': 0.317, 'go': 0.46, 'eyes': 0.158, 'hand': 0.289, 'tilt': 0.209, 'gate': 0.233, 'surf': 0.119, 'hop': 0.492, 'land': 0.435, 'bump': 0.323, 'fall': 0.16, 'shake': 0.487, 'finish': 0.275, 'whistle': 0.281, 'chug': 0.06, 'swoosh': 0.172}
+sound: FAIL (18 of 19)

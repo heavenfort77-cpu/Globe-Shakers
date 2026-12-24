@@ -1,0 +1,3 @@
+PASS easter/B: 926 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 10.4 mm, hard-arm snaps 0
+PASS halloween/A: 1012 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 8.6 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
