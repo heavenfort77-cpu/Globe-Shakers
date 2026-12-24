@@ -1,0 +1,8 @@
+PASS A: two roads meet once  [337,566]
+PASS A: no gate within 40 mm of it  [48 mm]
+PASS B: two roads meet once  [337,527]
+PASS B: no gate within 40 mm of it  [48 mm]
+PASS every kart keeps to its own road over it  [0 jumps in 53930 steps]
+PASS every kart finishes  [0 of 192 not]
+PASS put back at most twice a race  [0.42 a race]
+cross: PASS (7 of 7)
