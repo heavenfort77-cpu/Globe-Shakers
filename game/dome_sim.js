@@ -7,7 +7,7 @@ import { RIDE_PICKS } from './ride_picks.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
 import { buildLayout, surfaceAt, WALL } from './track_geom.js';
 import { ROAD_SNOW as RS, SNOW_ROAD as SR } from './race_config.js';
-import { hasIce, prepIce, iceUnder, hasGhosts, createGhosts, ghostsAt, ghostsStep, ghostLane, hasWorks, createWorks, worksAt, worksStep, worksLane, hasFire, createFire, fireAt, fireStep, fireLane, hasTrain, createTrain, crossingOf, trainStep, trainHit, trainWait } from './set_piece.js';
+import { hasPuddles, createPuddles, puddlesAt, puddlesStep, puddleLane, hasEggs, createEggs, eggsAt, eggsStep, eggLane, hasBelts, createBelts, beltsAt, beltsStep, beltLane, hasIce, prepIce, iceUnder, hasGhosts, createGhosts, ghostsAt, ghostsStep, ghostLane, hasWorks, createWorks, worksAt, worksStep, worksLane, hasFire, createFire, fireAt, fireStep, fireLane, hasTrain, createTrain, crossingOf, trainStep, trainHit, trainWait } from './set_piece.js';
 import { prepBanks, prepStretches, stretchAt, snowAt, latAt } from './road_shape.js';
 import { ceilingTwin, skyOf, createFlight, setFlight, flightAt, lapShare, atShare } from './shake_ride.js';
 import { createKidPlay, createKartPlay, glance, move, botBrace, kartPlay, earner, shakeBegins, shakeEnds } from './kid_play.js';
@@ -118,6 +118,9 @@ export function createDomeRace(opts) {
   if (RS.on) { prepBanks(routes.A); prepBanks(routes.B); }
   if (RS.on && SR.on && SR.globes[def.id] && opts.snowRoad !== false) { prepStretches(routes.A, SR.globes[def.id]); prepStretches(routes.B, SR.globes[def.id]); }
   if (G.shakeRide) for (const L of ['A', 'B']) { routes[L].up = ceilingTwin(routes[L]); routes[L].sky = skyOf(def.id, L, routes[L].n); }
+  if (hasPuddles(def.id)) for (const L of ['A', 'B']) routes[L].puddles = puddlesAt(routes[L]);
+  if (hasEggs(def.id)) for (const L of ['A', 'B']) routes[L].eggs = eggsAt(routes[L]);
+  if (hasBelts(def.id) && opts.setPiece !== false) for (const L of ['A', 'B']) routes[L].belts = beltsAt(routes[L]);
   if (hasIce(def.id) && opts.setPiece !== false) for (const L of ['A', 'B']) prepIce(routes[L]);
   if (hasGhosts(def.id)) for (const L of ['A', 'B']) routes[L].ghosts = ghostsAt(routes[L]);
   if (hasWorks(def.id)) for (const L of ['A', 'B']) routes[L].works = worksAt(routes[L]);
@@ -126,7 +129,7 @@ export function createDomeRace(opts) {
   const race = {
     def, routes, layout: opts.layout || 'A', route: routes[opts.layout || 'A'], t: -R.countdown, phase: 'countdown', rand, karts: [], order: [],
     // tilt as a vector in degrees (x and z lean); the eyes look at lookX/lookZ before the hand and the tilt come
-    g: [0, -G.gravity, 0], train: opts.setPiece !== false && hasTrain(def.id) ? createTrain() : null, fire: opts.setPiece !== false && hasFire(def.id) ? createFire() : null, fireworks: opts.setPiece !== false && hasWorks(def.id) ? createWorks() : null, ghosts: opts.setPiece !== false && hasGhosts(def.id) ? createGhosts() : null, tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0, e: 0, de: 0, knockS: 0 },
+    g: [0, -G.gravity, 0], train: opts.setPiece !== false && hasTrain(def.id) ? createTrain() : null, fire: opts.setPiece !== false && hasFire(def.id) ? createFire() : null, fireworks: opts.setPiece !== false && hasWorks(def.id) ? createWorks() : null, ghosts: opts.setPiece !== false && hasGhosts(def.id) ? createGhosts() : null, belts: opts.setPiece !== false && hasBelts(def.id) ? createBelts() : null, puddles: opts.setPiece !== false && hasPuddles(def.id) ? createPuddles(opts.seed || 1) : null, eggs: opts.setPiece !== false && hasEggs(def.id) ? createEggs() : null, tilt: { phase: 'wait', t: 3, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, lookX: 0, lookZ: 1, ramp: 0, e: 0, de: 0, knockS: 0 },
     shake: { phase: 0, t: 0, by: -1, used: 0 }, events: [], evN: 0, ringUsed: { A: [0, 0, 0, 0, 0, 0, 0, 0], B: [0, 0, 0, 0, 0, 0, 0, 0] }, finishedN: 0, player: 0, stepN: 0, phys: null, putBacks: 0, gateMisses: 0,
     // b91 the Kid's eyes and shake as play (kid_play.js); autoP: the player is on autopilot (bot taps)
     kp: createKidPlay(opts, rng), autoP: true,
@@ -158,7 +161,7 @@ export function createDomeRace(opts) {
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
-      kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0, snowR: 0, trainFix: false, ice: 0, slide: 0, burnT: 0, burnV: 1, fireRun: 0, wait: false, swing: false,
+      kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0, snowR: 0, trainFix: false, ice: 0, slide: 0, belt: 0, burnT: 0, burnV: 1, fireRun: 0, wait: false, swing: false,
       hop: false, hopI: 0, hopFrom: 0, hopT: 0, hopSp: 0,
     });
     race.order.push(i);
@@ -271,6 +274,11 @@ function drive(race, k) {
   if (race.fireworks) { const ln = worksLane(race, k, sp); if (ln) off = ln; }
   // b107: a ghost drifting over the road ahead: the side with more room
   if (race.ghosts) { const ln = ghostLane(race, k, sp); if (ln) off = ln; }
+  // b109: conveyor belts: the one that runs forward
+  if (race.belts) { const ln = beltLane(race, k); if (ln) off = ln; }
+  // b110: chocolate puddles, giant eggs: the free half of the road
+  if (race.puddles) { const ln = puddleLane(race, k, sp); if (ln) off = ln; }
+  if (race.eggs) { const ln = eggLane(race, k, sp); if (ln) off = ln; }
   const rn3 = t3, rlx = rt.nrm[rn3 + 1] * rt.tan[rn3 + 2] - rt.nrm[rn3 + 2] * rt.tan[rn3 + 1], rly = rt.nrm[rn3 + 2] * rt.tan[rn3] - rt.nrm[rn3] * rt.tan[rn3 + 2], rlz = rt.nrm[rn3] * rt.tan[rn3 + 1] - rt.nrm[rn3 + 1] * rt.tan[rn3];
   let dx = rt.pos[t3] + rlx * off - k.p[0], dy = rt.pos[t3 + 1] + rly * off - k.p[1], dz = rt.pos[t3 + 2] + rlz * off - k.p[2];
   const dn = dx * k.n[0] + dy * k.n[1] + dz * k.n[2]; dx -= dn * k.n[0]; dy -= dn * k.n[1]; dz -= dn * k.n[2];
@@ -667,6 +675,9 @@ export function stepDome(race, playerInput) {
   if (race.fire) fireStep(race, dt, emit);
   if (race.fireworks) worksStep(race, dt, emit);
   if (race.ghosts) ghostsStep(race, dt, emit);
+  if (race.puddles) puddlesStep(race, dt, emit);
+  if (race.eggs) eggsStep(race, dt, emit);
+  if (race.belts) { beltsStep(race, dt, emit); for (let j = 0; j < ks.length; j++) if (ks[j].trainFix) { ks[j].trainFix = false; if (!ks[j].air) stickToSurface(ks[j]); } }
   if (race.train) { trainStep(race, dt, emit); trainHit(race, emit); for (let j = 0; j < ks.length; j++) if (ks[j].trainFix) { ks[j].trainFix = false; if (!ks[j].air) stickToSurface(ks[j]); } }
   for (let j = 0; j < ks.length; j++) { const k = ks[j]; gateCheck(race, k); stuckCheck(race, k, dt); }
   shakeStep(race, dt); rank(race);

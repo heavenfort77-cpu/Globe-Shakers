@@ -1014,7 +1014,7 @@ export const SET_PIECE = {
     eye: '#ff3b1f',
     smoke: { n: 6, r: 0.0028, life: 0.8 },
     // loudness of the breath in and the roar
-    huff: 0.45,
+    huff: 0.9,
     roar: 0.6,
     text: 'Dragon fire! Take the clear side or BOOST',
     caught: 'Toasty! Slowed for a moment',
@@ -1072,7 +1072,7 @@ export const SET_PIECE = {
     // one colour per landing spot
     colours: ['#ffc93d', '#ff5fa8', '#4fc3ff'],
     // loudness of the rockets going up and of a burst
-    whizz: 0.4,
+    whizz: 0.8,
     bang: 0.6,
     text: 'Fireworks! Weave through or BOOST',
     caught: 'Sparkled! Slowed for a moment',
@@ -1163,6 +1163,130 @@ export const SET_PIECE = {
     // the pill the first time a sheet comes up: how far ahead (world units)
     tellAhead: 0.07,
     text: 'Bare ice! Hold GRIP to keep your line',
+  },
+  // b109 the toy workshop: stretches of road made of two conveyor belts side by side, one running forward, one backward; every few
+  // seconds they swap, after their lamps have blinked and the belts have slowed down
+  belts: {
+    on: true,
+    globe: 'workshop',
+    // where each stretch starts on the road (x, z), its length along it (world units)
+    at: [[-0.2, -0.052], [-0.114, 0.155]],
+    len: 0.088,
+    // seconds: running one way, the warning before they swap, getting up to speed again
+    run: 4.4,
+    tell: 1.3,
+    start: 0.35,
+    // belt speed as a share of a kart's top speed: with you, against you. BOOST beats the belt against you
+    fwd: 0.32,
+    back: 0.26,
+    // strip in the middle of the road that belongs to neither belt (half width)
+    seam: 0.0006,
+    // drivers: how far before a stretch they pick the belt, how far from the middle they drive there, how hard they hold that line
+    aiLook: 0.07,
+    lane: 0.0055,
+    aiHold: 0.8,
+    // share of swaps a rival misreads (it stays on its old belt that time)
+    aiMiss: 0.35,
+    // the drawing: height over the road, belt colour, arrow length along the belt, arrow colours with you and against you
+    lift: 0.0007,
+    dark: '#34343f',
+    arrow: 0.013,
+    go: '#5dff6a',
+    stop: '#ff4a3a',
+    // rails along both edges and the seam: height, half width, colour
+    rail: { h: 0.0011, w: 0.0005, colour: '#a9a9b8' },
+    // lamps on posts beside each belt at its start: height, lamp size, distance outside the road's edge, blinks a second in the
+    // warning, stripes of the post
+    lamp: { h: 0.017, r: 0.0026, out: 0.0036, rate: 5, a: '#f4f4f4', b: '#d23a44' },
+    // loudness of the swap (a clunk and the motor starting)
+    clunk: 0.45,
+    // the pill the first time a stretch comes up: how far ahead (world units)
+    tellAhead: 0.08,
+    text: 'Conveyor belts! Take the green one',
+  },
+  // b110 Valentine: puddles of melted chocolate, each on one half of the road; while nobody is near they sink and well up in a new
+  // pattern
+  puddles: {
+    on: true,
+    globe: 'valentine',
+    // seconds: first time after GO, welling up, sinking, least time a pattern stays
+    first: 7,
+    rise: 0.9,
+    sink: 0.6,
+    stay: 6,
+    // a new pattern only when no kart is this far before the first or between them (world units): nobody is ever surprised
+    clear: 0.16,
+    // where they lie on the road, in driving order (x, z); how far from the middle; size
+    at: [[0, -0.068], [0, -0.108], [0, -0.146], [-0.012, -0.183]],
+    side: 0.0053,
+    r: 0.0047,
+    // in the chocolate: share of top speed, and how long it still sticks after leaving. BOOST splashes through
+    slow: 0.58,
+    stick: 0.35,
+    // drivers: how far before a puddle they pick the free half, how far from the middle they drive there, how hard they hold that
+    // line, share of puddles a rival misjudges
+    aiLook: 0.06,
+    lane: 0.0052,
+    aiHold: 1.1,
+    aiMiss: 0.12,
+    // the drawing: height of the blob, colours, the heart on a stick that marks each one (height, size, colour), bubbles each
+    h: 0.0011,
+    colour: '#5a2a16',
+    light: '#8d4a2a',
+    heart: { h: 0.0125, r: 0.0031, colour: '#ff4f7d', stick: '#fff3e6' },
+    bubbles: 5,
+    // chocolate on the screen after a splash: seconds, strength
+    splatT: 1.6,
+    splat: 0.85,
+    // loudness
+    squelch: 0.5,
+    tellAhead: 0.1,
+    text: 'Chocolate puddles! Weave round or BOOST',
+  },
+  // b110 Easter: giant painted eggs come rolling down the road toward the karts, one on each side
+  eggs: {
+    on: true,
+    globe: 'easter',
+    // seconds: first time after GO, least rest between runs, wobbling at the top before the first sets off, how much later the
+    // next one does; least rest after a Globe Shake
+    first: 8,
+    wait: 5,
+    tell: 1.2,
+    later: 0.8,
+    afterShake: 4,
+    // where they start (x, z), how far they roll back along the road, how fast (world units a second), how many
+    from: [-0.052, 0.191],
+    roll: 0.17,
+    speed: 0.034,
+    n: 2,
+    // they set off when the player is this far before their start (world units, from and to)
+    near: [0.13, 0.19],
+    // how far from the middle of the road they roll, and how far they sway
+    side: 0.0062,
+    sway: 0.0012,
+    // touching one: distance along and across the road between egg and kart
+    along: 0.0075,
+    touch: 0.006,
+    // a bumped kart: share of top speed, for so many seconds, push to the side (share of top speed). BOOST smashes the egg
+    slow: 0.7,
+    slowT: 0.8,
+    push: 0.7,
+    // drivers: how far before an egg they pick the free half, how far from the middle they drive there, how hard they hold that line
+    aiLook: 0.1,
+    lane: 0.0055,
+    aiHold: 1.1,
+    // the drawing: thickness (half), length against thickness, colours (shell, band, dots) per egg, bits of shell when smashed
+    r: 0.0078,
+    long: 1.16,
+    colours: [['#ff8fc0', '#fff27a', '#8fd4ff'], ['#8fd4ff', '#ff8fc0', '#fff6e0']],
+    bits: 22,
+    bitT: 0.7,
+    // loudness of the rumble, the bump and the crack
+    rumble: 0.45,
+    crack: 0.55,
+    text: 'Giant eggs! Dodge them or smash them with BOOST',
+    caught: 'Egg bump!',
+    blown: 'CRACK! Smashed it!',
   },
 };
 export const BORDER = {

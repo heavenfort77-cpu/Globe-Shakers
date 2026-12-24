@@ -22,6 +22,9 @@ import { createFireArt } from './fire_art.js';
 import { createWorksArt } from './works_art.js';
 import { createGhostArt } from './ghost_art.js';
 import { createIceArt } from './ice_art.js';
+import { createBeltArt } from './belt_art.js';
+import { createPuddleArt } from './puddle_art.js';
+import { createEggArt } from './egg_art.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
 import { createDomePhysics } from './dome_phys.js';
@@ -601,8 +604,14 @@ const works = race.fireworks ? createWorksArt(scene, race) : null;
 const ghosts = race.ghosts ? createGhostArt(scene, race, [sky, sun]) : null;
 // b108 the ice palace's sheets of bare ice
 const iceArt = race.route.iceK ? createIceArt(scene, race) : null; let iceTold = false, sliding = false;
+// b109 the workshop's conveyor belts
+const belts = race.belts ? createBeltArt(scene, race) : null; let beltTold = false;
+// b110 Valentine's chocolate puddles (and the chocolate on the screen), Easter's giant eggs
+const puddles = race.puddles ? createPuddleArt(scene, race) : null, splatEl = $('splat'); let splatT = 0, splatOn = 0, pudTold = false;
+function setSplat(o) { if (o !== splatOn) { splatOn = o; splatEl.style.opacity = o; } }
+const eggs = race.eggs ? createEggArt(scene, race) : null;
 // the set-piece whose words a caught or lucky player reads
-const PIECE = race.ghosts ? SET_PIECE.ghosts : race.fireworks ? SET_PIECE.fireworks : SET_PIECE.fire;
+const PIECE = race.eggs ? SET_PIECE.eggs : race.ghosts ? SET_PIECE.ghosts : race.fireworks ? SET_PIECE.fireworks : SET_PIECE.fire;
 const sparkle = Q.get('sparkle') === '0' ? null : createSparkle(globe, glowMeshes, race, innerHeight * pixelRatio, [1, 1, 1]);
 if (sparkle) addEventListener('resize', () => { sparkle.vh.value = innerHeight * pixelRatio; });
 if (roadSnow && sfInstall) for (const m of roadSnow.mats) sfInstall(m, SFX.floorTop + ROAD_SNOW.bank.h);
@@ -817,6 +826,23 @@ async function initSound() {
     const W = SET_PIECE.fire;
     SND.huff = await renderSound(1.1, (oc) => { noise(oc, 0, 1.05, 0.5 * W.huff, 'bandpass', 500, 2400, 1.5); tone(oc, 110, 0.05, 0.9, 0.18 * W.huff, 'sawtooth', 190); });
     SND.roar = await renderSound(1.9, (oc) => { noise(oc, 0, 1.8, 0.8 * W.roar, 'lowpass', 1400, 420); noise(oc, 0, 1.6, 0.3 * W.roar, 'bandpass', 2600, 1500, 0.9); tone(oc, 95, 0, 1.2, 0.3 * W.roar, 'sawtooth', 58); });
+  }
+  if (puddles) {
+    const W = SET_PIECE.puddles;
+    // a wet slap that drops, and two bubbles after it
+    SND.squelch = await renderSound(0.6, (oc) => { noise(oc, 0, 0.16, 0.7 * W.squelch, 'bandpass', 1500, 420, 1.2); tone(oc, 260, 0, 0.18, 0.45 * W.squelch, 'sine', 90); for (const [t0, f] of [[0.2, 620], [0.33, 830]]) tone(oc, f, t0, 0.09, 0.28 * W.squelch, 'sine', f * 1.9); });
+  }
+  if (eggs) {
+    const W = SET_PIECE.eggs;
+    // a hollow wooden rumble that wobbles; a crack: snap, then bits
+    SND.rumble = await renderSound(2.2, (oc) => { noise(oc, 0, 2.1, 0.45 * W.rumble, 'lowpass', 520, 300); for (let i = 0; i < 11; i++) { tone(oc, 150 + (i % 3) * 22, i * 0.18, 0.13, 0.32 * W.rumble, 'triangle', 105); noise(oc, i * 0.18, 0.05, 0.22 * W.rumble, 'bandpass', 1500 + (i % 4) * 250, 1100, 2.5); } });
+    SND.crack = await renderSound(0.7, (oc) => { noise(oc, 0, 0.06, 0.9 * W.crack, 'highpass', 2600, 1600); tone(oc, 900, 0, 0.07, 0.35 * W.crack, 'square', 260); for (let i = 0; i < 7; i++) noise(oc, 0.07 + i * 0.055, 0.04, (0.36 - i * 0.04) * W.crack, 'bandpass', 2400 + (i * 5 % 4) * 600, 2000, 3); });
+  }
+  if (belts) {
+    const W = SET_PIECE.belts;
+    // the swap: two bright ticks (warning); a clunk, then the motor winding up
+    SND.tick = await renderSound(0.4, (oc) => { for (const t0 of [0, 0.16]) { tone(oc, 1760, t0, 0.09, 0.3 * W.clunk, 'square', 1480); noise(oc, t0, 0.03, 0.3 * W.clunk, 'bandpass', 3000, 2000, 2); } });
+    SND.clunk = await renderSound(0.9, (oc) => { tone(oc, 190, 0, 0.16, 0.6 * W.clunk, 'triangle', 90); noise(oc, 0, 0.08, 0.6 * W.clunk, 'bandpass', 1900, 1100, 1.5); tone(oc, 120, 0.1, 0.7, 0.16 * W.clunk, 'sawtooth', 260); noise(oc, 0.1, 0.7, 0.14 * W.clunk, 'bandpass', 1300, 2300, 3); });
   }
   if (iceArt) {
     const W = SET_PIECE.ice;
@@ -1314,6 +1340,14 @@ function drawKarts(a) {
     }
   }
 }
+// b110: the puddles; the chocolate on the screen fades (written in ten steps); the pill the first time a pattern is ahead
+function puddleFrame(dt) {
+  const F = SET_PIECE.puddles, q = race.karts[race.player], rt = race.route; puddles.update(race.puddles, dt);
+  if (splatT > 0) splatT = Math.max(0, splatT - dt); const o = Math.ceil(Math.min(1, splatT / F.splatT * 1.6) * F.splat * 10) / 10; setSplat(o);
+  if (!pudTold && !rt.ceiling && race.puddles.ph === 2 && ((rt.puddles[0] - q.ri + rt.n) % rt.n) * rt.step < F.tellAhead) { pudTold = true; kpSay(F.text); }
+}
+// b109: the pill the first time a stretch of belts comes up
+function beltHint() { const F = SET_PIECE.belts, rt = race.route, q = race.karts[race.player]; for (let i = 0; i < rt.belts.length; i++) if (((rt.belts[i] - q.ri + rt.n) % rt.n) * rt.step < F.tellAhead) { beltTold = true; kpSay(F.text); break; } }
 // b108: the ice of this layout; the pill the first time a sheet comes up; the scrape when the player starts to slide on it
 function iceFrame() {
   const F = SET_PIECE.ice, rt = race.route, q = race.karts[race.player]; iceArt.update(race.layout);
@@ -1330,6 +1364,9 @@ function drawGates() {
   if (fire) fire.update(race.fire, dtDraw);
   if (works) works.update(race.fireworks, dtDraw);
   if (iceArt) iceFrame();
+  if (puddles) puddleFrame(dtDraw);
+  if (eggs) eggs.update(race.eggs, dtDraw, race.route);
+  if (belts) { belts.update(race.belts, dtDraw, race.layout); if (!beltTold && !race.route.ceiling && race.t > 2) beltHint(); }
   if (ghosts) ghosts.update(race.ghosts, dtDraw, race.route.ceiling || race.karts[race.player].finished);
   if (train) {
     const T = SET_PIECE.train, tr = race.train; train.update(tr, dtDraw);
@@ -1366,10 +1403,16 @@ function handleEvents() {
     else if (ev.type === 'fire') { const q = race.karts[race.player], F = SET_PIECE.fire, d = ((race.route.fire - q.ri + race.route.n) % race.route.n) * race.route.step; if (Math.hypot(q.p[0] - F.aim[0], q.p[2] - F.aim[1]) < 0.2) play(ev.other === 1 ? 'huff' : 'roar'); if (ev.other === 1 && !trainTold && d < 0.2 && !race.route.ceiling) { trainTold = true; kpSay(F.text); } }
     // b105 the fireworks: up they go, and each burst as it lands
     else if (ev.type === 'rockets' || ev.type === 'burst') { const q = race.karts[race.player], F = SET_PIECE.fireworks, up = ev.type === 'rockets', a = F.aim[up ? 1 : ev.other], d = race.route.ceiling ? 9 : ((race.route.works[0] - q.ri + race.route.n) % race.route.n) * race.route.step; if (Math.hypot(q.p[0] - a[0], q.p[2] - a[1]) < 0.2) play(up ? 'whizz' : 'bang'); if (up && !trainTold && d < 0.2) { trainTold = true; kpSay(F.text); } }
+    // b110 into the chocolate (other 1: stuck, 0: BOOST splashed through); the giant eggs wobble, roll, get smashed
+    else if (ev.type === 'splat') { play('squelch'); splatT = SET_PIECE.puddles.splatT * (ev.other ? 1 : 0.6); }
+    else if (ev.type === 'eggs') { const q = race.karts[race.player], F = SET_PIECE.eggs; if (Math.hypot(q.p[0] - F.from[0], q.p[2] - F.from[1]) < 0.26 && ev.other === 1) play('rumble'); if (ev.other === 1 && !trainTold) { trainTold = true; kpSay(F.text); } }
+    else if (ev.type === 'eggSmash') { const q = race.karts[race.player], k = race.karts[ev.kart]; if (Math.hypot(q.p[0] - k.p[0], q.p[2] - k.p[2]) < 0.15) play('crack'); }
+    // b109 the belts are about to swap, and swap: heard near them
+    else if (ev.type === 'belts') { const q = race.karts[race.player], at = SET_PIECE.belts.at; let d = 9; for (let i = 0; i < at.length; i++) d = Math.min(d, Math.hypot(q.p[0] - at[i][0], q.p[2] - at[i][1])); if (d < 0.14) play(ev.other ? 'tick' : 'clunk'); }
     // b107 the ghosts rise
     else if (ev.type === 'ghosts') { const q = race.karts[race.player], F = SET_PIECE.ghosts, d = race.route.ceiling ? 9 : ((race.route.ghosts[0] - q.ri + race.route.n) % race.route.n) * race.route.step; if (Math.hypot(q.p[0] - F.aim[1][0], q.p[2] - F.aim[1][1]) < 0.2) play('wooo'); if (!trainTold && d < 0.2) { trainTold = true; kpSay(F.text); } }
     else if (ev.type === 'burn') { play(ghosts ? 'boo' : 'bump'); knockT = G.knockCamTime; knockA = ghosts ? 0.25 : 0.5; kpSay(PIECE.caught); }
-    else if (ev.type === 'fireBlown') { play('swoosh'); kpSay(PIECE.blown); }
+    else if (ev.type === 'fireBlown') { play(eggs ? 'crack' : 'swoosh'); kpSay(PIECE.blown); }
     else if (ev.type === 'trainHit') { play('bump'); knockT = G.knockCamTime; knockA = Math.max(0.3, ev.other / 100); }
     else if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
     // b65a: the tilt knock hits the player: bump sound and a camera jolt scaled by how square-on the shove came (0-150)
@@ -1714,6 +1757,9 @@ if (fire) fire.showAll();
 if (works) works.showAll();
 if (ghosts) ghosts.showAll();
 if (iceArt) iceArt.showAll();
+if (belts) belts.showAll();
+if (puddles) puddles.showAll();
+if (eggs) eggs.showAll();
 if (ceilRoad) ceilRoad.warm();
 if (kidGlow) kidGlow.warm();
 renderer.render(scene, camera);
@@ -1827,6 +1873,12 @@ window.__race = {
   // b97 (read-only): the player's flight, height, up direction and the ceiling track
   // b104 test hook: the fire's phase, side, who was caught, what is drawn
   fire: () => (fire ? { ph: race.fire.ph, t: +race.fire.t.toFixed(2), side: race.fire.side, hits: race.fire.hits, blown: race.fire.blown, ...fire.info(), meshes: fire.meshes.length } : null),
+  // b110 test hooks: the puddles' phase, how far up, which halves, the player in one, the chocolate on the screen; the eggs' phase, how far, smashed
+  puddles: () => (puddles ? { ahead: race.route.ceiling ? 9 : +(((race.route.puddles[0] - race.karts[race.player].ri + race.route.n) % race.route.n) * race.route.step).toFixed(3), ph: race.puddles.ph, t: +race.puddles.t.toFixed(2), up: +race.puddles.up.toFixed(2), lay: Array.from(race.puddles.lay).join(), laid: race.puddles.laid, in: race.puddles.in, hits: race.puddles.hits, splat: splatOn, ...puddles.info(), meshes: puddles.meshes.length } : null),
+  splat: () => { splatT = SET_PIECE.puddles.splatT; },
+  eggs: () => (eggs ? { ph: race.eggs.ph, t: +race.eggs.t.toFixed(2), out: Array.from(race.eggs.out, (v) => +v.toFixed(3)), gone: Array.from(race.eggs.gone), hits: race.eggs.hits, blown: race.eggs.blown, ahead: race.route.ceiling ? 9 : +(((race.route.eggs[0] - race.karts[race.player].ri + race.route.n) % race.route.n) * race.route.step - Math.max(0, race.eggs.out[0])).toFixed(3), ...eggs.info(), meshes: eggs.meshes.length } : null),
+  // b109 test hook: which side runs forward, warning, belt speed, what carries the player, seconds all karts spent on each
+  belts: () => (belts ? { side: race.belts.side, warn: race.belts.warn, t: +race.belts.t.toFixed(2), m: +race.belts.m.toFixed(2), swaps: race.belts.swaps, under: +race.karts[race.player].belt.toFixed(2), good: +race.belts.good.toFixed(1), bad: +race.belts.bad.toFixed(1), told: beltTold, ...belts.info(), meshes: belts.meshes.length } : null),
   // b108 test hook: ice under the player, sideways speed there, which layout's ice is drawn
   ice: () => (iceArt ? { under: +race.karts[race.player].ice.toFixed(2), slide: +race.karts[race.player].slide.toFixed(3), grip: !!race.karts[race.player].gripIn, told: iceTold, ...iceArt.info(), meshes: iceArt.meshes.length } : null),
   // b107 test hook: the ghosts' phase, first side, who was caught, seconds of dark left, the lights' share, what is drawn

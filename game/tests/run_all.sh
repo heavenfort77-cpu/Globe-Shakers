@@ -96,6 +96,18 @@ run ghosts_page python3 -I tests/ghosts_page_test.py
 run ice node tests/ice_test.mjs 60 --gate
 run ice_mut bash -c 'node tests/ice_test.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 run ice_page python3 -I tests/ice_page_test.py
+# b109 set-piece: the workshop's conveyor belts
+run belts node tests/belts_test.mjs 60 --gate
+run belts_mut bash -c 'node tests/belts_test.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
+run belts_page python3 -I tests/belts_page_test.py
+# b110 set-pieces: Valentine's chocolate puddles, Easter's giant eggs
+run puddles node tests/puddles_test.mjs 60 --gate
+run puddles_mut bash -c 'node tests/puddles_test.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
+run puddles_page python3 -I tests/puddles_page_test.py
+run eggs node tests/eggs_test.mjs 60 --gate
+run eggs_mut bash -c 'node tests/eggs_test.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
+run eggs_page python3 -I tests/eggs_page_test.py
+run piece_sound python3 -I tests/piece_sound_test.py
 run snow_road_mut bash -c 'node tests/snow_road_report.mjs 4 --gate --mutate --globes=village && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 # b89 rolling things reach players: mean over 30 seeds against half of b84 (node), and its nothing-let-go mutation
 run roll_reach node tests/roll_report.mjs --gate
