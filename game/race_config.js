@@ -1325,6 +1325,8 @@ export const SET_PIECE = {
     slowT: 0.5,
     push: 0.3,
     // drivers: how far before an egg they pick the free half, how far from the middle they drive there, how hard they hold that line
+    // b117: share of times a rival misjudges it and is bumped
+    aiMiss: 0.15,
     aiLook: 0.1,
     lane: 0.0055,
     aiHold: 1.1,

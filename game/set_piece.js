@@ -351,7 +351,7 @@ export function eggLane(race, k, sp) {
   let best = 9, ln = 0;
   for (let j = 0; j < E.n; j++) {
     if (g.gone[j] || g.out[j] < 0) continue; let d = (rt.eggs[0] - g.out[j] / rt.step - k.ri + 2 * rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; d *= rt.step;
-    if (d < (sp + E.speed) * k.react - E.along || d > E.aiLook || d >= best) continue; best = d; ln = -Math.sign(eggLat(g, j)) * E.lane;
+    if (d < (sp + E.speed) * k.react - E.along || d > E.aiLook || d >= best) continue; best = d; ln = (k.i !== race.player && misses(k.i + j * 11, g.runs, E.aiMiss) ? 1 : -1) * Math.sign(eggLat(g, j)) * E.lane;
   }
   return ln ? ln + (ln - latAt(rt, k.ri, k.p[0], k.p[1], k.p[2])) * E.aiHold : 0;
 }

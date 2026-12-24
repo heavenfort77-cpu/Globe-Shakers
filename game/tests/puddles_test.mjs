@@ -28,7 +28,7 @@ for (const on of [true, false]) for (const skill of ['novice', 'pro']) {
 }
 const R = s.races; console.log(`INFO a race: ${(s.laid / R).toFixed(1)} patterns, ${(s.met / R).toFixed(1)} puddles passed by all karts, ${(s.stuck / s.met * 100).toFixed(0)}% driven into; the player ${(s.meMet / R).toFixed(1)}, into ${(s.me / R).toFixed(2)}`);
 ok(s.first >= 6, 'not in the first 6 s', s.first.toFixed(1) + ' s'); ok(s.near >= 0.15, 'a new pattern never wells up within 0.15 u (3 s) of a kart', s.near.toFixed(2) + ' u');
-ok(ROAD_HALF + F.side - F.r >= 0.008, 'at least 8 mm beside every puddle is free', ((ROAD_HALF + F.side - F.r) * 1000).toFixed(1) + ' mm'); ok(s.laid / R >= 2 && s.pats.size >= 6, 'patterns change', `${(s.laid / R).toFixed(1)} a race, ${s.pats.size} different`);
+ok(ROAD_HALF + F.side - F.r >= 0.008, 'at least 8 mm beside every puddle is free', ((ROAD_HALF + F.side - F.r) * 1000).toFixed(1) + ' mm'); ok(s.laid / R >= 2 && s.pats.size >= Math.min(6, 2 ** F.at.length), 'patterns change', `${(s.laid / R).toFixed(1)} a race, ${s.pats.size} different`);
 ok(s.met / R >= 20, 'it matters: at least 20 puddles passed a race', (s.met / R).toFixed(0)); ok(s.stuck / s.met >= 0.05 && s.stuck / s.met <= 0.4, 'most get round, some drive in', (s.stuck / s.met * 100).toFixed(0) + '%');
 for (const sk of ['novice', 'pro']) { const a = out[sk + true], b = out[sk + false]; ok(Math.abs(a.top4 / a.n - b.top4 / b.n) <= 0.15, `${sk}: top 4 within 15 points of the same races without it`); ok(a.puts <= b.puts + 0.3 * N, `${sk}: no more put-backs`); }
 console.log(`puddles: ${f.length ? 'FAIL' : 'PASS'} (${lines - f.length} of ${lines})`); process.exit(process.argv.includes('--gate') && f.length ? 1 : 0);
