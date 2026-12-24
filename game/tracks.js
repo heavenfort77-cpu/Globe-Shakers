@@ -105,7 +105,7 @@ export const TRACKS = [
     B: { from: 17, to: 29, pts: [[0.345, -0.496, 0], [0.311, -0.354, 0], [0.268, -0.225, 0], [0.152, -0.152, 0], [0.004, -0.12, 0], [-0.156, -0.12, 0], [-0.316, -0.122, 0], [-0.468, -0.157, 0], [-0.577, -0.274, 0], [-0.718, -0.344, 0], [-0.856, -0.313, 0], [-0.926, -0.169, 0], [-0.921, -0.01, 0]] },
   },
   {
-    id: 'valentine', rank: 5, name: "Valentine's", width: 0.09, grip: 1.0, rails: 0.8, hazardLevel: 2,
+    id: 'valentine', rank: 6, name: "Valentine's", width: 0.09, grip: 1.0, rails: 0.8, hazardLevel: 2,
     refs: 'Monaco (Ste Devote, tunnel, swimming-pool chicane, Rascasse), Mario Kart Sweet Sweet Canyon',
     zones: [],
     pinches: [],
@@ -113,7 +113,7 @@ export const TRACKS = [
     B: { from: 6, to: 20, pts: [[-0.351, -1.18, 0], [-0.496, -1.228, 0], [-0.641, -1.241, 0], [-0.787, -1.183, 0], [-0.93, -1.12, 0], [-1.024, -0.963, 0], [-1.138, -0.847, 0], [-1.186, -0.705, 0], [-1.27, -0.572, 0], [-1.274, -0.423, 0], [-1.158, -0.322, 0], [-1.061, -0.202, 0], [-0.903, -0.13, 0], [-0.747, -0.1, 0]] },
   },
   {
-    id: 'nye', rank: 6, name: "New Year's Eve", width: 0.075, grip: 1.0, rails: 0.5, hazardLevel: 3,
+    id: 'nye', rank: 8, name: "New Year's Eve", width: 0.075, grip: 1.0, rails: 0.5, hazardLevel: 3,
     refs: 'Suzuka (figure-eight crossover, Esses, Spoon), Monza Parabolica, Trackmania',
     zones: [],
     pinches: [{ x: 0.42, z: 0.71, why: 'the confetti cannon: the front weave passes it close' }, { x: 0.55, z: -0.45, why: 'the party lights at the top-right squeeze' }],
@@ -122,7 +122,7 @@ export const TRACKS = [
   },
   {
     // b68: A points 31-32 and B points 0-1 moved 0.04 u west at Les Combes (away from the palace tower): prop hits 6-19 -> 4-9
-    id: 'ice', rank: 8, name: 'Ice Palace', width: 0.09, grip: 0.9, rails: 0.5, hazardLevel: 2,
+    id: 'ice', rank: 7, name: 'Ice Palace', width: 0.09, grip: 0.9, rails: 0.5, hazardLevel: 2,
     refs: 'Spa-Francorchamps (La Source, Eau Rouge and Raidillon, Kemmel, Pouhon, Bus Stop), Initial D Akina downhill (hairpins), Mario Kart Sherbet Land',
     zones: [],
     pinches: [{ x: 0.43, z: -0.58, why: 'Raidillon: the squeeze between the palace tower and the ice crystals' }, { x: -0.43, z: -0.56, why: 'Les Combes: between the palace tower and the frozen tree' }],
@@ -131,7 +131,7 @@ export const TRACKS = [
   },
   {
     // b68: A points 31-33 moved by hand away from the big pumpkin (pinch dropped): prop hits 10-24 -> 5-11 a race
-    id: 'halloween', rank: 7, name: 'Halloween', width: 0.085, grip: 1.0, rails: 0.35, hazardLevel: 3,
+    id: 'halloween', rank: 5, name: 'Halloween', width: 0.085, grip: 1.0, rails: 0.35, hazardLevel: 3,
     refs: 'Nurburgring Nordschleife (blind crests, Karussell, Flugplatz jump), Mario Kart Twisted Mansion and Boo Lake',
     zones: [],
     pinches: [{ x: -0.66, z: -0.09, why: 'a gravestone on the narrow left run' }, { x: 0.34, z: 0.62, why: 'the lamp the last hairpin turns round' }, { x: -0.32, z: 0.77, why: 'the gravestone beside the start straight' }, { x: -0.66, z: 0.63, why: 'the lamp on the front-left bend' }],

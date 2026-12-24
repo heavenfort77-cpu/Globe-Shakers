@@ -490,7 +490,7 @@ function drawWind(p, dt) {
 const kE = new THREE.Vector3(), kE2 = new THREE.Vector3(), kidM = new THREE.Matrix4(), kidS = new THREE.Matrix4(), kidQ = new THREE.Quaternion(), kUp = new THREE.Vector3(), kH = new THREE.Vector3(0, 0, -1), kV = new THREE.Vector3(), kX = new THREE.Vector3(), kP = new THREE.Vector3();
 const SPOT = KS.spot.on && Q.get('kidspot') !== '0', spotCam = new Float32Array(9);
 let kidAz = 0, spotN = 0, spotCover = 0, spotAhead = 0;
-let KID_KEEP = !!KS.keep, kidRest = false, kidTell = false, kidE = 0, kidIn = false, kidUp = true, kidOff = false;
+let KID_KEEP = !!KS.keep, kidRest = false, kidTell = false, kidE = 0, kidIn = false, kidInk = true, kidUp = true, kidOff = false;
 let kidVisRT = null;
 // b79k/b79f (owner 2026-12-16: "the kid must be outside the globe", "whenever kid appear the frame rate not to spike", "it
 // must not look unnatural"): the Kid is drawn in the race's one pass with ordinary depth, outside the glass: the floor
@@ -1553,6 +1553,9 @@ function placeKid(e) {
   KID.root.matrix.copy(kidM); KID.root.matrixWorldNeedsUpdate = true;
   KFU.kfOn.value = 0; if (e > 0 && KS.fade && KS.fade.on) placeFade();
   if (!kidIn) { scene.add(KID.root); kidIn = true; }
+  // b114: sunk (e = 0) he is still drawn, but writes no pixel: hairline gaps in the floor let single pixels of him through
+  // (kid_cover, Halloween in suite-b108 and b111, Easter in b113). A blend state only: no shader is rebuilt
+  if (kidInk !== (e > 0)) { kidInk = e > 0; for (let i = 0; i < KID.drawn.length; i++) { const m = KID.drawn[i].material; if (m.userData.dw === undefined) m.userData.dw = m.depthWrite; m.colorWrite = kidInk; m.depthWrite = kidInk && m.userData.dw; } }
 }
 // b60: which skills the screen cues right now (the same cues the HUD shows)
 function teachCue(k, p) {
