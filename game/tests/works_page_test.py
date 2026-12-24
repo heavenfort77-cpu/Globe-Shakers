@@ -12,8 +12,9 @@ W = "() => { const S = window.__S = { warn: 0, warnOk: 0, burst: 0, burstOk: 0, 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'])
     pg = b.new_page(viewport={'width': 400, 'height': 200}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    # b113: the rockets wait for the player now, so the second salvo can come as late as the last lap: watch the whole race
     pg.goto(U + '&track=nye', timeout=120000); pg.wait_for_function('window.__race', timeout=300000); pg.evaluate(W)
-    pg.wait_for_function('(Object.keys(window.__S.sides).length === 2 && window.__race.works().ph === 0) || window.__race.state().t > 60', timeout=900000, polling=200); S = pg.evaluate('window.__S'); x = pg.evaluate('window.__race.works()')
+    pg.wait_for_function('(Object.keys(window.__S.sides).length === 2 && window.__race.works().ph === 0) || window.__race.motion().plap >= 3 || window.__race.state().t > 120', timeout=1500000, polling=200); S = pg.evaluate('window.__S'); x = pg.evaluate('window.__race.works()')
     check('three lights and three rockets in the warning', S['warn'] > 3 and S['warnOk'] == S['warn'], f"{S['warnOk']} of {S['warn']} frames"); check('the lights never go dark in the warning', S['low'] >= 0.3, round(S['low'], 2))
     check('a burst for each one down, a light for each still to come', S['burst'] > 5 and S['burstOk'] == S['burst'], f"{S['burstOk']} of {S['burst']} frames"); check('the first side changes', len(S['sides']) == 2); check('all gone at rest', S['rest'] > 5 and S['restOk'] == S['rest'], f"{S['restOk']} of {S['rest']} frames"); check('three draws at most', x['meshes'] <= 3, x['meshes'])
     check('no page errors', not errs, errs[:1]); pg.close()

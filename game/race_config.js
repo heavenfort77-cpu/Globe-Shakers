@@ -1107,7 +1107,8 @@ export const SET_PIECE = {
     // drivers: how far before a ghost they pick a side, how far from the middle they drive there, how hard they hold that line
     aiLook: 0.07,
     lane: 0.0055,
-    aiHold: 1.2,
+    // (1.2 until b113: they swerved so hard that a new player ended 2.7 s behind the winner; 0.5: 2.2 s)
+    aiHold: 0.5,
     // the lights (share of normal): while the ghosts are out; for a player who touched one, and for how many seconds; how fast
     // they change (a second)
     dip: 0.72,
