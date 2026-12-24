@@ -1,0 +1,14 @@
+PASS ice A: 2 of up to 2 stretches, at 49% of the lap, 78% of the lap
+PASS ice B: 1 of up to 2 stretches, at 44% of the lap
+ice novice ON  top4 61% win 14% behind 3.32 s race 78.2 s putbacks 0.04 | of time in a stretch, deep: player 38%, rivals 32%
+ice pro ON     top4 86% win 30% behind 1.58 s race 75.7 s putbacks 0.00 | of time in a stretch, deep: player 24%, rivals 33%
+ice novice off top4 61% win 19% behind 2.82 s race 77.2 s putbacks 0.00
+ice pro off    top4 79% win 20% behind 1.88 s race 75.9 s putbacks 0.01
+ice controlled pass, s (mean depth): line 2.10 (0.00) 2.10 (0.00) 2.18 (0.00) 2.18 (0.00) 2.10 (0.00) 2.10 (0.00) | far 2.90 (0.75) 2.90 (0.75) 2.65 (0.74) 2.65 (0.74) 2.90 (0.75) 2.90 (0.75) | boost 2.33 (0.75) 2.33 (0.75) 2.15 (0.73) 2.15 (0.73) 2.33 (0.75) 2.33 (0.75)
+ice one pass: line 2.22 s (1102), deep 2.30 s (1166), boost 1.67 s (109)
+PASS ice: deep snow costs at least 15% more time than the clear line
+PASS ice: BOOST through saves at least 60% of what the deep snow costs
+PASS ice: rivals take the clear line most of the time
+PASS ice: top 4 within 15 points of the same races without
+PASS ice: no more put-backs
+snow road: PASS (7 of 7)

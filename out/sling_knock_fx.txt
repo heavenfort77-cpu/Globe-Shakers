@@ -1,0 +1,9 @@
+lny seed 5: knocks 2, hit-stops 2, flashes 2, held frames 2, ribbon max points 10, left in scene: ribbons 0, flash False
+PASS every knock on the player starts one hit-stop
+PASS every knock on the player flashes once
+PASS the hold covers at least one frame per hit-stop
+PASS a slingshot drew a ribbon (8+ points), laid by distance
+PASS no ribbon or flash left in the scene after the race
+PASS race result unchanged with the three off ([101.7667, 92.9333, 92.2167, 108.9667, 88.75, 94.6, 100.8, 91.1667] vs [101.7667, 92.9333, 92.2167, 108.9667, 88.75, 94.6, 100.8, 91.1667])
+PASS no page errors
+sling knock fx: PASS (7 of 7)
