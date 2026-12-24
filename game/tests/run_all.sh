@@ -84,6 +84,10 @@ run train_page python3 -I tests/train_page_test.py
 run fire node tests/fire_test.mjs 60 --gate
 run fire_mut bash -c 'node tests/fire_test.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 run fire_page python3 -I tests/fire_page_test.py
+# b105 set-piece: New Year's fireworks
+run works node tests/works_test.mjs 60 --gate
+run works_mut bash -c 'node tests/works_test.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
+run works_page python3 -I tests/works_page_test.py
 run snow_road_mut bash -c 'node tests/snow_road_report.mjs 4 --gate --mutate --globes=village && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 # b89 rolling things reach players: mean over 30 seeds against half of b84 (node), and its nothing-let-go mutation
 run roll_reach node tests/roll_report.mjs --gate

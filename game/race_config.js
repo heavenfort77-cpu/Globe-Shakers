@@ -1020,6 +1020,60 @@ export const SET_PIECE = {
     caught: 'Toasty! Slowed for a moment',
     blown: 'Blew right through!',
   },
+  // b105 New Year's Eve: three rockets fly up from the stage and land one after the other on the last straight, left, right,
+  // left (the other way round every time); the landing spots light up first
+  fireworks: {
+    on: true,
+    globe: 'nye',
+    // seconds: first launch after GO, rest between runs, launch to first landing, from one landing to the next, how long each
+    // burst burns; least rest after a Globe Shake
+    first: 8,
+    wait: 4.5,
+    tell: 1.4,
+    gap: 0.5,
+    burn: 1.2,
+    afterShake: 4,
+    // where on the road they land, in driving order (x, z), and where they start (x, y, z), distance between them there
+    aim: [[-0.015, 0.172], [-0.059, 0.175], [-0.1, 0.163]],
+    from: [-0.03, 0.02, 0.1],
+    fromGap: 0.01,
+    // how high they fly over the straight line, rocket length (world units)
+    arc: 0.085,
+    rocket: 0.013,
+    // a burst: length along the road that slows; how far past the middle it reaches (the rest of the road stays clear)
+    len: 0.014,
+    past: 0.0012,
+    // a kart caught in one: share of top speed, for so many seconds; once per run. BOOST blows through unhurt
+    slow: 0.62,
+    slowT: 1.0,
+    // drivers: how far before a burst they pick the clear side, how far from the middle they drive there, seconds of doubt about
+    // whether it will still burn (or burn already) when they arrive
+    aiLook: 0.06,
+    lane: 0.0045,
+    aiDoubt: 0.2,
+    // how hard a driver steers back to that line when the bend pulls the kart off it (0: not at all)
+    aiHold: 1.2,
+    // the drawing: sparks per burst, spark size, how wide it is at kart height, how wide the palm spreads over their heads, how
+    // high, sparks in a rocket's tail
+    sparks: 60,
+    r: 0.0011,
+    wide: 0.006,
+    palm: 0.013,
+    high: 0.027,
+    tail: 7,
+    // the light standing on each landing spot in the warning: height, half width, strength
+    beamH: 0.03,
+    beamR: 0.0042,
+    beam: 0.55,
+    // one colour per landing spot
+    colours: ['#ffc93d', '#ff5fa8', '#4fc3ff'],
+    // loudness of the rockets going up and of a burst
+    whizz: 0.4,
+    bang: 0.6,
+    text: 'Fireworks! Weave through or BOOST',
+    caught: 'Sparkled! Slowed for a moment',
+    blown: 'Blew right through!',
+  },
 };
 export const BORDER = {
   // on/off (off: the painted line and gate bar come back)

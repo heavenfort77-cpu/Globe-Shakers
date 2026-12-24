@@ -19,6 +19,7 @@ import { WALL, mound } from './track_geom.js';
 import { camBlocked, armReach, MOVER } from './cam_arm.js';
 import { createTrainArt } from './train_art.js';
 import { createFireArt } from './fire_art.js';
+import { createWorksArt } from './works_art.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
 import { createDomePhysics } from './dome_phys.js';
@@ -592,6 +593,8 @@ const ceilRoad = createCeilRoad(scene, race, TRACK);
 const train = race.train ? createTrainArt(scene, globe, race, Object.values(IN_MAT)) : null; let trainTold = false;
 // b104 Lunar New Year's dragon fire
 const fire = race.fire ? createFireArt(scene, race) : null;
+// b105 New Year's fireworks
+const works = race.fireworks ? createWorksArt(scene, race) : null;
 const sparkle = Q.get('sparkle') === '0' ? null : createSparkle(globe, glowMeshes, race, innerHeight * pixelRatio, [1, 1, 1]);
 if (sparkle) addEventListener('resize', () => { sparkle.vh.value = innerHeight * pixelRatio; });
 if (roadSnow && sfInstall) for (const m of roadSnow.mats) sfInstall(m, SFX.floorTop + ROAD_SNOW.bank.h);
@@ -806,6 +809,12 @@ async function initSound() {
     const W = SET_PIECE.fire;
     SND.huff = await renderSound(1.1, (oc) => { noise(oc, 0, 1.05, 0.5 * W.huff, 'bandpass', 500, 2400, 1.5); tone(oc, 110, 0.05, 0.9, 0.18 * W.huff, 'sawtooth', 190); });
     SND.roar = await renderSound(1.9, (oc) => { noise(oc, 0, 1.8, 0.8 * W.roar, 'lowpass', 1400, 420); noise(oc, 0, 1.6, 0.3 * W.roar, 'bandpass', 2600, 1500, 0.9); tone(oc, 95, 0, 1.2, 0.3 * W.roar, 'sawtooth', 58); });
+  }
+  if (works) {
+    const W = SET_PIECE.fireworks;
+    // three rockets whizz up, one after the other; a burst: thump, bright crack, crackle
+    SND.whizz = await renderSound(1.5, (oc) => { for (const t0 of [0, 0.16, 0.32]) { tone(oc, 700, t0, 0.95, 0.16 * W.whizz, 'sine', 2600); noise(oc, t0, 0.9, 0.3 * W.whizz, 'bandpass', 1500, 4200, 2); } });
+    SND.bang = await renderSound(1.1, (oc) => { tone(oc, 150, 0, 0.3, 0.7 * W.bang, 'sine', 48); noise(oc, 0, 0.28, 0.6 * W.bang, 'bandpass', 2600, 900, 0.7); for (let i = 0; i < 12; i++) noise(oc, 0.14 + i * 0.068 + (i * 7 % 5) * 0.006, 0.04, (0.3 - i * 0.02) * W.bang, 'bandpass', 3200 + (i * 5 % 4) * 500, 2600, 3); });
   }
   if (train) {
     const W = SET_PIECE.train;
@@ -1294,6 +1303,7 @@ function drawGates() {
   if (roadSnow) roadSnow.update(race.layout);
   if (ceilRoad) ceilRoad.update(race, p.gate, dtDraw);
   if (fire) fire.update(race.fire, dtDraw);
+  if (works) works.update(race.fireworks, dtDraw);
   if (train) {
     const T = SET_PIECE.train, tr = race.train; train.update(tr, dtDraw);
     MOVER.on = tr.off > 0; MOVER.x0 = T.x0 + tr.off - 0.003; MOVER.x1 = T.x1 + tr.off + 0.003; MOVER.z0 = T.z - T.halfZ - 0.003; MOVER.z1 = T.z + T.halfZ + 0.003; MOVER.h = 0.068;
@@ -1327,8 +1337,10 @@ function handleEvents() {
     if (ev.type === 'train') { const q = race.karts[race.player], T = SET_PIECE.train, d = ((race.route.cross - q.ri + race.route.n) % race.route.n) * race.route.step; if (Math.hypot(q.p[0] - T.crossX, q.p[2] - T.z) < 0.22) play(ev.other === 1 ? 'whistle' : 'chug'); if (ev.other === 1 && !trainTold && d < 0.2 && !race.route.ceiling) { trainTold = true; kpSay(T.text); } }
     // b104 the dragon: breath in, roar; caught in it (a jolt and the pill) or blown through
     else if (ev.type === 'fire') { const q = race.karts[race.player], F = SET_PIECE.fire, d = ((race.route.fire - q.ri + race.route.n) % race.route.n) * race.route.step; if (Math.hypot(q.p[0] - F.aim[0], q.p[2] - F.aim[1]) < 0.2) play(ev.other === 1 ? 'huff' : 'roar'); if (ev.other === 1 && !trainTold && d < 0.2 && !race.route.ceiling) { trainTold = true; kpSay(F.text); } }
-    else if (ev.type === 'burn') { play('bump'); knockT = G.knockCamTime; knockA = 0.5; kpSay(SET_PIECE.fire.caught); }
-    else if (ev.type === 'fireBlown') { play('swoosh'); kpSay(SET_PIECE.fire.blown); }
+    // b105 the fireworks: up they go, and each burst as it lands
+    else if (ev.type === 'rockets' || ev.type === 'burst') { const q = race.karts[race.player], F = SET_PIECE.fireworks, up = ev.type === 'rockets', a = F.aim[up ? 1 : ev.other], d = race.route.ceiling ? 9 : ((race.route.works[0] - q.ri + race.route.n) % race.route.n) * race.route.step; if (Math.hypot(q.p[0] - a[0], q.p[2] - a[1]) < 0.2) play(up ? 'whizz' : 'bang'); if (up && !trainTold && d < 0.2) { trainTold = true; kpSay(F.text); } }
+    else if (ev.type === 'burn') { play('bump'); knockT = G.knockCamTime; knockA = 0.5; kpSay((works ? SET_PIECE.fireworks : SET_PIECE.fire).caught); }
+    else if (ev.type === 'fireBlown') { play('swoosh'); kpSay((works ? SET_PIECE.fireworks : SET_PIECE.fire).blown); }
     else if (ev.type === 'trainHit') { play('bump'); knockT = G.knockCamTime; knockA = Math.max(0.3, ev.other / 100); }
     else if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
     // b65a: the tilt knock hits the player: bump sound and a camera jolt scaled by how square-on the shove came (0-150)
@@ -1670,6 +1682,7 @@ camera.position.set(0, TC.domeLift + R.warmBack * 0.3, R.warmBack); camera.lookA
 if (roadSnow) roadSnow.showAll();
 if (train) train.showAll();
 if (fire) fire.showAll();
+if (works) works.showAll();
 if (ceilRoad) ceilRoad.warm();
 if (kidGlow) kidGlow.warm();
 renderer.render(scene, camera);
@@ -1783,6 +1796,8 @@ window.__race = {
   // b97 (read-only): the player's flight, height, up direction and the ceiling track
   // b104 test hook: the fire's phase, side, who was caught, what is drawn
   fire: () => (fire ? { ph: race.fire.ph, t: +race.fire.t.toFixed(2), side: race.fire.side, hits: race.fire.hits, blown: race.fire.blown, ...fire.info(), meshes: fire.meshes.length } : null),
+  // b105 test hook: the fireworks' phase, first side, landed, road to the first landing, who was caught, what is drawn
+  works: () => (works ? { ahead: race.route.ceiling ? 9 : +((((race.route.works[0] - race.karts[race.player].ri + 1.5 * race.route.n) % race.route.n) - race.route.n / 2) * race.route.step).toFixed(3), ph: race.fireworks.ph, t: +race.fireworks.t.toFixed(2), side: race.fireworks.side, down: race.fireworks.down, hits: race.fireworks.hits, blown: race.fireworks.blown, ...works.info(), meshes: works.meshes.length } : null),
   // b103 test hook: the train's phase, how far out, its lamps, bumps, draws
   train: () => (train ? { ph: race.train.ph, t: +race.train.t.toFixed(2), off: +race.train.off.toFixed(4), shown: +train.off().toFixed(4), lit: train.lit(), hits: race.train.hits, meshes: train.meshes.length, told: trainTold } : null),
   // b99 test hook: route samples from the player to the nearest deep snow stretch ahead (negative: inside it) and the snow under it

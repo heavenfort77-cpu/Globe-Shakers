@@ -1,9 +1,11 @@
 // b103 set-pieces: one moving hazard per globe (owner 2026-12-20 picks G2; first: Snow Village's toy train). The sim part, no
 // three.js: runs in node tests. The drawing is train_art.js. Values: race_config SET_PIECE.
 import { SET_PIECE as SP, RACE as R, DOME as G } from './race_config.js';
+import { TRACK_CONFIG as TC } from './tracks.js';
 import { latAt } from './road_shape.js';
 
-const T = SP.train, F = SP.fire;
+const T = SP.train, F = SP.fire, W = SP.fireworks;
+export const hasWorks = (track) => SP.on && W.on && W.globe === track;
 export const hasFire = (track) => SP.on && F.on && F.globe === track;
 export const hasTrain = (track) => SP.on && T.on && T.globe === track;
 // phase 0 parked, 1 warning (whistle, lamps), 2 rolling out, 3 across the road, 4 backing up; off: how far out (world units)
@@ -36,6 +38,9 @@ export function trainHit(race, emit) {
     const a = p[0] - x0, b = x1 - p[0], c = p[2] - z0, d = z1 - p[2], m = Math.min(a, b, c, d), ax = m === a || m === b ? 0 : 2, sg = m === b || m === d ? 1 : -1;
     p[ax] += sg * m; const vb = ax === 0 ? tr.v : 0, into = (k.vel[ax] - vb) * sg;
     if (into < 0) k.vel[ax] = vb - into * T.bounce;
+    // the nose rolls out at twice a kart's top speed: shoved aside by place, but never sent off faster than its own boost limit
+    // (cause: dome_sim_test village/B 2.59x / removed by: this cap / proof: its speed-cap line)
+    const sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]), cap = TC.vMax * k.cl.top * R.boostCap; if (sp > cap) { const q = cap / sp; k.vel[0] *= q; k.vel[1] *= q; k.vel[2] *= q; }
     if (race.t - k.lastHitT > R.hitGap) { k.propHits++; tr.hits++; if (tr.ph && i === race.player) emit(race, 'trainHit', i, Math.min(150, Math.round(-into / R.vMaxRef * 100))); }
     k.lastHitT = race.t; k.trainFix = true;
   }
@@ -58,7 +63,9 @@ export function trainWait(race, k, sp) {
 // tangent), the other one every time
 export function createFire() { return { ph: 0, t: F.first, side: 1, hits: 0, blown: 0, runs: 0 }; }
 const FD = [F.wait, F.tell, F.burn];
-export function fireAt(rt) { let best = 0, bd = 1e9; for (let i = 0; i < rt.n; i++) { const d = Math.hypot(rt.pos[i * 3] - F.aim[0], rt.pos[i * 3 + 2] - F.aim[1]); if (d < bd) { bd = d; best = i; } } return best; }
+// the route point nearest to a place on the floor (x, z)
+function routeAt(rt, aim) { let best = 0, bd = 1e9; for (let i = 0; i < rt.n; i++) { const d = Math.hypot(rt.pos[i * 3] - aim[0], rt.pos[i * 3 + 2] - aim[1]); if (d < bd) { bd = d; best = i; } } return best; }
+export const fireAt = (rt) => routeAt(rt, F.aim);
 // FRAME-START
 export function fireStep(race, dt, emit) {
   const fi = race.fire; if (race.phase === 'countdown') return;
@@ -72,7 +79,7 @@ export function fireStep(race, dt, emit) {
     let d = (k.ri - rt.fire + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; if (Math.abs(d) > half) continue;
     if (latAt(rt, k.ri, k.p[0], k.p[1], k.p[2]) * fi.side < -F.past) continue;
     k.fireRun = fi.runs; if (k.surfT > 0) { fi.blown++; if (i === race.player) emit(race, 'fireBlown', i, -1); continue; }
-    fi.hits++; k.burnT = F.slowT; if (i === race.player) emit(race, 'burn', i, -1);
+    fi.hits++; k.burnT = F.slowT; k.burnV = F.slow; if (i === race.player) emit(race, 'burn', i, -1);
   }
 }
 // a driver on the way to it, once they have had time to see the glow: where across the road to drive (0: no matter)
@@ -81,5 +88,51 @@ export function fireLane(race, k, sp) {
   const rt = race.route, d = ((rt.fire - k.ri + rt.n) % rt.n) * rt.step; if (d > F.aiLook) return 0;
   // over before they get there: drive on
   const to = (d - F.len / 2) / Math.max(0.01, sp), left = fi.ph === 1 ? fi.t + FD[2] : fi.t; return to > left ? 0 : -fi.side * F.lane;
+}
+// FRAME-END
+
+// ---------- b105 fireworks that land on the road (New Year's Eve) ----------
+// phase 0 rest, 1 warning (rockets in the air, the landing spots lit), 2 bursts one after the other; side: the side of the first
+// landing (+1: along normal x tangent), the next ones change sides; down: how many have landed
+export function createWorks() { return { ph: 0, t: W.first, side: 1, hits: 0, blown: 0, runs: 0, down: 0 }; }
+const WN = W.aim.length, WD = [W.wait, W.tell, W.gap * (WN - 1) + W.burn];
+export const worksAt = (rt) => W.aim.map((a) => routeAt(rt, a));
+// FRAME-START
+export function sideOf(fw, j) { return j % 2 ? -fw.side : fw.side; }
+// seconds until burst j starts (negative: burning since)
+export function burstIn(fw, j) { return (fw.ph === 1 ? fw.t : fw.t - WD[2]) + W.gap * j; }
+export function worksStep(race, dt, emit) {
+  const fw = race.fireworks; if (race.phase === 'countdown') return;
+  if (race.shake.phase && fw.ph !== 2) { fw.ph = 0; fw.t = Math.max(fw.t, W.afterShake); return; }
+  fw.t -= dt;
+  if (fw.t <= 0) { fw.ph = (fw.ph + 1) % 3; fw.t += WD[fw.ph]; if (fw.ph === 1) { fw.runs++; fw.side = -fw.side; fw.down = 0; emit(race, 'rockets', -1, 0); } }
+  if (fw.ph !== 2) return;
+  while (fw.down < WN && burstIn(fw, fw.down) <= 0) { emit(race, 'burst', -1, fw.down); fw.down++; }
+  if (race.route.ceiling) return;
+  const rt = race.route, half = W.len / 2 / rt.step;
+  for (let j = 0; j < fw.down; j++) {
+    if (burstIn(fw, j) <= -W.burn) continue;
+    for (let i = 0; i < race.karts.length; i++) {
+      const k = race.karts[i]; if (k.air || k.hop || k.fl.m || k.putT > 0 || k.fireRun === fw.runs) continue;
+      let d = (k.ri - rt.works[j] + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; if (Math.abs(d) > half) continue;
+      if (latAt(rt, k.ri, k.p[0], k.p[1], k.p[2]) * sideOf(fw, j) < -W.past) continue;
+      k.fireRun = fw.runs; if (k.surfT > 0) { fw.blown++; if (i === race.player) emit(race, 'fireBlown', i, -1); continue; }
+      fw.hits++; k.burnT = W.slowT; k.burnV = W.slow; if (i === race.player) emit(race, 'burn', i, -1);
+    }
+  }
+}
+// a driver on the way to a landing spot, once they have had time to see it lit: where across the road to drive (0: no matter)
+export function worksLane(race, k, sp) {
+  const fw = race.fireworks; if (!fw.ph || (fw.ph === 1 && WD[1] - fw.t < k.react) || race.route.ceiling) return 0;
+  const rt = race.route, v = Math.max(0.01, sp);
+  for (let j = 0; j < WN; j++) {
+    let d = (rt.works[j] - k.ri + rt.n) % rt.n; if (d > rt.n / 2) d -= rt.n; d *= rt.step; if (d < v * k.react - W.len / 2) continue; if (d > W.aiLook) return 0;
+    // (they start for the next one early by their own reaction time: turning only once past it, they slid 24 mm on before the kart
+    // moved over, and 7 in 10 were caught)
+    // burnt out before they get there, or not yet landed when they are past: no matter, look at the next one
+    const s = burstIn(fw, j); if ((d - W.len / 2) / v > s + W.burn + W.aiDoubt || (d + W.len / 2) / v < s - W.aiDoubt) continue;
+    const ln = -sideOf(fw, j) * W.lane; return ln + (ln - latAt(rt, k.ri, k.p[0], k.p[1], k.p[2])) * W.aiHold;
+  }
+  return 0;
 }
 // FRAME-END
