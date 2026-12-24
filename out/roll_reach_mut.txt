@@ -1,0 +1,21 @@
+village: near mean 0.0% min 0.0%, touch mean 0.0% min 0.0%, released mean 0.0, sources 4
+  by layout: A 74% of race, near 0.0%; B near 0.0%
+  s21B 0.0/0.0  s22B 0.0/0.0  s23B 0.0/0.0  s24B 0.0/0.0  s25B 0.0/0.0  s26B 0.0/0.0  s27B 0.0/0.0  s28B 0.0/0.0  s29B 0.0/0.0  s30B 0.0/0.0  s31B 0.0/0.0  s32B 0.0/0.0  s33B 0.0/0.0  s34B 0.0/0.0  s35B 0.0/0.0  s36B 0.0/0.0  s37B 0.0/0.0  s38B 0.0/0.0  s39B 0.0/0.0  s40B 0.0/0.0  s41B 0.0/0.0  s42B 0.0/0.0  s43B 0.0/0.0  s44B 0.0/0.0  s45B 0.0/0.0  s46B 0.0/0.0  s47B 0.0/0.0  s48B 0.0/0.0  s49B 0.0/0.0  s50B 0.0/0.0
+FAIL village: mean near share 0.00% >= 4.75% (half of b84's 9.5%)
+FAIL village: mean touch share 0.00% >= 2.10% (half of b84's 4.2%)
+easter: near mean 0.0% min 0.0%, touch mean 0.0% min 0.0%, released mean 0.0, sources 6
+  by layout: A 74% of race, near 0.0%; B near 0.0%
+  s21B 0.0/0.0  s22B 0.0/0.0  s23B 0.0/0.0  s24B 0.0/0.0  s25B 0.0/0.0  s26B 0.0/0.0  s27B 0.0/0.0  s28B 0.0/0.0  s29B 0.0/0.0  s30B 0.0/0.0  s31B 0.0/0.0  s32B 0.0/0.0  s33B 0.0/0.0  s34B 0.0/0.0  s35B 0.0/0.0  s36B 0.0/0.0  s37B 0.0/0.0  s38B 0.0/0.0  s39B 0.0/0.0  s40B 0.0/0.0  s41B 0.0/0.0  s42B 0.0/0.0  s43B 0.0/0.0  s44B 0.0/0.0  s45B 0.0/0.0  s46B 0.0/0.0  s47B 0.0/0.0  s48B 0.0/0.0  s49B 0.0/0.0  s50B 0.0/0.0
+FAIL easter: mean near share 0.00% >= 0.55% (half of b84's 1.1%)
+FAIL easter: mean touch share 0.00% >= 0.30% (half of b84's 0.6%)
+workshop: near mean 0.0% min 0.0%, touch mean 0.0% min 0.0%, released mean 0.0, sources 5
+  by layout: A 73% of race, near 0.0%; B near 0.0%
+  s21B 0.0/0.0  s22B 0.0/0.0  s23B 0.0/0.0  s24B 0.0/0.0  s25B 0.0/0.0  s26B 0.0/0.0  s27B 0.0/0.0  s28B 0.0/0.0  s29B 0.0/0.0  s30B 0.0/0.0  s31B 0.0/0.0  s32B 0.0/0.0  s33B 0.0/0.0  s34B 0.0/0.0  s35B 0.0/0.0  s36B 0.0/0.0  s37B 0.0/0.0  s38B 0.0/0.0  s39B 0.0/0.0  s40B 0.0/0.0  s41B 0.0/0.0  s42B 0.0/0.0  s43B 0.0/0.0  s44B 0.0/0.0  s45B 0.0/0.0  s46B 0.0/0.0  s47B 0.0/0.0  s48B 0.0/0.0  s49B 0.0/0.0  s50B 0.0/0.0
+FAIL workshop: mean near share 0.00% >= 4.95% (half of b84's 9.9%)
+FAIL workshop: mean touch share 0.00% >= 2.05% (half of b84's 4.1%)
+halloween: near mean 0.0% min 0.0%, touch mean 0.0% min 0.0%, released mean 0.0, sources 3
+  by layout: A 74% of race, near 0.0%; B near 0.0%
+  s21B 0.0/0.0  s22B 0.0/0.0  s23B 0.0/0.0  s24B 0.0/0.0  s25B 0.0/0.0  s26B 0.0/0.0  s27B 0.0/0.0  s28B 0.0/0.0  s29B 0.0/0.0  s30B 0.0/0.0  s31B 0.0/0.0  s32B 0.0/0.0  s33B 0.0/0.0  s34B 0.0/0.0  s35B 0.0/0.0  s36B 0.0/0.0  s37B 0.0/0.0  s38B 0.0/0.0  s39B 0.0/0.0  s40B 0.0/0.0  s41B 0.0/0.0  s42B 0.0/0.0  s43B 0.0/0.0  s44B 0.0/0.0  s45B 0.0/0.0  s46B 0.0/0.0  s47B 0.0/0.0  s48B 0.0/0.0  s49B 0.0/0.0  s50B 0.0/0.0
+FAIL halloween: mean near share 0.00% >= 1.50% (half of b84's 3%)
+FAIL halloween: mean touch share 0.00% >= 0.45% (half of b84's 0.9%)
+roll reach mutation: PASS (8 of 8 lines fail with nothing let go)

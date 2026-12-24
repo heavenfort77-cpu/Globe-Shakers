@@ -1,0 +1,101 @@
+SUITE (one job per list): 58 of 99 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   ride_props: rc=0 14s, FAIL lines 0
+FAIL track: rc=1 7s, FAIL lines 3
+OK   dome_sim: rc=0 44s, FAIL lines 0
+OK   moves: rc=0 1s, FAIL lines 0
+OK   moves_mut: rc=0 1s, FAIL lines 0
+OK   perks: rc=0 228s, FAIL lines 0
+OK   gate_rule: rc=0 16s, FAIL lines 2
+OK   gate_rule_near: rc=0 11s, FAIL lines 1
+OK   gate_rule_passr: rc=0 23s, FAIL lines 3
+OK   learn_controls: rc=0 13s, FAIL lines 0
+OK   boost: rc=0 5s, FAIL lines 0
+OK   fall_call: rc=0 17s, FAIL lines 0
+OK   overtake: rc=0 12s, FAIL lines 0
+OK   fairness: rc=0 18s, FAIL lines 0
+OK   knock_report: rc=0 7s, FAIL lines 0
+OK   hill_report: rc=0 6s, FAIL lines 0
+FAIL flow: rc=1 109s, FAIL lines 0
+OK   pick_focus: rc=0 163s, FAIL lines 0
+OK   pick_focus_mut: rc=0 194s, FAIL lines 5
+OK   key_go: rc=0 400s, FAIL lines 0
+OK   key_go_mut: rc=0 129s, FAIL lines 1
+OK   speed_fx: rc=0 802s, FAIL lines 0
+OK   speed_fx_mut: rc=0 966s, FAIL lines 5
+OK   tilt_fx: rc=0 942s, FAIL lines 0
+MISSING tilt_fx_mut
+OK   roll_village: rc=0 1143s, FAIL lines 0
+MISSING roll_workshop
+OK   roll_halloween: rc=0 947s, FAIL lines 0
+MISSING roll_easter
+OK   roll_mut_village: rc=0 505s, FAIL lines 6
+OK   roll_mut_workshop: rc=0 628s, FAIL lines 6
+OK   roll_mut_halloween: rc=0 787s, FAIL lines 6
+OK   roll_mut_easter: rc=0 529s, FAIL lines 6
+OK   impact_fx: rc=0 228s, FAIL lines 0
+OK   impact_fx_mut: rc=0 182s, FAIL lines 2
+OK   kid_play: rc=0 184s, FAIL lines 0
+OK   kid_play_mut: rc=0 22s, FAIL lines 1
+OK   kid_play_page: rc=0 423s, FAIL lines 0
+OK   kid_play_page_mut: rc=0 559s, FAIL lines 3
+OK   sparkle: rc=0 238s, FAIL lines 0
+OK   sparkle_mut: rc=0 51s, FAIL lines 2
+OK   kid_outside: rc=0 541s, FAIL lines 0
+OK   kid_outside_mut: rc=0 104s, FAIL lines 3
+OK   shake_ride: rc=0 27s, FAIL lines 0
+OK   shake_ride_mut: rc=0 5s, FAIL lines 1
+OK   drop_view: rc=0 733s, FAIL lines 0
+OK   drop_view_mut: rc=0 126s, FAIL lines 1
+OK   snow_road_village: rc=0 62s, FAIL lines 0
+OK   snow_road_workshop: rc=0 97s, FAIL lines 0
+OK   snow_road_ice: rc=0 61s, FAIL lines 0
+OK   snow_road_nye: rc=0 57s, FAIL lines 0
+OK   snow_road_lny: rc=0 126s, FAIL lines 0
+OK   snow_road_valentine: rc=0 77s, FAIL lines 0
+OK   snow_road_halloween: rc=0 89s, FAIL lines 0
+OK   ease_halloween: rc=0 112s, FAIL lines 0
+OK   snow_road_mut: rc=0 5s, FAIL lines 2
+OK   roll_reach: rc=0 27s, FAIL lines 0
+OK   roll_reach_mut: rc=0 20s, FAIL lines 7
+MISSING narrator
+OK   journey: rc=0 233s, FAIL lines 0
+MISSING race_page
+OK   sound: rc=0 94s, FAIL lines 0
+OK   audio_unlock: rc=0 48s, FAIL lines 0
+MISSING controls
+MISSING knock_page
+MISSING teach
+MISSING finish
+MISSING track_stills
+MISSING camera_props_1
+MISSING camera_props_2
+MISSING camera_props_3
+MISSING camera_props_4
+MISSING ring_stills
+FAIL retired_words: rc=1 389s, FAIL lines 0
+FAIL load_film: rc=1 64s, FAIL lines 1
+MISSING results_board
+MISSING start_view
+MISSING start_view_control
+MISSING load_film_mut
+MISSING retired_words_mut
+MISSING results_board_mut
+MISSING sling_knock_fx
+MISSING sling_knock_fx_mut
+MISSING load_resize
+MISSING load_resize_mut
+MISSING kid_cover_village
+MISSING kid_cover_workshop
+MISSING kid_cover_ice
+MISSING kid_cover_nye
+MISSING kid_cover_lny
+MISSING kid_cover_valentine
+MISSING kid_cover_easter
+MISSING kid_cover_halloween
+MISSING kid_cover_mut
+MISSING kid_flip
+MISSING control_hold
+MISSING control_hold_mut
+FAIL lists missing: tilt_fx_mut, roll_workshop, roll_easter, narrator, race_page, controls, knock_page, teach, finish, track_stills, camera_props_1, camera_props_2, camera_props_3, camera_props_4, ring_stills, results_board, start_view, start_view_control, load_film_mut, retired_words_mut, results_board_mut, sling_knock_fx, sling_knock_fx_mut, load_resize, load_resize_mut, kid_cover_village, kid_cover_workshop, kid_cover_ice, kid_cover_nye, kid_cover_lny, kid_cover_valentine, kid_cover_easter, kid_cover_halloween, kid_cover_mut, kid_flip, control_hold, control_hold_mut

@@ -1,0 +1,21 @@
+village: near mean 6.8% min 1.2%, touch mean 4.4% min 0.4%, released mean 57.9, sources 4
+  by layout: A 74% of race, near 6.7%; B near 7.2%
+  s21B 12.2/6.1  s22B 9.4/5.4  s23B 3.8/2.1  s24B 4.3/1.4  s25B 8.7/7.3  s26B 4.2/1.1  s27B 9.1/2.9  s28B 4.3/2.8  s29B 2.5/6.2  s30B 2.7/3.6  s31B 8.1/5.8  s32B 7.9/2.3  s33B 5.7/5.3  s34B 7.3/5.3  s35B 4.5/1.7  s36B 3.4/5.4  s37B 7.6/9.2  s38B 11.3/6.2  s39B 12.9/7.5  s40B 9.5/3.3  s41B 12.3/8.9  s42B 6.0/1.8  s43B 5.6/1.8  s44B 8.8/9.8  s45B 8.9/2.6  s46B 1.9/1.1  s47B 1.2/0.4  s48B 2.9/2.5  s49B 12.7/11.9  s50B 4.8/1.9
+PASS village: mean near share 6.82% >= 4.75% (half of b84's 9.5%)
+PASS village: mean touch share 4.44% >= 2.10% (half of b84's 4.2%)
+easter: near mean 9.2% min 0.0%, touch mean 4.2% min 0.0%, released mean 76.4, sources 6
+  by layout: A 74% of race, near 10.0%; B near 6.7%
+  s21B 6.0/0.7  s22B 0.0/0.0  s23B 4.4/1.6  s24B 3.1/2.8  s25B 13.3/5.0  s26B 19.0/9.4  s27B 5.9/1.1  s28B 11.1/7.2  s29B 8.3/11.6  s30B 8.8/1.3  s31B 5.6/6.8  s32B 7.0/1.0  s33B 4.4/3.6  s34B 1.9/2.4  s35B 10.7/6.1  s36B 7.3/5.2  s37B 5.9/1.8  s38B 13.2/4.6  s39B 7.7/3.8  s40B 12.2/1.5  s41B 22.7/13.6  s42B 19.1/4.6  s43B 9.1/3.7  s44B 6.7/2.3  s45B 13.8/2.1  s46B 1.9/1.0  s47B 7.3/1.4  s48B 16.8/12.2  s49B 13.2/5.8  s50B 8.4/1.2
+PASS easter: mean near share 9.16% >= 0.55% (half of b84's 1.1%)
+PASS easter: mean touch share 4.18% >= 0.30% (half of b84's 0.6%)
+workshop: near mean 8.3% min 0.0%, touch mean 2.9% min 0.0%, released mean 42.4, sources 5
+  by layout: A 73% of race, near 8.2%; B near 8.5%
+  s21B 9.8/3.6  s22B 8.7/2.8  s23B 2.6/0.9  s24B 20.8/9.4  s25B 7.5/5.0  s26B 2.1/2.0  s27B 10.8/0.9  s28B 8.7/4.7  s29B 5.6/3.9  s30B 12.8/3.2  s31B 2.9/0.5  s32B 4.8/0.1  s33B 10.3/2.6  s34B 0.0/0.0  s35B 6.6/6.5  s36B 2.8/0.1  s37B 3.9/1.1  s38B 15.4/3.8  s39B 7.5/0.3  s40B 0.8/0.0  s41B 7.7/2.6  s42B 4.9/2.5  s43B 6.1/2.8  s44B 10.0/3.3  s45B 15.5/5.6  s46B 14.6/5.6  s47B 9.9/3.1  s48B 19.1/4.6  s49B 9.9/3.5  s50B 5.9/1.3
+PASS workshop: mean near share 8.26% >= 4.95% (half of b84's 9.9%)
+PASS workshop: mean touch share 2.87% >= 2.05% (half of b84's 4.1%)
+halloween: near mean 5.4% min 0.0%, touch mean 2.1% min 0.0%, released mean 46.4, sources 3
+  by layout: A 74% of race, near 2.7%; B near 13.0%
+  s21B 1.2/0.0  s22B 7.3/3.8  s23B 16.5/9.8  s24B 0.0/0.2  s25B 0.0/0.0  s26B 0.6/0.1  s27B 0.0/0.0  s28B 6.1/3.7  s29B 6.1/2.7  s30B 0.5/0.0  s31B 9.1/1.9  s32B 0.0/0.0  s33B 17.1/5.1  s34B 0.0/0.0  s35B 0.0/0.0  s36B 4.2/3.3  s37B 9.6/1.6  s38B 6.8/6.6  s39B 8.0/2.1  s40B 2.0/0.0  s41B 9.1/2.7  s42B 0.2/0.1  s43B 16.2/6.4  s44B 8.2/5.2  s45B 0.2/0.5  s46B 13.3/2.1  s47B 9.9/4.5  s48B 2.6/0.0  s49B 4.0/0.8  s50B 3.5/1.3
+PASS halloween: mean near share 5.41% >= 1.50% (half of b84's 3%)
+PASS halloween: mean touch share 2.14% >= 0.45% (half of b84's 0.9%)
+roll reach: PASS (8 of 8)
