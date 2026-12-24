@@ -49,7 +49,9 @@ function buildCurrents(rt) {
   // b72: arcs chosen clear of props by tools/ride_picks.mjs ('i:k:try'), used while the route has the sample count they were
   // chosen on (n); otherwise the search below runs as before and tools/ride_picks.py --check reports the stale list
   if (rt.picks && rt.picks.n === rt.n) {
-    for (const key of rt.picks.rides) {
+    // b117: one tube a lap: the globe's chosen pick first
+    const pk = ((G.curPick || {})[rt.track] || {})[rt.picks === (RIDE_PICKS[rt.track] || {}).B ? 'B' : 'A'] || 0, rides = rt.picks.rides;
+    for (const key of pk && G.curMax === 1 ? [rides[pk], ...rides] : rides) {
       const [i, k, tr] = key.split(':').map(Number), cur = makeCurrent(rt, { i, k, j: (k - i + rt.n) % rt.n }, tr);
       if (cur && out.length < G.curMax) out.push(cur);
     }

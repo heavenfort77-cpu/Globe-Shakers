@@ -869,6 +869,8 @@ export const DOME = {
   // b117 (owner 2026-12-24 19:53 "is it because keep going up the tube and the sense of it being the same?"): tubes per lap. Every
   // layout had two, always over its sharpest bends: riding both flew over 22-37% of the lap. 2 = as before
   curMax: 1,
+  // which of a layout's two picks to keep where it is not the first (late in the lap, a new player's first ride came after 70-91 s)
+  curPick: { lny: { A: 1 }, nye: { A: 1, B: 1 } },
 };
 
 // Driver styles and vehicle classes and quirks (GDD 6). Numbers are [start].
