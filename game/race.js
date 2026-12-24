@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, SNOW_ROAD, IMPACT_FX as IFX0, KID_PLAY as KPC, KID_GLASS as KGL, CEIL_ROAD as CRC } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, SNOW_ROAD, SET_PIECE, IMPACT_FX as IFX0, KID_PLAY as KPC, KID_GLASS as KGL, CEIL_ROAD as CRC } from './race_config.js';
 import { createKidGlow } from './kid_glow.js';
 import { createSparkle } from './sparkle.js';
 import { createKidGlass } from './kid_glass.js';
@@ -16,7 +16,8 @@ import { createBorder } from './route_border.js';
 import { createRoadSnow } from './road_snow.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 import { WALL, mound } from './track_geom.js';
-import { camBlocked, armReach } from './cam_arm.js';
+import { camBlocked, armReach, MOVER } from './cam_arm.js';
+import { createTrainArt } from './train_art.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
 import { createDomePhysics } from './dome_phys.js';
@@ -554,7 +555,7 @@ if (R.camArm && Q.get('camarm') !== '0') try {
   const unz = async (b64) => new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   if (g) CAMG = { cell: cg.cell, n: cg.n, low: await unz(g.low), top: await unz(g.top) };
 } catch (e) { console.error('camera grid failed: ' + e.message); }
-function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster(), kidPlay: Q.get('kidplay') !== '0', perks: Q.get('perks') !== '0', snowRoad: Q.get('snowroad') !== '0' }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
+function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster(), kidPlay: Q.get('kidplay') !== '0', perks: Q.get('perks') !== '0', snowRoad: Q.get('snowroad') !== '0', setPiece: Q.get('setpiece') !== '0' }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
 let race = newRace();
 // the route: a faint painted line on the surface, one per layout, built once
 const LIFT = 0.0004, lineMat = new THREE.MeshBasicMaterial({ color: G.lineColour, transparent: true, opacity: G.lineOpacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
@@ -586,6 +587,8 @@ const kidGlow = createKidGlow(scene, race);
 // b97: the ceiling track of a Globe Shake
 const ceilRoad = createCeilRoad(scene, race, TRACK);
 // b92: halos on the lit parts and glints on the snow banks
+// b103 Snow Village's toy train
+const train = race.train ? createTrainArt(scene, globe, race, Object.values(IN_MAT)) : null; let trainTold = false;
 const sparkle = Q.get('sparkle') === '0' ? null : createSparkle(globe, glowMeshes, race, innerHeight * pixelRatio, [1, 1, 1]);
 if (sparkle) addEventListener('resize', () => { sparkle.vh.value = innerHeight * pixelRatio; });
 if (roadSnow && sfInstall) for (const m of roadSnow.mats) sfInstall(m, SFX.floorTop + ROAD_SNOW.bank.h);
@@ -795,6 +798,12 @@ async function initSound() {
     const ws = actx.createBufferSource(); ws.buffer = wb; ws.loop = true; ws.loopEnd = 2 - 0.1;
     windFilt = actx.createBiquadFilter(); windFilt.type = 'lowpass'; windFilt.frequency.value = SFX.windLo; windGain = actx.createGain(); windGain.gain.value = 0;
     ws.connect(windFilt).connect(windGain).connect(sfxBus); ws.start();
+  }
+  if (train) {
+    const W = SET_PIECE.train;
+    // a two-note toy whistle (B5 987.8 Hz and D6 1174.7 Hz with a little breath), twice; and five soft wheel beats
+    SND.whistle = await renderSound(1.1, (oc) => { for (const [t0, len] of [[0, 0.28], [0.4, 0.55]]) { for (const [f, v] of [[987.8, 0.3], [1174.7, 0.26], [2349.3, 0.06]]) { const o = oc.createOscillator(), g = oc.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v * W.whistle, t0 + 0.03); g.gain.setValueAtTime(v * W.whistle, t0 + len - 0.06); g.gain.linearRampToValueAtTime(0, t0 + len); o.connect(g).connect(oc.destination); o.start(t0); o.stop(t0 + len); } noise(oc, t0, len, 0.1 * W.whistle, 'bandpass', 2200, 2600, 3); } });
+    SND.chug = await renderSound(0.95, (oc) => { for (let i = 0; i < 5; i++) noise(oc, i * 0.17, 0.12, 0.5 * W.chug, 'bandpass', 1400, 700, 1.2); });
   }
   if (SFX.swoosh) SND.swoosh = await renderSound(0.5, (oc) => { noise(oc, 0, 0.45, 0.4 * SFX.swooshVol, 'bandpass', 900, 3000, 1.4); noise(oc, 0.05, 0.35, 0.25 * SFX.swooshVol, 'lowpass', 2500, 500); });
   voiceBus = actx.createGain(); voiceBus.gain.value = SOUND.voice; voiceBus.connect(master);
@@ -1124,7 +1133,7 @@ function restart() {
   kidE = 0; if (kidIn) { KID.root.removeFromParent(); kidIn = false; }
   if (kidOff) { kidOff = false; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; finUp = false; finAt = -1; allHomeAt = -1; document.body.classList.remove('fin'); input.auto = AUTO; lastCall = -99; callUntil = 0;
-  for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0; snowTold = false;
+  for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0; snowTold = false; trainTold = false; MOVER.on = false;
   for (const k in callIdx) callIdx[k] = 0;
   sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
   sprayReset(); impactReset(); kpMsgT = 0; if (kidGlow) kidGlow.reset(); if (ceilRoad) ceilRoad.reset(); spdS = 0; rumT = 0; pileReset();
@@ -1276,6 +1285,10 @@ function drawGates() {
   else { flatMatrix(rt, rt.gates[p.gate], nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished; }
   if (roadSnow) roadSnow.update(race.layout);
   if (ceilRoad) ceilRoad.update(race, p.gate, dtDraw);
+  if (train) {
+    const T = SET_PIECE.train, tr = race.train; train.update(tr, dtDraw);
+    MOVER.on = tr.off > 0; MOVER.x0 = T.x0 + tr.off - 0.003; MOVER.x1 = T.x1 + tr.off + 0.003; MOVER.z0 = T.z - T.halfZ - 0.003; MOVER.z1 = T.z + T.halfZ + 0.003; MOVER.h = 0.068;
+  }
 }
 function kpSay(t) { kpMsg = t; kpMsgT = KPC.look.toast; }
 // b91: the pill (message or "watching", and the shake meter) and the beat ring that shrinks onto its target on the beat
@@ -1301,7 +1314,10 @@ function handleEvents() {
     // b67: a knock is called only when it really shoved the player (the same 20 the camera jolt needs)
     const every = CALL_EVERY[key] || 1, nth = every > 1 ? seenN[key]++ % every : 0;
     if (pr > evPr && nth === 0 && (key === 'start' ? START_KEY : RACE_CALLS[key]) && (key !== 'knock' || ev.other >= 20)) { evPr = pr; evBest = key; evOther = ev.other; }
-    if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
+    // b103 the toy train: heard when it is near; the pill once a race, with the player on the way to it
+    if (ev.type === 'train') { const q = race.karts[race.player], T = SET_PIECE.train, d = ((race.route.cross - q.ri + race.route.n) % race.route.n) * race.route.step; if (Math.hypot(q.p[0] - T.crossX, q.p[2] - T.z) < 0.22) play(ev.other === 1 ? 'whistle' : 'chug'); if (ev.other === 1 && !trainTold && d < 0.2 && !race.route.ceiling) { trainTold = true; kpSay(T.text); } }
+    else if (ev.type === 'trainHit') { play('bump'); knockT = G.knockCamTime; knockA = Math.max(0.3, ev.other / 100); }
+    else if (ev.type === 'shake') play('shake'); else if (ev.type === 'tiltEyes') play('eyes'); else if (ev.type === 'tilt') play('tilt');
     // b65a: the tilt knock hits the player: bump sound and a camera jolt scaled by how square-on the shove came (0-150)
     else if (ev.type === 'knock' && ev.other >= 20) { play('bump'); knockT = G.knockCamTime; knockA = ev.other / 100; knockN++;
       // b77: hit-stop (the race holds G.hitStop s) and the white flash on the player's kart
@@ -1639,6 +1655,7 @@ renderer.render(scene, camera);
 // 101 ms frame). Proof: geometries do not change during the race (perf_gpu memory flat)
 camera.position.set(0, TC.domeLift + R.warmBack * 0.3, R.warmBack); camera.lookAt(0, TC.domeLift * 0.5, 0); camera.updateMatrixWorld();
 if (roadSnow) roadSnow.showAll();
+if (train) train.showAll();
 if (ceilRoad) ceilRoad.warm();
 if (kidGlow) kidGlow.warm();
 renderer.render(scene, camera);
@@ -1750,6 +1767,8 @@ window.__race = {
   // b90 test hook: the camera's place after and before the impact shake this frame
   camPlace: () => [ipCamB.x, ipCamB.y, ipCamB.z, ipCamA.x, ipCamA.y, ipCamA.z],
   // b97 (read-only): the player's flight, height, up direction and the ceiling track
+  // b103 test hook: the train's phase, how far out, its lamps, bumps, draws
+  train: () => (train ? { ph: race.train.ph, t: +race.train.t.toFixed(2), off: +race.train.off.toFixed(4), shown: +train.off().toFixed(4), lit: train.lit(), hits: race.train.hits, meshes: train.meshes.length, told: trainTold } : null),
   // b99 test hook: route samples from the player to the nearest deep snow stretch ahead (negative: inside it) and the snow under it
   snowNext: () => { const p = race.karts[race.player], rt = race.route; let at = 0, d = 1e9; for (const q of rt.sdAt || []) { let e = q - p.ri; if (e < -SNOW_ROAD.len / rt.step) e += rt.n; if (e < d) { d = e; at = q; } } return { at, d, ri: p.lap >= 0 ? p.ri : -1, depth: p.snowR, slow: p.snow, told: snowTold }; },
   ceiling: () => { const p = race.karts[race.player]; return { fl: p.fl.m, ft: +p.fl.t.toFixed(2), y: +p.p[1].toFixed(4), ny: +p.n[1].toFixed(3), camUpY: +camUp.y.toFixed(3), road: ceilRoad ? ceilRoad.info() : null, ups: race.karts.map((k) => +k.p[1].toFixed(3)) }; },

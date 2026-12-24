@@ -2,7 +2,7 @@
 // Karts are dynamic boxes, the props of the globe one static compound of simple boxes (assets/colliders.json).
 // Each step every kart is put at its pose with the velocity the race logic wants; Jolt solves kart-kart and
 // kart-prop contacts; the correction goes back to the kart. Scaled up 1000x so Jolt works at the sizes it is tuned for.
-import { RACE as R, DOME as G } from './race_config.js';
+import { RACE as R, DOME as G, SET_PIECE } from './race_config.js';
 import { mound } from './track_geom.js';
 import { TRACK_CONFIG as TCF } from './tracks.js';
 import { stickToSurface } from './dome_sim.js';
@@ -50,6 +50,8 @@ export function createDomePhysics(J, race, boxes, roll) {
   const pset = ps.GetPhysicsSettings(); pset.mBaumgarte = R.physBaumgarte; pset.mNumPositionSteps = R.physPositionSteps; ps.SetPhysicsSettings(pset);
   // props: one static compound of boxes standing on the mound
   let propsId = null;
+  // b103: the toy train moves: its parked boxes come out of the fixed props (set_piece.js holds its own moving box)
+  if (race.train && boxes) { const T = SET_PIECE.train; boxes = boxes.filter(([cx, cz]) => !(cx > T.x0 - 0.005 && cx < T.railTo && Math.abs(cz - T.z) < 0.02)); }
   if (boxes && boxes.length) {
     const cs = new J.StaticCompoundShapeSettings(), q = new J.Quat(0, 0, 0, 1), v = new J.Vec3(0, 0, 0), he = new J.Vec3(0, 0, 0);
     for (const [cx, cz, hx, hz, h] of boxes) {

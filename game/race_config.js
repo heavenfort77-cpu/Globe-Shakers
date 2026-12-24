@@ -933,6 +933,54 @@ export const SNOW_ROAD = {
   tellAhead: 0.07,
   tell: 'Deep snow! Take the clear line or BOOST',
 };
+// b103 set-pieces, one per globe (owner 2026-12-20 "G2", 12-24 "all go"). Page: ?setpiece=0 = off
+export const SET_PIECE = {
+  on: true,
+  // Snow Village: the parked toy train whistles, rolls out over the road, waits and backs up
+  train: {
+    on: true,
+    globe: 'village',
+    // seconds: first whistle after GO, parked between runs, warning, rolling out, across the road, backing up; least wait after
+    // a Globe Shake
+    first: 11,
+    wait: 6.5,
+    tell: 1.3,
+    out: 0.8,
+    hold: 1.1,
+    back: 1.0,
+    afterShake: 4,
+    // the train's box parked (world units): back and front along x, middle and half width in z, height; how far it rolls out
+    x0: -0.0145,
+    x1: 0.084,
+    z: 0.15,
+    halfZ: 0.014,
+    h: 0.055,
+    reach: 0.054,
+    // kart size added round the box; share of the speed into it that comes back
+    pad: 0.0035,
+    bounce: 0.35,
+    // where the road crosses the rails (x); rivals: how far before it they look, and how far short of it they stop
+    crossX: 0.124,
+    aiLook: 0.09,
+    aiStop: 0.024,
+    // how far to the outside of the road a driver swings to pass its nose (world units)
+    swing: 0.0185,
+    // the rails over the road: from, to (x), height; colours of rail and boards
+    railTo: 0.146,
+    railH: 0.0011,
+    rail: '#8d8f99',
+    board: '#6b4a35',
+    // crossing lamps: distance outside the road's edge and before the rails, pole height, lamp size, flashes a second, colours
+    lamp: { out: 0.005, before: 0.018, h: 0.016, r: 0.0021, rate: 4, on: '#ff2b2b', off: '#4a1414', pole: '#f2f2f2', stripe: '#d23a44' },
+    // steam puffs while it moves or whistles: how many at once, a second, size, life in seconds
+    puff: { n: 10, rate: 9, r: 0.0045, life: 0.9 },
+    // loudness of the whistle and the wheels
+    whistle: 0.5,
+    chug: 0.35,
+    // the pill the first time it whistles with the player on the way to it
+    text: 'Train! BOOST past or swing round',
+  },
+};
 export const BORDER = {
   // on/off (off: the painted line and gate bar come back)
   on: true,

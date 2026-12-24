@@ -76,6 +76,10 @@ run snow_road_lny node tests/snow_road_report.mjs 80 --gate --globes=lny
 run snow_road_valentine node tests/snow_road_report.mjs 80 --gate --globes=valentine
 run snow_road_halloween node tests/snow_road_report.mjs 80 --gate --globes=halloween
 run ease_halloween node tests/globe_ease_report.mjs halloween 20 --gate
+# b103 set-piece: Snow Village's toy train
+run train node tests/train_test.mjs 60 --gate
+run train_mut bash -c 'node tests/train_test.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
+run train_page python3 -I tests/train_page_test.py
 run snow_road_mut bash -c 'node tests/snow_road_report.mjs 4 --gate --mutate --globes=village && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 # b89 rolling things reach players: mean over 30 seeds against half of b84 (node), and its nothing-let-go mutation
 run roll_reach node tests/roll_report.mjs --gate
