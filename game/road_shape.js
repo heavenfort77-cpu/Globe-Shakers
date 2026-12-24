@@ -55,15 +55,20 @@ export function prepStretches(rt, count) {
   prepBanks(rt);
   for (let i = 0; i < n; i++) if (Math.min(i, n - i) < start || rt.bankK[i * 2 * cols] < 0.99 || rt.bankK[(i * 2 + 1) * cols] < 0.99) bad[i] = 1;
   if (rt.busy) for (const [a, l] of rt.busy) for (let d = -Math.round(SR.fromPiece / rt.step); d <= l + Math.round(SR.fromPiece / rt.step); d++) bad[(a + d + 2 * n) % n] = 1;
-  for (const c of rt.currents) { const end = c.i + Math.round(c.D / rt.step); for (const m of [c.i, end]) for (let d = -ride; d <= ride; d++) bad[(m + d + n) % n] = 1; }
+  for (const c of rt.currents) { const end = c.i + Math.round(c.D / rt.step); for (const m of [c.i, end]) for (let d = -ride; d <= ride; d++) bad[(m + d + n) % n] = 1; for (let m = c.i; m <= end; m++) bad[m % n] = 1; }
   // how far the road turns over a stretch starting at i (radians)
   const bendOf = (i) => { let t = 0; for (let j = i; j <= i + w; j++) { const a = (j % n) * 3, b = ((j + 1) % n) * 3; t += Math.acos(Math.min(1, rt.tan[a] * rt.tan[b] + rt.tan[a + 1] * rt.tan[b + 1] + rt.tan[a + 2] * rt.tan[b + 2])); } return t; };
+  const turnOver = (i, len) => { let t = 0; for (let j = i + n; j <= i + n + len; j++) { const a = (j % n) * 3, b = ((j + 1) % n) * 3; t += Math.acos(Math.min(1, rt.tan[a] * rt.tan[b] + rt.tan[a + 1] * rt.tan[b + 1] + rt.tan[a + 2] * rt.tan[b + 2])); } return t; };
   const cand = [];
   for (let i = 0; i + w < n; i++) {
     let ok = true; for (let j = i; j <= i + w && ok; j++) if (bad[j]) ok = false;
-    if (ok) cand.push([bendOf(i), i]);
+    // b118: the road before it counts as well, so nobody meets it still coming out of a bend (ice and valentine: a driver 0.5 s late was
+    // stuck in it in 23% of passes)
+    // no calm place on a layout: no deep snow on it
+    if (ok) { const q = turnOver(i - Math.round(SR.calm / rt.step), w + Math.round(SR.calm / rt.step)); if (q <= SR.turnMax) cand.push([q, i]); }
   }
   cand.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  rt.sdTurn = cand.length ? cand[0][0] : -1;
   for (const [, i] of cand) { if (rt.sdAt.length >= count) break; if (rt.sdAt.every((q) => { const d = Math.abs(q - i); return Math.min(d, n - d) >= apart; })) rt.sdAt.push(i); }
   const r = SR.ramp / SR.len;
   // rivals line up on the approach already (sdAim: aim along sdL here)

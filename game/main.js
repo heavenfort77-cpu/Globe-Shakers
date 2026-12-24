@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG as C, GLOBES, DRIVERS, VEHICLES, TEXT, CAPTIONS } from './config.js';
 import { loadKartArt } from './kart_art.js';
+import { trackShape, shapeBox, drawShape } from './track_shape.js';
 
 const Q = new URLSearchParams(location.search);
 // test speed multiplier (owner rule 12: logic tested once at the fastest speed)
@@ -20,7 +21,7 @@ addEventListener('unhandledrejection', (e) => { errors.push(String(e.reason)); s
 const $ = (id) => document.getElementById(id);
 const ui = {
   load: $('load'), err: $('err'), cap: $('cap'), stage: $('stage'), name: $('name'), detail: $('detail'), hint: $('hint'),
-  bars: $('bars'), diff: $('diff'), cup: $('cup'), go: $('go'), tray: $('tray'), chips: [$('c0'), $('c1'), $('c2')], b: [$('b0'), $('b1'), $('b2')], bl: [$('bl0'), $('bl1'), $('bl2')], back: $('back'), grab: $('grab'), prev: $('prev'), next: $('next'), gcard: $('gcard'), gk: [$('gk0'), $('gk1')], gv: [$('gv0'), $('gv1')],
+  bars: $('bars'), diff: $('diff'), cup: $('cup'), go: $('go'), tray: $('tray'), chips: [$('c0'), $('c1'), $('c2')], b: [$('b0'), $('b1'), $('b2')], bl: [$('bl0'), $('bl1'), $('bl2')], back: $('back'), grab: $('grab'), prev: $('prev'), next: $('next'), gcard: $('gcard'), tcard: $('tcard'), gk: [$('gk0'), $('gk1')], gv: [$('gv0'), $('gv1')],
   done: $('done'), doneMsg: $('doneMsg'), again: $('again'),
 };
 const shown = new Map();
@@ -225,16 +226,21 @@ if (PG) {
   for (const it of globes) place(it.g);
 }
 
-// placeholder track over every globe (the real tracks come later): a flat loop, tilted to the camera, one instanced draw.
-// Its geometry carries its own offset above the dome, so it follows each globe through the same instance matrix.
+// b118: every globe's own track floats over it (until b117 all eight carried the same placeholder oval): a flat ribbon of the road the
+// race drives (track_shape.js), tilted to the camera, with a dark arrow at the start line that points the way round. One mesh each, drawn
+// only while its globe is; it follows the globe through the same matrix calls as the globe's own parts.
 const trackPh = (() => {
-  const T = C.trackPh, sh = (w, d) => { const s = new THREE.Shape(), r = d / 2; s.absarc(-w / 2 + r, 0, r, Math.PI / 2, Math.PI * 1.5, false); s.absarc(w / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2, false); return s; };
-  const outer = sh(T.w, T.d); outer.holes.push(new THREE.Path(sh(T.w - 2 * T.band, T.d - 2 * T.band).getPoints(24).reverse()));
-  const geo = new THREE.ShapeGeometry(outer, 12); geo.rotateX(-Math.PI / 2 + T.tilt); geo.translate(0, yc + C.globeR + T.lift, 0);
-  const im = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide }), GLOBES.length);
-  const c = new THREE.Color(T.colour); for (let i = 0; i < GLOBES.length; i++) { im.setColorAt(i, c); im.setMatrixAt(i, globes[i].g.matrix); }
-  im.boundingSphere = new THREE.Sphere(new THREE.Vector3().fromArray(C.props.globeBound[0]), C.props.globeBound[1] + 0.3);
-  im.matrixAutoUpdate = false; im.updateMatrix(); globeParts.push(im); scene.add(im); return im;
+  const T = C.trackPh, meshes = GLOBES.map((d) => {
+    const s = trackShape(d.id, 'A', T.points), b = shapeBox(s), k = Math.min(T.w / (2 * b.hw + T.band / 0.2), T.d / (2 * b.hd + T.band / 0.2)), n = s.length, P = s.map(([x, z]) => [(x - b.x) * k, (z - b.z) * k]), p = [], c = [], ix = [];
+    for (let i = 0; i < n; i++) { const a = P[(i - 1 + n) % n], q = P[(i + 1) % n], l = Math.hypot(q[0] - a[0], q[1] - a[1]) || 1, nx = -(q[1] - a[1]) / l * T.band / 2, nz = (q[0] - a[0]) / l * T.band / 2; for (const sd of [-1, 1]) { p.push(P[i][0] + nx * sd, 0, P[i][1] + nz * sd); c.push(1, 1, 1); } const o = i * 2, e = ((i + 1) % n) * 2; ix.push(o, o + 1, e, e, o + 1, e + 1); }
+    const f = Math.hypot(P[2][0] - P[0][0], P[2][1] - P[0][1]) || 1, fx = (P[2][0] - P[0][0]) / f, fz = (P[2][1] - P[0][1]) / f, A = T.arrow, o = p.length / 3;
+    for (const [u, v] of [[A, 0], [-A * 0.6, A * 0.75], [-A * 0.6, -A * 0.75]]) { p.push(P[0][0] + fx * u - fz * v, 0.002, P[0][1] + fz * u + fx * v); c.push(0.12, 0.1, 0.14); } ix.push(o, o + 1, o + 2);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix);
+    g.rotateX(T.tilt); g.translate(0, yc + C.globeR + T.lift + T.d / 2 * Math.sin(T.tilt) * 0.5, 0); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: T.colour, vertexColors: true, side: THREE.DoubleSide, depthTest: false, transparent: true })); m.renderOrder = 4; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); return m; });
+  // stands in for one instanced part in place()
+  const part = { userData: {}, instanceMatrix: { needsUpdate: false }, meshes, setMatrixAt(i, M) { const m = meshes[i], on = M !== ZERO_M; if (m.visible !== on) m.visible = on; m.matrix.copy(M); m.matrixWorldNeedsUpdate = true; } };
+  globeParts.push(part); for (const it of globes) place(it.g); return part;
 })();
 // race-order badges 1..3, drawn once into canvases
 function badgeTex(n) {
@@ -243,13 +249,15 @@ function badgeTex(n) {
   x.fillStyle = '#472632'; x.font = 'bold 40px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), 32, 35);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+// b118: the track card, drawn only when another globe comes to the middle
+let cardFor = -1; const cardEl = $('tmap'), cardCtx = cardEl.getContext('2d'); cardEl.width = cardEl.height = C.trackCard.px; $('tk').textContent = TEXT.trackCard; $('tw').textContent = TEXT.lookOut;
+function drawCard(i) { if (i === cardFor) return; cardFor = i; const s = trackShape(GLOBES[i].id, 'A', 160); drawShape(cardCtx, C.trackCard.px, s, shapeBox(s), C.trackCard); $('tv').textContent = GLOBES[i].watch; }
 const badges = [];
 for (let k = 0; k < C.cupSize; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex(k + 1), depthTest: false })); sp.scale.setScalar(C.badge.size); sp.renderOrder = 5; sp.matrixAutoUpdate = false; sp.visible = false; scene.add(sp); badges.push(sp); }
 // called when the picks change: track colours and badges
 const phCol = { off: new THREE.Color(C.trackPh.colour), on: new THREE.Color(C.trackPh.picked) };
 function markCup() {
-  for (let i = 0; i < GLOBES.length; i++) trackPh.setColorAt(i, S.slots.indexOf(i) >= 0 ? phCol.on : phCol.off);
-  trackPh.instanceColor.needsUpdate = true;
+  for (let i = 0; i < GLOBES.length; i++) trackPh.meshes[i].material.color.copy(S.slots.indexOf(i) >= 0 ? phCol.on : phCol.off);
   for (let k = 0; k < badges.length; k++) badges[k].visible = S.slots[k] >= 0;
 }
 
@@ -611,7 +619,7 @@ function updateHud() {
   setShow(ui.go, st === 'track' && full);
   // arrows while browsing the shelf; the details card for an unpicked globe in the middle
   setShow(ui.prev, st === 'track' && !full); setShow(ui.next, st === 'track' && !full);
-  const card = st === 'track' && !full && it && !picked; setShow(ui.gcard, !!card);
+  const card = st === 'track' && !full && it && !picked; setShow(ui.gcard, !!card); setShow(ui.tcard, !!card); if (card) drawCard(it.i);
   if (card) { const d = it.def, dr = DRIVERS.find((x) => x.id === d.driver), v = dr && VEHICLES.find((x) => x.id === dr.home);
     setText(ui.gv[0], dr ? dr.name + ' · ' + (v ? v.name : '') : ''); setText(ui.gv[1], d.song || TEXT.songToCome); }
   setShow(ui.tray, st === 'track' && S.cup.length > 0);
@@ -641,7 +649,7 @@ function fit() {
   // the focused globe's half width on screen, for the arrows and the details card (CSS --gx); card above the globe when the side is too narrow
   S.lift = camera.aspect < 1 ? C.singleLiftUpright : C.singleLift;
   if (C.single) { const gx = C.globeR / Math.max(C.singleViewW, C.singleViewH * camera.aspect) * innerWidth; document.documentElement.style.setProperty('--gx', gx.toFixed(0) + 'px');
-    ui.gcard.classList.toggle('top', innerWidth / 2 - gx - 86 < 150); }
+    ui.gcard.classList.toggle('top', innerWidth / 2 - gx - 86 < 150); ui.tcard.classList.toggle('top', innerWidth / 2 - gx - 86 < 150); }
   const k = Math.max(S.fitK, S.fitT, 1); camera.far = 8 * k; scene.fog.near = 3.2 * k; scene.fog.far = 7.5 * k; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   if (DOF.on) { const v = renderer.getDrawingBufferSize(V.ndc); const w = Math.max(2, Math.floor(v.x * C.dof.scale)), h = Math.max(2, Math.floor(v.y * C.dof.scale)); DOF.rtA.setSize(w, h); DOF.rtB.setSize(w, h); DOF.dirty = true; }

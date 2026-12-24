@@ -455,6 +455,29 @@ export const SPEED_FX = {
 // b82 (owner 2026-12-20 00:46 picks T3 "snow slides downhill: the whole snow cloud drifts and piles up on the low side" and
 // T4 "tilt gauge: a small globe icon on the HUD that tips with the real angle"; 08:07 "go"). The drift already exists (b64
 // option 2, DOWNHILL_VIEW.slide); b82 adds the pile and the gauge. race.html?tiltfx=0 turns both off (control runs).
+// b118 the map in the race (owner 2026-12-24 21:12 "track shown? how play er know"): this layout's road from above, you, the rivals, the
+// next hazard's place, the tube. Page: ?map=0 = off
+export const RACE_MAP = {
+  on: true,
+  // drawn this many times a second, on a canvas of px x px; points round the lap
+  rate: 12,
+  px: 240,
+  points: 170,
+  // shares of its width: empty rim, road, its edge, start arrow, your dot, a rival's dot, the hazard's sign, the tube's line
+  look: { round: true, pad: 0.145, road: 0.066, edge: 0.014, arrow: 0.052, back: 'rgba(22,18,15,0.82)', floor: 'rgba(255,255,255,0.12)', colour: '#ffffff', rim: '#16120f', start: '#ffcf4a' },
+  you: 0.062,
+  rival: 0.032,
+  sign: 0.052,
+  tube: 0.02,
+  // colours: your dot (rim), the hazard's sign, the tube
+  youRim: '#16120f',
+  youColour: '#ff2f4e',
+  hazard: '#ff9a1f',
+  tubeColour: '#4fc3ff',
+  // after a Globe Shake the road on the map flashes in this colour for so many seconds: the layout has changed
+  changed: '#ffcf4a',
+  changedT: 2.4,
+};
 export const TILT_FX = {
   // T3 snow pile at the foot of the glass on the downhill side: on/off
   pile: true,
@@ -870,7 +893,7 @@ export const DOME = {
   // layout had two, always over its sharpest bends: riding both flew over 22-37% of the lap. 2 = as before
   curMax: 1,
   // which of a layout's two picks to keep where it is not the first (late in the lap, a new player's first ride came after 70-91 s)
-  curPick: { lny: { A: 1 }, nye: { A: 1, B: 1 } },
+  curPick: { lny: { A: 1 }, nye: { A: 1, B: 1 }, easter: { A: 1, B: 1 }, halloween: { A: 1, B: 1 }, workshop: { A: 1 } },
 };
 
 // Driver styles and vehicle classes and quirks (GDD 6). Numbers are [start].
@@ -922,16 +945,20 @@ export const SNOW_ROAD = {
   // globes that have them, and how many per lap at most (fewer where the road has no room clear of rides, crossings and the
   // start)
   // (2 a lap until b117: owner 2026-12-24 19:48, too many obstacles for the lane)
-  globes: { village: 1, workshop: 1, ice: 1, nye: 1, lny: 1, valentine: 1, easter: 1, halloween: 1 },
+  // (b118: ice and valentine none: no road calm enough for a driver who reacts in 0.5 s)
+  globes: { village: 1, workshop: 1, ice: 0, nye: 1, lny: 1, valentine: 0, easter: 1, halloween: 1 },
   // length of a stretch, snow depth, ramp in and out along the road (world units)
-  len: 0.1,
+  // (0.1 until b118: the shorter one fits on straighter road)
+  len: 0.08,
   h: 0.003,
   ramp: 0.012,
   // the clear line: half width, soft edge, and how far from the road's centre it starts (left) and ends (right): one sweep across
   // (half width 0.005, sweep 0.0045 until b117: 10 of 21 mm clear)
+  // (sweep 0.0035 until b118: a driver who reacts in 0.5 s was stuck in the snow in up to 50% of passes; now it runs straight down the middle,
+  // owner 2026-12-24 21:25 "avoidable by human reaction?")
   lineHalf: 0.0072,
   lineEdge: 0.0016,
-  swing: 0.0035,
+  swing: 0,
   // a road turning more than this over a stretch (radians) gets a straight lane down the middle
   sharp: 1.75,
   // share of the slow-down left while BOOST burns
@@ -939,8 +966,12 @@ export const SNOW_ROAD = {
   // placing: kept clear of the start line, and of the rings and landings of snow rides; least distance between two (world units)
   fromStart: 0.2,
   fromRide: 0.05,
+  // b118: this much road before a stretch counts too when the straightest place is chosen (world units)
+  calm: 0.09,
+  // most the road may turn over a stretch and that run-up (radians); a layout with no such place has none
+  turnMax: 2.45,
   // b117: and of the globe's own set-piece: one thing at a time on the road
-  fromPiece: 0.1,
+  fromPiece: 0.2,
   apart: 0.35,
   // rivals: how far before a stretch they line up (world units), share of their own line kept beside the clear line. They
   // get no special BOOST for the snow: with one, new players fell from 74% to 61% top 4 (80 races; without it 69%)
@@ -953,7 +984,8 @@ export const SNOW_ROAD = {
   // distance outside the road's edge, colours from the foot up in bands
   stake: { every: 0.025, h: 0.0105, w: 0.00045, out: 0.003, bands: ['#ff7a1a', '#ffffff', '#ff7a1a', '#ffffff', '#ff7a1a'] },
   // the pill the first time a stretch comes up in a race: how far ahead (world units), words
-  tellAhead: 0.07,
+  // (0.07 until b118; 0.1 is about 2 s)
+  tellAhead: 0.1,
   tell: 'Deep snow! Take the clear line or BOOST',
 };
 // b103 set-pieces, one per globe (owner 2026-12-20 "G2", 12-24 "all go"). Page: ?setpiece=0 = off
@@ -1306,9 +1338,11 @@ export const SET_PIECE = {
     later: 0.8,
     afterShake: 4,
     // where they start (x, z), how far they roll back along the road, how fast (world units a second), how many
-    from: [-0.052, 0.191],
+    // ([-0.052, 0.191] until b118: it met the karts in a bend that carried them wide, into it: 28% of a 0.5 s driver's eggs hit)
+    from: [-0.1, 0.166],
     roll: 0.17,
-    speed: 0.034,
+    // (0.034 until b118: at a 0.3 s reaction a third of the eggs still hit)
+    speed: 0.02,
     // (two, 27 mm apart, one on each side, until b117: owner 2026-12-24 19:44 "the egg stop too much")
     n: 1,
     // they set off when the player is this far before their start (world units, from and to)
@@ -1318,7 +1352,7 @@ export const SET_PIECE = {
     sway: 0.0006,
     // touching one: distance along and across the road between egg and kart
     along: 0.006,
-    touch: 0.0055,
+    touch: 0.005,
     // a bumped kart: share of top speed, for so many seconds, push to the side (share of top speed). BOOST smashes the egg
     // (0.7 for 0.8 s and a push of 0.7 until b117: it threw the kart off the road)
     slow: 0.86,

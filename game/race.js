@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, SNOW_ROAD, SET_PIECE, IMPACT_FX as IFX0, KID_PLAY as KPC, KID_GLASS as KGL, CEIL_ROAD as CRC } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, SNOW_ROAD, SET_PIECE, IMPACT_FX as IFX0, RACE_MAP as RM, KID_PLAY as KPC, KID_GLASS as KGL, CEIL_ROAD as CRC } from './race_config.js';
 import { createKidGlow } from './kid_glow.js';
 import { createSparkle } from './sparkle.js';
 import { createKidGlass } from './kid_glass.js';
@@ -27,6 +27,7 @@ import { createPuddleArt } from './puddle_art.js';
 import { createEggArt } from './egg_art.js';
 import { createBurnArt } from './burn_art.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
+import { createRaceMap } from './race_map.js';
 import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
 import { createDomePhysics } from './dome_phys.js';
 import { loadKartArt } from './kart_art.js';
@@ -620,6 +621,8 @@ const sparkle = Q.get('sparkle') === '0' ? null : createSparkle(globe, glowMeshe
 if (sparkle) addEventListener('resize', () => { sparkle.vh.value = innerHeight * pixelRatio; });
 if (roadSnow && sfInstall) for (const m of roadSnow.mats) sfInstall(m, SFX.floorTop + ROAD_SNOW.bank.h);
 const M4 = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), Lf = new THREE.Vector3(), Up = new THREE.Vector3();
+// b118: the map of the road in the race
+const raceMap = RM.on && Q.get('map') !== '0' ? createRaceMap($('map'), race, TRACK, race.karts.map((k) => (DRIVERS.find((d) => d.id === k.driver) || DRIVERS[0]).colour)) : null;
 let gatesFor = null;
 // a flat mark lying on the surface at route point i: x across the route, y the surface normal, z along the route
 function flatMatrix(rt, i, out) {
@@ -1717,7 +1720,7 @@ function loop(now) {
     if (CINE && window.__cine) cineCamera(p);
     if (CAMLOG && camLogN < 30000 && race.phase !== 'countdown') { const pk = kartObjs[race.player].g.matrix.elements, o = camLogN * 8; CAMLOG[o] = camera.position.x; CAMLOG[o + 1] = camera.position.y; CAMLOG[o + 2] = camera.position.z; CAMLOG[o + 3] = pk[12]; CAMLOG[o + 4] = pk[13]; CAMLOG[o + 5] = pk[14]; CAMLOG[o + 6] = race.t; CAMLOG[o + 7] = race.karts[race.player].hop ? 1 : 0; camLogN++; }
     if (shopBox && fadeMats.length) fadeShop(p, dtDraw);
-    drawBoost(p, dtDraw); drawSpray(p, dtDraw); drawImpact(p, dtDraw); drawKidPlay(p, dtDraw); if (sparkle) sparkle.update(dtDraw, race.layout); drawWind(p, dtDraw); drawGauge();
+    drawBoost(p, dtDraw); drawSpray(p, dtDraw); drawImpact(p, dtDraw); drawKidPlay(p, dtDraw); if (raceMap) raceMap.update(race, dtDraw); if (sparkle) sparkle.update(dtDraw, race.layout); drawWind(p, dtDraw); drawGauge();
     // b54: the Kid's layer during his tells (eyes, mittens) and a Globe Shake warning
     // he rises from behind the globe's edge over `ease` seconds and sinks back out
     const tl = race.tilt; kidTell = !!KID && !p.finished && (KID_HOLD || race.shake.phase === 1 || tl.phase === 'eyes' || tl.phase === 'hand');
@@ -1899,6 +1902,8 @@ window.__race = {
   // b110 test hooks: the puddles' phase, how far up, which halves, the player in one, the chocolate on the screen; the eggs' phase, how far, smashed
   // b117: how far off the road the player is (0-1), karts burning, dodges so far, this layout's tubes
   road: () => ({ off: race.karts[race.player].off, snow: race.karts[race.player].snow, burn: burn ? burn.info().lit : 0, dodges: race.dodges, tubes: race.route.currents ? race.route.currents.length : 0 }),
+  // b118: the map: times drawn, layout shown, where a kart is on it (canvas px) and where its place on the road is
+  map: (i = race.player) => (raceMap ? raceMap.info(race, i) : null),
   puddles: () => (puddles ? { ahead: race.route.ceiling ? 9 : +(((race.route.puddles[0] - race.karts[race.player].ri + race.route.n) % race.route.n) * race.route.step).toFixed(3), ph: race.puddles.ph, t: +race.puddles.t.toFixed(2), up: +race.puddles.up.toFixed(2), lay: Array.from(race.puddles.lay).join(), laid: race.puddles.laid, in: race.puddles.in, hits: race.puddles.hits, splat: splatOn, ...puddles.info(), meshes: puddles.meshes.length } : null),
   splat: () => { splatT = SET_PIECE.puddles.splatT; },
   eggs: () => (eggs ? { ph: race.eggs.ph, t: +race.eggs.t.toFixed(2), out: Array.from(race.eggs.out, (v) => +v.toFixed(3)), gone: Array.from(race.eggs.gone), hits: race.eggs.hits, blown: race.eggs.blown, ahead: race.route.ceiling ? 9 : +(((race.route.eggs[0] - race.karts[race.player].ri + race.route.n) % race.route.n) * race.route.step - Math.max(0, race.eggs.out[0])).toFixed(3), ...eggs.info(), meshes: eggs.meshes.length } : null),

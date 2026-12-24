@@ -34,7 +34,7 @@ export const CONFIG = {
     lineMax: 6,
     // b66 (owner 01:28 "loading was slow"): files only the race needs, fetched quietly one by one while the player picks,
     // so the race page finds them in the browser's cache (the shelf, three.js and the kart art are already there)
-    prefetch: ['race.html', 'race.js', 'race_config.js', 'cam_arm.js', 'ride_picks.js', 'dome_sim.js', 'dome_phys.js', 'tracks.js', 'track_geom.js', 'route_border.js', 'kid3d.js',
+    prefetch: ['race.html', 'race.js', 'race_config.js', 'cam_arm.js', 'ride_picks.js', 'dome_sim.js', 'dome_phys.js', 'race_map.js', 'route_border.js', 'kid3d.js',
       'vendor/addons/environments/RoomEnvironment.js', 'vendor/jolt/jolt-physics.wasm.js', 'vendor/jolt/jolt-physics.wasm.wasm',
       'assets/kid.json', 'assets/colliders.json', 'assets/camgrid.json', 'assets/tex/eye_kid.png', 'assets/tex/room.jpg'],
   },
@@ -75,9 +75,11 @@ export const CONFIG = {
   toTableRate: 1.5,
   // after a pick the camera goes back up to the shelf in this many seconds
   camBackTime: 0.45,
-  // placeholder track floating above each globe (until the real tracks exist): size, height above the dome, tilt toward
-  // the camera (radians), colour when not picked and when picked
-  trackPh: { w: 0.24, d: 0.14, band: 0.022, lift: 0.035, tilt: 0.95, colour: '#9FB4D8', picked: '#F2C14E' },
+  // each globe's own track floating above it (b118; the same oval on every globe before): largest width and depth, ribbon width, size of the
+  // start arrow, height above the dome, tilt toward the camera (radians), points round the lap, colour when not picked and when picked
+  trackPh: { w: 0.26, d: 0.17, band: 0.015, arrow: 0.017, lift: 0.02, tilt: 0.95, points: 110, colour: '#CFE0FF', picked: '#F2C14E' },
+  // b118 the track card beside the globe: canvas size (px), empty rim, road and edge width, arrow size (shares of it), colours
+  trackCard: { px: 300, pad: 0.13, road: 0.05, edge: 0.012, arrow: 0.055, colour: '#ffffff', rim: '#2a1710', floor: 'rgba(255,255,255,0.13)', start: '#F2C14E' },
   // the race-order number badge beside each picked globe's track: size, sideways offset, height above the dome
   badge: { size: 0.07, dx: -0.165, lift: 0.075 },
   // row of drivers or vehicles on the table (z), spacing in x
@@ -231,25 +233,25 @@ export const CONFIG = {
 // The eight snow globes (GDD section 7, owner 2026-12-11). base = base colour, floor = snow floor colour,
 // flake = what swirls in a shake, props = plain stand-in landmark: [shape, colour, x, y, z, sx, sy, sz]
 export const GLOBES = [
-  { id: 'village', song: 'Sleigh, Sleigh, Overdrive', name: 'Christmas village', cup: 'Winter Cup', driver: 'santa', base: '#b8323c', floor: '#f1f6ff', flake: '#ffffff',
+  { id: 'village', watch: 'Toy train', song: 'Sleigh, Sleigh, Overdrive', name: 'Christmas village', cup: 'Winter Cup', driver: 'santa', base: '#b8323c', floor: '#f1f6ff', flake: '#ffffff',
     // snow drifts [x, z, size] on the globe floor (soft particles)
     drifts: [[0.03, 0.07, 1.0], [-0.13, 0.13, 1.2], [0.13, 0.13, 0.9], [-0.06, 0.1, 0.7], [0.16, -0.0, 0.8], [-0.16, -0.02, 0.9]],
     props: [['cone', '#4fa374', -0.08, 0.1, -0.02, 0.07, 0.16, 0.07], ['box', '#d8935a', 0.08, 0.05, 0.03, 0.1, 0.08, 0.08], ['cone', '#a40d26', 0.08, 0.12, 0.03, 0.08, 0.06, 0.07]] },
-  { id: 'workshop', song: 'Elbows on the Wheel', name: 'Toy workshop', cup: 'Winter Cup', driver: 'elf', base: '#2f7a58', floor: '#e8d2b0', flake: '#f2c14e',
+  { id: 'workshop', watch: 'Conveyor belts', song: 'Elbows on the Wheel', name: 'Toy workshop', cup: 'Winter Cup', driver: 'elf', base: '#2f7a58', floor: '#e8d2b0', flake: '#f2c14e',
     drifts: [[-0.17, -0.06, 0.8], [0.17, -0.05, 0.9], [0.05, 0.16, 0.7]],
     props: [['box', '#a9704e', 0, 0.06, -0.04, 0.2, 0.1, 0.12], ['box', '#3a3a48', 0, 0.015, 0.08, 0.22, 0.03, 0.05], ['box', '#d23a44', -0.05, 0.04, 0.08, 0.04, 0.04, 0.04]] },
-  { id: 'ice', song: 'Above the Frostline', name: 'Ice palace', cup: 'Winter Cup', driver: 'frost', base: '#3e6fbf', floor: '#dff0ff', flake: '#bfe6ff',
+  { id: 'ice', watch: 'Bare ice', song: 'Above the Frostline', name: 'Ice palace', cup: 'Winter Cup', driver: 'frost', base: '#3e6fbf', floor: '#dff0ff', flake: '#bfe6ff',
     drifts: [[-0.08, 0.12, 1.0], [0.1, 0.16, 0.9], [-0.05, 0.07, 0.6], [0.06, 0.08, 0.7], [0.16, -0.1, 0.8]],
     props: [['cone', '#cfeaff', -0.07, 0.11, 0, 0.05, 0.2, 0.05], ['cone', '#9cccff', 0.03, 0.14, -0.04, 0.06, 0.26, 0.06], ['cone', '#cfeaff', 0.1, 0.09, 0.03, 0.04, 0.16, 0.04]] },
-  { id: 'nye', song: 'Ticking at the Redline', name: "New Year's Eve", cup: 'Winter Cup', driver: 'time', base: '#2b2b4a', floor: '#3a3a5c', flake: '#f2d36b',
+  { id: 'nye', watch: 'Fireworks', song: 'Ticking at the Redline', name: "New Year's Eve", cup: 'Winter Cup', driver: 'time', base: '#2b2b4a', floor: '#3a3a5c', flake: '#f2d36b',
     props: [['box', '#c9b68a', 0, 0.1, -0.03, 0.08, 0.2, 0.08], ['cyl', '#fff3e6', 0, 0.17, 0.015, 0.06, 0.012, 0.06], ['box', '#e06fd0', 0.1, 0.01, 0.06, 0.06, 0.02, 0.06]] },
-  { id: 'lny', song: '油门到底', name: 'Lunar New Year', cup: 'World Festival Cup', driver: 'lion', base: '#a40d26', floor: '#e8c99a', flake: '#ff3b30',
+  { id: 'lny', watch: 'Dragon fire', song: '油门到底', name: 'Lunar New Year', cup: 'World Festival Cup', driver: 'lion', base: '#a40d26', floor: '#e8c99a', flake: '#ff3b30',
     props: [['sphere', '#e0302a', -0.07, 0.14, 0, 0.06, 0.05, 0.06], ['sphere', '#e0302a', 0.07, 0.14, 0, 0.06, 0.05, 0.06], ['box', '#7f4a34', 0, 0.06, -0.06, 0.22, 0.12, 0.05]] },
-  { id: 'valentine', song: 'Candy Heart Drift', name: "Valentine's", cup: 'World Festival Cup', driver: 'cupid', base: '#e86c9a', floor: '#ffe0ea', flake: '#ff8fb5',
+  { id: 'valentine', watch: 'Chocolate puddles', song: 'Candy Heart Drift', name: "Valentine's", cup: 'World Festival Cup', driver: 'cupid', base: '#e86c9a', floor: '#ffe0ea', flake: '#ff8fb5',
     props: [['sphere', '#e0305a', -0.035, 0.13, 0, 0.05, 0.05, 0.05], ['sphere', '#e0305a', 0.035, 0.13, 0, 0.05, 0.05, 0.05], ['cone', '#e0305a', 0, 0.07, 0, 0.075, -0.09, 0.05]] },
-  { id: 'easter', song: 'Hop Hop Redline', name: 'Easter', cup: 'World Festival Cup', driver: 'bunny', base: '#9fd88a', floor: '#bfe8a0', flake: '#f6c6f0',
+  { id: 'easter', watch: 'Rolling egg', song: 'Hop Hop Redline', name: 'Easter', cup: 'World Festival Cup', driver: 'bunny', base: '#9fd88a', floor: '#bfe8a0', flake: '#f6c6f0',
     props: [['sphere', '#f6d36b', -0.06, 0.06, 0, 0.045, 0.06, 0.045], ['sphere', '#a6c8ff', 0.05, 0.05, 0.03, 0.04, 0.05, 0.04], ['sphere', '#f2a9c6', 0.01, 0.05, -0.07, 0.04, 0.05, 0.04]] },
-  { id: 'halloween', song: 'Globe on Fire', name: 'Halloween', cup: 'World Festival Cup', driver: 'jack', base: '#3a2050', floor: '#4a4a3a', flake: '#ff8a1e',
+  { id: 'halloween', watch: 'Ghosts', song: 'Globe on Fire', name: 'Halloween', cup: 'World Festival Cup', driver: 'jack', base: '#3a2050', floor: '#4a4a3a', flake: '#ff8a1e',
     // low ground fog at the back only (owner 2026-12-11: the big front puffs read as blobs): soft particles in fog colours
     drifts: [[-0.15, 0.06, 0.9], [0.15, 0.08, 0.9], [-0.05, 0.13, 0.8]], driftTint: ['#9AA896', '#5E6A5C'],
     props: [['sphere', '#ff8a1e', 0.05, 0.05, 0.03, 0.07, 0.055, 0.07], ['box', '#5e5a6a', -0.07, 0.08, -0.04, 0.07, 0.16, 0.07], ['cone', '#2a2a36', -0.07, 0.19, -0.04, 0.07, 0.07, 0.07]] },
@@ -283,6 +285,9 @@ export const VEHICLES = [
 // Every string the player sees. Placeholder captions, proposals until Haiku writes the real lines (claude/TONE.md).
 export const TEXT = {
   stageTrack: 'Kid picks 3 globes',
+  // b118: the track card's words
+  trackCard: 'Track',
+  lookOut: 'Look out for',
   pickBtn: 'Pick',
   putBack: 'Put back',
   go: 'Race these 3',

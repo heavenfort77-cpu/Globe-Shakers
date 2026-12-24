@@ -42,6 +42,10 @@
   #prev { left: max(8px, calc(50% - var(--gx, 200px) - 64px)); }
   #next { left: min(calc(100% - 60px), calc(50% + var(--gx, 200px) + 12px)); }
   #gcard { position: fixed; z-index: 3; top: 43%; transform: translateY(-50%); left: calc(50% + var(--gx, 200px) + 76px); right: max(10px, env(safe-area-inset-right)); max-width: 280px; background: rgba(40, 22, 14, 0.72); border-radius: 14px; padding: 8px 12px; font-size: 14px; pointer-events: none; }
+  /* b118: the globe's track, on the other side of it from the details card */
+  #tcard { position: fixed; z-index: 3; top: 43%; transform: translateY(-50%); right: calc(50% + var(--gx, 200px) + 76px); width: min(170px, calc(50vw - var(--gx, 200px) - 92px)); background: rgba(40, 22, 14, 0.72); border-radius: 14px; padding: 8px 12px; font-size: 14px; pointer-events: none; text-align: center; }
+  #tcard canvas { display: block; width: 100%; max-width: 150px; margin: 2px auto; }
+  #tcard.top { top: max(8px, env(safe-area-inset-top)); transform: none; right: auto; left: max(8px, env(safe-area-inset-left)); width: 130px; }
   #gcard.top { top: max(8px, env(safe-area-inset-top)); transform: none; left: auto; width: 50vw; max-width: none; }
   .gr { margin: 4px 0; } .gr span { display: block; font-size: 11px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.06em; } .gr b { font-weight: 700; }
   /* short screens (phone sideways, Claude app sideways about 800 x 305): one slim bottom bar */
@@ -52,7 +56,7 @@
     #cup { font-size: 13px; max-width: 22vw; }
     .chip { font-size: 12px; min-height: 44px; }
     #tray { gap: 4px; }
-    #gcard { font-size: 12px; padding: 5px 10px; } .gr { margin: 1px 0; } .gr span { font-size: 10px; }
+    #gcard, #tcard { font-size: 12px; padding: 5px 10px; } #tcard { width: min(140px, calc(50vw - var(--gx, 200px) - 92px)); } #tcard canvas { max-width: 118px; } .gr { margin: 1px 0; } .gr span { font-size: 10px; }
     .arrow { width: 44px; min-width: 44px; height: 44px; min-height: 44px; font-size: 17px; }
   }
   /* narrow screens (phone upright): the info card on its own row above the buttons */
@@ -100,6 +104,7 @@ for (const t of ['gesturestart', 'gesturechange', 'dblclick']) addEventListener(
 <div id="cap"></div>
 <div id="tray"><button class="chip" id="c0"></button><button class="chip" id="c1"></button><button class="chip" id="c2"></button></div>
 <button id="prev" class="arrow"></button><button id="next" class="arrow"></button>
+<div id="tcard"><div class="gr"><span id="tk"></span></div><canvas id="tmap" aria-label="The shape of this globe's track"></canvas><div class="gr"><span id="tw"></span><b id="tv"></b></div></div>
 <div id="gcard"><div class="gr"><span id="gk0"></span><b id="gv0"></b></div><div class="gr"><span id="gk1"></span><b id="gv1"></b></div></div>
 <div id="hud">
   <button id="cup"></button>

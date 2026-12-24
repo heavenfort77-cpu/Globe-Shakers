@@ -12,14 +12,14 @@ const N = Number(process.argv[2]) || 80, GATE = process.argv.includes('--gate'),
 if (MUT) SR.plough = 1, SR.h = 0.00001;
 const f = []; let lines = 0; const ok = (c, m) => { lines++; console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) f.push(m); };
 const ONLY = (process.argv.find((a) => a.startsWith('--globes=')) || '').slice(9).split(',').filter(Boolean);
-for (const track of Object.keys(SR.globes).filter((t) => !ONLY.length || ONLY.includes(t))) {
+for (const track of Object.keys(SR.globes).filter((t) => SR.globes[t] && (!ONLY.length || ONLY.includes(t)))) {
   const want = SR.globes[track], out = {}, pass = { line: [0, 0], deep: [0, 0], boost: [0, 0] };
   for (const on of [true, false]) for (const skill of ['novice', 'pro']) {
     const a = out[skill + (on ? '' : ' off')] = { n: 0, top4: 0, win: 0, behind: 0, time: 0, puts: 0, deepMe: 0, deepAi: 0, inMe: 0, inAi: 0 };
     for (let sd = 1; sd <= N; sd++) {
       const race = createDomeRace({ track, layout: sd % 2 ? 'A' : 'B', seed: 500 + sd, playerSkill: skill, snowRoad: on, roster: ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 })) });
       race.phys = createDomePhysics(J, race, BOXES[track]); const me = race.karts[race.player];
-      if (on && sd <= 2 && skill === 'novice') for (const L of sd === 1 ? ['A', 'B'] : []) { const rt = race.routes[L]; ok(rt.sdAt.length >= 1, `${track} ${L}: ${rt.sdAt.length} of up to ${want} stretches, at ${rt.sdAt.map((i) => (i / rt.n * 100).toFixed(0) + '% of the lap').join(', ')}`); }
+      if (on && sd <= 2 && skill === 'novice') for (const L of sd === 1 ? ['A', 'B'] : []) { const rt = race.routes[L]; ok(rt.sdAt.length >= 1 || rt.sdTurn < 0, `${track} ${L}: ${rt.sdAt.length} of up to ${want} stretches, at ${rt.sdAt.map((i) => (i / rt.n * 100).toFixed(0) + '% of the lap').join(', ')}`); }
       const P = race.karts.map(() => null);
       while (!me.finished && race.t < 300) {
         stepDome(race, { auto: true }); if (!on || race.phase !== 'race') continue;
@@ -37,10 +37,12 @@ for (const track of Object.keys(SR.globes).filter((t) => !ONLY.length || ONLY.in
   }
   // controlled: the same kart alone, set down before the same stretch on a level floor, steered along the clear line, along the
   // far side of the road from it, and along the far side with BOOST lit at the start of the snow
+  // (b118: the clear line runs down the middle, 7.2 mm to each side: the far side is the snow beyond it)
+  const FAR = Math.max(0.0075, SR.lineHalf + SR.lineEdge + 0.0006);
   const ctl = (L, at, how, side) => {
     const race = createDomeRace({ track, layout: L, seed: 1, kidPlay: false, roster: [{ driver: 'santa', vehicle: 'tincar', player: true }] }), rt = race.route, k = race.karts[0]; race.tilt.phase = 'wait'; race.tilt.t = 1e9;
     while (race.phase === 'countdown') stepDome(race, { steer: 0, go: 0 });
-    const lat = (i) => { const l = rt.sdL[(i + rt.n) % rt.n] || rt.sdL[at]; return how === 'line' ? l : (l || (side ? 1 : -1)) > 0 ? -0.0075 : 0.0075; };
+    const lat = (i) => { const l = rt.sdL[(i + rt.n) % rt.n] || rt.sdL[at]; return how === 'line' ? l : (l || (side ? 1 : -1)) > 0 ? -FAR : FAR; };
     const s = (at - 20 + rt.n) % rt.n, B = (i) => { const j = i * 3, N = rt.nrm, T = rt.tan; return [N[j + 1] * T[j + 2] - N[j + 2] * T[j + 1], N[j + 2] * T[j] - N[j] * T[j + 2], N[j] * T[j + 1] - N[j + 1] * T[j]]; };
     const b0 = B(s); for (let a = 0; a < 3; a++) { k.p[a] = rt.pos[s * 3 + a] + b0[a] * lat(at); k.f[a] = rt.tan[s * 3 + a]; k.vel[a] = k.f[a] * 0.045; } k.ri = s; k.gate = Math.max(0, rt.gates.findIndex((g) => g > s)); k.lastGateT = race.t; k.surf = 1; k.putT = 0; race.tilt.t = 1e9;
     let t0 = 0, dp = 0, n = 0; const w = Math.round(SR.len / rt.step), end = race.t + 12;

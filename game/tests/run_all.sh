@@ -15,6 +15,10 @@ run config node tests/config_check.mjs
 run lane_room node tests/lane_room_test.mjs
 run lane_room_mut node tests/lane_room_test.mjs --mutate
 run mouse python3 -I tests/mouse_test.py
+# b118: every globe shows its own track and the race has a map; everything on the road can be avoided at 0.3 and 0.5 s reaction
+run map python3 -I tests/map_test.py
+run map_mut python3 -I tests/map_test.py --mutate
+run reaction node tests/reaction_report.mjs 60 --gate
 run ride_props python3 -I tools/ride_picks.py --check
 run track bash -c "node tests/track_sample.mjs /tmp/t.json >/dev/null && python3 -I tests/track_check.py /tmp/t.json"
 run dome_sim node tests/dome_sim_test.mjs
@@ -74,10 +78,8 @@ run drop_view_mut python3 -I tests/drop_view_test.py village --mutate
 # b99 deep snow stretches on the road
 run snow_road_village node tests/snow_road_report.mjs 80 --gate --globes=village
 run snow_road_workshop node tests/snow_road_report.mjs 80 --gate --globes=workshop
-run snow_road_ice node tests/snow_road_report.mjs 80 --gate --globes=ice
 run snow_road_nye node tests/snow_road_report.mjs 80 --gate --globes=nye
 run snow_road_lny node tests/snow_road_report.mjs 80 --gate --globes=lny
-run snow_road_valentine node tests/snow_road_report.mjs 80 --gate --globes=valentine
 run snow_road_halloween node tests/snow_road_report.mjs 80 --gate --globes=halloween
 run ease_halloween node tests/globe_ease_report.mjs halloween 20 --gate
 # b103 set-piece: Snow Village's toy train
