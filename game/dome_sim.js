@@ -35,7 +35,7 @@ function prepRoute(def, layout) {
     const d = Math.hypot(b.uv[i * 3] - p.x, b.uv[i * 3 + 1] - p.z);
     room[i] = Math.min(room[i], Math.max(0, Math.min(1, (d - TC.pinchR) / G.aiPinchRamp)));
   }
-  const rt = { n, step: b.step, L: b.length, pos: b.pos, nrm: b.nrm, tan, gates, s: sArr, th, currents: [], room,
+  const rt = { track: def.id, n, step: b.step, L: b.length, pos: b.pos, nrm: b.nrm, tan, gates, s: sArr, th, currents: [], room,
     // b72: tools/ride_picks.mjs tests arcs itself while it chooses (RIDE_PICKS.check); the game builds the chosen arcs
     ban: RIDE_PICKS.check ? { has: (key, pts, n0, n1) => RIDE_PICKS.check(def.id, layout, key, pts, n0, n1) } : null, picks: (RIDE_PICKS[def.id] || {})[layout] };
   rt.currents = buildCurrents(rt);
@@ -57,7 +57,7 @@ function buildCurrents(rt) {
   const n = rt.n, jMin = Math.round(G.curDMin / rt.step), jMax = Math.round(G.curDMax / rt.step), cands = [];
   for (let i = 0; i < n; i += 2) for (let j = jMin; j <= jMax; j += 2) {
     const k = (i + j) % n, c = Math.hypot(rt.pos[k * 3] - rt.pos[i * 3], rt.pos[k * 3 + 1] - rt.pos[i * 3 + 1], rt.pos[k * 3 + 2] - rt.pos[i * 3 + 2]);
-    const r = c / (j * rt.step); if (r <= G.curRatioMax) cands.push({ i, j, k, r });
+    const r = c / (j * rt.step); if (r <= (G.curRatioFor[rt.track] ?? G.curRatioMax)) cands.push({ i, j, k, r });
   }
   cands.sort((a, b) => a.r - b.r);
   const gap = Math.round(0.3 / rt.step), gapStart = Math.round(0.15 / rt.step);
@@ -477,6 +477,9 @@ function gateCheck(race, k) {
   if ((a < 0 && b >= 0 || along) && near && dI <= G.gateIdxNear) { passGate(race, k); return; }
   // b65b: past the gate along the route without it counting: the Kid sets the kart down just before it (normal put-back)
   const past = (k.ri - gi + L) % L;
+  // b101: on the ceiling a gate counts as soon as the kart is past it, however wide (a missed one was made up at the drop, so
+  // that kart jumped 1.5 gates up the order: lny)
+  if (rt.ceiling && past > 0 && past < L / 2) { passGate(race, k); return; }
   if (race.phase === 'race' && !k.air && !race.shake.phase && past > 0 && past < L / 2 && past * rt.step >= G.gateMissPast) {
     k.putT = R.putBackTime; k.putMiss = true; k.slowT = 0; race.putBacks++; race.gateMisses++; if (k.i === race.player) emit(race, 'missGate', k.i, -1);
   }
@@ -593,7 +596,7 @@ function rank(race) {
     for (let a = 0; a < race.karts.length; a++) {
       const k = race.karts[a]; if (a === race.player || k.finished || pl.finished) { k.rb = 1; continue; }
       const gap = prog(race, k) - pp, x = Math.min(1, Math.max(0, Math.abs(gap) - G.rbDead) / (G.rbFull - G.rbDead)), sm = x * x * (3 - 2 * x);
-      k.rb = gap > 0 ? 1 - G.rbAhead * sm : 1 + G.rbBehind * sm;
+      k.rb = gap > 0 ? 1 - G.rbAhead * sm - (1 - (G.rivalEase[race.def.id] ?? 1)) * Math.min(1, gap * 2) : 1 + G.rbBehind * sm;
     }
   }
   if (race.phase === 'race' && !pl.finished) {

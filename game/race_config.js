@@ -620,6 +620,8 @@ export const DOME = {
   curDMin: 0.12,
   curDMax: 0.24,
   curRatioMax: 0.8,
+  // b101: Easter's road is one wide round, so its rides cut less of it off (0.8 found none)
+  curRatioFor: { easter: 0.95 },
   // how high the ribbon arcs toward the globe's centre (units), its half width (units), samples along it
   curHeight: 0.07,
   // b72 (owner 2026-12-14 17:11 "fix it": rides through props): extra arc heights, as multiples of curHeight, tried after the
@@ -731,6 +733,9 @@ export const DOME = {
   rbFull: 3,
   // b87b: gates either side of the player with no band at all (rivals in a fight with the player race flat out)
   rbDead: 1,
+  // b101 (owner 2026-12-24 09:34): easier for new players on one globe: a rival ahead of the player keeps this share of its
+  // top speed (full effect from half a gate ahead). Rivals behind are untouched, so a player in front gains nothing
+  rivalEase: { halloween: 0.9 },
   rivalReact: { bunny: 0.3, elf: 0.33, frost: 0.35, lion: 0.37, cupid: 0.36, santa: 0.4, jack: 0.5, time: 0.6 },
   // b65c: on/off for the rival reaction time (off = they steer on the same step, as before)
   reactOn: true,
@@ -896,8 +901,8 @@ export const SNOW_ROAD = {
   // on/off (page: ?snowroad=0)
   on: true,
   // globes that have them, and how many per lap at most (fewer where the road has no room clear of rides, crossings and the
-  // start). Easter has none: its road never runs on the flat floor
-  globes: { village: 2, workshop: 2, ice: 2, nye: 2, lny: 2, valentine: 2, halloween: 2 },
+  // start)
+  globes: { village: 2, workshop: 2, ice: 2, nye: 2, lny: 2, valentine: 2, easter: 2, halloween: 2 },
   // length of a stretch, snow depth, ramp in and out along the road (world units)
   len: 0.1,
   h: 0.003,
@@ -985,7 +990,9 @@ export const RACE_VEHICLES = {
   egg: { cls: 'nimble' },
   cauldron: { cls: 'balanced' },
 };
-export const RACE_CLASSES = { fast: { top: 1.04, turn: 0.88 }, balanced: { top: 1.0, turn: 1.0 }, nimble: { top: 0.97, turn: 1.12 } };
+// b101: gaps halved (top 1.04 / 0.97, turn 0.88 / 1.12 before): on the wider b95 road weak turning costs little, so a new
+// player in a slow car made top 4 in 7-21% of Halloween races against 57-71% in a fast one
+export const RACE_CLASSES = { fast: { top: 1.02, turn: 0.92 }, balanced: { top: 1.0, turn: 1.0 }, nimble: { top: 0.99, turn: 1.08 } };
 
 // b67 (owner 2026-12-14 01:51: more lines so they don't repeat, name who and where, the moments the race has now, kid
 // suitable, outdated lines out): the Kid's race lines, one list per moment, voiced as assets/voice/<key>_<n>.mp3 (n from 1).
@@ -1252,7 +1259,7 @@ export const PERKS = {
     // Chocolate kart: a full BOOST bar at the start and at each new lap (share of the bar)
     choco: { lapFill: 1 },
     // Egg: bounces off a bump with a burst of speed: seconds, and speed (x)
-    egg: { bounce: 0.6, bounceTop: 1.2 },
+    egg: { bounce: 0.6, bounceTop: 1.08 },
     // Cauldron: share of the Kid's tilt knock it feels (holding the glass better was tried first: it cost 0.87 places)
     cauldron: { knockFeel: 0.3 },
   },

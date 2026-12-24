@@ -16,7 +16,7 @@ export const CONFIG = {
   // to bends, narrowness, grip, rails, hazard). measured = the gate's numbers (b72 run on 9e9a76b); the gate fails when they go
   // stale. Easter's is from its old glass road: its label changes when the hills go in.
   difficulty: {
-    measured: { village: 16.7, workshop: 19.6, easter: 9.2, lny: 25.6, valentine: 42.1, nye: 51.9, halloween: 34.7, ice: 48.6 },
+    measured: { village: 16.7, workshop: 19.6, easter: 25.2, lny: 25.6, valentine: 42.1, nye: 51.9, halloween: 34.7, ice: 48.6 },
     // tier = first entry whose upper bound the DI is under: [upper bound, label key in TEXT.diffTiers, colour]
     tiers: [[22, 0, '#5fbf6a'], [40, 1, '#e8b23a'], [Infinity, 2, '#e0564a']],
   },
@@ -318,7 +318,7 @@ export const TEXT = {
   homeRide: '(home ride)',
   error: 'Something broke. Reload the page.',
   // b67 (owner 2026-12-14 01:51: "the one word description tell nothing to a player"): what a ride's class does in the race
-  // (race_config RACE_CLASSES: fast top 1.04 turn 0.88, balanced 1.0 / 1.0, nimble top 0.97 turn 1.12); drivers have their own card
+  // (race_config RACE_CLASSES: fast top 1.02 turn 0.92, balanced 1.0 / 1.0, nimble top 0.99 turn 1.08); drivers have their own card
   // b93: what each vehicle does on top of its class
   ridePerk: { sleigh: 'Perk: deep snow hardly slows it.', tincar: 'Perk: a longer slingshot.', skate: 'Perk: stays quick while you hold GRIP.', rocket: 'Perk: a faster BOOST that fills slower.', dragon: 'Perk: faster snow rides.', choco: 'Perk: a full BOOST bar every lap.', egg: 'Perk: bounces off bumps with a burst.', cauldron: 'Perk: the Kid\'s tilts hardly shove it.' },
   classCard: { Fast: 'Fast: the highest top speed, but wide turns.', Balanced: 'Balanced: normal top speed and turning.', Nimble: 'Nimble: the tightest turns, a little less top speed.' },
