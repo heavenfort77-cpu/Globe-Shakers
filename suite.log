@@ -1,0 +1,87 @@
+=== static rc=0 0s
+static check: PASS over 1855 lines
+=== SUITE DONE
+=== config rc=0 0s
+config check: PASS (32 select captions, 78 race lines)
+=== SUITE DONE
+=== dome_sim rc=0 70s
+landings moved by a bump in the same step (reported, not failed): 0
+dome race sim: PASS (34 of 34) in 69.5 s
+=== SUITE DONE
+=== works rc=0 68s
+PASS the clear side is at least 8 mm wide (a kart: 4.6)  [9.5 mm]
+PASS it matters: at least one kart a race passes a burst  [3.4]
+PASS most who see it get by, some are caught  [50%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+fireworks: PASS (11 of 11)
+=== SUITE DONE
+=== works_mut rc=0 8s
+PASS it matters: at least one kart a race passes a burst  [3.4]
+FAIL most who see it get by, some are caught  [85%]
+FAIL novice: top 4 within 15 points of the same races without it
+FAIL novice: no more put-backs
+FAIL pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+fireworks: FAIL (6 of 11)
+PASS mutation caught
+=== SUITE DONE
+=== works_page rc=0 163s
+PASS a burst for each one down, a light for each still to come  [100 of 100 frames]
+PASS the first side changes
+PASS all gone at rest  [282 of 282 frames]
+PASS three draws at most  [3]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+fireworks page: PASS (9 of 9)
+=== SUITE DONE
+=== ghosts rc=0 93s
+PASS the lights are never out longer than set  [2.60 s]
+PASS it matters: at least one kart a race passes a ghost  [7.4]
+PASS most who see it get by, some are caught  [24%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+ghosts: PASS (12 of 12)
+=== SUITE DONE
+=== ghosts_mut rc=0 13s
+PASS it matters: at least one kart a race passes a ghost  [7.8]
+FAIL most who see it get by, some are caught  [81%]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+FAIL pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+ghosts: FAIL (8 of 12)
+PASS mutation caught
+=== SUITE DONE
+=== ghosts_page rc=0 396s
+PASS at rest: no ghosts, the lights at full  [664 of 664 frames]
+PASS two draws at most  [2]
+PASS caught: the lights go nearly out
+PASS and come back
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+ghosts page: PASS (10 of 10)
+=== SUITE DONE
+=== race_page rc=1 894s
+=== SUITE DONE
+=== sound rc=1 96s
+FAIL 14 effects rendered (no engine), none silent {'beep': 0.317, 'go': 0.46, 'eyes': 0.158, 'hand': 0.289, 'tilt': 0.209, 'gate': 0.233, 'surf': 0.119, 'hop': 0.492, 'land': 0.435, 'bump': 0.323, 'fall': 0.16, 'shake': 0.487, 'finish': 0.275, 'whistle': 0.281, 'chug': 0.06, 'swoosh': 0.172}
+sound: FAIL (18 of 19)
+=== SUITE DONE
+=== camera_props_2 rc=1 787s
+PASS ice/B: 847 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 7.0 mm, hard-arm snaps 4
+FAIL nye/B: 779 frames, kart hidden by a prop in 1, camera within 2 mm of a prop in 1, closest 1.8 mm, hard-arm snaps 0, first at race t 37.2 s, camera (0.090, 0.365, -0.072)
+camera props: FAIL (1 of 2)
+=== SUITE DONE
+=== camera_props_3 rc=0 905s
+PASS lny/B: 1011 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 3.1 mm, hard-arm snaps 10
+PASS valentine/B: 677 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.1 mm, hard-arm snaps 3
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== SUITE DONE

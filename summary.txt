@@ -1,0 +1,17 @@
+SUITE (one job per list): 10 of 15 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   dome_sim: rc=0 70s, FAIL lines 0
+OK   works: rc=0 68s, FAIL lines 0
+OK   works_mut: rc=0 8s, FAIL lines 4
+OK   works_page: rc=0 163s, FAIL lines 0
+OK   ghosts: rc=0 93s, FAIL lines 0
+OK   ghosts_mut: rc=0 13s, FAIL lines 3
+OK   ghosts_page: rc=0 396s, FAIL lines 0
+FAIL race_page: rc=1 894s, FAIL lines 0
+FAIL sound: rc=1 96s, FAIL lines 1
+MISSING camera_props_1
+FAIL camera_props_2: rc=1 787s, FAIL lines 1
+OK   camera_props_3: rc=0 905s, FAIL lines 0
+MISSING camera_props_4
+FAIL lists missing: camera_props_1, camera_props_4

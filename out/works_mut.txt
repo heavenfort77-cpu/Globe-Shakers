@@ -1,0 +1,18 @@
+nye novice fireworks ON  top4 100% win 0% race 73.8 s putbacks 1.00
+nye pro fireworks ON  top4 75% win 50% race 68.6 s putbacks 0.25
+nye novice fireworks off top4 75% win 25% race 71.8 s putbacks 0.25
+nye pro fireworks off top4 100% win 25% race 68.7 s putbacks 0.25
+INFO a race: 7.3 salvos, 3.4 karts pass a burst, 2.9 caught (the player 0.88), 0.5 blew through on BOOST
+PASS the warning comes at least 0.4 s before each landing  [1.40 s]
+PASS not in the first 7 s  [8.0 s]
+PASS landings change sides, and the first side changes every salvo
+PASS never starts in a Globe Shake
+FAIL the clear side is at least 8 mm wide (a kart: 4.6)  [-989.3 mm]
+PASS it matters: at least one kart a race passes a burst  [3.4]
+FAIL most who see it get by, some are caught  [85%]
+FAIL novice: top 4 within 15 points of the same races without it
+FAIL novice: no more put-backs
+FAIL pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+fireworks: FAIL (6 of 11)
+PASS mutation caught
