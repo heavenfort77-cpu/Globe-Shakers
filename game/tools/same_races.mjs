@@ -1,0 +1,6 @@
+// b111 proves a clean-up changed no race: one full race per globe and layout, a hash of every kart's place and speed at every step.
+// Run on the old and the new checkout and compare. Usage: node tools/same_races.mjs /abs/path/to/game
+import { readFileSync } from 'node:fs'; import { createHash } from 'node:crypto';
+const g=process.argv[2]+'/'; const { createDomeRace, stepDome } = await import(g+'dome_sim.js'); const { createDomePhysics } = await import(g+'dome_phys.js'); const J=await (await import(g+'node_modules/jolt-physics/dist/jolt-physics.wasm.js')).default(); const B=JSON.parse(readFileSync(g+'assets/colliders.json'));
+const RO=['santa:sleigh','elf:tincar','frost:skate','time:rocket','lion:dragon','cupid:choco','bunny:egg','jack:cauldron'];
+for(const t of ['village','workshop','ice','nye','lny','valentine','easter','halloween']) for(const layout of ['A','B']){const r=createDomeRace({track:t,layout,seed:77,roster:RO.map((x,i)=>({driver:x.split(':')[0],vehicle:x.split(':')[1],player:i===7}))});r.phys=createDomePhysics(J,r,B[t]);const h=createHash('sha1');while(r.phase!=='done'&&r.t<200){stepDome(r,{auto:true});for(const k of r.karts)h.update(Float64Array.from([...k.p,...k.vel]))}console.log(t,layout,r.t.toFixed(2),h.digest('hex').slice(0,16));r.phys.destroy()}
