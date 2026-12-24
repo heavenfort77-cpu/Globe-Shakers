@@ -1,0 +1,9 @@
+INFO {"f": 376, "overPool": 0, "liveMax": 0, "shakeFrames": 0, "moved": 0, "bumps": 2, "on": true, "shake": false, "burst": false, "trauma": 0, "shakes": 0, "bursts": 0, "live": 0, "rollMax": 0}
+FAIL bumps and BOOST/slingshot starts shake the camera  [(0, 0)]
+FAIL bumps and BOOST/slingshot starts throw bursts  [(0, 0)]
+PASS the burst pool never holds more than its 96
+PASS the burst pool empties again
+PASS the roll stays within maxRoll 1.5 deg
+PASS the shake never moves the camera's place (only turns the view)
+PASS no page errors
+impact fx mutation: CAUGHT (2 of 2 effect lines failed with impactfx=0)

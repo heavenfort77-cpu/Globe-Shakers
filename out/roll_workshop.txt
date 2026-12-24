@@ -1,0 +1,14 @@
+INFO workshop part 1: frames 902, near 12.6%, touch 2.1%, in play max 15, roll {'n': 16, 'releases': 58, 'released': 58, 'vanished': 43, 'full': 0, 'hits': 144}, draw bound 0.28
+INFO workshop part 2: with balls finished 8 put-backs 0; without finished 8 put-backs 1
+PASS workshop: at least 3 sources, each 4-30 mm from the road
+PASS workshop: balls are let go and go out again
+PASS workshop: never more in play than the pool
+PASS workshop: none in play on the grid
+PASS workshop: none past the foot of the glass
+PASS workshop: none older than lifeMax + popOut
+PASS workshop: the culling sphere covers the floor (b83c)
+PASS workshop: no page errors (part 1)
+PASS workshop: every kart finishes with balls on
+PASS workshop: put-backs with balls no more than without + 2
+PASS workshop: no page errors (part 2)
+roll test: PASS (11 of 11)

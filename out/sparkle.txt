@@ -1,0 +1,25 @@
+INFO village {'halos': 31, 'glints': 840, 'draws': 2, 't': 2.73}
+PASS village: halos on lit parts, glints, two draws, moving
+PASS village: no graphics or page error
+INFO workshop {'halos': 18, 'glints': 840, 'draws': 2, 't': 2.78}
+PASS workshop: halos on lit parts, glints, two draws, moving
+PASS workshop: no graphics or page error
+INFO ice {'halos': 25, 'glints': 840, 'draws': 2, 't': 2.9}
+PASS ice: halos on lit parts, glints, two draws, moving
+PASS ice: no graphics or page error
+INFO nye {'halos': 90, 'glints': 840, 'draws': 2, 't': 2.8}
+PASS nye: halos on lit parts, glints, two draws, moving
+PASS nye: no graphics or page error
+INFO lny {'halos': 13, 'glints': 840, 'draws': 2, 't': 2.73}
+PASS lny: halos on lit parts, glints, two draws, moving
+PASS lny: no graphics or page error
+INFO valentine {'halos': 23, 'glints': 840, 'draws': 2, 't': 2.82}
+PASS valentine: halos on lit parts, glints, two draws, moving
+PASS valentine: no graphics or page error
+INFO easter {'halos': 2, 'glints': 840, 'draws': 2, 't': 2.78}
+PASS easter: halos on lit parts, glints, two draws, moving
+PASS easter: no graphics or page error
+INFO halloween {'halos': 49, 'glints': 840, 'draws': 2, 't': 2.8}
+PASS halloween: halos on lit parts, glints, two draws, moving
+PASS halloween: no graphics or page error
+sparkle: 16 of 16 pass

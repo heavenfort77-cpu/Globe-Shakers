@@ -1,0 +1,31 @@
+PASS 800x305: a press 0.01 s after the banner (guard 0.8 s) does not skip it
+PASS 800x305: banner up when the player finishes, results not yet
+INFO 800x305: when the boxes are read: {'finUp': True, 'resultsOpen': False, 'finFor': 1.8701000000000059}
+PASS 800x305: the boxes are read while the banner is up (results not open)
+PASS 800x305: banner inside the screen
+PASS 800x305: the Kid caption sits clear of the banner
+PASS 800x305: the banner was painted once during loading (warm-up frames 3)
+PASS 800x305: banner has no blur filter or blurred text shadow (b69c: they cost 297-325 ms frames)
+PASS 800x305: banner says FINISH, the place and the globe
+PASS 800x305: every kart keeps driving behind the banner (home or not)
+PASS 800x305: race buttons hidden after the finish
+PASS 800x305: next globe (ice) song and start line fetched during the banner
+PASS 800x305: a tap 1.10 s after the banner (guard 0.8 s) brings the results, banner gone
+PASS 800x305: results offer the next globe
+PASS 800x305: no page errors
+PASS 1366x768: a press 0.01 s after the banner (guard 0.8 s) does not skip it
+PASS 1366x768: banner up when the player finishes, results not yet
+INFO 1366x768: when the boxes are read: {'finUp': True, 'resultsOpen': False, 'finFor': 5.439200000000012}
+PASS 1366x768: the boxes are read while the banner is up (results not open)
+PASS 1366x768: banner inside the screen
+PASS 1366x768: the Kid caption sits clear of the banner
+PASS 1366x768: the banner was painted once during loading (warm-up frames 3)
+PASS 1366x768: banner has no blur filter or blurred text shadow (b69c: they cost 297-325 ms frames)
+PASS 1366x768: banner says FINISH, the place and the globe
+PASS 1366x768: every kart keeps driving behind the banner (home or not)
+PASS 1366x768: race buttons hidden after the finish
+PASS 1366x768: next globe (ice) song and start line fetched during the banner
+PASS 1366x768: with no press the results come by themselves
+PASS 1366x768: results offer the next globe
+PASS 1366x768: no page errors
+finish test: PASS (28 of 28)

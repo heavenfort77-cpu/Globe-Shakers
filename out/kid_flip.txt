@@ -1,0 +1,6 @@
+offs None
+PASS not-upright samples: 72 (need 20)
+PASS eyes on screen when not upright: 100% of 72
+PASS eyes on screen when upright: 100% of 237
+PASS no page errors:  
+kid flip (village): PASS (4 of 4)
