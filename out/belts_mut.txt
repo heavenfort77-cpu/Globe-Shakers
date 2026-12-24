@@ -1,0 +1,15 @@
+workshop novice BELTS top4 75% win 0% race 91.8 s putbacks 0.00 | a stretch takes 1.83 s (161 passes), on the good belt 1.82 (50), on the bad one 1.87 (4)
+workshop pro BELTS top4 75% win 25% race 89.9 s putbacks 0.50 | a stretch takes 1.85 s (153 passes), on the good belt 1.86 (56), on the bad one 1.63 (1)
+workshop novice road  top4 100% win 25% race 90.6 s putbacks 0.25 | a stretch takes 1.76 s (149 passes)
+workshop pro road  top4 75% win 25% race 90.1 s putbacks 0.00 | a stretch takes 1.73 s (127 passes)
+PASS the lamps blink at least 0.4 s before a swap  [1.30 s]
+PASS the belts swap at least 3 times a race  [15.5]
+PASS drivers spend most of their time on the good belt  [78%]
+FAIL the good belt pays: at least 7% quicker than plain road  [1.84 s against 1.75 s]
+FAIL the bad belt costs, but is no trap  [1.82 s]
+FAIL novice: top 4 within 15 points of the same races without them
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without them
+FAIL pro: no more put-backs
+belts: FAIL (5 of 9)
+PASS mutation caught

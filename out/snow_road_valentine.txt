@@ -1,0 +1,14 @@
+PASS valentine A: 1 of up to 2 stretches, at 56% of the lap
+PASS valentine B: 1 of up to 2 stretches, at 57% of the lap
+valentine novice ON  top4 56% win 3% behind 4.09 s race 71.3 s putbacks 0.30 | of time in a stretch, deep: player 37%, rivals 33%
+valentine pro ON     top4 89% win 30% behind 1.61 s race 67.9 s putbacks 0.38 | of time in a stretch, deep: player 33%, rivals 33%
+valentine novice off top4 54% win 0% behind 4.01 s race 71.2 s putbacks 0.39
+valentine pro off    top4 89% win 35% behind 1.36 s race 68.0 s putbacks 0.44
+valentine controlled pass, s (mean depth): line 2.12 (0.00) 2.12 (0.00) 2.12 (0.00) 2.12 (0.00) | far 2.92 (0.89) 2.45 (0.43) 2.93 (0.89) 2.43 (0.47) | boost 2.43 (0.88) 2.20 (0.34) 2.45 (0.88) 2.18 (0.36)
+valentine one pass: line 2.09 s (150), deep 2.26 s (211), boost 1.71 s (662)
+PASS valentine: deep snow costs at least 15% more time than the clear line
+PASS valentine: BOOST through saves at least 60% of what the deep snow costs
+PASS valentine: rivals take the clear line most of the time
+PASS valentine: top 4 within 15 points of the same races without
+PASS valentine: no more put-backs
+snow road: PASS (7 of 7)

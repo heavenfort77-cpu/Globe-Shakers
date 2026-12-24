@@ -1,0 +1,11 @@
+PASS three ghosts up at the end of the warning  [10 of 10 frames]
+PASS drawn while they cross  [93 of 93 frames]
+PASS the lights dip while they are out, road still lit  [0.72]
+PASS at rest: no ghosts, the lights at full  [672 of 672 frames]
+PASS two draws at most  [2]
+PASS caught: the lights go nearly out
+PASS and come back
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+ghosts page: PASS (10 of 10)

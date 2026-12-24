@@ -1,0 +1,4 @@
+FAIL easter/A floor share 54%
+FAIL easter/B floor share 47%
+track check: FAIL (260 of 262)
+summary: 1 village A 37.3s B 36.5s glass 34% Rmin 0.10u DI 16.7 | 2 workshop A 39.5s B 40.7s glass 20% Rmin 0.10u DI 19.6 | 3 easter A 36.5s B 37.4s glass 46% Rmin 0.10u DI 24.2 | 4 lny A 40.4s B 42.0s glass 21% Rmin 0.09u DI 25.6 | 5 halloween A 39.4s B 41.9s glass 28% Rmin 0.09u DI 34.7 | 6 valentine A 36.5s B 36.0s glass 33% Rmin 0.09u DI 42.1 | 7 ice A 36.8s B 40.4s glass 13% Rmin 0.09u DI 48.6 | 8 nye A 36.8s B 36.4s glass 32% Rmin 0.09u DI 51.9
