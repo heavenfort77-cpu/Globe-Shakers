@@ -52,7 +52,7 @@ run roll_mut_easter python3 -I tests/roll_test.py easter --mutate
 run impact_fx python3 -I tests/impact_fx_test.py
 run impact_fx_mut python3 -I tests/impact_fx_test.py --mutate
 # b91 the Kid's eyes and shake as play
-run kid_play node tests/kid_play_report.mjs 10 --gate
+run kid_play node tests/kid_play_report.mjs 24 --gate
 run kid_play_mut bash -c 'SET=show.sling:0,show.ride:0,show.boost:0,show.pass:0,show.brace:0 node tests/kid_play_report.mjs 3 --gate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 run kid_play_page python3 -I tests/kid_play_page_test.py
 run kid_play_page_mut bash -c 'python3 -I tests/kid_play_page_test.py --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
@@ -68,8 +68,14 @@ run shake_ride_mut bash -c 'node tests/shake_ride_test.mjs 1 --mutate && echo "F
 run drop_view python3 -I tests/drop_view_test.py
 run drop_view_mut python3 -I tests/drop_view_test.py village --mutate
 # b99 deep snow stretches on the road
-run snow_road node tests/snow_road_report.mjs 80 --gate
-run snow_road_mut bash -c 'node tests/snow_road_report.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
+run snow_road_village node tests/snow_road_report.mjs 80 --gate --globes=village
+run snow_road_workshop node tests/snow_road_report.mjs 80 --gate --globes=workshop
+run snow_road_ice node tests/snow_road_report.mjs 80 --gate --globes=ice
+run snow_road_nye node tests/snow_road_report.mjs 80 --gate --globes=nye
+run snow_road_lny node tests/snow_road_report.mjs 80 --gate --globes=lny
+run snow_road_valentine node tests/snow_road_report.mjs 80 --gate --globes=valentine
+run snow_road_halloween node tests/snow_road_report.mjs 80 --gate --globes=halloween
+run snow_road_mut bash -c 'node tests/snow_road_report.mjs 4 --gate --mutate --globes=village && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 # b89 rolling things reach players: mean over 30 seeds against half of b84 (node), and its nothing-let-go mutation
 run roll_reach node tests/roll_report.mjs --gate
 run roll_reach_mut node tests/roll_report.mjs --gate --mutate

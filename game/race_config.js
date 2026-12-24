@@ -895,8 +895,9 @@ export const ROAD_SNOW = {
 export const SNOW_ROAD = {
   // on/off (page: ?snowroad=0)
   on: true,
-  // globes that have them, and how many per lap
-  globes: { village: 2 },
+  // globes that have them, and how many per lap at most (fewer where the road has no room clear of rides, crossings and the
+  // start). Easter has none: its road never runs on the flat floor
+  globes: { village: 2, workshop: 2, ice: 2, nye: 2, lny: 2, valentine: 2, halloween: 2 },
   // length of a stretch, snow depth, ramp in and out along the road (world units)
   len: 0.1,
   h: 0.003,
@@ -905,6 +906,8 @@ export const SNOW_ROAD = {
   lineHalf: 0.005,
   lineEdge: 0.0016,
   swing: 0.0045,
+  // a road turning more than this over a stretch (radians) gets a straight lane down the middle
+  sharp: 1.75,
   // share of the slow-down left while BOOST burns
   plough: 0.15,
   // placing: kept clear of the start line, and of the rings and landings of snow rides; least distance between two (world units)
