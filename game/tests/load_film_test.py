@@ -23,6 +23,9 @@ FILM = """() => { const v = document.getElementById('loadFilm'), b = document.ge
 # the mutation: whenever the film is let go, put it straight back
 # (installed before the page's own scripts, so it cannot miss the moment the film is let go)
 MUTJS = """document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('loadFilm'); new MutationObserver(() => { if (v.hidden && window.__raceReady) { v.hidden = false; v.src = 'assets/video/cutscene_phone.mp4'; v.classList.add('on'); } }).observe(v, { attributes: true }); });"""
+# b116: once it is seen playing the film runs at a third of its speed here, so it always outlasts the loading: a runner's software GPU came to load
+# the race slower than the 8.8 s film (suite-b113, b114), and then there is no wait left to check
+SLOWJS = "document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('loadFilm'); if (v) v.addEventListener('timeupdate', () => { if (v.currentTime > 0.35 && v.playbackRate === 1) v.playbackRate = 0.33; }); });"
 GONE = "document.getElementById('loadFilm').hidden"
 
 def opened(pg, url=URL):
@@ -38,7 +41,7 @@ def gone(pg, timeout=20000):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'])
     # phone, first visit: loading, then the wait for the whole film
-    ctx = b.new_context(viewport={'width': 800, 'height': 305}, has_touch=True, is_mobile=True); errs = []
+    ctx = b.new_context(viewport={'width': 800, 'height': 305}, has_touch=True, is_mobile=True); ctx.add_init_script(SLOWJS); errs = []
     if MUT: ctx.add_init_script(MUTJS)
     pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     a = opened(pg)
@@ -63,14 +66,14 @@ with sync_playwright() as p:
     check('phone: no page errors', not errs, ' | '.join(errs[:2]))
     ctx.close()
     # phone, first visit, tap during the wait
-    ctx = b.new_context(viewport={'width': 800, 'height': 305}, has_touch=True, is_mobile=True); pg = ctx.new_page(); errs = []
+    ctx = b.new_context(viewport={'width': 800, 'height': 305}, has_touch=True, is_mobile=True); ctx.add_init_script(SLOWJS); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); opened(pg)
     pg.wait_for_function('window.__raceReady && window.__race', timeout=600000, polling=200); s0 = pg.evaluate(FILM)
     pg.tap('#loadFilm'); ok = gone(pg, 5000); pg.wait_for_timeout(1500); r = pg.evaluate(FILM)
     check('phone: a tap skips the wait, the film goes and the race clock runs', s0['big'] == 'Tap to skip' and ok and not r['vis'] and r['rt'] > s0['rt'] and not errs, f"{s0} {r} {errs[:1]}")
     ctx.close()
     # desktop, first visit: desktop file, Enter skips
-    ctx = b.new_context(viewport={'width': 1280, 'height': 720}); pg = ctx.new_page(); errs = []
+    ctx = b.new_context(viewport={'width': 1280, 'height': 720}); ctx.add_init_script(SLOWJS); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); a = opened(pg)
     check('desktop: the desktop file, faded in', a['src'].endswith('cutscene_desktop.mp4') and (a['on'] or a['ready']), str(a))
     pg.wait_for_function('window.__raceReady && window.__race', timeout=600000, polling=200); s0 = pg.evaluate(FILM)
@@ -78,7 +81,7 @@ with sync_playwright() as p:
     check('desktop: "Press Enter to skip", Enter skips, the race clock runs', s0['big'] == 'Press Enter to skip' and ok and not r['vis'] and r['rt'] > s0['rt'] and not errs, f"{s0} {r} {errs[:1]}")
     ctx.close()
     # the film files blocked: plain loading screen, race loads, no wait
-    ctx = b.new_context(viewport={'width': 800, 'height': 305}, has_touch=True, is_mobile=True); pg = ctx.new_page(); errs = []
+    ctx = b.new_context(viewport={'width': 800, 'height': 305}, has_touch=True, is_mobile=True); ctx.add_init_script(SLOWJS); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.route('**/assets/video/**', lambda r: r.abort())
     pg.goto(URL); pg.wait_for_function('window.__raceReady && window.__race', timeout=600000, polling=200); pg.wait_for_timeout(1500)
     c = pg.evaluate(FILM)
