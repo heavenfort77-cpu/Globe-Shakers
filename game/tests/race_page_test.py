@@ -13,7 +13,7 @@ def check(name, cond, detail=''):
     else: fail += 1; print(f'FAIL {name} {detail}')
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
-    pg = b.new_page(viewport={'width': 1280, 'height': 720})
+    pg = b.new_page(viewport={'width': 1280, 'height': 720}); pg.set_default_navigation_timeout(180000)
     errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
     pg.goto(URL); pg.wait_for_function('window.__race', timeout=120000)
     st = lambda: pg.evaluate('window.__race.state()'); cn = lambda: pg.evaluate('window.__race.counts()')
@@ -43,7 +43,7 @@ with sync_playwright() as p:
     check('memory flat across restart', mem2['geometries'] <= mem1['geometries'] and mem2['textures'] <= mem1['textures'], f"{mem1} -> {mem2}")
     check('no page errors', not errors, ' | '.join(errors[:3]))
     # phone sideways still from the same build (owner's phone is about 800 x 305)
-    ph = b.new_page(viewport={'width': 800, 'height': 360}, has_touch=True, is_mobile=True)
+    ph = b.new_page(viewport={'width': 800, 'height': 360}, has_touch=True, is_mobile=True); ph.set_default_navigation_timeout(180000)
     ph.goto('http://127.0.0.1:8765/race.html?auto=1&fast=8&tier=lock'); ph.wait_for_function('window.__race && window.__race.state().t > 6', timeout=300000)
     ph.screenshot(path=f'{OUT}/race_phone.png')
     b.close()

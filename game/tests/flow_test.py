@@ -164,11 +164,14 @@ with sync_playwright() as p:
         check(f'{nm}: details card clear of the globe and its track loop', clear)
         pg.mouse.move(w * 0.7, h * 0.4); pg.mouse.down(); pg.mouse.move(w * 0.3, h * 0.4, steps=4); pg.mouse.up(); settle(pg, 1); inside = inside and centred(pg, 1)
         pg.mouse.move(w * 0.3, h * 0.4); pg.mouse.down(); pg.mouse.move(w * 0.7, h * 0.4, steps=4); pg.mouse.up(); settle(pg, 0)
-        pos = pg.evaluate("window.__game.screenOf('globe', 0)")
-        # b113: one tap (the globe is in focus, so one tap grabs it). A second one was sent straight after: ignored while the
-        # mitten moves, but on a slow runner the first grab had ended and it sent the globe back (suite-b111, 60 s time-out)
-        pg.touchscreen.tap(pos['x'], pos['y'])
-        pg.wait_for_function("window.__game.picks.cup.length === 1 && !window.__game.busy", timeout=60000)
+        # b116: tapped as a player does, until the globe is on the table: the mouse left over from the swipes can put the focus on the
+        # next globe, and then the first tap only focuses and the second grabs (one tap: suite-b115 timed out; two blind taps:
+        # suite-b111 did, the second sent the globe back). Each tap waits until nothing moves
+        for _ in range(4):
+            pos = pg.evaluate("window.__game.screenOf('globe', 0)"); pg.touchscreen.tap(pos['x'], pos['y'])
+            pg.wait_for_function('!window.__game.busy', timeout=240000)
+            if pg.evaluate('window.__game.picks.cup.length') == 1: break
+        check(f'{nm}: the globe in focus is grabbed by tapping it', pg.evaluate('window.__game.picks.cup.length') == 1, str(pg.evaluate('window.__game.focus')))
         check(f'{nm}: focused globe centred and big, swipe sideways browses, tap grabs, no errors, look A (no blur)', inside and not errs and pg.evaluate('window.__game.dof') is False, '; '.join(errs)[:200])
         shots.append(pg.screenshot())
         pg.close()

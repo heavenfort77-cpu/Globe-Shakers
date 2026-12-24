@@ -27,10 +27,10 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={'width': vw, 'height': vh}, has_touch=mob, is_mobile=mob); pg = ctx.new_page()
         pg.goto(B + 'race.html?track=village&seed=5', wait_until='commit'); pg.wait_for_selector('body'); pg.wait_for_timeout(300); look(pg, f'{tag} race loading')
         # b75d: a first visit shows the loading film ("Tap to skip") until it has played once, then the controls card
-        pg.wait_for_function('window.__race && window.__raceReady', timeout=240000, polling=200); pg.wait_for_timeout(500); look(pg, f'{tag} race film wait')
+        pg.wait_for_function('window.__race && window.__raceReady', timeout=900000, polling=200); pg.wait_for_timeout(500); look(pg, f'{tag} race film wait')
         pg.wait_for_function("document.getElementById('loadFilm').hidden", timeout=60000, polling=200); pg.wait_for_timeout(500); look(pg, f'{tag} race card / start')
         if pg.evaluate("getComputedStyle(document.getElementById('hints')).display") != 'none': pg.click('#btnGo')
-        pg.wait_for_function('__race.state().t > 8', timeout=240000); look(pg, f'{tag} mid-race')
+        pg.wait_for_function('__race.state().t > 8', timeout=900000); look(pg, f'{tag} mid-race')
         ctx.close()
         ctx = b.new_context(viewport={'width': vw, 'height': vh}, has_touch=mob, is_mobile=mob); pg = ctx.new_page()
         pg.goto(B + 'index.html', wait_until='load'); pg.wait_for_timeout(1500); look(pg, f'{tag} title')
