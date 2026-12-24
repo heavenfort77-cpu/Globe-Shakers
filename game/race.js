@@ -609,7 +609,7 @@ const belts = race.belts ? createBeltArt(scene, race) : null; let beltTold = fal
 // b110 Valentine's chocolate puddles (and the chocolate on the screen), Easter's giant eggs
 const puddles = race.puddles ? createPuddleArt(scene, race) : null, splatEl = $('splat'); let splatT = 0, splatOn = 0, pudTold = false;
 function setSplat(o) { if (o !== splatOn) { splatOn = o; splatEl.style.opacity = o; } }
-const eggs = race.eggs ? createEggArt(scene, race) : null;
+const eggs = race.eggs ? createEggArt(scene) : null;
 // the set-piece whose words a caught or lucky player reads
 const PIECE = race.eggs ? SET_PIECE.eggs : race.ghosts ? SET_PIECE.ghosts : race.fireworks ? SET_PIECE.fireworks : SET_PIECE.fire;
 const sparkle = Q.get('sparkle') === '0' ? null : createSparkle(globe, glowMeshes, race, innerHeight * pixelRatio, [1, 1, 1]);
@@ -1863,10 +1863,9 @@ window.__race = {
   // b81 speed feel (read-only): smoothed speed share, live spray flakes, field of view, streaks shown, posts per layout, floor detail installed
   // b82 tilt read (read-only): pile amount and direction, gauge floor angle, arrow angle, opacity (as written to the page)
   tiltfx: () => ({ pile: +pileAmt.toFixed(3), pileOn: !!(pileMesh && pileMesh.visible), dir: [+pileDX.toFixed(3), +pileDZ.toFixed(3)], g: [race.g[0], race.g[1], race.g[2]], side: tgSide, arrow: tgAr, op: tgOp, arrowOp: tgArOp, gauge: !!tgEl }),
-  // b83 loose balls (read-only): count, how many have moved and bumped (step counts), positions and speeds
-  // b83 test-only: balls in play on screen (through the race camera, in front of it, inside the view), with distance to the camera
+  // b83 (read-only): the loose balls as drawn
   rollDraw: () => { if (!rollMesh) return null; const e = rollMesh.instanceMatrix.array, out = []; for (let i = 0; i < rollMesh.count; i++) out.push([+e[i * 16].toFixed(5), +e[i * 16 + 12].toFixed(4), +e[i * 16 + 13].toFixed(4), +e[i * 16 + 14].toFixed(4)]); return { count: rollMesh.count, visible: rollMesh.visible, inScene: !!rollMesh.parent, bound: rollMesh.boundingSphere ? +rollMesh.boundingSphere.radius.toFixed(4) : -1, globeR: TC.globeR, m: out.filter((q) => q[0] !== 0) }; },
-  rollView: () => { const r = race.roll, out = []; if (!r) return out; const v = new THREE.Vector3(); for (let i = 0; i < r.n; i++) { if (!r.on[i]) continue; v.set(r.x[i], r.y[i], r.z[i]); const d = v.distanceTo(camera.position); v.project(camera); if (v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1) out.push([i, +v.x.toFixed(3), +v.y.toFixed(3), +d.toFixed(4)]); } return out; },
+  // b83 loose balls (read-only): count, how many have moved and bumped (step counts), positions and speeds
   roll: () => { const r = race.roll; return r ? { n: r.n, on: Array.from(r.on), moved: r.moved, hits: r.hits, releases: r.releases, released: r.released, vanished: r.vanished, full: r.full, src: r.src.map((o) => [o.cx, o.cz, o.hx, o.hz, o.rx, o.rz]), x: Array.from(r.x), z: Array.from(r.z), vx: Array.from(r.vx), vz: Array.from(r.vz), age: Array.from(r.age), drawn: rollMesh ? rollMesh.count : 0 } : null; },
   // b90 test hook: the camera's place after and before the impact shake this frame
   camPlace: () => [ipCamB.x, ipCamB.y, ipCamB.z, ipCamA.x, ipCamA.y, ipCamA.z],
@@ -1964,7 +1963,6 @@ window.__race = {
   },
   // b54: the Kid's shot: on, in the scene, field of view, his reach and grip
   kid: () => ({ eyesNdc: kidIn ? (camera.updateMatrixWorld(), kE.set(0, kidEye.y, kidEye.z).applyMatrix4(KID.root.matrix).project(camera), [+kE.x.toFixed(3), +kE.y.toFixed(3), +kE.z.toFixed(6)]) : null, model: !!KID, shot: kidTell, inScene: kidIn, upright: kidUp, reach: kidQPose.reach, grip: kidQPose.grip, gx: +kidQPose.gx.toFixed(2) }),
-  moves: () => { const p = race.karts[race.player]; return { hop: p.hop, ny: p.n[1], curReady: p.curReady, grip: p.gripIn, wind: p.wind, falls: race.karts.map((k) => k.falls), rides: race.karts.map((k) => k.rides), flings: race.karts.map((k) => k.flings) }; },
   // b69 test hook, read-only: each kart's position on the route, home or not, and the finish banner's state
   camlog: () => (CAMLOG ? Array.from(CAMLOG.subarray(0, camLogN * 8)) : null),
   arm: () => ({ f: camArmF, snaps: camSnapN }),

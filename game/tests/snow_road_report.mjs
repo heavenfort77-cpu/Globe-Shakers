@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { createDomeRace, stepDome } from '../dome_sim.js';
 import { createDomePhysics } from '../dome_phys.js';
-import { SNOW_ROAD as SR, ROAD_SNOW as RS } from '../race_config.js';
+import { SNOW_ROAD as SR } from '../race_config.js';
 import initJolt from 'jolt-physics/wasm';
 const J = await initJolt(), BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];

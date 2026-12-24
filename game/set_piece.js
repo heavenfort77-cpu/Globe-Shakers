@@ -1,6 +1,6 @@
 // b103 set-pieces: one moving hazard per globe (owner 2026-12-20 picks G2; first: Snow Village's toy train). The sim part, no
 // three.js: runs in node tests. The drawing is train_art.js. Values: race_config SET_PIECE.
-import { SET_PIECE as SP, RACE as R, DOME as G } from './race_config.js';
+import { SET_PIECE as SP, RACE as R } from './race_config.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 import { latAt, ROAD_HALF } from './road_shape.js';
 
@@ -218,7 +218,7 @@ export function createBelts() { return { side: 1, warn: false, t: C.run, m: 1, s
 export const beltsAt = (rt) => C.at.map((a) => routeAt(rt, a));
 // FRAME-START
 // which stretch of belts route sample i lies in (-1: none)
-export function beltOf(rt, i) { if (!rt.belts || rt.ceiling) return -1; const w = C.len / rt.step; for (let j = 0; j < rt.belts.length; j++) if ((i - rt.belts[j] + rt.n) % rt.n <= w) return j; return -1; }
+function beltOf(rt, i) { if (!rt.belts || rt.ceiling) return -1; const w = C.len / rt.step; for (let j = 0; j < rt.belts.length; j++) if ((i - rt.belts[j] + rt.n) % rt.n <= w) return j; return -1; }
 // the side to be on: the one running forward, or, once the lamps blink, the one about to
 export function goodSide(b) { return b.warn ? -b.side : b.side; }
 export function beltsStep(race, dt, emit) {

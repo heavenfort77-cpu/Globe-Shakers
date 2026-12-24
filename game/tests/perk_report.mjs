@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { createDomeRace, stepDome } from '../dome_sim.js';
 import { createDomePhysics } from '../dome_phys.js';
-import { DOME as G, PERKS, RACE_DRIVERS, RACE_VEHICLES } from '../race_config.js';
+import { DOME as G, RACE_DRIVERS, RACE_VEHICLES } from '../race_config.js';
 import initJolt from 'jolt-physics/wasm';
 const J = await initJolt(), BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
 const N = Number(process.argv[2]) || 2, D = Object.keys(RACE_DRIVERS), V = Object.keys(RACE_VEHICLES), res = {}; G.rbOn = false; for (const d of D) G.rivalReact[d] = 0.35;

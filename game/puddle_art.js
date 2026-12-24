@@ -23,7 +23,7 @@ function heartGeo() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g;
 }
 export function createPuddleArt(scene, race) {
-  const rt = race.routes.A, nB = U.bubbles, M4 = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), K = new THREE.Vector3(), X = new THREE.Vector3(), Z = new THREE.Vector3();
+  const rt = race.routes.A, nB = U.bubbles, M4 = new THREE.Matrix4(), P = new THREE.Vector3(), K = new THREE.Vector3(), X = new THREE.Vector3(), Z = new THREE.Vector3();
   // each spot on the left and right half: place, tilt of the road, and the way the heart faces (back along the road)
   const spots = []; for (let j = 0; j < N; j++) for (const sd of [-1, 1]) { const i = rt.puddles[j] * 3, n = rt.nrm, t = rt.tan, bx = n[i + 1] * t[i + 2] - n[i + 2] * t[i + 1], by = n[i + 2] * t[i] - n[i] * t[i + 2], bz = n[i] * t[i + 1] - n[i + 1] * t[i]; surfaceAt(rt.pos[i] + bx * sd * U.side, rt.pos[i + 1] + by * sd * U.side, rt.pos[i + 2] + bz * sd * U.side, S);
     const N0 = new THREE.Vector3(S.nx, S.ny, S.nz), F = new THREE.Vector3(t[i], t[i + 1], t[i + 2]); spots.push({ p: new THREE.Vector3(S.x + S.nx * 0.0004, S.y + S.ny * 0.0004, S.z + S.nz * 0.0004), q: new THREE.Quaternion().setFromUnitVectors(UP, N0), h: new THREE.Quaternion().setFromRotationMatrix(M4.makeBasis(X.crossVectors(UP, F).normalize(), UP, Z.crossVectors(X, UP).normalize())) }); }

@@ -2,7 +2,6 @@
 // colours), rails and boards over the road, two crossing lamps, cotton steam puffs. Six draws. The sim part is set_piece.js.
 import * as THREE from 'three';
 import { SET_PIECE as SP } from './race_config.js';
-import { TRACK_CONFIG as TC } from './tracks.js';
 import { surfaceAt, mound } from './track_geom.js';
 import { ROAD_HALF } from './road_shape.js';
 

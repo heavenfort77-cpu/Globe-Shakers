@@ -15,14 +15,14 @@ for (const on of [true, false]) for (const skill of ['novice', 'pro']) {
   const a = out[skill + on] = { n: 0, top4: 0, win: 0, puts: 0, time: 0 };
   for (let sd = 1; sd <= N; sd++) {
     const r = createDomeRace({ track: 'village', layout: sd % 2 ? 'A' : 'B', seed: 600 + sd, playerSkill: skill, setPiece: on, roster: ROSTER.map((x, i) => ({ driver: x.split(':')[0], vehicle: x.split(':')[1], player: i === 7 })) });
-    r.phys = createDomePhysics(J, r, BOXES.village); const me = r.karts[r.player]; let t1 = -1, h0 = r.karts.map((k) => k.propHits);
+    r.phys = createDomePhysics(J, r, BOXES.village); const me = r.karts[r.player]; let t1 = -1;
     while (!me.finished && r.t < 300) {
       const ph0 = on ? r.train.ph : 0; stepDome(r, { auto: true }); if (!on) continue; const tr = r.train;
       if (ph0 === 0 && tr.ph === 1) { t1 = r.t; s.firstRun = Math.min(s.firstRun, r.t); if (r.shake.phase) s.inShake++; }
       if (ph0 === 1 && tr.ph === 2) s.tell = Math.min(s.tell, r.t - t1);
       if (tr.ph === 3) s.block = Math.max(s.block, T.x1 + tr.off); if (tr.ph === 0) s.clear = Math.max(s.clear, T.x1 + tr.off);
       for (const k of r.karts) if (tr.ph && !k.hop && !k.fl.m && k.putT <= 0 && k.p[1] < T.h && k.p[0] > T.x0 + tr.off + 0.001 && k.p[0] < T.x1 + tr.off - 0.001 && Math.abs(k.p[2] - T.z) < T.halfZ - 0.001) s.inside++;
-      if (tr.ph) r.karts.forEach((k, i) => { if (k.trainSeen !== tr.runs && Math.abs(k.p[0] - T.crossX) < 0.03 && Math.abs(k.p[2] - T.z) < 0.03) { k.trainSeen = tr.runs; s.met++; } });
+      if (tr.ph) r.karts.forEach((k) => { if (k.trainSeen !== tr.runs && Math.abs(k.p[0] - T.crossX) < 0.03 && Math.abs(k.p[2] - T.z) < 0.03) { k.trainSeen = tr.runs; s.met++; } });
       for (let e = 0; e < r.evN; e++) if (r.events[e].type === 'trainHit') s.hitP++;
     }
     a.n++; if (me.place <= 4) a.top4++; if (me.place === 1) a.win++; a.puts += r.putBacks; a.time += r.t; if (on) { s.races++; s.runs += r.train.runs; s.hitA += r.train.hits; } r.phys.destroy();

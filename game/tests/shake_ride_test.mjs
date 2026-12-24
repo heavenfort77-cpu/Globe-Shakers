@@ -28,7 +28,7 @@ for (const track of Object.keys(BX)) {
       const fin = race.finishedN, m0 = race.karts.map((k) => k.fl.m), ph0 = race.shake.phase; if (ph0 === 2) { pb = race.karts.map((k) => progOf(race, k)); }
       stepDome(race, { auto: true }); const ph = race.shake.phase;
       if (ph && race.finishedN > fin) a.fin++;
-      if (ph0 === 2 && ph === 3) { const rt = race.route, q = race.karts.map((k) => progOf(race, k)); let bad = 0; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if (pb[i] - pb[j] > 0.25 && q[i] < q[j]) bad = 1; a.order += bad; }
+      if (ph0 === 2 && ph === 3) { const q = race.karts.map((k) => progOf(race, k)); let bad = 0; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if (pb[i] - pb[j] > 0.25 && q[i] < q[j]) bad = 1; a.order += bad; }
       race.karts.forEach((k, i) => {
         if (ph === 2 && k.p[1] > 0.28) top[i] += 1 / 60;
         if (k.fl.m || m0[i]) { if (!m0[i]) { a.flights++; hit[i] = 0; } if (Math.hypot(k.p[0], k.p[1] - TC.domeLift, k.p[2]) > TC.globeR + 0.001) a.out++; if (k.fl.m && k.fl.t > 0.15 && k.fl.t < k.fl.T - 0.15 && camBlocked(C, k.p[0], k.p[1], k.p[2])) { a.propT++; if (!hit[i]) { hit[i] = 1; a.prop++; } } }

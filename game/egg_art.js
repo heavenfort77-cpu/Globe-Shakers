@@ -5,7 +5,7 @@ import { SET_PIECE as SP } from './race_config.js';
 import { surfaceAt } from './track_geom.js';
 import { eggLat } from './set_piece.js';
 
-const E = SP.eggs, S = {}, N = E.n, UP = new THREE.Vector3(0, 1, 0);
+const E = SP.eggs, S = {}, N = E.n;
 // an egg lying across the road (long axis x), painted: zigzag band round the middle, dotted rings, stripes at the ends
 function eggGeo(cols) {
   const seg = 40, rows = 30, p = [], c = [], nn = [], ix = [], C = cols.map((q) => new THREE.Color(q)), v = new THREE.Vector3();
@@ -15,7 +15,7 @@ function eggGeo(cols) {
   for (let r = 0; r < rows; r++) for (let s = 0; s < seg; s++) { const a = r * (seg + 1) + s, b = a + seg + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeBoundingSphere(); return g;
 }
-export function createEggArt(scene, race) {
+export function createEggArt(scene) {
   const M4 = new THREE.Matrix4(), R4 = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), Q = new THREE.Quaternion(), K = new THREE.Vector3(), P = new THREE.Vector3(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0, side: THREE.DoubleSide });
   const eggs = []; for (let j = 0; j < N; j++) { const m = new THREE.Mesh(eggGeo(E.colours[j % E.colours.length]), mat); m.matrixAutoUpdate = false; m.visible = false; scene.add(m); eggs.push(m); }
   const bits = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(E.r * 0.3, 0), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4, flatShading: true }), N * E.bits), col = new THREE.Color(), dir = [], at = [];

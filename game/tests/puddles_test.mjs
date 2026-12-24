@@ -18,7 +18,7 @@ for (const on of [true, false]) for (const skill of ['novice', 'pro']) {
   for (let sd = 1; sd <= N; sd++) {
     const r = createDomeRace({ track: 'valentine', layout: sd % 2 ? 'A' : 'B', seed: 1200 + sd, playerSkill: skill, setPiece: on, roster: ROSTER.map((x, i) => ({ driver: x.split(':')[0], vehicle: x.split(':')[1], player: i === 7 })) });
     r.phys = createDomePhysics(J, r, BOXES.valentine); const me = r.karts[r.player]; const P = r.karts.map(() => null);
-    while (!me.finished && r.t < 300) { const q = r.puddles, p0 = on ? q.ph : 0, sh = r.shake.phase; stepDome(r, { auto: true }); if (!on) continue;
+    while (!me.finished && r.t < 300) { const q = r.puddles, p0 = on ? q.ph : 0; stepDome(r, { auto: true }); if (!on) continue;
       if (p0 !== 1 && q.ph === 1) { s.first = Math.min(s.first, r.t); s.pats.add(Array.from(q.lay).join()); for (const k of r.karts) { const rt = r.route, d = ((rt.puddles[0] - k.ri + rt.n) % rt.n) * rt.step, e = ((k.ri - rt.puddles[0] + rt.n) % rt.n) * rt.step, w = ((rt.puddles[F.at.length - 1] - rt.puddles[0] + rt.n) % rt.n) * rt.step; s.near = Math.min(s.near, d, e < w ? 0 : 9); } }
       if (q.up >= 0.5 && !r.route.ceiling) r.karts.forEach((k, i) => { for (let j = 0; j < F.at.length; j++) { let d = (k.ri - r.route.puddles[j] + r.route.n) % r.route.n; if (d > r.route.n / 2) d -= r.route.n; const on2 = Math.abs(d * r.route.step) <= F.r && !k.air && !k.hop && !k.fl.m; if (!on2) { if (P[i] && P[i].j === j) { s.met++; if (P[i].s) s.stuck++; if (i === r.player) { s.meMet++; if (P[i].s) s.me++; } P[i] = null; } continue; } if (!P[i] || P[i].j !== j) P[i] = { j, s: 0 }; const e = LA(r.route, k.ri, ...k.p) - q.lay[j] * F.side; if (Math.hypot(d * r.route.step, e) <= F.r) P[i].s = 1; } });
     }
