@@ -1,0 +1,12 @@
+novice ON   top4 47% win 7% behind 2.58 s fight 99% race 88.6 s putbacks 0.08 | shakes 1.47 (none 0%, first at 36 s, player 0.00, unasked 0.00) glow 45% glances 8.71 bluffs 1.46 braces 0.00 (rival 1.79) stunts 6.30 good landings 0.47
+pro ON      top4 88% win 44% behind 0.86 s fight 92% race 84.9 s putbacks 0.11 | shakes 1.45 (none 0%, first at 36 s, player 0.51, unasked 0.00) glow 43% glances 8.47 bluffs 1.41 braces 4.07 (rival 1.72) stunts 20.96 good landings 1.45
+novice off  top4 43% win 5% behind 2.82 s fight 99% race 90.3 s putbacks 0.19 | shakes 0.85 (none 40%, first at 39 s, player 0.07, unasked 0.00) glow 0% glances 8.51 bluffs 0.00 braces 0.00 (rival 0.00) stunts 0.00 good landings 0.00
+pro off     top4 82% win 32% behind 1.20 s fight 96% race 87.3 s putbacks 0.18 | shakes 0.88 (none 33%, first at 40 s, player 0.11, unasked 0.00) glow 0% glances 8.25 bluffs 0.00 braces 0.00 (rival 0.00) stunts 0.00 good landings 0.00
+PASS every race has a Globe Shake
+PASS the first shake comes after 18 s on average
+PASS a player who uses no moves places no worse than 10 points below kid play off
+PASS a skilled player gains or holds, and does not run away with it
+PASS a skilled player earns a shake in one race of three or more
+PASS a skilled player lands two braces a race or more
+PASS kid play off: none of it runs
+kid play gate: PASS (7 of 7)

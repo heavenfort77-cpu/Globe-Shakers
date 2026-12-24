@@ -1,0 +1,9 @@
+PASS drawn exactly while they are up  [200 of 200 frames]
+PASS three draws at most  [3]
+PASS the chocolate on the screen never catches a touch
+PASS a splash puts chocolate on the screen
+PASS and it runs off again
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+puddles page: PASS (8 of 8)

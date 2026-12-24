@@ -1,0 +1,10 @@
+PASS the warning shows on the side that will burn  [23 of 23 frames]
+PASS the glow never goes dark in the warning  [0.35]
+PASS flames on that side while it burns  [39 of 39 frames]
+FAIL both sides in turn
+PASS all gone at rest  [2848 of 2848 frames]
+PASS five draws at most  [5]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+fire page: FAIL (8 of 9)

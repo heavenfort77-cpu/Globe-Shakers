@@ -1,0 +1,9 @@
+FAIL it rolls out over the road  [0.034]
+PASS drawn where the sim has it  [0]
+PASS both lamps flash in the warning  [{'0': 1, '1': 1}]
+FAIL it goes home, lamps off
+PASS six draws at most  [6]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+train page: FAIL (6 of 8)

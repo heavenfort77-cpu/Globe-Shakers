@@ -1,0 +1,10 @@
+PASS the track card covers nothing and fits a phone  [[]]
+FAIL eight globes, eight different tracks  [2]
+PASS each says what to look out for  [Bare ice, Chocolate puddles, Conveyor belts, Dragon fire, Fireworks, Ghosts, Rolling egg, Toy train]
+PASS the map covers no other HUD part (phone)  [[]]
+FAIL every dot stays on its road (tube rides aside, at most 8% of samples off)  [1552 of 1552, worst 0.81]
+PASS the map changes with the layout and flashes  [{'A': 1, 'B': 1}]
+PASS it is redrawn, at most 12 times a second
+PASS off with map=0
+PASS no page errors
+map mutation: FAIL (7 of 9)

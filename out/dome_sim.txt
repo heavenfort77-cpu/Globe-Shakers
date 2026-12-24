@@ -1,0 +1,20 @@
+village/A: race 79.8-98.8 s, rides 1 (air 2.27 s max), falls off the glass 0, put-backs 0, Jolt contacts 4370
+village/B: race 82.3-99.2 s, rides 1 (air 2.27 s max), falls off the glass 0, put-backs 0, Jolt contacts 3529
+workshop/A: race 93.0-116.0 s, rides 2 (air 2.27 s max), falls off the glass 0, put-backs 2, Jolt contacts 9244
+workshop/B: race 96.3-110.0 s, rides 1 (air 0.00 s max), falls off the glass 0, put-backs 0, Jolt contacts 6300
+easter/A: race 83.0-90.4 s, rides 3 (air 2.27 s max), falls off the glass 0, put-backs 1, Jolt contacts 5057
+easter/B: race 85.3-88.7 s, rides 2 (air 2.27 s max), falls off the glass 0, put-backs 0, Jolt contacts 5537
+lny/A: race 95.5-102.5 s, rides 2 (air 2.27 s max), falls off the glass 0, put-backs 0, Jolt contacts 4340
+lny/B: race 102.4-109.2 s, rides 1 (air 2.27 s max), falls off the glass 0, put-backs 0, Jolt contacts 10765
+valentine/A: race 71.8-80.6 s, rides 1 (air 2.27 s max), falls off the glass 0, put-backs 0, Jolt contacts 5201
+valentine/B: race 75.5-87.8 s, rides 1 (air 2.27 s max), falls off the glass 0, put-backs 1, Jolt contacts 6518
+nye/A: race 73.3-105.5 s, rides 2 (air 2.27 s max), falls off the glass 0, put-backs 0, Jolt contacts 6495
+nye/B: race 79.3-91.5 s, rides 2 (air 2.27 s max), falls off the glass 0, put-backs 0, Jolt contacts 6726
+ice/A: race 77.2-85.6 s, rides 1 (air 2.27 s max), falls off the glass 0, put-backs 0, Jolt contacts 2593
+ice/B: race 85.4-95.3 s, rides 1 (air 2.27 s max), falls off the glass 0, put-backs 0, Jolt contacts 4242
+halloween/A: race 93.7-104.0 s, rides 1 (air 0.00 s max), falls off the glass 0, put-backs 0, Jolt contacts 7359
+halloween/B: race 93.0-105.2 s, rides 1 (air 2.27 s max), falls off the glass 0, put-backs 0, Jolt contacts 7874
+village novice bot from a random grid slot: places 8 2 6 6 5 3 4 4 3 5 3 5 7 6 6 3 5 3 1 3 2 6 2 3 5 5 5 4 3 4 5 6 5 5 6 3 4 6 2 3 1 3 4 3 4 5 6 4 6 6 3 4 7 4 7 4 1 4 1 2 5 6 4 1 7 1 3 3 1 4 3 3 6 3 3 4 7 6 1 5 (top 4 in 47 of 80)
+village pro bot from a random grid slot: places 1 2 6 2 5 1 5 1 2 4 2 2 2 3 1 1 1 2 2 1 5 2 3 1 3 6 5 1 4 2 3 2 2 2 5 1 2 2 1 5 3 1 1 1 1 3 6 4 4 4 3 1 3 1 3 1 2 5 1 3 2 2 3 3 5 1 1 3 1 1 1 1 1 1 1 1 2 3 2 4 (top 4 in 69 of 80)
+landings moved by a bump in the same step (reported, not failed): 0
+dome race sim: PASS (34 of 34) in 76.7 s

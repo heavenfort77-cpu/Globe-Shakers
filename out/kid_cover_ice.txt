@@ -1,0 +1,8 @@
+PASS ice held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1499, "covered": 1232.25, "share": 0.822, "floorHidden": 1233, "propCovered": 0, "propShare": 0, "kidSeen": 5520, "seenAt": [[76, 36, 128, 129, 135, 6, 9, 13], [77, 36, 104, 106, 140, 9, 18, 41], [76, 37, 106, 103, 115, 5, 8, 11]]}
+PASS ice held: no page errors: 
+INFO ice shake: tell from race t 8.02 s, measured 0.6 s in
+PASS ice shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1723, "covered": 10, "share": 0.0058, "floorHidden": 16, "propCovered": 0, "propShare": 0, "kidSeen": 12229, "seenAt": [[236, 41, 86, 98, 117, 36, 66, 91], [237, 41, 86, 98, 117, 36, 66, 91], [238, 41, 122, 107, 112, 24, 44, 61]]}
+PASS ice shake: no page errors: 
+PASS ice between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.32 {"kid": {"eyesNdc": [0.059, -1.057, 0.999582], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.2}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS ice between: no page errors: 
+kid cover: PASS (6 of 6)

@@ -1,0 +1,22 @@
+INFO phone: wait ended=True race t -3.0 -> 6.3 s, phase race, taught 'grip', wall 78 s, race s per wall s 0.119, prompt frames 73
+INFO laptop: wait ended=True race t -3.0 -> 6.1 s, phase race, taught 'grip', wall 194 s, race s per wall s 0.047, prompt frames 63
+PASS phone: the race reaches its end condition (done, t > 90 s, or every prompt shown and a skill remembered)
+PASS phone: surf prompt shown
+PASS phone: grip prompt shown
+PASS phone: b62 no LEAP prompt
+PASS phone: race keeps normal speed while a prompt is up
+PASS phone: prompts name this device's controls
+PASS phone: the named button pulses
+PASS phone: skills done are remembered
+PASS phone: memory survives a reload
+PASS phone: no page errors
+PASS laptop: the race reaches its end condition (done, t > 90 s, or every prompt shown and a skill remembered)
+PASS laptop: surf prompt shown
+PASS laptop: grip prompt shown
+PASS laptop: b62 no LEAP prompt
+PASS laptop: race keeps normal speed while a prompt is up
+PASS laptop: prompts name this device's controls
+PASS laptop: skills done are remembered
+PASS laptop: memory survives a reload
+PASS laptop: no page errors
+teach test: PASS (19 of 19)

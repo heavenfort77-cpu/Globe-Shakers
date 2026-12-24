@@ -1,0 +1,15 @@
+PASS phone race page, scripts off: 3 visible texts
+PASS phone race loading: 4 visible texts
+PASS phone race film wait: 27 visible texts
+PASS phone race card / start: 27 visible texts
+PASS phone mid-race: 10 visible texts
+PASS phone title: 7 visible texts
+PASS phone select: 14 visible texts
+PASS desktop race page, scripts off: 3 visible texts
+PASS desktop race loading: 4 visible texts
+PASS desktop race film wait: 34 visible texts
+PASS desktop race card / start: 34 visible texts
+PASS desktop mid-race: 8 visible texts
+PASS desktop title: 8 visible texts
+PASS desktop select: 16 visible texts
+retired words: PASS (14 of 14)

@@ -1,0 +1,14 @@
+PASS nye A: 1 of up to 1 stretches, at 40% of the lap
+PASS nye B: 1 of up to 1 stretches, at 40% of the lap
+nye novice ON  top4 41% win 6% behind 3.39 s race 79.9 s putbacks 0.35 | of time in a stretch, deep: player 1%, rivals 2%
+nye pro ON     top4 88% win 40% behind 0.96 s race 75.2 s putbacks 0.34 | of time in a stretch, deep: player 0%, rivals 2%
+nye novice off top4 44% win 10% behind 3.38 s race 79.6 s putbacks 0.30
+nye pro off    top4 89% win 26% behind 1.04 s race 75.1 s putbacks 0.30
+nye controlled pass, s (mean depth): line 1.68 (0.00) 1.68 (0.00) 1.68 (0.00) 1.68 (0.00) | far 2.20 (0.83) 2.22 (0.84) 2.20 (0.85) 2.22 (0.85) | boost 1.62 (0.50) 1.75 (0.85) 1.72 (0.79) 1.73 (0.79)
+nye one pass: line 1.48 s (2633), deep 1.56 s (16), boost 1.30 s (1)
+PASS nye: deep snow costs at least 15% more time than the clear line
+PASS nye: BOOST through saves at least 60% of what the deep snow costs
+PASS nye: rivals take the clear line most of the time
+PASS nye: top 4 within 15 points of the same races without
+PASS nye: no more put-backs
+snow road: PASS (7 of 7)

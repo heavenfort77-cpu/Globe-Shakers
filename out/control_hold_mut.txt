@@ -1,0 +1,7 @@
+PASS phone (two touches: steer + GRIP) mutation caught (one dropped GRIP is seen): 402 frames off of 509; first [{"t": 5.2, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.25, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.3, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}]
+INFO phone: GRIP held but kart not gripping in 0 of 509 frames, by state: {}
+PASS phone: no page errors: 
+PASS laptop (keys: Left + S) mutation caught (one dropped GRIP is seen): 8 frames off of 497; first [{"t": 5.07, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.12, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.17, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}]
+INFO laptop: GRIP held but kart not gripping in 0 of 497 frames, by state: {}
+PASS laptop: no page errors: 
+control hold mutation: PASS (4 of 4)

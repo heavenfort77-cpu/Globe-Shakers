@@ -1,0 +1,8 @@
+PASS the egg (b117: one) stands at the top in the warning  [29 of 29 frames]
+PASS every egg still rolling is drawn  [193 of 193 frames]
+PASS none at rest  [509 of 509 frames]
+PASS three draws at most  [2]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+eggs page: PASS (7 of 7)
