@@ -1,5 +1,5 @@
 # b79s stall hunt (owner 2026-12-16 14:47: hunt the random stalls themselves, "using all git hub access"): the stall ladder
-# (tests/stall_ladder.py, capped like players) on two Mac runner images x 3 repeats in parallel, rung order rotated per
+# (tests/stall_ladder.py, capped like players) on a Mac runner x 4 repeats in parallel, rung order rotated per
 # repeat; a merge job returns one table (tests/stall_merge.py) and every job's files on ci-out-<branch>. Push stall-*.
 name: stall-hunt
 on:
@@ -15,12 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, rep: 1, order: 'R0,R1,R2,R3,R4' }
-          - { os: macos-15, rep: 2, order: 'R4,R3,R2,R1,R0' }
-          - { os: macos-15, rep: 3, order: 'R2,R0,R4,R1,R3' }
-          - { os: macos-14, rep: 1, order: 'R0,R1,R2,R3,R4' }
-          - { os: macos-14, rep: 2, order: 'R4,R3,R2,R1,R0' }
-          - { os: macos-14, rep: 3, order: 'R2,R0,R4,R1,R3' }
+          - { os: macos-15, rep: 1, order: 'R1,V,N,S,P,V.2,N.2,S.2' }
+          - { os: macos-15, rep: 2, order: 'N,V,P,S,N.2,V.2,R1,P.2' }
+          - { os: macos-15, rep: 3, order: 'S,N,V,R1,P,S.2,N.2,V.2' }
+          - { os: macos-15, rep: 4, order: 'P,S,N,V,V.2,N.2,S.2,R1' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,7 +33,7 @@ jobs:
           sleep 2
           set +e
           mkdir -p "$RUNNER_TEMP/out"
-          python -I tests/stall_ladder.py http://127.0.0.1:8765 "$RUNNER_TEMP/out/ladder.json" "${{ matrix.order }}" 2>&1 | tee "$RUNNER_TEMP/out/ladder.txt"
+          python -I tests/stall_ladder.py http://127.0.0.1:8765 "$RUNNER_TEMP/out/ladder.json" "${{ matrix.order }}" --short 2>&1 | tee "$RUNNER_TEMP/out/ladder.txt"
           exit 0
       - uses: actions/upload-artifact@v4
         if: always()
@@ -54,7 +52,7 @@ jobs:
       - name: one table, returned to branch ci-out-<branch>
         run: |
           mkdir -p "$RUNNER_TEMP/res"
-          python3 -I game/tests/stall_merge.py "$RUNNER_TEMP/parts" "$RUNNER_TEMP/res/stall.txt" macos-15-1,macos-15-2,macos-15-3,macos-14-1,macos-14-2,macos-14-3
+          python3 -I game/tests/stall_merge.py "$RUNNER_TEMP/parts" "$RUNNER_TEMP/res/stall.txt" macos-15-1,macos-15-2,macos-15-3,macos-15-4
           cp -r "$RUNNER_TEMP"/parts/* "$RUNNER_TEMP/res/" 2>/dev/null || true
           cd "$RUNNER_TEMP/res"
           echo "commit ${{ github.sha }} run ${{ github.run_number }}" > run.txt
