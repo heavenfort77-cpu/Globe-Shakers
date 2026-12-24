@@ -1,0 +1,14 @@
+INFO halloween part 1: frames 904, near 13.1%, touch 3.8%, in play max 16, roll {'n': 16, 'releases': 47, 'released': 47, 'vanished': 47, 'full': 16, 'hits': 235}, draw bound 0.28
+INFO halloween part 2: with balls finished 8 put-backs 0; without finished 8 put-backs 0
+PASS halloween: at least 3 sources, each 4-30 mm from the road
+PASS halloween: balls are let go and go out again
+PASS halloween: never more in play than the pool
+PASS halloween: none in play on the grid
+PASS halloween: none past the foot of the glass
+PASS halloween: none older than lifeMax + popOut
+PASS halloween: the culling sphere covers the floor (b83c)
+PASS halloween: no page errors (part 1)
+PASS halloween: every kart finishes with balls on
+PASS halloween: put-backs with balls no more than without + 2
+PASS halloween: no page errors (part 2)
+roll test: PASS (11 of 11)

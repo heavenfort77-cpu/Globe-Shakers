@@ -1,0 +1,23 @@
+
+fast (reaction 0.25 s): 16 of 16 finished, mean place 2.8
+control     cues/race  tries  works   rate  first works (median s)  never in a race
+ride              5.8     70     70   100%                    19.1                0
+            rides not started, not counted as tries: ring shut 11, GRIP held 10, Globe Shake 1; missed at an open ring 0
+surf             24.9    398    385    97%                     7.6                0
+slingshot         7.1    114    107    94%                     7.3                0
+
+comfortable (reaction 0.4 s): 16 of 16 finished, mean place 3.1
+control     cues/race  tries  works   rate  first works (median s)  never in a race
+ride              5.8     67     67   100%                    18.8                0
+            rides not started, not counted as tries: ring shut 13, GRIP held 11, Globe Shake 0; missed at an open ring 0
+surf             22.3    356    337    95%                     7.9                0
+slingshot         7.3    116    111    96%                     7.5                0
+
+slow (reaction 0.6 s): 16 of 16 finished, mean place 3.1
+control     cues/race  tries  works   rate  first works (median s)  never in a race
+ride              5.8     62     62   100%                    19.1                0
+            rides not started, not counted as tries: ring shut 17, GRIP held 14, Globe Shake 0; missed at an open ring 0
+surf             23.3    372    352    95%                     8.3                0
+slingshot         7.3    117    111    95%                     7.7                0
+
+learn controls gate: PASS (0 failing)

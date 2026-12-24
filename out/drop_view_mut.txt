@@ -1,0 +1,2 @@
+FAIL village: drop view turns at most 793 deg/s, rolls 550 (limit 350), 30 frames; rest of the race to there at most 306 at t 5.52 (limit 650) 
+drop view mutation: PASS (caught)
