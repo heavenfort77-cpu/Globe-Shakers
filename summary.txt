@@ -1,0 +1,104 @@
+SUITE (one job per list): 17 of 102 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   ride_props: rc=0 18s, FAIL lines 0
+FAIL track: rc=1 9s, FAIL lines 3
+FAIL dome_sim: rc=1 51s, FAIL lines 1
+OK   moves: rc=0 1s, FAIL lines 0
+OK   moves_mut: rc=0 2s, FAIL lines 0
+OK   perks: rc=0 229s, FAIL lines 0
+OK   gate_rule: rc=0 16s, FAIL lines 2
+OK   gate_rule_near: rc=0 15s, FAIL lines 1
+OK   gate_rule_passr: rc=0 15s, FAIL lines 3
+OK   learn_controls: rc=0 12s, FAIL lines 0
+OK   boost: rc=0 9s, FAIL lines 0
+OK   fall_call: rc=0 13s, FAIL lines 0
+OK   overtake: rc=0 17s, FAIL lines 0
+MISSING fairness
+MISSING knock_report
+MISSING hill_report
+MISSING flow
+MISSING pick_focus
+MISSING pick_focus_mut
+MISSING key_go
+OK   key_go_mut: rc=0 112s, FAIL lines 1
+MISSING speed_fx
+MISSING speed_fx_mut
+MISSING tilt_fx
+MISSING tilt_fx_mut
+MISSING roll_village
+MISSING roll_workshop
+MISSING roll_halloween
+MISSING roll_easter
+MISSING roll_mut_village
+MISSING roll_mut_workshop
+MISSING roll_mut_halloween
+MISSING roll_mut_easter
+MISSING impact_fx
+MISSING impact_fx_mut
+MISSING kid_play
+MISSING kid_play_mut
+MISSING kid_play_page
+MISSING kid_play_page_mut
+OK   sparkle: rc=0 139s, FAIL lines 0
+MISSING sparkle_mut
+MISSING kid_outside
+MISSING kid_outside_mut
+MISSING shake_ride
+MISSING shake_ride_mut
+MISSING drop_view
+MISSING drop_view_mut
+MISSING snow_road_village
+MISSING snow_road_workshop
+MISSING snow_road_ice
+MISSING snow_road_nye
+MISSING snow_road_lny
+MISSING snow_road_valentine
+OK   snow_road_halloween: rc=0 85s, FAIL lines 0
+OK   ease_halloween: rc=0 114s, FAIL lines 0
+MISSING train
+MISSING train_mut
+MISSING train_page
+MISSING snow_road_mut
+MISSING roll_reach
+MISSING roll_reach_mut
+MISSING narrator
+MISSING journey
+MISSING race_page
+MISSING sound
+MISSING audio_unlock
+MISSING controls
+MISSING knock_page
+MISSING teach
+MISSING finish
+MISSING track_stills
+MISSING camera_props_1
+MISSING camera_props_2
+MISSING camera_props_3
+MISSING camera_props_4
+MISSING ring_stills
+MISSING retired_words
+MISSING load_film
+MISSING results_board
+MISSING start_view
+MISSING start_view_control
+MISSING load_film_mut
+MISSING retired_words_mut
+MISSING results_board_mut
+MISSING sling_knock_fx
+MISSING sling_knock_fx_mut
+MISSING load_resize
+MISSING load_resize_mut
+MISSING kid_cover_village
+MISSING kid_cover_workshop
+MISSING kid_cover_ice
+MISSING kid_cover_nye
+MISSING kid_cover_lny
+MISSING kid_cover_valentine
+MISSING kid_cover_easter
+MISSING kid_cover_halloween
+MISSING kid_cover_mut
+MISSING kid_flip
+MISSING control_hold
+MISSING control_hold_mut
+FAIL lists missing: fairness, knock_report, hill_report, flow, pick_focus, pick_focus_mut, key_go, speed_fx, speed_fx_mut, tilt_fx, tilt_fx_mut, roll_village, roll_workshop, roll_halloween, roll_easter, roll_mut_village, roll_mut_workshop, roll_mut_halloween, roll_mut_easter, impact_fx, impact_fx_mut, kid_play, kid_play_mut, kid_play_page, kid_play_page_mut, sparkle_mut, kid_outside, kid_outside_mut, shake_ride, shake_ride_mut, drop_view, drop_view_mut, snow_road_village, snow_road_workshop, snow_road_ice, snow_road_nye, snow_road_lny, snow_road_valentine, train, train_mut, train_page, snow_road_mut, roll_reach, roll_reach_mut, narrator, journey, race_page, sound, audio_unlock, controls, knock_page, teach, finish, track_stills, camera_props_1, camera_props_2, camera_props_3, camera_props_4, ring_stills, retired_words, load_film, results_board, start_view, start_view_control, load_film_mut, retired_words_mut, results_board_mut, sling_knock_fx, sling_knock_fx_mut, load_resize, load_resize_mut, kid_cover_village, kid_cover_workshop, kid_cover_ice, kid_cover_nye, kid_cover_lny, kid_cover_valentine, kid_cover_easter, kid_cover_halloween, kid_cover_mut, kid_flip, control_hold, control_hold_mut

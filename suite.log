@@ -1,0 +1,94 @@
+=== static rc=0 0s
+static check: PASS over 1659 lines
+=== SUITE DONE
+=== config rc=0 0s
+config check: PASS (32 select captions, 78 race lines)
+=== SUITE DONE
+=== ride_props rc=0 18s
+ride props: PASS (32 of 32 rides clear by 5 mm, their camera by 4 mm and in sight of the kart)
+=== SUITE DONE
+=== track rc=1 9s
+FAIL easter/A floor share 54%
+FAIL easter/B floor share 47%
+FAIL difficulty order 1:village 16.7 2:workshop 19.6 3:easter 24.2 4:lny 25.6 5:valentine 42.1 6:nye 51.9 7:halloween 34.7 8:ice 48.6
+track check: FAIL (259 of 262)
+summary: 1 village A 37.3s B 36.5s glass 34% Rmin 0.10u DI 16.7 | 2 workshop A 39.5s B 40.7s glass 20% Rmin 0.10u DI 19.6 | 3 easter A 36.5s B 37.4s glass 46% Rmin 0.10u DI 24.2 | 4 lny A 40.4s B 42.0s glass 21% Rmin 0.09u DI 25.6 | 5 valentine A 36.5s B 36.0s glass 33% Rmin 0.09u DI 42.1 | 6 nye A 36.8s B 36.4s glass 32% Rmin 0.09u DI 51.9 | 7 halloween A 39.4s B 41.9s glass 28% Rmin 0.09u DI 34.7 | 8 ice A 36.8s B 40.4s glass 13% Rmin 0.09u DI 48.6
+=== SUITE DONE
+=== dome_sim rc=1 51s
+FAIL village/B t=51.60 kart 1 over the speed cap (2.59x) | village/B t=51.62 kart 1 over the speed cap (2.34x) | village/B t=51.63 kart 1 over the speed cap (2.36x) | village/B t=51.65 kart 1 over the speed cap (2.38x)
+landings moved by a bump in the same step (reported, not failed): 0
+dome race sim: FAIL (33 of 34) in 51.5 s
+=== SUITE DONE
+=== moves rc=0 1s
+moves gate: PASS (53 of 53)
+=== SUITE DONE
+=== moves_mut rc=0 2s
+mutation hold: caught (1 checks fail)
+mutation stick: caught (1 checks fail)
+mutation wind: caught (3 checks fail)
+moves mutation: PASS (3 of 3 caught)
+=== SUITE DONE
+=== perks rc=0 229s
+perk gate: PASS (no rider or vehicle more than 1.0 place from level)
+=== SUITE DONE
+=== gate_rule rc=0 16s
+bots: gate-timeout put-backs 1, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL bots had 1 gate-timeout put-backs
+FAIL hand-steering player had 1 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== SUITE DONE
+=== gate_rule_near rc=0 15s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL hand-steering player had 1 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (3 of 4 pass)
+=== SUITE DONE
+=== gate_rule_passr rc=0 15s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 1569 (on the route line after driving through the gate: 1567; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL 1567 pick-ups of karts that drove through their gate on the route line
+FAIL 10 gates counted from another part of the track
+FAIL hand-steering player had 1 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (1 of 4 pass)
+=== SUITE DONE
+=== learn_controls rc=0 12s
+learn controls gate: PASS (0 failing)
+=== SUITE DONE
+=== boost rc=0 9s
+boost gate: PASS (0 failing)
+=== SUITE DONE
+=== fall_call rc=0 13s
+fall call gate: FAIL (no Globe Shake lift happened: not measured)
+=== SUITE DONE
+=== overtake rc=0 17s
+200 overtaken calls in 48 races (4.2 a race); passer distance median 0.010, p90 0.056 (camera 0.03 behind, globe radius 0.28)
+  plain pass nearby (<= 0.08): 180 (90%)
+  passer riding a snow current or in the air: 20 (10%)
+overtake call gate: PASS (0 calls in a Shake or the player's air)
+=== SUITE DONE
+=== key_go_mut rc=0 112s
+FAIL village santa sleigh seed 1 slot 7: no key held, player moved 0 mm from 0.5 s to 3 s []
+key go test: 1 of 2 pass
+=== SUITE DONE
+=== sparkle rc=0 139s
+PASS lny: no graphics or page error
+PASS valentine: halos on lit parts, glints, two draws, moving
+PASS valentine: no graphics or page error
+PASS easter: halos on lit parts, glints, two draws, moving
+PASS easter: no graphics or page error
+PASS halloween: halos on lit parts, glints, two draws, moving
+PASS halloween: no graphics or page error
+sparkle: 16 of 16 pass
+=== SUITE DONE
+=== snow_road_halloween rc=0 85s
+halloween controlled pass, s (mean depth): line 2.10 (0.00) 2.10 (0.00) 2.15 (0.00) 2.15 (0.00) 2.12 (0.00) 2.12 (0.00) 2.13 (0.00) 2.13 (0.00) | far 2.88 (0.74) 2.88 (0.74) 2.75 (0.74) 2.75 (0.74) 2.85 (0.74) 2.85 (0.74) 2.73 (0.74) 2.73 (0.74) | boost 2.30 (0.73) 2.30 (0.73) 2.18 (0.74) 2.18 (0.74) 2.28 (0.73) 2.28 (0.73) 2.22 (0.74) 2.22 (0.74)
+halloween one pass: line 2.12 s (2834), deep 2.24 s (241), boost 2.30 s (1)
+PASS halloween: deep snow costs at least 15% more time than the clear line
+PASS halloween: BOOST through saves at least 60% of what the deep snow costs
+PASS halloween: rivals take the clear line most of the time
+PASS halloween: top 4 within 15 points of the same races without
+PASS halloween: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== ease_halloween rc=0 114s
+PASS halloween: a player who uses no moves makes top 4 in 38% (at least 33%) and is at most 1.8 s behind the winner (2.6)
+=== SUITE DONE
+=== SUITE DONE
