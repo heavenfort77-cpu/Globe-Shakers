@@ -21,6 +21,7 @@ import { createTrainArt } from './train_art.js';
 import { createFireArt } from './fire_art.js';
 import { createWorksArt } from './works_art.js';
 import { createGhostArt } from './ghost_art.js';
+import { createIceArt } from './ice_art.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
 import { createDomePhysics } from './dome_phys.js';
@@ -555,7 +556,7 @@ let CAMG = null;
 // test only: camarm=0 runs the old free camera (the mutation run of tests/camera_props_test.py)
 if (R.camArm && Q.get('camarm') !== '0') try {
   const cg = await (await fetch('assets/camgrid.json')).json(), g = cg.globes[TRACK];
-  const unz = async (b64) => new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const unz = async (b64) => new Uint16Array(await new Response(new Blob([Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   if (g) CAMG = { cell: cg.cell, n: cg.n, low: await unz(g.low), top: await unz(g.top) };
 } catch (e) { console.error('camera grid failed: ' + e.message); }
 function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster(), kidPlay: Q.get('kidplay') !== '0', perks: Q.get('perks') !== '0', snowRoad: Q.get('snowroad') !== '0', setPiece: Q.get('setpiece') !== '0' }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
@@ -598,6 +599,8 @@ const fire = race.fire ? createFireArt(scene, race) : null;
 const works = race.fireworks ? createWorksArt(scene, race) : null;
 // b107 Halloween's ghosts: they turn the scene's two lights down (glowing things and the karts keep their light)
 const ghosts = race.ghosts ? createGhostArt(scene, race, [sky, sun]) : null;
+// b108 the ice palace's sheets of bare ice
+const iceArt = race.route.iceK ? createIceArt(scene, race) : null; let iceTold = false, sliding = false;
 // the set-piece whose words a caught or lucky player reads
 const PIECE = race.ghosts ? SET_PIECE.ghosts : race.fireworks ? SET_PIECE.fireworks : SET_PIECE.fire;
 const sparkle = Q.get('sparkle') === '0' ? null : createSparkle(globe, glowMeshes, race, innerHeight * pixelRatio, [1, 1, 1]);
@@ -814,6 +817,11 @@ async function initSound() {
     const W = SET_PIECE.fire;
     SND.huff = await renderSound(1.1, (oc) => { noise(oc, 0, 1.05, 0.5 * W.huff, 'bandpass', 500, 2400, 1.5); tone(oc, 110, 0.05, 0.9, 0.18 * W.huff, 'sawtooth', 190); });
     SND.roar = await renderSound(1.9, (oc) => { noise(oc, 0, 1.8, 0.8 * W.roar, 'lowpass', 1400, 420); noise(oc, 0, 1.6, 0.3 * W.roar, 'bandpass', 2600, 1500, 0.9); tone(oc, 95, 0, 1.2, 0.3 * W.roar, 'sawtooth', 58); });
+  }
+  if (iceArt) {
+    const W = SET_PIECE.ice;
+    // blades on ice: a hiss that falls, with a thin glassy ring over it
+    SND.scrape = await renderSound(0.7, (oc) => { noise(oc, 0, 0.6, 0.55 * W.scrape, 'bandpass', 3600, 1700, 1.6); noise(oc, 0.03, 0.4, 0.3 * W.scrape, 'highpass', 5200, 3800); tone(oc, 2093, 0, 0.35, 0.07 * W.scrape, 'sine', 1568); });
   }
   if (ghosts) {
     const W = SET_PIECE.ghosts;
@@ -1306,6 +1314,12 @@ function drawKarts(a) {
     }
   }
 }
+// b108: the ice of this layout; the pill the first time a sheet comes up; the scrape when the player starts to slide on it
+function iceFrame() {
+  const F = SET_PIECE.ice, rt = race.route, q = race.karts[race.player]; iceArt.update(race.layout);
+  if (!iceTold && !rt.ceiling && race.t > 2) for (let i = 0; i < rt.iceAt.length; i++) { const d = ((rt.iceAt[i] - q.ri + rt.n) % rt.n) * rt.step; if (d < F.tellAhead) { iceTold = true; kpSay(F.text); break; } }
+  const on = q.slide > F.slideFrom; if (on !== sliding) { sliding = on; if (on) play('scrape'); }
+}
 function drawGates() {
   if (race.route !== gatesFor) buildGates();
   const p = race.karts[race.player], rt = race.route;
@@ -1315,6 +1329,7 @@ function drawGates() {
   if (ceilRoad) ceilRoad.update(race, p.gate, dtDraw);
   if (fire) fire.update(race.fire, dtDraw);
   if (works) works.update(race.fireworks, dtDraw);
+  if (iceArt) iceFrame();
   if (ghosts) ghosts.update(race.ghosts, dtDraw, race.route.ceiling || race.karts[race.player].finished);
   if (train) {
     const T = SET_PIECE.train, tr = race.train; train.update(tr, dtDraw);
@@ -1698,6 +1713,7 @@ if (train) train.showAll();
 if (fire) fire.showAll();
 if (works) works.showAll();
 if (ghosts) ghosts.showAll();
+if (iceArt) iceArt.showAll();
 if (ceilRoad) ceilRoad.warm();
 if (kidGlow) kidGlow.warm();
 renderer.render(scene, camera);
@@ -1811,6 +1827,8 @@ window.__race = {
   // b97 (read-only): the player's flight, height, up direction and the ceiling track
   // b104 test hook: the fire's phase, side, who was caught, what is drawn
   fire: () => (fire ? { ph: race.fire.ph, t: +race.fire.t.toFixed(2), side: race.fire.side, hits: race.fire.hits, blown: race.fire.blown, ...fire.info(), meshes: fire.meshes.length } : null),
+  // b108 test hook: ice under the player, sideways speed there, which layout's ice is drawn
+  ice: () => (iceArt ? { under: +race.karts[race.player].ice.toFixed(2), slide: +race.karts[race.player].slide.toFixed(3), grip: !!race.karts[race.player].gripIn, told: iceTold, ...iceArt.info(), meshes: iceArt.meshes.length } : null),
   // b107 test hook: the ghosts' phase, first side, who was caught, seconds of dark left, the lights' share, what is drawn
   ghosts: () => (ghosts ? { ph: race.ghosts.ph, t: +race.ghosts.t.toFixed(2), side: race.ghosts.side, hits: race.ghosts.hits, blown: race.ghosts.blown, dark: +race.ghosts.dark.toFixed(2), ...ghosts.info(), meshes: ghosts.meshes.length } : null),
   // b107 test hook: the player's lights go out as if a ghost had touched them

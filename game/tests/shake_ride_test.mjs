@@ -13,7 +13,7 @@ import { camBlocked } from '../cam_arm.js';
 import initJolt from 'jolt-physics/wasm';
 if (process.argv.includes('--mutate')) G.shakeRide = false;
 const { createDomeRace, stepDome, startShake, progOf } = await import('../dome_sim.js'), { createDomePhysics } = await import('../dome_phys.js'), { tooLate } = await import('../kid_play.js');
-const J = await initJolt(), BX = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url))), CG = JSON.parse(readFileSync(new URL('../assets/camgrid.json', import.meta.url))), un = (t) => gunzipSync(Buffer.from(t, 'base64'));
+const J = await initJolt(), BX = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url))), CG = JSON.parse(readFileSync(new URL('../assets/camgrid.json', import.meta.url))), un = (t) => new Uint16Array(new Uint8Array(gunzipSync(Buffer.from(t, 'base64'))).buffer);
 const RO = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'], N = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a))) || 3, fails = [];
 const ok = (c, m, i = '') => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : `  [${i}]`)); if (!c) fails.push(m); };
 let tot = 0;

@@ -1025,7 +1025,7 @@ export const SET_PIECE = {
   fireworks: {
     on: true,
     globe: 'nye',
-    // seconds: first launch after GO, rest between runs, launch to first landing, from one landing to the next, how long each
+    // seconds: first launch after GO, least rest between runs, launch to first landing, from one landing to the next, how long each
     // burst burns; least rest after a Globe Shake
     first: 8,
     wait: 4.5,
@@ -1033,6 +1033,9 @@ export const SET_PIECE = {
     gap: 0.5,
     burn: 1.2,
     afterShake: 4,
+    // they go up when the player is this far from the first landing spot (world units, from and to; owner 12-24 13:00): on a
+    // fixed clock they met 3.4 karts a race and caught the player in one race in five
+    near: [0.05, 0.095],
     // where on the road they land, in driving order (x, z), and where they start (x, y, z), distance between them there
     aim: [[-0.015, 0.172], [-0.059, 0.175], [-0.1, 0.163]],
     from: [-0.03, 0.02, 0.1],
@@ -1044,8 +1047,9 @@ export const SET_PIECE = {
     len: 0.014,
     past: 0.0012,
     // a kart caught in one: share of top speed, for so many seconds; once per run. BOOST blows through unhurt
-    slow: 0.62,
-    slowT: 1.0,
+    // (0.62 for 1 s until b108: once the rockets waited for the player it cost them 11-14 points of top 4)
+    slow: 0.74,
+    slowT: 0.8,
     // drivers: how far before a burst they pick the clear side, how far from the middle they drive there, seconds of doubt about
     // whether it will still burn (or burn already) when they arrive
     aiLook: 0.06,
@@ -1124,6 +1128,41 @@ export const SET_PIECE = {
     text: 'Ghosts! Dodge them or BOOST',
     caught: 'Boo! Who turned off the lights?',
     blown: 'Blew right through!',
+  },
+  // b108 the ice palace: sheets of bare ice over the road, always there. Tyres slide on, the way the kart was going; the ice is
+  // a little faster, and holding GRIP bites
+  ice: {
+    on: true,
+    globe: 'ice',
+    // where each sheet starts on the road (x, z), its length along it, and the ramp at both ends (world units)
+    at: [[0.122, 0.149], [0.108, -0.086]],
+    len: 0.095,
+    ramp: 0.01,
+    // share of the usual tyre hold left on the ice, and with GRIP held
+    hold: 0.17,
+    holdGrip: 1,
+    // extra top speed on the ice (share), lost while GRIP is held
+    fast: 0.1,
+    // rivals: they hold GRIP once they slide this fast (share of top speed); on snow it is aiGripSlide
+    aiSlide: 0.22,
+    // the drawing: height over the road, columns across, colours of the ice, its cracks and its rim of snow, share of cells that
+    // glint
+    lift: 0.0006,
+    cols: 25,
+    colour: '#9fe9ff',
+    deep: '#28a8ee',
+    crack: '#ffffff',
+    rim: '#ffffff',
+    rough: 0.08,
+    // blue ice spikes along both edges, so a sheet shows from afar: distance between them, height, half width, distance outside
+    // the road's edge
+    spike: { every: 0.016, h: 0.011, w: 0.0016, out: 0.0032, colour: '#e4fbff' },
+    // the slide: heard and felt from this sideways speed (share of top speed); loudness
+    slideFrom: 0.2,
+    scrape: 0.4,
+    // the pill the first time a sheet comes up: how far ahead (world units)
+    tellAhead: 0.07,
+    text: 'Bare ice! Hold GRIP to keep your line',
   },
 };
 export const BORDER = {

@@ -26,7 +26,9 @@ with sync_playwright() as p:
             # missing or extra one fails
             # b81 (owner 2026-12-20 00:46 picks S6 wind sound): the pass-by swoosh is the 14th effect; the wind is a loop, not an effect
             want = {'beep', 'go', 'eyes', 'hand', 'tilt', 'gate', 'surf', 'hop', 'land', 'bump', 'fall', 'shake', 'finish', 'swoosh'}
-            check('14 effects rendered (no engine), none silent', set(s['peaks']) == want and not silent, str(s['peaks']))
+            # b103: the village's train adds its whistle and wheels
+            want |= {'whistle', 'chug'}
+            check('16 effects rendered (no engine), none silent', set(s['peaks']) == want and not silent, str(s['peaks']))
             check('b81 wind loop built', s.get('wind') is not None, str(s.get('wind')))
             # b55: every Kid voice line decoded, none silent, and he speaks during the race. b67: the number comes from
             # RACE_CALLS (every line but the other seven globes' start lines: 71 in b67), not a fixed count

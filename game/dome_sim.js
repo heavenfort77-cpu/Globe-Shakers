@@ -7,7 +7,7 @@ import { RIDE_PICKS } from './ride_picks.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
 import { buildLayout, surfaceAt, WALL } from './track_geom.js';
 import { ROAD_SNOW as RS, SNOW_ROAD as SR } from './race_config.js';
-import { hasGhosts, createGhosts, ghostsAt, ghostsStep, ghostLane, hasWorks, createWorks, worksAt, worksStep, worksLane, hasFire, createFire, fireAt, fireStep, fireLane, hasTrain, createTrain, crossingOf, trainStep, trainHit, trainWait } from './set_piece.js';
+import { hasIce, prepIce, iceUnder, hasGhosts, createGhosts, ghostsAt, ghostsStep, ghostLane, hasWorks, createWorks, worksAt, worksStep, worksLane, hasFire, createFire, fireAt, fireStep, fireLane, hasTrain, createTrain, crossingOf, trainStep, trainHit, trainWait } from './set_piece.js';
 import { prepBanks, prepStretches, stretchAt, snowAt, latAt } from './road_shape.js';
 import { ceilingTwin, skyOf, createFlight, setFlight, flightAt, lapShare, atShare } from './shake_ride.js';
 import { createKidPlay, createKartPlay, glance, move, botBrace, kartPlay, earner, shakeBegins, shakeEnds } from './kid_play.js';
@@ -118,6 +118,7 @@ export function createDomeRace(opts) {
   if (RS.on) { prepBanks(routes.A); prepBanks(routes.B); }
   if (RS.on && SR.on && SR.globes[def.id] && opts.snowRoad !== false) { prepStretches(routes.A, SR.globes[def.id]); prepStretches(routes.B, SR.globes[def.id]); }
   if (G.shakeRide) for (const L of ['A', 'B']) { routes[L].up = ceilingTwin(routes[L]); routes[L].sky = skyOf(def.id, L, routes[L].n); }
+  if (hasIce(def.id) && opts.setPiece !== false) for (const L of ['A', 'B']) prepIce(routes[L]);
   if (hasGhosts(def.id)) for (const L of ['A', 'B']) routes[L].ghosts = ghostsAt(routes[L]);
   if (hasWorks(def.id)) for (const L of ['A', 'B']) routes[L].works = worksAt(routes[L]);
   if (hasFire(def.id)) for (const L of ['A', 'B']) routes[L].fire = fireAt(routes[L]);
@@ -157,7 +158,7 @@ export function createDomeRace(opts) {
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
-      kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0, snowR: 0, trainFix: false, burnT: 0, burnV: 1, fireRun: 0, wait: false, swing: false,
+      kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0, snowR: 0, trainFix: false, ice: 0, slide: 0, burnT: 0, burnV: 1, fireRun: 0, wait: false, swing: false,
       hop: false, hopI: 0, hopFrom: 0, hopT: 0, hopSp: 0,
     });
     race.order.push(i);
@@ -300,7 +301,7 @@ function drive(race, k) {
   // b65a/b65c: a slide from a tilt knock is caught only after the kart's reaction time (rivals had caught it on the same step)
   if (k.knockT > 0) k.knockT -= R.step;
   const braceIn = botBrace(race, k);
-  k.gripIn = braceIn || G.gripOn && k.skill.items && !k.air && (risk || k.slingT > 0 || (k.knockT <= 0 && Math.abs(vlat) > G.aiGripSlide * top(k))) && !(k.wind >= 0.9 * G.windMax && Math.abs(ang) < 0.25 && !risk);
+  k.gripIn = braceIn || G.gripOn && k.skill.items && !k.air && (risk || k.slingT > 0 || (k.knockT <= 0 && Math.abs(vlat) > (k.ice > 0 ? SET_PIECE.ice.aiSlide : G.aiGripSlide) * top(k))) && !(k.wind >= 0.9 * G.windMax && Math.abs(ang) < 0.25 && !risk);
   if (k.slingT > 0 && !k.gripIn) k.slingT = 0;
 }
 
@@ -328,7 +329,9 @@ function stepKart(race, k, dt) {
     // b99: on the road's own deep snow BOOST ploughs through (SR.plough of the slow-down stays)
     k.snow = 1 - RS.slow * k.pk.snowFeel * (k.snowH + k.snowR * (k.surfT > 0 ? SR.plough : 1)) / RS.bank.h; k.snowH += k.snowR;
   }
-  const g = race.g, tp = top(k);
+  // b108: bare ice under the kart: a little faster, unless GRIP bites
+  k.ice = race.route.iceK ? iceUnder(race, k) : 0; const IC = SET_PIECE.ice;
+  const g = race.g, tp = top(k) * (1 + (k.gripIn ? 0 : IC.fast * k.ice));
   let steer = k.steer, go = k.go;
   if (race.phase === 'countdown') { steer = 0; go = 0; }
   if (k.fl.m) { flightStep(race, k, dt); return; }
@@ -391,11 +394,16 @@ function stepKart(race, k, dt) {
   const carry = tp * (k.flingT > 0 ? R.boostCap : k.surfT > 0 ? Math.min(R.boostCap, G.surfCap * k.pk.boostMul) : G.carry);
   if (vf > carry) { if (k.surfT <= 0) k.surf = Math.min(G.surfMax, k.surf + (vf - carry) * G.surfGain * k.pk.fill * dt); vf = carry; }
   if (vf < -0.3 * tp) vf = -0.3 * tp;
-  vl *= Math.exp(-(gripping ? G.gripHold : G.grip) * dt);
+  // on ice only a share of the hold is left
+  const held = 1 - (1 - (gripping ? IC.holdGrip : IC.hold)) * k.ice;
+  vl *= Math.exp(-(gripping ? G.gripHold : G.grip) * held * dt);
   // steering turns the heading about the surface normal
   const w = steer * R.steerRate * k.cl.turn * (k.dr.turn || 1) * Math.min(1, Math.abs(vf) / (0.25 * tp) + 0.2) * dt;
   const c = Math.cos(w), s = Math.sin(w);
   f[0] = f[0] * c + lx * s; f[1] = f[1] * c + ly * s; f[2] = f[2] * c + lz * s; norm(f);
+  // on ice the nose turns but the kart keeps going the way it was: the turned share of the speed becomes a slide
+  if (held < 1) { const a = w * (1 - held), ca = Math.cos(a), sa = Math.sin(a), v0 = vf; vf = v0 * ca + vl * sa; vl = vl * ca - v0 * sa; }
+  k.slide = k.ice > 0 ? Math.abs(vl) / tp : 0;
   const nlx = n[1] * f[2] - n[2] * f[1], nly = n[2] * f[0] - n[0] * f[2], nlz = n[0] * f[1] - n[1] * f[0];
   // b64 (owner 2026-12-13 11:25 "Downhill is fast"): on the floor, a tilt makes heading downhill faster and uphill slower,
   // as a share of the kart's own speed (no roll-back when stopped); SURF and the slingshot are worked out before it, unchanged

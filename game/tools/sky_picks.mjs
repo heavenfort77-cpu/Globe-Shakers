@@ -13,7 +13,7 @@ import { RACE as R, DOME as G } from '../race_config.js';
 import { WALL } from '../track_geom.js';
 import { TRACK_CONFIG as TC } from '../tracks.js';
 SKY_PICKS.making = true;
-const CG = JSON.parse(readFileSync(new URL('../assets/camgrid.json', import.meta.url))), out = {}, un = (t) => gunzipSync(Buffer.from(t, 'base64'));
+const CG = JSON.parse(readFileSync(new URL('../assets/camgrid.json', import.meta.url))), out = {}, un = (t) => new Uint16Array(new Uint8Array(gunzipSync(Buffer.from(t, 'base64'))).buffer);
 const p = [0, 0, 0], n = [0, 0, 0], f = [0, 0, 0], fl = createFlight(); let line = '';
 for (const [id, v] of Object.entries(CG.globes)) {
   const C = { cell: CG.cell, n: CG.n, low: un(v.low), top: un(v.top) }; out[id] = {};

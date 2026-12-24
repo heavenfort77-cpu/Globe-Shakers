@@ -22,7 +22,8 @@ const STEP = 0.001;
 const CAM_CLEAR = 0.004;
 // the race camera's prop grid (assets/camgrid.json): a ride's camera must not make the spring arm act (cam_arm.js)
 const CG = JSON.parse(readFileSync(new URL('../assets/camgrid.json', import.meta.url))), CAMG = {};
-for (const [g, v] of Object.entries(CG.globes)) CAMG[g] = { cell: CG.cell, n: CG.n, low: gunzipSync(Buffer.from(v.low, 'base64')), top: gunzipSync(Buffer.from(v.top, 'base64')) };
+const u16 = (t) => new Uint16Array(new Uint8Array(gunzipSync(Buffer.from(t, 'base64'))).buffer);
+for (const [g, v] of Object.entries(CG.globes)) CAMG[g] = { cell: CG.cell, n: CG.n, low: u16(v.low), top: u16(v.top) };
 const GLOBES = ['village', 'workshop', 'ice', 'nye', 'lny', 'valentine', 'easter', 'halloween'];
 const J = JSON.parse(readFileSync(new URL('../assets/interiors.json', import.meta.url)));
 const RAW = gunzipSync(Buffer.from(J.buffers[0].uri.split(',')[1], 'base64'));
