@@ -8,7 +8,7 @@ Each globe has two layouts, A and B; a Globe Shake swaps them. The difficulty in
 |---|---|---|
 | Christmas village | 16.7 | Easy |
 | Toy workshop | 19.6 | Easy |
-| Easter | 24.2 | Medium |
+| Easter | 24.4 | Medium |
 | Lunar New Year | 25.6 | Medium |
 | Halloween | 34.7 | Medium |
 | Valentine's | 42.1 | Hard |
@@ -17,7 +17,7 @@ Each globe has two layouts, A and B; a Globe Shake swaps them. The difficulty in
 
 ## The routes
 - **Toy workshop**: the long straight by the workshop, round the canopy post, behind the workshop, down the left glass, back past the conveyor. B takes the high glass behind the workshop.
-- **Easter**: through the meadow and an opened fence, along the right glass, across the back, down the left glass to a last straight on the grass.
+- **Easter**: through the meadow and an opened fence, along the right glass, across the back, up the back-left glass, then down the left side of the meadow to a last straight on the grass. B takes the right glass wider.
 - **Lunar New Year**: the front street, outside the drum on the glass, through the temple gate into lantern street, a slalom under the dragon, a hairpin, dragon street under the red gate. B takes the middle street.
 - **Valentine's**: under the heart arch and straight through the candy shop, up the left glass, between the cupcakes, round the picnic. B goes higher on the glass.
 - **New Year's Eve**: the front straight, the left glass, esses in front of the clock tower, past the party lights, round the champagne tower, the right glass. B has a straighter middle.

@@ -735,7 +735,8 @@ export const DOME = {
   rbDead: 1,
   // b101 (owner 2026-12-24 09:34): easier for new players on one globe: a rival ahead of the player keeps this share of its
   // top speed (full effect from half a gate ahead). Rivals behind are untouched, so a player in front gains nothing
-  rivalEase: { halloween: 0.9 },
+  // b115 easter 0.95: a ride now jumps the new meadow bend, so the front-runner got away (new player 3.7-5.1 s behind; 1.8-2.6 with it)
+  rivalEase: { halloween: 0.9, easter: 0.95 },
   rivalReact: { bunny: 0.3, elf: 0.33, frost: 0.35, lion: 0.37, cupid: 0.36, santa: 0.4, jack: 0.5, time: 0.6 },
   // b65c: on/off for the rival reaction time (off = they steer on the same step, as before)
   reactOn: true,
