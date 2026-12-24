@@ -889,6 +889,42 @@ export const ROAD_SNOW = {
   },
 };
 
+// b99 deep snow stretches on the road itself (owner 2026-12-20 21:24 "both": slow areas beside the track and slower road
+// sections; 12-24 08:33 "start"): snow covers the road but for one clear line that sweeps across. On the line: full speed. Off it: slowed
+// like the banks (ROAD_SNOW.slow by depth). BOOST ploughs through.
+export const SNOW_ROAD = {
+  // on/off (page: ?snowroad=0)
+  on: true,
+  // globes that have them, and how many per lap
+  globes: { village: 2 },
+  // length of a stretch, snow depth, ramp in and out along the road (world units)
+  len: 0.1,
+  h: 0.003,
+  ramp: 0.012,
+  // the clear line: half width, soft edge, and how far from the road's centre it starts (left) and ends (right): one sweep across
+  lineHalf: 0.005,
+  lineEdge: 0.0016,
+  swing: 0.0045,
+  // share of the slow-down left while BOOST burns
+  plough: 0.15,
+  // placing: kept clear of the start line, and of the rings and landings of snow rides; least distance between two (world units)
+  fromStart: 0.2,
+  fromRide: 0.05,
+  apart: 0.35,
+  // rivals: how far before a stretch they line up (world units), share of their own line kept beside the clear line. They
+  // get no special BOOST for the snow: with one, new players fell from 74% to 61% top 4 (80 races; without it 69%)
+  aiLineUp: 0.06,
+  aiKeep: 0.1,
+  // columns across the road in the drawing; the snow's colour (cooler and brighter than the banks, so it reads on the road)
+  cols: 21,
+  color: '#f4fbff',
+  // snow stakes along both edges, so a stretch shows from afar: distance between them, height, half width (world units),
+  // distance outside the road's edge, colours from the foot up in bands
+  stake: { every: 0.025, h: 0.0105, w: 0.00045, out: 0.003, bands: ['#ff7a1a', '#ffffff', '#ff7a1a', '#ffffff', '#ff7a1a'] },
+  // the pill the first time a stretch comes up in a race: how far ahead (world units), words
+  tellAhead: 0.07,
+  tell: 'Deep snow! Take the clear line or BOOST',
+};
 export const BORDER = {
   // on/off (off: the painted line and gate bar come back)
   on: true,

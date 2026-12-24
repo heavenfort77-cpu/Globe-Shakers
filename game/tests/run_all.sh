@@ -67,6 +67,9 @@ run shake_ride node tests/shake_ride_test.mjs 4
 run shake_ride_mut bash -c 'node tests/shake_ride_test.mjs 1 --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 run drop_view python3 -I tests/drop_view_test.py
 run drop_view_mut python3 -I tests/drop_view_test.py village --mutate
+# b99 deep snow stretches on the road
+run snow_road node tests/snow_road_report.mjs 80 --gate
+run snow_road_mut bash -c 'node tests/snow_road_report.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 # b89 rolling things reach players: mean over 30 seeds against half of b84 (node), and its nothing-let-go mutation
 run roll_reach node tests/roll_report.mjs --gate
 run roll_reach_mut node tests/roll_report.mjs --gate --mutate

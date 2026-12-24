@@ -1,7 +1,7 @@
 // b86 deep snow beside the road: the shape shared by the sim (slow-down, kart lift) and the drawing (road_snow.js).
 // No three.js: runs in node tests too. Sizes in world units. Owner 2026-12-20 21:24 "slow areas beside the track",
 // 21:41 "snow outside of track should pile higher", 23:12 road look B (festival colour per globe).
-import { ROAD_SNOW as RS, BORDER as BD } from './race_config.js';
+import { ROAD_SNOW as RS, BORDER as BD, SNOW_ROAD as SR } from './race_config.js';
 import { surfaceAt, WALL } from './track_geom.js';
 
 const S = {};
@@ -44,6 +44,34 @@ export function prepBanks(rt) {
     }
   }
   rt.bankK = K; CACHE.set(ck, K); return K;
+}
+
+// b99: the deep snow stretches of a route: rt.sdK depth share per sample (0 none), rt.sdL the clear line's place across the road.
+// Placed where the road is on the floor, crosses nothing and bends least; the same places every race
+export function prepStretches(rt, count) {
+  if (rt.sdK) return;
+  const n = rt.n, K = rt.sdK = new Float32Array(n), Lt = rt.sdL = new Float32Array(n), aim = rt.sdAim = new Uint8Array(n); rt.sdAt = [];
+  const w = Math.round(SR.len / rt.step), cols = RS.bank.cols, bad = new Uint8Array(n), start = Math.round(SR.fromStart / rt.step), ride = Math.round(SR.fromRide / rt.step), apart = Math.round(SR.apart / rt.step);
+  prepBanks(rt);
+  for (let i = 0; i < n; i++) if (Math.min(i, n - i) < start || rt.bankK[i * 2 * cols] < 0.99 || rt.bankK[(i * 2 + 1) * cols] < 0.99) bad[i] = 1;
+  for (const c of rt.currents) { const end = c.i + Math.round(c.D / rt.step); for (const m of [c.i, end]) for (let d = -ride; d <= ride; d++) bad[(m + d + n) % n] = 1; }
+  const cand = [];
+  for (let i = 0; i + w < n; i++) {
+    let ok = true, bend = 0;
+    for (let j = i; j <= i + w && ok; j++) { if (bad[j]) ok = false; const a = j * 3, b = ((j + 1) % n) * 3; bend += Math.acos(Math.min(1, rt.tan[a] * rt.tan[b] + rt.tan[a + 1] * rt.tan[b + 1] + rt.tan[a + 2] * rt.tan[b + 2])); }
+    if (ok) cand.push([bend, i]);
+  }
+  cand.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  for (const [, i] of cand) { if (rt.sdAt.length >= count) break; if (rt.sdAt.every((q) => { const d = Math.abs(q - i); return Math.min(d, n - d) >= apart; })) rt.sdAt.push(i); }
+  const r = SR.ramp / SR.len;
+  // rivals line up on the approach already (sdAim: aim along sdL here)
+  const ap = Math.round(SR.aiLineUp / rt.step); for (const i of rt.sdAt) for (let j = -ap; j <= w; j++) { const m = (i + j + n) % n; aim[m] = 1; if (j < 0) Lt[m] = SR.swing; }
+  for (const i of rt.sdAt) for (let j = 0; j <= w; j++) { const u = j / w; K[(i + j) % n] = smooth(0, r, u) * (1 - smooth(1 - r, 1, u)); Lt[(i + j) % n] = SR.swing * Math.cos(u * Math.PI); }
+}
+// snow height on the road at sample i, lat across it
+export function stretchAt(rt, i, lat) {
+  const k = rt.sdK ? rt.sdK[i] : 0; if (k <= 0 || Math.abs(lat) > ROAD_HALF) return 0;
+  return SR.h * k * smooth(SR.lineHalf, SR.lineHalf + SR.lineEdge, Math.abs(lat - rt.sdL[i]));
 }
 
 // snow height (world units) under a point lat across the route at sample i (lat: signed, along nrm x tan)

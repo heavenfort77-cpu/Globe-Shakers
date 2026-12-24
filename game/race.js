@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, IMPACT_FX as IFX0, KID_PLAY as KPC, KID_GLASS as KGL, CEIL_ROAD as CRC } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, SNOW_ROAD, IMPACT_FX as IFX0, KID_PLAY as KPC, KID_GLASS as KGL, CEIL_ROAD as CRC } from './race_config.js';
 import { createKidGlow } from './kid_glow.js';
 import { createSparkle } from './sparkle.js';
 import { createKidGlass } from './kid_glass.js';
@@ -554,7 +554,7 @@ if (R.camArm && Q.get('camarm') !== '0') try {
   const unz = async (b64) => new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   if (g) CAMG = { cell: cg.cell, n: cg.n, low: await unz(g.low), top: await unz(g.top) };
 } catch (e) { console.error('camera grid failed: ' + e.message); }
-function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster(), kidPlay: Q.get('kidplay') !== '0', perks: Q.get('perks') !== '0' }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
+function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster(), kidPlay: Q.get('kidplay') !== '0', perks: Q.get('perks') !== '0', snowRoad: Q.get('snowroad') !== '0' }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
 let race = newRace();
 // the route: a faint painted line on the surface, one per layout, built once
 const LIFT = 0.0004, lineMat = new THREE.MeshBasicMaterial({ color: G.lineColour, transparent: true, opacity: G.lineOpacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
@@ -1124,7 +1124,7 @@ function restart() {
   kidE = 0; if (kidIn) { KID.root.removeFromParent(); kidIn = false; }
   if (kidOff) { kidOff = false; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; finUp = false; finAt = -1; allHomeAt = -1; document.body.classList.remove('fin'); input.auto = AUTO; lastCall = -99; callUntil = 0;
-  for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0;
+  for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0; snowTold = false;
   for (const k in callIdx) callIdx[k] = 0;
   sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
   sprayReset(); impactReset(); kpMsgT = 0; if (kidGlow) kidGlow.reset(); if (ceilRoad) ceilRoad.reset(); spdS = 0; rumT = 0; pileReset();
@@ -1138,6 +1138,7 @@ function beatStyle(s) { hud.beat.style.setProperty('--r', 1 + Math.max(0, s) / 5
 
 // ---------- per-frame drawing ----------
 const drD = new THREE.Vector3(), drU = new THREE.Vector3(), drP = new THREE.Vector3();
+let snowTold = false; const snowAhead = Math.round(SNOW_ROAD.tellAhead / race.route.step);
 let kpMsg = '', kpMsgT = 0, ceilCam = 0, camMode = 0, camModeT = 0;
 let last = performance.now(), acc = 0, slowT = 0, frames = 0, evBest = '', evPr = 0, shakeT = 0, dtDraw = 0, camReady = false;
 // b65a: tilt knock camera jolt (seconds left, strength) and its scratch vector
@@ -1280,6 +1281,8 @@ function kpSay(t) { kpMsg = t; kpMsgT = KPC.look.toast; }
 // b91: the pill (message or "watching", and the shake meter) and the beat ring that shrinks onto its target on the beat
 function drawKidPlay(p, dt) {
   if (kidGlow) kidGlow.update(race, dt);
+  // b99: once a race, as the first deep snow stretch comes up
+  if (!snowTold && race.phase === 'race' && !race.shake.phase && !p.air && !p.hop && race.route.sdK && race.route.sdK[(p.ri + snowAhead) % race.route.n] > 0) { snowTold = true; kpSay(SNOW_ROAD.tell); }
   if (kpMsgT > 0) kpMsgT -= dt;
   const kp = race.kp, live = race.phase === 'race' && !p.finished, w = live && kp.show && watched(race, p), up = race.shake.phase === 2 && kp.ride && live;
   const meter = live && kp.earn && race.shake.used < G.shakeMax && !race.shake.phase;
@@ -1747,6 +1750,8 @@ window.__race = {
   // b90 test hook: the camera's place after and before the impact shake this frame
   camPlace: () => [ipCamB.x, ipCamB.y, ipCamB.z, ipCamA.x, ipCamA.y, ipCamA.z],
   // b97 (read-only): the player's flight, height, up direction and the ceiling track
+  // b99 test hook: route samples from the player to the nearest deep snow stretch ahead (negative: inside it) and the snow under it
+  snowNext: () => { const p = race.karts[race.player], rt = race.route; let at = 0, d = 1e9; for (const q of rt.sdAt || []) { let e = q - p.ri; if (e < -SNOW_ROAD.len / rt.step) e += rt.n; if (e < d) { d = e; at = q; } } return { at, d, depth: p.snowR, slow: p.snow, told: snowTold }; },
   ceiling: () => { const p = race.karts[race.player]; return { fl: p.fl.m, ft: +p.fl.t.toFixed(2), y: +p.p[1].toFixed(4), ny: +p.n[1].toFixed(3), camUpY: +camUp.y.toFixed(3), road: ceilRoad ? ceilRoad.info() : null, ups: race.karts.map((k) => +k.p[1].toFixed(3)) }; },
   // b94 (read-only): places picked, mean share of his eyes hidden there by the grid, where he stands and where the view faces
   kidSpot: () => { camera.getWorldDirection(kV); return { on: SPOT, n: spotN, cover: spotN ? +(spotCover / spotN).toFixed(3) : 0, ahead: spotN ? +(spotAhead / spotN).toFixed(3) : 0, az: +kidAz.toFixed(3), view: +Math.atan2(kV.x, kV.z).toFixed(3), e: +kidE.toFixed(2), glass: kidGlass ? kidGlass.info() : null }; },

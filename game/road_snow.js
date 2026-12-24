@@ -3,10 +3,10 @@
 // and one snow-bank mesh per layout, built once at load (two draws for the shown layout). The bank shape and the slow-down
 // are shared with the sim (road_shape.js), so what you see is what slows you.
 import * as THREE from 'three';
-import { ROAD_SNOW as RS } from './race_config.js';
+import { ROAD_SNOW as RS, SNOW_ROAD as SR } from './race_config.js';
 import { GLOBES } from './config.js';
 import { surfaceAt } from './track_geom.js';
-import { ROAD_HALF, bankH, prepBanks } from './road_shape.js';
+import { ROAD_HALF, bankH, prepBanks, stretchAt } from './road_shape.js';
 
 const S = {};
 function build(rt, look, floorHex) {
@@ -41,6 +41,32 @@ function build(rt, look, floorHex) {
   const L = rows.length - 1;
   for (let c = 0; c < 3; c++) ri.push(L * 4 + c, c, L * 4 + c + 1, L * 4 + c + 1, c, c + 1);
   quadsBank(bi, L, 0, cols);
+  // b99: the deep snow stretches on the road, in the bank mesh (no extra draw): bare spots sink under the road strip
+  const deep = new THREE.Color(SR.color), sEvery = Math.max(1, Math.round(SR.stake.every / rt.step)), stakes = [];
+  // a stake: four sides, colour bands, no top (it is seen from the side)
+  const stake = (x, y, z) => { surfaceAt(x, y, z, S); stakes.push([S.x, S.y, S.z, S.nx, S.ny, S.nz, B.x, B.y, B.z, T.x, T.y, T.z]); };
+  if (rt.sdAt) for (const at of rt.sdAt) {
+    const n = SR.cols, first = bp.length / 3; let rowN = 0;
+    for (let j = 0; j * rt.step <= SR.len + 1e-6; j++, rowN++) {
+      const i = (at + j) % rt.n, i3 = i * 3;
+      P.set(rt.pos[i3], rt.pos[i3 + 1], rt.pos[i3 + 2]); N.set(rt.nrm[i3], rt.nrm[i3 + 1], rt.nrm[i3 + 2]); T.set(rt.tan[i3], rt.tan[i3 + 1], rt.tan[i3 + 2]); B.crossVectors(N, T).normalize();
+      for (let c = 0; c < n; c++) {
+        const o = -half + 2 * half * c / (n - 1); surfaceAt(P.x + B.x * o, P.y + B.y * o, P.z + B.z * o, S);
+        const h = stretchAt(rt, i, o), up = h - RS.lift * 2, k = h / RS.bank.h;
+        bp.push(S.x + S.nx * up, S.y + S.ny * up, S.z + S.nz * up); bcol.push(foot.r + (deep.r - foot.r) * k, foot.g + (deep.g - foot.g) * k, foot.b + (deep.b - foot.b) * k);
+      }
+      if (j % sEvery === 0) for (const side of [-1, 1]) stake(P.x + B.x * side * (half + SR.stake.out), P.y + B.y * side * (half + SR.stake.out), P.z + B.z * side * (half + SR.stake.out));
+      if (rowN) for (let c = 0; c < n - 1; c++) { const a = first + (rowN - 1) * n + c, b = first + rowN * n + c; bi.push(a, b, a + 1, a + 1, b, b + 1); }
+    }
+  }
+  const bands = SR.stake.bands.map((c) => new THREE.Color(c)), w = SR.stake.w;
+  for (const [x, y, z, nx, ny, nz, bx, by, bz, tx, ty, tz] of stakes) for (let q = 0; q < bands.length; q++) {
+    const lo = SR.stake.h * q / bands.length, hi = SR.stake.h * (q + 1) / bands.length, col = bands[q];
+    for (const [ub, ut, vb, vt] of [[1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1], [-1, -1, 1, -1]]) {
+      const a = bp.length / 3; for (const [b1, t1, h1] of [[ub, ut, lo], [vb, vt, lo], [ub, ut, hi], [vb, vt, hi]]) { bp.push(x + (bx * b1 + tx * t1) * w + nx * h1, y + (by * b1 + ty * t1) * w + ny * h1, z + (bz * b1 + tz * t1) * w + nz * h1); bcol.push(col.r, col.g, col.b); }
+      bi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3, a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+  }
   const road = new THREE.BufferGeometry(); road.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); road.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); road.setIndex(ri); road.computeVertexNormals();
   const bank = new THREE.BufferGeometry(); bank.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bank.setAttribute('color', new THREE.Float32BufferAttribute(bcol, 3)); bank.setIndex(bi); bank.computeVertexNormals();
   return { road, bank };

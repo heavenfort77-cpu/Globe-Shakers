@@ -6,8 +6,8 @@ import { RACE as R, DOME as G, RACE_DRIVERS, RACE_VEHICLES, RACE_CLASSES, KID_PL
 import { RIDE_PICKS } from './ride_picks.js';
 import { TRACKS, TRACK_CONFIG as TC } from './tracks.js';
 import { buildLayout, surfaceAt, WALL } from './track_geom.js';
-import { ROAD_SNOW as RS } from './race_config.js';
-import { prepBanks, snowAt, latAt } from './road_shape.js';
+import { ROAD_SNOW as RS, SNOW_ROAD as SR } from './race_config.js';
+import { prepBanks, prepStretches, stretchAt, snowAt, latAt } from './road_shape.js';
 import { ceilingTwin, skyOf, createFlight, setFlight, flightAt, lapShare, atShare } from './shake_ride.js';
 import { createKidPlay, createKartPlay, glance, move, botBrace, kartPlay, earner, shakeBegins, shakeEnds } from './kid_play.js';
 
@@ -115,6 +115,7 @@ export function createDomeRace(opts) {
   const def = TRACKS.find((t) => t.id === opts.track), rand = rng(opts.seed || 1);
   const routes = { A: prepRoute(def, 'A'), B: prepRoute(def, 'B') };
   if (RS.on) { prepBanks(routes.A); prepBanks(routes.B); }
+  if (RS.on && SR.on && SR.globes[def.id] && opts.snowRoad !== false) { prepStretches(routes.A, SR.globes[def.id]); prepStretches(routes.B, SR.globes[def.id]); }
   if (G.shakeRide) for (const L of ['A', 'B']) { routes[L].up = ceilingTwin(routes[L]); routes[L].sky = skyOf(def.id, L, routes[L].n); }
   const race = {
     def, routes, layout: opts.layout || 'A', route: routes[opts.layout || 'A'], t: -R.countdown, phase: 'countdown', rand, karts: [], order: [],
@@ -151,7 +152,7 @@ export function createDomeRace(opts) {
       lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, shakeFix: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
-      kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0,
+      kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0, snowR: 0,
       hop: false, hopI: 0, hopFrom: 0, hopT: 0, hopSp: 0,
     });
     race.order.push(i);
@@ -251,6 +252,8 @@ function drive(race, k) {
     const lat = latAt(rt, best, k.p[0], k.p[1], k.p[2]), lim = G.aiRoadKeep, over = Math.abs(lat) - lim;
     off = Math.max(-lim, Math.min(lim, off));
     if (over > 0) off -= Math.sign(lat) * over * G.aiSnowBack;
+    // b99: a deep snow stretch where it aims: along the clear line
+    const ti = (best + ahead) % L; if (rt.sdAim && rt.sdAim[ti]) off = rt.sdL[ti] + off * SR.aiKeep;
   }
   const rn3 = t3, rlx = rt.nrm[rn3 + 1] * rt.tan[rn3 + 2] - rt.nrm[rn3 + 2] * rt.tan[rn3 + 1], rly = rt.nrm[rn3 + 2] * rt.tan[rn3] - rt.nrm[rn3] * rt.tan[rn3 + 2], rlz = rt.nrm[rn3] * rt.tan[rn3 + 1] - rt.nrm[rn3 + 1] * rt.tan[rn3];
   let dx = rt.pos[t3] + rlx * off - k.p[0], dy = rt.pos[t3 + 1] + rly * off - k.p[1], dz = rt.pos[t3 + 2] + rlz * off - k.p[2];
@@ -301,7 +304,12 @@ function stepKart(race, k, dt) {
   }
   // b86 deep snow (owner 2026-12-20 "slow areas beside the track", "snow outside of track should pile higher"): the snow
   // height under the kart (the drawn bank, road_shape.js) slows it by up to RS.slow; race.js lifts the kart by k.snowH
-  if (RS.on) { k.snowH = !race.route.ceiling && !k.air && !k.hop && k.s <= WALL.sFloor ? snowAt(race.route, k.ri, latAt(race.route, k.ri, k.p[0], k.p[1], k.p[2])) : 0; k.snow = 1 - RS.slow * k.pk.snowFeel * k.snowH / RS.bank.h; }
+  if (RS.on) { 
+    k.snowH = 0; k.snowR = 0;
+    if (!race.route.ceiling && !k.air && !k.hop && k.s <= WALL.sFloor) { const lat = latAt(race.route, k.ri, k.p[0], k.p[1], k.p[2]); k.snowH = snowAt(race.route, k.ri, lat); k.snowR = stretchAt(race.route, k.ri, lat); }
+    // b99: on the road's own deep snow BOOST ploughs through (SR.plough of the slow-down stays)
+    k.snow = 1 - RS.slow * k.pk.snowFeel * (k.snowH + k.snowR * (k.surfT > 0 ? SR.plough : 1)) / RS.bank.h; k.snowH += k.snowR;
+  }
   const g = race.g, tp = top(k);
   let steer = k.steer, go = k.go;
   if (race.phase === 'countdown') { steer = 0; go = 0; }
