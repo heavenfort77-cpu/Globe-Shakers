@@ -1,0 +1,14 @@
+INFO village part 1: frames 901, near 3.9%, touch 5.5%, in play max 11, roll {'n': 16, 'releases': 37, 'released': 37, 'vanished': 31, 'full': 0, 'hits': 75}, draw bound 0.28
+INFO village part 2: with balls finished 8 put-backs 0; without finished 8 put-backs 0
+PASS village: at least 3 sources, each 4-30 mm from the road
+PASS village: balls are let go and go out again
+PASS village: never more in play than the pool
+PASS village: none in play on the grid
+PASS village: none past the foot of the glass
+PASS village: none older than lifeMax + popOut
+PASS village: the culling sphere covers the floor (b83c)
+PASS village: no page errors (part 1)
+PASS village: every kart finishes with balls on
+PASS village: put-backs with balls no more than without + 2
+PASS village: no page errors (part 2)
+roll test: PASS (11 of 11)

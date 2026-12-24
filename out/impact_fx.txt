@@ -1,0 +1,9 @@
+INFO {"f": 376, "overPool": 0, "liveMax": 54, "shakeFrames": 38, "moved": 0, "bumps": 2, "on": true, "shake": true, "burst": true, "trauma": 0, "shakes": 7, "bursts": 9, "live": 0, "rollMax": 0.359}
+PASS bumps and BOOST/slingshot starts shake the camera
+PASS bumps and BOOST/slingshot starts throw bursts
+PASS the burst pool never holds more than its 96
+PASS the burst pool empties again
+PASS the roll stays within maxRoll 1.5 deg
+PASS the shake never moves the camera's place (only turns the view)
+PASS no page errors
+impact fx: PASS (7 of 7)
