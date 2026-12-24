@@ -1,0 +1,4 @@
+===== merge =====
+FAIL every part returned its results: missing: base, kid-1080, kid-1440, kid-phone, finish
+FAIL Kid coverage: every required size and globe measured: missing: workshop 1920x1080x1, village 1920x1080x1, lny 1920x1080x1, workshop 2560x1440x1, village 2560x1440x1, lny 2560x1440x1, workshop 800x305x2.625t, village 800x305x2.625t, lny 800x305x2.625t
+perf gate (all parts): 0 of 2 pass, 2 FAIL
