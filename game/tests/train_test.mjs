@@ -31,7 +31,8 @@ for (const on of [true, false]) for (const skill of ['novice', 'pro']) {
 }
 console.log(`INFO a race: ${(s.runs / s.races).toFixed(1)} runs, ${(s.met / s.races).toFixed(1)} karts meet it, ${(s.hitA / s.races).toFixed(1)} bumps in all, the player ${(s.hitP / s.races).toFixed(2)}`);
 ok(s.tell >= 0.4, 'the warning comes at least 0.4 s before it moves', s.tell.toFixed(2) + ' s'); ok(s.firstRun >= 8, 'never in the first 8 s (karts on the grid)', s.firstRun.toFixed(1) + ' s');
-ok(s.inShake === 0, 'never starts in a Globe Shake'); ok(s.block >= 0.137 && s.clear <= 0.0845, 'covers the road when out, leaves it clear when parked', `nose at ${(s.block * 1000).toFixed(0)} / ${(s.clear * 1000).toFixed(0)} mm`);
+ok(s.inShake === 0, 'never starts in a Globe Shake'); // b117 (owner 2026-12-24 19:48 'the lane is not wide to have so much obstacle'): it no longer closes the road; its nose comes 3-6 mm into it (edge at 113 mm)
+ok(s.block >= 0.116 && s.block <= 0.12 && s.clear <= 0.0845, 'noses into the road when out, leaves it clear when parked', `nose at ${(s.block * 1000).toFixed(0)} / ${(s.clear * 1000).toFixed(0)} mm`);
 ok(s.inside === 0, 'no kart is ever inside it', s.inside + ' steps'); ok(s.met / s.races >= 1, 'it matters: at least one kart a race meets it', (s.met / s.races).toFixed(1));
 ok(s.hitP / s.races >= 0.03 && s.hitP / s.races <= 1.2, 'the player is bumped now and then, not all the time', (s.hitP / s.races).toFixed(2));
 for (const sk of ['novice', 'pro']) { const a = out[sk + true], b = out[sk + false]; ok(Math.abs(a.top4 / a.n - b.top4 / b.n) <= 0.15, `${sk}: top 4 within 15 points of the same races without it`); ok(a.puts <= b.puts + 0.3 * N, `${sk}: no more put-backs`); }

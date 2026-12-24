@@ -991,7 +991,7 @@ export const SET_PIECE = {
     // b117: a kart that meets the last bit of its nose (this long) slides round it: sideways speed (share of top speed), share of speed
     // kept each step
     round: 0.013,
-    roundV: 0.9,
+    roundV: 1.6,
     roundKeep: 0.985,
     // where the road crosses the rails (x); rivals: how far before it they look, and how far short of it they stop
     crossX: 0.124,
