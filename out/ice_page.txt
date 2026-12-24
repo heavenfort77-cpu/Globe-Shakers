@@ -1,0 +1,8 @@
+PASS the ice of the layout in play is drawn  [409 of 409 frames]
+PASS the pill came before the first sheet
+PASS the player slides on it, and only there  [0.205 over 60 frames on ice]
+PASS one mesh a layout  [2]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+ice page: PASS (7 of 7)

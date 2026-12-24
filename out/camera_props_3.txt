@@ -1,0 +1,3 @@
+PASS lny/B: 1011 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 3.1 mm, hard-arm snaps 8
+PASS valentine/B: 689 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 7.1 mm, hard-arm snaps 1
+camera props: PASS (2 of 2)

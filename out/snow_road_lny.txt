@@ -1,0 +1,14 @@
+PASS lny A: 2 of up to 2 stretches, at 41% of the lap, 69% of the lap
+PASS lny B: 2 of up to 2 stretches, at 70% of the lap, 41% of the lap
+lny novice ON  top4 79% win 15% behind 3.47 s race 93.2 s putbacks 0.04 | of time in a stretch, deep: player 12%, rivals 18%
+lny pro ON     top4 78% win 23% behind 2.98 s race 91.2 s putbacks 0.05 | of time in a stretch, deep: player 2%, rivals 18%
+lny novice off top4 80% win 24% behind 2.68 s race 92.6 s putbacks 0.11
+lny pro off    top4 78% win 28% behind 3.24 s race 91.3 s putbacks 0.06
+lny controlled pass, s (mean depth): line 2.13 (0.00) 2.13 (0.00) 2.13 (0.00) 2.13 (0.00) 2.13 (0.00) 2.13 (0.00) 2.15 (0.00) 2.15 (0.00) | far 2.82 (0.74) 2.82 (0.74) 2.83 (0.75) 2.83 (0.75) 2.85 (0.74) 2.85 (0.74) 2.78 (0.74) 2.78 (0.74) | boost 2.23 (0.73) 2.23 (0.73) 2.23 (0.73) 2.23 (0.73) 2.25 (0.72) 2.25 (0.72) 2.22 (0.72) 2.22 (0.72)
+lny one pass: line 1.96 s (3982), deep 2.17 s (656), boost 1.81 s (9)
+PASS lny: deep snow costs at least 15% more time than the clear line
+PASS lny: BOOST through saves at least 60% of what the deep snow costs
+PASS lny: rivals take the clear line most of the time
+PASS lny: top 4 within 15 points of the same races without
+PASS lny: no more put-backs
+snow road: PASS (7 of 7)
