@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.mouse.down(button='right'); x=st(); check('right button too: GRIP and BOOST',x==[True,True],str(x))
     pg.mouse.up(button='left'); x=st(); check('left let go: BOOST only',x==[False,True],str(x)); pg.mouse.up(button='right'); x=st(); check('both let go: neither',x==[False,False],str(x))
     check('right-click opens no browser menu',pg.evaluate('window.__m')==0)
-    pg.keyboard.down('KeyS'); x=st(); check('S still grips',x[0]); pg.keyboard.up('KeyS'); pg.keyboard.press('KeyP'); pg.wait_for_timeout(200); r=pg.evaluate("(()=>{const q=document.querySelector('#pausecard .card').getBoundingClientRect();return [q.left+20,q.top+20,q.top,q.bottom]})()")
+    pg.keyboard.down('KeyS'); x=st(); check('S still grips',x[0]); pg.keyboard.up('KeyS'); st(); pg.keyboard.press('KeyP'); pg.wait_for_timeout(200); r=pg.evaluate("(()=>{const q=document.querySelector('#pausecard .card').getBoundingClientRect();return [q.left+20,q.top+20,q.top,q.bottom]})()")
     check('the pause card fits',r[2]>=0 and r[3]<=360,f'{r[2]:.0f}-{r[3]:.0f} of 360'); pg.mouse.move(r[0],r[1]); pg.mouse.down(); g=pg.evaluate('__race.input().grip'); pg.mouse.up(); pg.click('#btnResume'); x=st(); check('a click on a card is not GRIP',not x[0] and not g)
     check('no page errors',not err,'; '.join(err)[:200]); b.close()
 print(f"mouse{' mutation' if MUT else ''}: {'PASS' if all(ok) else 'FAIL'} ({sum(ok)} of {len(ok)})"); sys.exit(0 if all(ok) else 1)

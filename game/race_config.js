@@ -976,7 +976,8 @@ export const SNOW_ROAD = {
   // start)
   // (2 a lap until b117: owner 2026-12-24 19:48, too many obstacles for the lane)
   // (b118: ice and valentine none: no road calm enough for a driver who reacts in 0.5 s)
-  globes: { village: 1, workshop: 1, ice: 0, nye: 1, lny: 1, valentine: 0, easter: 1, halloween: 1 },
+  // (b119: nye none: on the figure eight a driver 0.5 s late was stuck in it in 37% of passes, and the road has the crossing now)
+  globes: { village: 1, workshop: 1, ice: 0, nye: 0, lny: 1, valentine: 0, easter: 1, halloween: 1 },
   // length of a stretch, snow depth, ramp in and out along the road (world units)
   // (0.1 until b118: the shorter one fits on straighter road)
   len: 0.08,

@@ -12,6 +12,8 @@ W = "() => { const S = window.__S = { warn: 0, warnOk: 0, burn: 0, burnOk: 0, si
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'])
     pg = b.new_page(viewport={'width': 400, 'height': 200}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    # the drawing is checked here, the waiting for the player in fire_test: with that wait off both sides burn early in one race (with it: 1.3 breaths a race)
+    cfg = open('race_config.js').read(); assert cfg.count('near: [0.1, 0.16],') == 1; pg.route('**/race_config.js*', lambda r: r.fulfill(body=cfg.replace('near: [0.1, 0.16],', 'near: [0, 9],'), content_type='text/javascript'))
     pg.goto(U + '&track=lny', timeout=120000); pg.wait_for_function('window.__race', timeout=300000); pg.evaluate(W)
     pg.wait_for_function('(Object.keys(window.__S.sides).length === 2 && window.__race.fire().ph === 0) || window.__race.state().t > 130', timeout=900000, polling=200); S = pg.evaluate('window.__S'); x = pg.evaluate('window.__race.fire()')
     check('the warning shows on the side that will burn', S['warn'] > 3 and S['warnOk'] == S['warn'], f"{S['warnOk']} of {S['warn']} frames"); check('the glow never goes dark in the warning', S['low'] >= 0.3, round(S['low'], 2))

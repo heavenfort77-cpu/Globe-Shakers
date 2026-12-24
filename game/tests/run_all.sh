@@ -78,7 +78,7 @@ run drop_view_mut python3 -I tests/drop_view_test.py village --mutate
 # b99 deep snow stretches on the road
 run snow_road_village node tests/snow_road_report.mjs 80 --gate --globes=village
 run snow_road_workshop node tests/snow_road_report.mjs 80 --gate --globes=workshop
-run snow_road_nye node tests/snow_road_report.mjs 80 --gate --globes=nye
+# b119: no deep snow on New Year's any more (like ice and valentine), so no snow_road_nye list
 run snow_road_lny node tests/snow_road_report.mjs 80 --gate --globes=lny
 run snow_road_halloween node tests/snow_road_report.mjs 80 --gate --globes=halloween
 run ease_halloween node tests/globe_ease_report.mjs halloween 20 --gate

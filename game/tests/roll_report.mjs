@@ -20,7 +20,8 @@ const GATE = process.argv.includes('--gate'), MUT = process.argv.includes('--mut
 const GLOBES = ARGS[0] && !GATE ? ARGS[0].split(',') : Object.keys(ROLL.sets);
 const SEEDS = ARGS[1] && !GATE ? ARGS[1].split(',').map(Number) : GATE ? Array.from({ length: 30 }, (_, i) => 21 + i) : [1, 3, 5, 7, 9, 11, 13, 17];
 // b84 means over seeds 21-50 (near %, touch %), measured 2026-12-21 with this file on 1b0e6b9; the bar is half of each
-const B84 = { village: [9.5, 4.2], easter: [1.1, 0.6], workshop: [9.9, 4.1], halloween: [3.0, 0.9] };
+// village: b117 lets go of far fewer on purpose (owner 2026-12-24 19:48 "the lane is not wide to have so much obstacle"): its means on 0526f98
+const B84 = { village: [3.5, 1.1], easter: [1.1, 0.6], workshop: [9.9, 4.1], halloween: [3.0, 0.9] };
 let fails = 0, lines = 0;
 const env = (k) => (process.env[k] !== undefined ? Number(process.env[k]) : undefined);
 const over = MUT ? { releaseShare: 2 } : {}; if (env('GAP') !== undefined) over.releaseGap = env('GAP'); if (env('SHARE') !== undefined) over.releaseShare = env('SHARE'); if (env('DOT') !== undefined) over.releaseDot = env('DOT');
@@ -52,7 +53,7 @@ for (const track of GLOBES) {
   console.log(`  by layout: A ${(100 * sA[0] / (sA[0] + sB[0])).toFixed(0)}% of race, near ${(100 * sA[1] / Math.max(1, sA[0])).toFixed(1)}%; B near ${(100 * sB[1] / Math.max(1, sB[0])).toFixed(1)}%`);
   console.log('  ' + rows.map((r) => `s${r.seed}${r.layout} ${r.near.toFixed(1)}/${r.touch.toFixed(1)}`).join('  '));
   if (GATE && B84[track]) for (const [k, j] of [['near', 0], ['touch', 1]]) { const bar = B84[track][j] / 2, ok = mean(k) >= bar; lines++; if (!ok) fails++;
-    console.log(`${ok ? 'PASS' : 'FAIL'} ${track}: mean ${k} share ${mean(k).toFixed(2)}% >= ${bar.toFixed(2)}% (half of b84's ${B84[track][j]}%)`); }
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${track}: mean ${k} share ${mean(k).toFixed(2)}% >= ${bar.toFixed(2)}% (half of the base's ${B84[track][j]}%)`); }
 }
 if (GATE && MUT) { console.log(`roll reach mutation: ${fails === lines ? 'PASS' : 'FAIL'} (${fails} of ${lines} lines fail with nothing let go)`); process.exit(fails === lines ? 0 : 1); }
 if (GATE) { console.log(`roll reach: ${fails ? 'FAIL' : 'PASS'} (${lines - fails} of ${lines})`); process.exit(fails ? 1 : 0); }
