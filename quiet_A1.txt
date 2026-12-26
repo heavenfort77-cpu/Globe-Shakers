@@ -1,0 +1,10 @@
+quiet_mac: paused now:
+   1 dasd
+   1 mds
+   1 mds_stores
+  16 mdworker_shared
+   1 mobileassetd
+   1 Software
+   1 softwareupdated
+   1 SoftwareUpdateNotificationManager
+   1 suggestd
