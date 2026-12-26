@@ -41,6 +41,7 @@ jobs:
           PERF_PART: ${{ matrix.part }}
           PERF_KID: ${{ matrix.kid }}
         run: |
+          bash tests/quiet_mac.sh
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
           set +e
