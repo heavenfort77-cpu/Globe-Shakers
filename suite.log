@@ -1,0 +1,145 @@
+=== static rc=0 1s
+static check: PASS over 2117 lines
+=== SUITE DONE
+=== config rc=0 1s
+config check: PASS (32 select captions, 78 race lines)
+=== SUITE DONE
+=== lane_room rc=0 3s
+PASS halloween/B: solid props leave at least 15.5 mm of the road  [17.5 mm]
+PASS halloween/B: at least 12.5 mm of 21.4 mm free beside every hazard  [ghost 13.7 mm, ghost 13.7 mm]
+PASS halloween/B: one hazard at a time (at least 60.0 mm apart)  [94.0 mm]
+PASS halloween/B: at most one deep-snow stretch, its clear line at least 12.5 mm  [0, 21.4 mm]
+PASS halloween/B: the deep snow keeps clear of the set-piece  [9000.0 mm]
+PASS halloween/B: one tube a lap, over no hazard  [1 tubes, 0 over a hazard]
+PASS halloween/B: off the road is slow on the glass and the floor, the road is not  [glass 45% slower at 40 spots, floor 45% at 21, road 0%]
+lane room: PASS (92 of 92)
+=== SUITE DONE
+=== lane_room_mut rc=0 2s
+PASS halloween/B: solid props leave at least 15.5 mm of the road  [17.5 mm]
+FAIL halloween/B: at least 12.5 mm of 21.4 mm free beside every hazard  [ghost 7.1 mm, ghost 7.1 mm, ghost 7.1 mm]
+FAIL halloween/B: one hazard at a time (at least 60.0 mm apart)  [46.0 mm]
+PASS halloween/B: at most one deep-snow stretch, its clear line at least 12.5 mm  [0, 21.4 mm]
+PASS halloween/B: the deep snow keeps clear of the set-piece  [9000.0 mm]
+FAIL halloween/B: one tube a lap, over no hazard  [2 tubes, 0 over a hazard]
+FAIL halloween/B: off the road is slow on the glass and the floor, the road is not  [glass 0% slower at 40 spots, floor 0% at 21, road 0%]
+lane room: FAIL (38 of 100)
+=== SUITE DONE
+=== mouse rc=0 49s
+PASS left let go: BOOST only  [[False, True]]
+PASS both let go: neither  [[False, False]]
+PASS right-click opens no browser menu
+PASS S still grips
+PASS the pause card fits  [7-353 of 360]
+PASS a click on a card is not GRIP
+PASS no page errors
+mouse: PASS (9 of 9)
+=== SUITE DONE
+=== map rc=0 176s
+PASS each says what to look out for  [Bare ice, Chocolate puddles, Conveyor belts, Crossroads and fireworks, Dragon fire, Ghosts, Rolling egg, Toy train]
+PASS the map covers no other HUD part (phone)  [[]]
+PASS every dot stays on its road (tube rides aside, at most 8% of samples off)  [0 of 1552, worst 0.02]
+PASS the map changes with the layout and flashes  [{'A': 1, 'B': 1}]
+PASS it is redrawn, at most 12 times a second
+PASS off with map=0
+PASS no page errors
+map: PASS (9 of 9)
+=== SUITE DONE
+=== map_mut rc=0 157s
+PASS each says what to look out for  [Bare ice, Chocolate puddles, Conveyor belts, Crossroads and fireworks, Dragon fire, Ghosts, Rolling egg, Toy train]
+PASS the map covers no other HUD part (phone)  [[]]
+FAIL every dot stays on its road (tube rides aside, at most 8% of samples off)  [1552 of 1552, worst 0.81]
+PASS the map changes with the layout and flashes  [{'A': 1, 'B': 1}]
+PASS it is redrawn, at most 12 times a second
+PASS off with map=0
+PASS no page errors
+map mutation: FAIL (7 of 9)
+=== SUITE DONE
+=== reaction rc=0 114s
+reaction: PASS (a driver 0.3-0.5 s late: at most 10% of snow passes stuck in it, at most 20% of hazards hit)
+=== SUITE DONE
+=== ride_props rc=0 10s
+ride props: PASS (16 of 16 rides clear by 5 mm, their camera by 4 mm and in sight of the kart)
+=== SUITE DONE
+=== dome_sim rc=0 56s
+landings moved by a bump in the same step (reported, not failed): 0
+dome race sim: PASS (34 of 34) in 55.9 s
+=== SUITE DONE
+=== moves_mut rc=0 1s
+mutation hold: caught (1 checks fail)
+mutation stick: caught (1 checks fail)
+mutation wind: caught (3 checks fail)
+moves mutation: PASS (3 of 3 caught)
+=== SUITE DONE
+=== gate_rule rc=0 16s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL 3 gates counted from another part of the track
+FAIL hand-steering player had 1 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== SUITE DONE
+=== overtake rc=0 28s
+260 overtaken calls in 48 races (5.4 a race); passer distance median 0.010, p90 0.025 (camera 0.03 behind, globe radius 0.28)
+  plain pass nearby (<= 0.08): 241 (93%)
+  passer riding a snow current or in the air: 18 (7%)
+overtake call gate: FAIL (1 calls in a Shake or the player's air)
+=== SUITE DONE
+=== fairness rc=0 18s
+=== SUITE DONE
+=== knock_report rc=0 13s
+=== SUITE DONE
+=== pick_focus_mut rc=0 114s
+FAIL 1366x768 globe 3: mouse over the whole screen never focuses the picked globe (123 points, first [(1100, 260), (1190, 260), (1280, 260)])
+FAIL 1366x768 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL 1920x1080 globe 3: mouse over the whole screen never focuses the picked globe (247 points, first [(1550, 380), (1640, 380), (1730, 380)])
+FAIL 1920x1080 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL the table tap was tested at least once (0 taps)
+pick focus test: 12 of 17 pass
+=== SUITE DONE
+=== kid_play rc=0 218s
+PASS every race has a Globe Shake
+PASS the first shake comes after 18 s on average
+PASS a player who uses no moves places no worse than 10 points below kid play off
+PASS a skilled player gains or holds, and does not run away with it
+PASS a skilled player earns a shake in one race of three or more
+PASS a skilled player lands two braces a race or more
+PASS kid play off: none of it runs
+kid play gate: PASS (7 of 7)
+=== SUITE DONE
+=== sparkle_mut rc=0 62s
+FAIL village: halos on lit parts, glints, two draws, moving  [None]
+PASS village: no graphics or page error
+FAIL nye: halos on lit parts, glints, two draws, moving  [None]
+PASS nye: no graphics or page error
+sparkle: 2 of 4 pass
+PASS mutation caught
+=== SUITE DONE
+=== shake_ride rc=0 21s
+PASS easter: nobody finishes in a shake, all 8 finish after it
+PASS halloween: every kart races on the ceiling for 4 s or more
+PASS halloween: the running order is kept on the way down
+PASS halloween: flights stay inside the globe
+PASS halloween: sky_picks.js fits the routes
+PASS halloween: flights clear of props (at most 6% brush one)
+PASS halloween: nobody finishes in a shake, all 8 finish after it
+shake ride: PASS (0 failing, 824 kart rides)
+=== SUITE DONE
+=== snow_road_workshop rc=0 84s
+workshop controlled pass, s (mean depth): line 1.68 (0.00) 1.68 (0.00) 1.68 (0.00) 1.68 (0.00) | far 2.25 (0.87) 2.25 (0.87) 2.25 (0.87) 2.23 (0.87) | boost 1.73 (0.84) 1.73 (0.84) 1.73 (0.84) 1.73 (0.84)
+workshop one pass: line 1.52 s (3212), deep 1.71 s (5), boost 1.17 s (29)
+PASS workshop: deep snow costs at least 15% more time than the clear line
+PASS workshop: BOOST through saves at least 60% of what the deep snow costs
+PASS workshop: rivals take the clear line most of the time
+PASS workshop: top 4 within 15 points of the same races without
+PASS workshop: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== train rc=0 108s
+PASS no kart is ever inside it  [0 steps]
+PASS it matters: at least one kart a race meets it  [9.8]
+PASS the player is bumped now and then, not all the time  [0.27]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+train: PASS (11 of 11)
+=== SUITE DONE
+=== SUITE DONE
