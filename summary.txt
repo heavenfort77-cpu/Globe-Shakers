@@ -1,0 +1,14 @@
+SUITE (one job per list): 12 of 12 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   gate_rule_plain: rc=0 16s, FAIL lines 0
+OK   gate_rule: rc=0 16s, FAIL lines 2
+OK   gate_rule_near: rc=0 16s, FAIL lines 1
+OK   gate_rule_passr: rc=0 23s, FAIL lines 2
+OK   snow_road_village: rc=0 358s, FAIL lines 0
+OK   snow_road_workshop: rc=0 343s, FAIL lines 0
+OK   snow_road_lny: rc=0 351s, FAIL lines 0
+OK   snow_road_halloween: rc=0 272s, FAIL lines 0
+OK   snow_road_mut: rc=0 5s, FAIL lines 1
+OK   track_stills: rc=0 2934s, FAIL lines 0
+PASS every list returned
