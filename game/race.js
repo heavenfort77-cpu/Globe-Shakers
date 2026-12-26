@@ -149,7 +149,7 @@ if (SFX.floor) {
 }
 // b71 drive-through shell fade state (SHOP_FADE): materials, current opacity, the shop box for this globe
 const fadeMats = [], shopBox = SF.on ? SF.shops[TRACK] : null; let shopA = 1, shopIn = false;
-const PI = await loadGltfJson('assets/interiors.json'), glowMeshes = [];
+const PI = await loadGltfJson('assets/interiors/' + TRACK + '.json'), glowMeshes = [];
 if (PI) {
   for (const fin of ['matte', 'gloss', 'glow']) {
     const o = PI.scene.getObjectByName(TRACK + '__' + fin); if (!o) continue;
@@ -770,7 +770,7 @@ function makeKarts() {
   if (kartObjs.length !== race.karts.length) {
     for (const o of kartObjs) scene.remove(o.g);
     kartObjs.length = 0;
-    for (const k of race.karts) { const g = ART.makeKart(k.driver, k.vehicle, k === race.karts[race.player]); scene.add(g); kartObjs.push({ g, pp: new THREE.Vector3(), pf: new THREE.Vector3() }); }
+    for (const k of race.karts) { const g = ART.makeKart(k.driver, k.vehicle, k === race.karts[race.player]); scene.add(g); kartObjs.push({ g, far: null, pp: new THREE.Vector3(), pf: new THREE.Vector3() }); }
   }
   // kept, not rebuilt: reset what a rebuild used to reset (interpolation start, visibility)
   for (let i = 0; i < race.karts.length; i++) { const k = race.karts[i], o = kartObjs[i]; o.pp.set(k.p[0], k.p[1], k.p[2]); o.pf.set(k.f[0], k.f[1], k.f[2]); o.g.visible = true; }
@@ -1324,6 +1324,8 @@ function drawKarts(a) {
   for (let i = 0; i < race.karts.length; i++) {
     const k = race.karts[i], o = kartObjs[i];
     o.g.visible = (k.putT <= 0 || k.putT < 0.4) && !hideKarts;
+    // b121: a kart far from the camera is drawn with its simple version (KART_ART.far); a little slack so it never flickers
+    if (i !== race.player) { const e = o.g.matrix.elements, c = camera.position, d = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z), f = d > KA.far * (o.far ? 0.94 : 1.06); if (f !== o.far) { o.far = f; ART.setFar(o.g, f); } }
     Pi.set(k.p[0], k.p[1], k.p[2]); Pi.lerpVectors(o.pp, Pi, a);
     Fi.set(k.f[0], k.f[1], k.f[2]); Fi.lerpVectors(o.pf, Fi, a).normalize();
     N.set(k.n[0], k.n[1], k.n[2]);

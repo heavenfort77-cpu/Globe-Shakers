@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 MUT = '--mutate' in sys.argv; ok = []
 def check(n, c, d=''): ok.append(bool(c)); print(('PASS ' if c else 'FAIL ') + n + (f'  [{d}]' if d != '' else ''), flush=True)
 src = open('race.js').read(); a = 'window.__race = {'; assert src.count(a) == 1
-src = src.replace(a, 'window.__cam = camera; window.__R = race; window.__SEE = SEE; window.__things = roomThings; window.__glow = () => kidGlow;\n' + a)
+src = src.replace(a, 'window.__cam = camera; window.__R = race; window.__SEE = SEE; window.__things = roomThings; window.__glow = () => kidGlow; window.__karts = () => kartObjs;\n' + a)
 cfg = open('race_config.js').read()
 if MUT:
     for x, y in (('  camBack: 0.026,', '  camBack: 0.04,'), ('middle: 0.1, arrows: 0.22', 'middle: 0.9, arrows: 0.1'), ('seeThrough: { on: true', 'seeThrough: { on: false'), ('export const DIVE = { on: true', 'export const DIVE = { on: false')): assert cfg.count(x) == 1, x; cfg = cfg.replace(x, y)
@@ -29,6 +29,8 @@ with sync_playwright() as p:
         pg.evaluate('__race.stopAt(1e9)'); pg.wait_for_function('__R.t > 24', timeout=400000, polling=500); S = pg.evaluate('__S'); m = float(np.median(S['w']))
         check(f'{g}: your kart is at least 5% of a 16:9 screen (middle value)', m >= 5.0, f'{m:.1f}% over {len(S["w"])} frames')
         check(f'{g}: rivals in the way dissolve all race long', S['n'] > 30 and S['see'] >= 0.95 * S['n'], f"{S['see']} of {S['n']} frames"); check(f'{g}: no dash in the top label', S['dash'] == 0 and S['label'] > 0, f"{S['label']} empty")
+        L = pg.evaluate('''__R.karts.map((k, i) => { const o = window.__karts()[i]; const u = o.g.userData; return i === __R.player ? null : { far: o.far, n: u.near.every((m) => m.visible === !o.far) && u.far.every((m) => m.visible === !!o.far), r: u.far.reduce((a, m) => a + m.geometry.index.count, 0) / u.near.reduce((a, m) => a + m.geometry.index.count, 0) }; }).filter(Boolean)''')
+        check(f'{g}: b121 each rival shows one version, the far one at most half the triangles', len(L) == 7 and all(q['n'] and q['r'] <= 0.5 for q in L), f"{sum(bool(q['far']) for q in L)} of 7 far; shares {[round(q['r'], 2) for q in L]}")
         pg.close()
     # the watched road keeps its colour: the same moment with and without the Kid's gold strip
     shots = []

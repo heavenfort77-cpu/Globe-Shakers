@@ -34,7 +34,7 @@ export const CONFIG = {
     lineMax: 6,
     // b66 (owner 01:28 "loading was slow"): files only the race needs, fetched quietly one by one while the player picks,
     // so the race page finds them in the browser's cache (the shelf, three.js and the kart art are already there)
-    prefetch: ['race.html', 'race.js', 'race_config.js', 'cam_arm.js', 'ride_picks.js', 'dome_sim.js', 'dome_phys.js', 'race_map.js', 'route_border.js', 'kid3d.js',
+    prefetch: ['race.html', 'race.js', 'race_config.js', 'cam_arm.js', 'room_art.js', 'see_through.js', 'ride_picks.js', 'dome_sim.js', 'dome_phys.js', 'race_map.js', 'route_border.js', 'kid3d.js',
       'vendor/addons/environments/RoomEnvironment.js', 'vendor/jolt/jolt-physics.wasm.js', 'vendor/jolt/jolt-physics.wasm.wasm',
       'assets/kid.json', 'assets/colliders.json', 'assets/camgrid.json', 'assets/tex/eye_kid.png', 'assets/tex/room.jpg'],
   },

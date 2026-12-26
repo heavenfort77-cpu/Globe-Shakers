@@ -11,6 +11,11 @@ async function unpack(url) {
   for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
   return new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
+// b121: the same points with the short triangle list of tools/kart_lod.mjs
+function farGeometry(buf, e, g) {
+  const f = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) f.setAttribute(k, g.attributes[k]);
+  f.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, e.lod, e.lodN), 1)); f.boundingSphere = g.boundingSphere; return f;
+}
 function geometry(buf, e, extra) {
   const g = new THREE.BufferGeometry(), q = new Int16Array(buf, e.pos, e.n * 3), p = new Float32Array(e.n * 3);
   for (let i = 0; i < e.n * 3; i++) { const c = i % 3; p[i] = e.min[c] + (q[i] + 32768) / 65535 * (e.max[c] - e.min[c]); }
@@ -94,6 +99,8 @@ export async function loadKartArt(renderer, opts = {}) {
   const G = { riders: {}, vehicles: {} };
   for (const [r, x] of Object.entries(data.riders)) G.riders[r] = { felt: geometry(buf, x.felt, [['mat', 1], ['ao', 1]]), paint: x.paint ? geometry(buf, x.paint, [['col', 3], ['rm', 2]]) : null };
   for (const [v, x] of Object.entries(data.vehicles)) G.vehicles[v] = { g: geometry(buf, x, [['col', 3], ['rm', 2]]), min: x.min, max: x.max };
+  for (const [r, x] of Object.entries(data.riders)) { const q = G.riders[r]; q.feltFar = farGeometry(buf, x.felt, q.felt); q.paintFar = q.paint ? farGeometry(buf, x.paint, q.paint) : null; }
+  for (const [v, x] of Object.entries(data.vehicles)) G.vehicles[v].far = farGeometry(buf, x, G.vehicles[v].g);
   // the felt geometry's mat attribute is a plain number (index), not normalised
   if (sd) { G.stand = {}; for (const [r, x] of Object.entries(sd.riders)) G.stand[r] = { felt: geometry(sbuf, x.felt, [['mat', 1], ['ao', 1]]), paint: x.paint ? geometry(sbuf, x.paint, [['col', 3], ['rm', 2]]) : null, min: x.felt.min }; }
   for (const r of [...Object.values(G.riders), ...Object.values(G.stand || {})]) { const a = r.felt.attributes.mat; a.normalized = false; }
@@ -108,14 +115,17 @@ export async function loadKartArt(renderer, opts = {}) {
     // one kart: x left, y up (surface normal), z forward; the vehicle's floor sits on the surface, centred on the collider
     makeKart(driver, vehicle, isPlayer) {
       const v = G.vehicles[vehicle] || G.vehicles.sleigh, r = G.riders[driver] || G.riders.santa, s = K.scale;
-      const key = driver + '|' + vehicle; if (!paints.has(key)) paints.set(key, joinPaint(v.g, r.paint));
+      const key = driver + '|' + vehicle; if (!paints.has(key)) paints.set(key, [joinPaint(v.g, r.paint), joinPaint(v.far, r.paintFar)]);
       const g = new THREE.Group(); g.matrixAutoUpdate = false;
       const at = new THREE.Matrix4().makeScale(s, s, s).setPosition(0, -v.min[1] * s + K.lift, -(v.min[2] + v.max[2]) / 2 * s);
-      const parts = [new THREE.Mesh(paints.get(key), paint), new THREE.Mesh(r.felt, felts[0])];
+      const parts = [new THREE.Mesh(paints.get(key)[0], paint), new THREE.Mesh(r.felt, felts[0])];
       if (isPlayer) for (let i = 1; i < felts.length; i++) parts.push(new THREE.Mesh(r.felt, felts[i]));
+      // both versions are in the kart until the first setFar, so the load warm-up sends both to the graphics chip
+      if (!isPlayer) { g.userData.near = parts.slice(); g.userData.far = [new THREE.Mesh(paints.get(key)[1], paint), new THREE.Mesh(r.feltFar, felts[0])]; parts.push(...g.userData.far); }
       for (const m of parts) { m.matrixAutoUpdate = false; m.matrix.copy(at); g.add(m); }
       return g;
     },
+    setFar(g, far) { const u = g.userData; if (!u.far) return; for (let i = 0; i < u.near.length; i++) u.near[i].visible = !far; for (let i = 0; i < u.far.length; i++) u.far[i].visible = far; },
     // standing rider, soles on y = 0, facing +z
     makeStand(driver, s) {
       const r = G.stand[driver] || G.stand.santa, g = new THREE.Group(), at = new THREE.Matrix4().makeScale(s, s, s).setPosition(0, -r.min[1] * s, 0);

@@ -177,6 +177,9 @@ export const KART_ART = {
   // felt fibre and knit repeats per model metre (same as the approved rider views)
   fibre: 14,
   knit: 5,
+  // b121: a rival further from the camera than this (world units) is drawn with about a third of its triangles (tools/kart_lod.mjs); 0.06 is
+  // where a kart is about 60 px wide on a 1920 screen; side by side the two look the same there
+  far: 0.06,
   // fuzz shells on the player's rider only: count and spacing (model metres)
   fuzzLayers: 2,
   fuzz: 0.0035,

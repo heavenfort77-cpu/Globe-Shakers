@@ -104,7 +104,13 @@ let startVoices = null;
 const voicesIn = new Promise((r) => { startVoices = r; }).then(() => Promise.all(Object.keys(CAPTIONS).map((k) => fetch('assets/voice/sel_' + k + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => { VRAW[k] = b; }).catch((e) => console.error('voice sel_' + k + ' missing: ' + e.message)))));
 // the approved riders (standing, their select-screen pose) and vehicles, as in the race (kart_art.js); plain stand-ins if it fails
 const kartArtIn = loadKartArt(renderer, { stand: true }).catch((e) => { console.error('kart art failed, plain stand-ins: ' + e.message); return null; });
-const [MITTENS, PG, PS, PW, PI] = await Promise.all(['assets/mittens.json', 'assets/globe.json', 'assets/shelf.json', 'assets/wall.json', 'assets/interiors.json'].map(loadGltfJson));
+// b121: every globe's interior is its own file (the race then loads only the one it needs, already in the browser's cache); here all eight are
+// put together in one scene, as the single file gave it
+async function loadInteriors() {
+  const all = (await Promise.all(GLOBES.map((g) => loadGltfJson('assets/interiors/' + g.id + '.json')))).filter(Boolean); if (!all.length) return null;
+  const scene = all[0].scene; for (let i = 1; i < all.length; i++) for (const o of [...all[i].scene.children]) scene.add(o); return { scene };
+}
+const [MITTENS, PG, PS, PW, PI] = await Promise.all([...['assets/mittens.json', 'assets/globe.json', 'assets/shelf.json', 'assets/wall.json'].map(loadGltfJson), loadInteriors()]);
 const KA = await kartArtIn;
 // prop materials by the material name Forma wrote (colours measured from the approved reference, CONFIG.props)
 const propMats = new Map();
