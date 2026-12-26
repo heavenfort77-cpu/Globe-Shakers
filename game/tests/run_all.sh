@@ -22,6 +22,9 @@ run reaction node tests/reaction_report.mjs 60 --gate
 run ride_props python3 -I tools/ride_picks.py --check
 run track bash -c "node tests/track_sample.mjs /tmp/t.json >/dev/null && python3 -I tests/track_check.py /tmp/t.json"
 run dome_sim node tests/dome_sim_test.mjs
+# b123: a kart held against a prop is lifted back within 4.5 s, on every globe, for a key-tapping driver and the rivals
+run pinned node tests/pinned_test.mjs
+run pinned_mut bash -c 'node tests/pinned_test.mjs --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 # b93: the plain run was missing (only --mutate ran), so a real failure since b86 was never seen
 run moves node tests/moves_test.mjs
 run moves_mut node tests/moves_test.mjs --mutate

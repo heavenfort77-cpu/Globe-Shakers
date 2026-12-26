@@ -9,7 +9,7 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1d18; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
   canvas { display: block; }
-  .hud { position: fixed; pointer-events: none; text-shadow: 0 2px 3px #000a; }
+  .hud { position: fixed; pointer-events: none; text-shadow: 0 0 2px #000d, 0 1px 4px #000c; }
   #place { left: 14px; top: 8px; font-size: 44px; font-weight: 800; }
   #lap { left: 16px; top: 60px; font-size: 18px; font-weight: 600; }
   #clock { right: 16px; top: 12px; font-size: 18px; font-variant-numeric: tabular-nums; }
@@ -25,7 +25,7 @@
   body.film #map, body.fin #map { display: none; }
   #item:empty { visibility: hidden; }
   #item { left: 50%; top: 10px; transform: translateX(-50%); min-width: 150px; text-align: center; padding: 6px 12px; border-radius: 12px; background: #0006; font-size: 16px; font-weight: 700; }
-  #call { left: 50%; top: 56px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fff; color: #3a2416; font-size: 18px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+  #call { text-shadow: none; left: 50%; top: 56px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fff; color: #3a2416; font-size: 18px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .2s; }
   /* b91: what the Kid sees: message and shake meter; and the beat ring of a shake (it shrinks onto the target) */
   #kp { left: 14px; top: 126px; min-width: 132px; padding: 4px 12px 6px; border-radius: 12px; background: #16120f; border: 2px solid #ffcf4a; text-align: center; opacity: 0; font-size: 15px; font-weight: 800; color: #ffe9a8; white-space: nowrap; }
   #kpM { height: 7px; border-radius: 4px; background: #fff3; overflow: hidden; margin-top: 3px; position: relative; } #kpF { display: block; height: 100%; background: #ffcf4a; transform: scaleX(0); transform-origin: 0 50%; }

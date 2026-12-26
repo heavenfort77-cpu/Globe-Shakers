@@ -632,6 +632,11 @@ function flatMatrix(rt, i, out) {
 // flashing arrows pointing along the ride, owner 10:06; they were snowflakes).
 // Built once for both layouts; the shown layout's set is visible; the player's taken flakes hide during the ride
 const curMat = new THREE.MeshBasicMaterial({ color: G.curColour, transparent: true, opacity: G.curOpacity, depthWrite: false, side: THREE.DoubleSide });
+// b123 (playtest): the camera passes through the tube and its near wall washed out most of the road: the part nearer than the kart
+// fades away (curFade; set on every copy, a cloned material does not take the shader change along)
+const nearFade = (m) => { if (G.curFade) m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+  gl_FragColor.a *= smoothstep(${G.curFade[0].toFixed(4)}, ${G.curFade[1].toFixed(4)}, 1.0 / gl_FragCoord.w);`); }; return m; };
+nearFade(curMat);
 const curRingMat = new THREE.MeshBasicMaterial({ color: G.curRingColour, polygonOffset: true, polygonOffsetFactor: -4 });
 const curSets = { A: [], B: [] }, flakeMats = { A: [], B: [] }, ringObjs = { A: [], B: [] };
 const flakeGeo = (() => { const A = G.curArrow, L = A.len, W = A.wide, sh = new THREE.Shape();
@@ -649,7 +654,7 @@ for (const lay of ['A', 'B']) {
   for (const c of rt.currents) {
     const pts = []; for (let q = 0; q <= G.curSamples; q++) pts.push(new THREE.Vector3(c.pts[q * 3], c.pts[q * 3 + 1], c.pts[q * 3 + 2]));
     // b64: each ring and ribbon has its own material (shut, countdown, open), written only when its state changes
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), G.curSamples, G.curHalfW * 0.6, 8, false), G.ringTimerOn ? curMat.clone() : curMat);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), G.curSamples, G.curHalfW * 0.6, 8, false), G.ringTimerOn ? nearFade(curMat.clone()) : curMat);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(G.curEntryR * 0.8, 0.0008, 6, 24), G.ringTimerOn ? curRingMat.clone() : curRingMat);
     ringObjs[lay].push({ c: ringObjs[lay].length, ring, tube, st: -1 });
     flatMatrix(rt, c.i, M4); ring.matrix.makeRotationX(-Math.PI / 2).premultiply(M4);

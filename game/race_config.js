@@ -720,6 +720,8 @@ export const DOME = {
   // ribbon look (plain shapes): colour, opacity; entry ring colour
   curColour: '#bfe9ff',
   curOpacity: 0.28,
+  // b123: the tube is clear nearer to the camera than the first number (m) and full past the second (the kart is about 0.03 away); null = off
+  curFade: [0.02, 0.06],
   curRingColour: '#9fe8ff',
   // Grip: hold to plant the felt tyres. Sideways grip while held (per s; normal is grip above); stick to the glass
   // while held (share of gravity; 1 or more = never falls); top speed share while held; how fast it brakes down to it
@@ -868,6 +870,8 @@ export const DOME = {
   // put-back: the Kid sets a kart at its last gate if it passes no gate for this long, or barely moves for stuckTime
   gateTimeout: 25,
   stuckTime: 3,
+  // b123: and a kart that stays within this many metres of one spot for stuckTime counts as stuck, even if it twitches (0 = off)
+  stuckMove: 0.008,
   // Globe Shake: chance per gate passed (any racer), most per race, warning, time on the ceiling, gravity toward the top
   shakeChance: 0.004,
   shakeMax: 2,

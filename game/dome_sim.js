@@ -166,7 +166,7 @@ export function createDomeRace(opts) {
       angBuf: new Float32Array(REACT_N), yawBuf: new Float32Array(REACT_N), bufI: 0, bufN: 0, yaw: 0, fd: [...f],
       p: [S.x, S.y, S.z], n: [S.nx, S.ny, S.nz], f, vel: [0, 0, 0], s: S.s, air: false, airT: 0,
       p0: [0, 0, 0], v0: [0, 0, 0], warp: false, propHits: 0, kartHits: 0, lastHitT: -9, surf: 0, surfT: 0,
-      lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
+      lineOff: ((i * 5) % 8 / 7 - 0.5) * 2 * G.aiLineSpread, gate: 0, lap: -1, lastGateT: 0, slowT: 0, stT: 0, stX: 0, stY: 0, stZ: 0, putT: 0, ri, finished: false, finishT: 0, riG: ri, putMiss: false, place: gp + 1, hm: 1, saidPlace: gp + 1, placeHoldT: 0,
       steer: 0, go: 0, surfIn: false, prevSurf: false, worst: gp + 1, worstT: 0, falls: 0,
       gripIn: false, prevGrip: false, wind: 0, flingT: 0, slingV: 1, flings: 0, slingT: 0, knockT: 0, curReady: -1, hopCur: 0, rideD: 0, rideO: 0,
       kp: createKartPlay(), fl: createFlight(), pk: perksOf(roster[i], PERKS.on && opts.perks !== false), flakeMask: 0, rides: 0, rb: 1, snow: 1, snowH: 0, snowR: 0, off: 0, meet: 0, trainFix: false, ice: 0, slide: 0, belt: 0, burnT: 0, burnV: 1, fireRun: 0, wait: false, swing: false,
@@ -641,10 +641,13 @@ function rank(race) {
 function stuckCheck(race, k, dt) {
   // b52: never during a hop (cause: a put-back started mid-hop froze it, then the hop resumed from its old spot at 88x
   // the speed cap / removed by: the check waits for the landing, at most curTMax / proof: dome_sim_test village/A)
-  if (k.putT > 0 || k.hop || k.finished || race.phase !== 'race' || race.shake.phase) return;
+  if (k.putT > 0 || k.hop || k.finished || race.phase !== 'race' || race.shake.phase) { k.stT = 0; return; }
+  // b123: a kart rubbing on a prop twitches, and one fast step set slowT back to nothing (a key-tapping driver stood against a
+  // gravestone for up to 7.4 s): time spent within stuckMove of one spot counts too, whatever the speed says
+  if (k.air || !k.go || Math.hypot(k.p[0] - k.stX, k.p[1] - k.stY, k.p[2] - k.stZ) > G.stuckMove) { k.stT = 0; k.stX = k.p[0]; k.stY = k.p[1]; k.stZ = k.p[2]; } else k.stT += dt;
   const sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]);
   k.slowT = !k.air && k.go && sp < 0.08 * top(k) ? k.slowT + dt : 0;
-  if (k.slowT > G.stuckTime || race.t - k.lastGateT > G.gateTimeout) { k.putT = R.putBackTime; k.slowT = 0; race.putBacks++; if (k.i === race.player) emit(race, 'fall', k.i, -1); }
+  if (k.slowT > G.stuckTime || k.stT > G.stuckTime || race.t - k.lastGateT > G.gateTimeout) { k.putT = R.putBackTime; k.slowT = 0; k.stT = 0; race.putBacks++; if (k.i === race.player) emit(race, 'fall', k.i, -1); }
 }
 
 export function stepDome(race, playerInput) {
