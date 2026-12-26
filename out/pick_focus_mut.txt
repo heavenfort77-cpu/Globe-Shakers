@@ -1,0 +1,11 @@
+FAIL 1366x768 globe 3: mouse over the whole screen never focuses the picked globe (123 points, first [(1100, 260), (1190, 260), (1280, 260)])
+FAIL 1366x768 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL 1920x1080 globe 3: mouse over the whole screen never focuses the picked globe (247 points, first [(1550, 380), (1640, 380), (1730, 380)])
+FAIL 1920x1080 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL a mouse swipe back while the shelf slides (0.25 of the width to go) moves one globe ({'seen': [1, 0, 0, 0, 1], 'end': 0})
+FAIL a mouse swipe back while the shelf slides (0.12 of the width to go) moves one globe ({'seen': [0, 0, 0, 1, 1], 'end': 0})
+FAIL a mouse swipe back while the shelf slides (0.06 of the width to go) moves one globe ({'seen': [0, 0, 0, 0, 1], 'end': 0})
+FAIL a mouse swipe back while the shelf slides (0.02 of the width to go) moves one globe ({'seen': [0, 1, 1, 1, 1], 'end': 0})
+FAIL the table tap was tested at least once (0 taps)
+pick focus test: 13 of 22 pass
+mutation caught

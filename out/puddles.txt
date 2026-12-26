@@ -1,0 +1,20 @@
+valentine novice puddles ON  top4 54% win 4% race 76.6 s putbacks 0.52
+valentine pro puddles ON  top4 88% win 40% race 72.7 s putbacks 0.46
+Aborted(OOM)
+file:///home/runner/work/Globe-Shakers/Globe-Shakers/game/node_modules/jolt-physics/dist/jolt-physics.wasm.js:6
+oa=!1;function baa(){var a=Module.preRun;a&&(typeof a==="function"&&(a=[a]),pa.push(...a));qa(pa)}function caa(){var a=Module.postRun;a&&(typeof a==="function"&&(a=[a]),sa.push(...a));qa(sa)}function ta(a){Module.onAbort?.(a);a=`Aborted(${a})`;ma(a);na=!0;throw new WebAssembly.RuntimeError(a+". Build with -sASSERTIONS for more info.");}var ua;async function daa(a){try{var b=await ha(a);return new Uint8Array(b)}catch{}if(ia)a=ia(a);else throw"both async and sync fetching of the wasm failed";return a}
+                                                                                                                                                                                                                                                                      ^
+
+RuntimeError: Aborted(OOM). Build with -sASSERTIONS for more info.
+    at ta (file:///home/runner/work/Globe-Shakers/Globe-Shakers/game/node_modules/jolt-physics/dist/jolt-physics.wasm.js:6:263)
+    at h (file:///home/runner/work/Globe-Shakers/Globe-Shakers/game/node_modules/jolt-physics/dist/jolt-physics.wasm.js:77:166)
+    at wasm://wasm/007bc4e2:wasm-function[304]:0x1d877
+    at wasm://wasm/007bc4e2:wasm-function[59]:0xe301
+    at wasm://wasm/007bc4e2:wasm-function[1178]:0x767ba
+    at wasm://wasm/007bc4e2:wasm-function[110]:0x14427
+    at wasm://wasm/007bc4e2:wasm-function[1625]:0xb9b28
+    at wasm://wasm/007bc4e2:wasm-function[1626]:0xb9c90
+    at wasm://wasm/007bc4e2:wasm-function[3414]:0x19a9fb
+    at wasm://wasm/007bc4e2:wasm-function[3611]:0x1a05cc
+
+Node.js v20.20.2

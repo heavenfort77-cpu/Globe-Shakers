@@ -1,0 +1,55 @@
+=== static rc=0 0s
+static check: PASS over 2103 lines
+=== SUITE DONE
+=== config rc=0 0s
+config check: PASS (32 select captions, 78 race lines)
+=== SUITE DONE
+=== flow rc=0 129s
+PASS phone upright: details card clear of the globe and its track loop
+PASS phone upright: the globe in focus is grabbed by tapping it (1)
+PASS phone upright: focused globe centred and big, swipe sideways browses, tap grabs, no errors, look A (no blur)
+PASS Claude app sideways 800x305: HUD boxes do not overlap and leave the picked globes clear
+PASS phone sideways 844x390: HUD boxes do not overlap and leave the picked globes clear
+PASS phone upright 390x844: HUD boxes do not overlap and leave the picked globes clear
+PASS mitten file blocked: stand-in used, game plays
+flow test: 29 of 29 pass
+=== SUITE DONE
+=== pick_focus rc=0 207s
+pick focus test: 24 of 24 pass
+=== SUITE DONE
+=== pick_focus_mut rc=0 155s
+FAIL 1920x1080 globe 3: mouse over the whole screen never focuses the picked globe (247 points, first [(1550, 380), (1640, 380), (1730, 380)])
+FAIL 1920x1080 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL a mouse swipe back while the shelf slides (0.25 of the width to go) moves one globe ({'seen': [1, 0, 0, 0, 1], 'end': 0})
+FAIL a mouse swipe back while the shelf slides (0.12 of the width to go) moves one globe ({'seen': [0, 0, 0, 1, 1], 'end': 0})
+FAIL a mouse swipe back while the shelf slides (0.06 of the width to go) moves one globe ({'seen': [0, 0, 0, 0, 1], 'end': 0})
+FAIL a mouse swipe back while the shelf slides (0.02 of the width to go) moves one globe ({'seen': [0, 1, 1, 1, 1], 'end': 0})
+FAIL the table tap was tested at least once (0 taps)
+pick focus test: 13 of 22 pass
+=== SUITE DONE
+=== puddles rc=1 237s
+oa=!1;function baa(){var a=Module.preRun;a&&(typeof a==="function"&&(a=[a]),pa.push(...a));qa(pa)}function caa(){var a=Module.postRun;a&&(typeof a==="function"&&(a=[a]),sa.push(...a));qa(sa)}function ta(a){Module.onAbort?.(a);a=`Aborted(${a})`;ma(a);na=!0;throw new WebAssembly.RuntimeError(a+". Build with -sASSERTIONS for more info.");}var ua;async function daa(a){try{var b=await ha(a);return new Uint8Array(b)}catch{}if(ia)a=ia(a);else throw"both async and sync fetching of the wasm failed";return a}
+=== SUITE DONE
+=== puddles_mut rc=0 5s
+PASS it matters: at least 20 puddles passed a race  [30]
+FAIL most get round, some drive in  [100%]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+FAIL pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+puddles: FAIL (6 of 10)
+PASS mutation caught
+=== SUITE DONE
+=== puddles_page rc=0 189s
+PASS three draws at most  [3]
+PASS the chocolate on the screen never catches a touch
+PASS a splash puts chocolate on the screen
+PASS and it runs off again
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+puddles page: PASS (8 of 8)
+=== SUITE DONE
+=== race_page rc=1 1093s
+=== SUITE DONE
+=== SUITE DONE

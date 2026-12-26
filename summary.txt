@@ -1,0 +1,11 @@
+SUITE (one job per list): 7 of 9 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   flow: rc=0 129s, FAIL lines 0
+OK   pick_focus: rc=0 207s, FAIL lines 0
+OK   pick_focus_mut: rc=0 155s, FAIL lines 7
+FAIL puddles: rc=1 237s, FAIL lines 0
+OK   puddles_mut: rc=0 5s, FAIL lines 3
+OK   puddles_page: rc=0 189s, FAIL lines 0
+FAIL race_page: rc=1 1093s, FAIL lines 0
+PASS every list returned
