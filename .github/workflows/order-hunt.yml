@@ -1,4 +1,4 @@
-# b123 measurement only: tests/order_ladder.py, three arms x 5 repeats on Mac runners; results on ci-out-<branch>. Push order-*.
+# b123 measurement only: tests/order_ladder.py, two arms x 4 repeats, with and without tests/quiet_mac.sh, in the same run on Mac runners; results on ci-out-<branch>. Push order-*.
 name: order-hunt
 on:
   push:
@@ -12,8 +12,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rep: [1, 2, 3, 4, 5]
-        arm: [A, B, C]
+        rep: [1, 2, 3, 4]
+        arm: [A, B]
+        quiet: [0, 1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,11 +28,12 @@ jobs:
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
           mkdir -p "$RUNNER_TEMP/out"
-          python -I tests/order_ladder.py http://127.0.0.1:8765 "$RUNNER_TEMP/out/${{ matrix.arm }}${{ matrix.rep }}.json" ${{ matrix.arm }}
+          [ ${{ matrix.quiet }} = 1 ] && bash tests/quiet_mac.sh | tee "$RUNNER_TEMP/out/quiet_${{ matrix.arm }}${{ matrix.rep }}.txt" || true
+          python -I tests/order_ladder.py http://127.0.0.1:8765 "$RUNNER_TEMP/out/q${{ matrix.quiet }}_${{ matrix.arm }}${{ matrix.rep }}.json" ${{ matrix.arm }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: order-${{ matrix.arm }}${{ matrix.rep }}
+          name: order-q${{ matrix.quiet }}-${{ matrix.arm }}${{ matrix.rep }}
           path: ${{ runner.temp }}/out/*
   merge:
     needs: ladder
