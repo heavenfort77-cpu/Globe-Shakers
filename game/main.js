@@ -506,7 +506,9 @@ function onPointerUp(e) {
   if (i === S.focus) grabFocused(); else if (focusOk(i)) { S.focus = i; updateHud(); } else unpick(i);
 }
 function onPointerMove(e) {
-  if (e.pointerType !== 'mouse' || act.kind) return;
+  // b124: not during a swipe (button held) nor while the shelf still slides: a globe passing under the pointer took the focus, and
+  // the swipe then went one globe too far (suite flow check, b118 b122 b123)
+  if (e.pointerType !== 'mouse' || act.kind || e.buttons || (leaving >= 0 && S.stage === 'track' && S.cup.length < C.cupSize)) return;
   // b80 (player report 2026-12-18): the mouse passing over a picked globe on the table must not take the focus off the shelf
   const i = pickAt(e.clientX, e.clientY); if (i >= 0 && i !== S.focus && focusOk(i)) { S.focus = i; updateHud(); }
 }
