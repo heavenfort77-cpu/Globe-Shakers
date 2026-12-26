@@ -1,0 +1,12 @@
+said: start_village, passedBy_elf, tilt, slingshot, passed_cupid, boost, ride, boost, slingshot, shake, boost, passedBy_lion, lastLap, slingshot, passed_lion, overtaken, shake, boost, overtake, passedBy_elf, passed_elf, slingshot, lose, slingshot, slingshot, slingshot, start_lny, tilt, passedBy_santa, slingshot, passed_santa, passedBy_elf, boost, slingshot, slingshot, overtaken, passedBy_santa, passedBy_time, slingshot, passed_santa, slingshot, slingshot, shake, boost, slingshot, slingshot, comeback, overtake, slingshot, boost, slingshot, slingshot, lastLap, slingshot, boost, shake, slingshot, overtaken, slingshot, passed_frost, slingshot, win, slingshot, start_easter, tilt, slingshot, slingshot, boost, knock, ride, slingshot, boost, slingshot, slingshot, shake, boost, slingshot, lastLap, slingshot, boost, slingshot, tilt, slingshot, slingshot, win
+PASS village: the first line names the globe: ["start_village", "passedBy_elf", "tilt"]
+PASS village: every line said is a current line: []
+PASS lny: the first line names the globe: ["start_lny", "tilt", "passedBy_santa"]
+PASS lny: every line said is a current line: []
+PASS easter: the first line names the globe: ["start_easter", "tilt", "slingshot"]
+PASS easter: every line said is a current line: []
+PASS cup race (from the flow): voices loaded and every line said is heard: voices 71, said 4, started 4, ctx running
+PASS a pass names the rider: 13 named of 18 passes
+PASS at least four kinds of moment called: boost, comeback, knock, lastLap, lose, overtake, overtaken, passed, passedBy, ride, shake, slingshot, start, tilt, win
+PASS no page errors
+narrator: 10 of 10 pass

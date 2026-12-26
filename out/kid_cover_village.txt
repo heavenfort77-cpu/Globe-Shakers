@@ -1,0 +1,8 @@
+PASS village held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2284, "covered": 0.75, "share": 0.0003, "floorHidden": 0, "propCovered": 0.75, "propShare": 0.0003, "kidSeen": 11650, "seenAt": [[173, 0, 220, 190, 133, 143, 131, 83], [174, 0, 222, 195, 138, 148, 137, 89], [175, 0, 223, 196, 139, 148, 137, 89]]}
+PASS village held: no page errors: 
+INFO village shake: tell from race t 8.02 s, measured 0.6 s in
+PASS village shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1347, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 13247, "seenAt": [[161, 0, 113, 65, 102, 8, 3, 2], [162, 0, 113, 65, 102, 8, 3, 2], [163, 0, 141, 83, 135, 8, 3, 2]]}
+PASS village shake: no page errors: 
+PASS village between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.32 {"kid": {"eyesNdc": [-0.561, -1.344, 0.998261], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.33}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS village between: no page errors: 
+kid cover: PASS (6 of 6)

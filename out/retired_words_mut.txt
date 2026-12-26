@@ -1,0 +1,15 @@
+FAIL phone race page, scripts off: 3 visible texts, retired: ['DIV: LEAP']
+FAIL phone race loading: 4 visible texts, retired: ['DIV: LEAP']
+FAIL phone race film wait: 48 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP']
+FAIL phone race card / start: 26 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP']
+FAIL phone mid-race: 14 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP']
+PASS phone title: 3 visible texts
+PASS phone select: 14 visible texts
+FAIL desktop race page, scripts off: 3 visible texts, retired: ['DIV: LEAP']
+FAIL desktop race loading: 4 visible texts, retired: ['DIV: LEAP']
+FAIL desktop race film wait: 35 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP']
+FAIL desktop race card / start: 36 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP']
+FAIL desktop mid-race: 12 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP']
+PASS desktop title: 4 visible texts
+PASS desktop select: 16 visible texts
+retired words mutation: PASS (10 of 10 race-page looks caught)

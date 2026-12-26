@@ -1,0 +1,6 @@
+FAIL red exactly while a kart comes on the other road  [254 of 1262 [[false,true],[true,false]]]
+PASS both roads get red and free  [[48, 79] [583, 552]]
+PASS the player is told
+PASS no crossing on the village
+PASS no page errors
+cross page mutation: FAIL (4 of 5)

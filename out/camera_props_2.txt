@@ -1,0 +1,3 @@
+PASS ice/B: 872 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 5.7 mm, hard-arm snaps 4
+PASS nye/B: 956 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 8.4 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)

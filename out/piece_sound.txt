@@ -1,0 +1,8 @@
+PASS lny: huff 0.21, roar 0.33
+PASS nye: whizz 0.22, bang 0.41
+PASS halloween: wooo 0.21, boo 0.25
+PASS ice: scrape 0.23
+PASS workshop: tick 0.17, clunk 0.24
+PASS valentine: squelch 0.22
+PASS easter: rumble 0.15, crack 0.67
+piece sounds: PASS (7 of 7)
