@@ -644,7 +644,9 @@ function stuckCheck(race, k, dt) {
   if (k.putT > 0 || k.hop || k.finished || race.phase !== 'race' || race.shake.phase) { k.stT = 0; return; }
   // b123: a kart rubbing on a prop twitches, and one fast step set slowT back to nothing (a key-tapping driver stood against a
   // gravestone for up to 7.4 s): time spent within stuckMove of one spot counts too, whatever the speed says
-  if (k.air || !k.go || Math.hypot(k.p[0] - k.stX, k.p[1] - k.stY, k.p[2] - k.stZ) > G.stuckMove) { k.stT = 0; k.stX = k.p[0]; k.stY = k.p[1]; k.stZ = k.p[2]; } else k.stT += dt;
+  // b125: a kart that slid 8 mm along the prop started again from nothing (5.5 s on Lunar New Year): a move keeps stuckKeep of the
+  // time; a kart that drives off leaves a spot many times a second, so its count is gone at once
+  if (k.air || !k.go || Math.hypot(k.p[0] - k.stX, k.p[1] - k.stY, k.p[2] - k.stZ) > G.stuckMove) { k.stT = k.air || !k.go ? 0 : k.stT * G.stuckKeep; k.stX = k.p[0]; k.stY = k.p[1]; k.stZ = k.p[2]; } else k.stT += dt;
   const sp = Math.hypot(k.vel[0], k.vel[1], k.vel[2]);
   k.slowT = !k.air && k.go && sp < 0.08 * top(k) ? k.slowT + dt : 0;
   if (k.slowT > G.stuckTime || k.stT > G.stuckTime || race.t - k.lastGateT > G.gateTimeout) { k.putT = R.putBackTime; k.slowT = 0; k.stT = 0; race.putBacks++; if (k.i === race.player) emit(race, 'fall', k.i, -1); }

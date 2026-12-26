@@ -872,6 +872,8 @@ export const DOME = {
   stuckTime: 3,
   // b123: and a kart that stays within this many metres of one spot for stuckTime counts as stuck, even if it twitches (0 = off)
   stuckMove: 0.008,
+  // b125: share of that time kept when the kart slides on to another spot (0 = starts again from nothing, as in b123)
+  stuckKeep: 0.5,
   // Globe Shake: chance per gate passed (any racer), most per race, warning, time on the ceiling, gravity toward the top
   shakeChance: 0.004,
   shakeMax: 2,

@@ -25,7 +25,9 @@ run dome_sim node tests/dome_sim_test.mjs
 # b123: a kart held against a prop is lifted back within 4.5 s, on every globe, for a key-tapping driver and the rivals
 run phys_leak node tests/phys_leak_test.mjs
 run phys_leak_mut bash -c 'node tests/phys_leak_test.mjs --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
-run pinned node tests/pinned_test.mjs
+# b125: 12 seeds (4 missed the 5.5 s pin on Lunar New Year)
+run pinned node tests/pinned_test.mjs village,workshop,easter,lny,halloween,valentine,ice,nye 12
+run pinned_keep_mut bash -c 'node tests/pinned_test.mjs lny 12 --mutate-keep && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 run pinned_mut bash -c 'node tests/pinned_test.mjs --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 # b93: the plain run was missing (only --mutate ran), so a real failure since b86 was never seen
 run moves node tests/moves_test.mjs

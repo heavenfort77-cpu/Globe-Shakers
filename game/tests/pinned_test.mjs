@@ -10,6 +10,8 @@ import { RACE as R, DOME as G } from '../race_config.js';
 import initJolt from 'jolt-physics/wasm';
 const A = process.argv.slice(2).filter((a) => !a.startsWith('--')), WHY = process.argv.includes('--why');
 if (process.argv.includes('--mutate')) G.stuckMove = 0;
+// b125: the slide along the prop (needs lny and 5 seeds or more to show)
+if (process.argv.includes('--mutate-keep')) G.stuckKeep = 0;
 const PIN_R = 0.008, PIN_MAX = 4.5, DELAY = +(process.env.DELAY ?? 0.35), LOOK = 0.05, DEAD = 0.12, TAP = +(process.env.TAP ?? 15), GRIP = process.env.GRIP === '1', BOOST = process.env.BOOST === '1';
 const J = await initJolt(), BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
