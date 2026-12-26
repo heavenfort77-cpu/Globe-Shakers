@@ -4,7 +4,7 @@
 // reads controls and runs the HUD and the narrator placeholder.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, SNOW_ROAD, SET_PIECE, IMPACT_FX as IFX0, RACE_MAP as RM, CROSSING, KID_PLAY as KPC, KID_GLASS as KGL, CEIL_ROAD as CRC } from './race_config.js';
+import { RACE as R, DOME as G, RACE_CALLS, CALL_EVERY, KART_ART as KA, ROOM_ART as RA, SOUND, KID_SHOT as KS, BOOST_FX as BF, TEACH as TCH, DOWNHILL_VIEW as DV, FINISH as FIN, RACE_TEXT as RT, SHOP_FADE as SF, SPEED_FX as SFX0, TILT_FX as TFX0, ROLL as RL0, ROAD_SNOW, SNOW_ROAD, SET_PIECE, IMPACT_FX as IFX0, RACE_MAP as RM, CROSSING, DIVE, PROP_SHADE as PSH, KID_PLAY as KPC, KID_GLASS as KGL, CEIL_ROAD as CRC } from './race_config.js';
 import { createKidGlow } from './kid_glow.js';
 import { createSparkle } from './sparkle.js';
 import { createKidGlass } from './kid_glass.js';
@@ -27,6 +27,8 @@ import { createPuddleArt } from './puddle_art.js';
 import { createEggArt } from './egg_art.js';
 import { createBurnArt } from './burn_art.js';
 import { createCrossArt } from './cross_art.js';
+import { createRoomThings } from './room_art.js';
+import { SEE } from './see_through.js';
 import { DRIVERS, VEHICLES, GLOBES } from './config.js';
 import { createRaceMap } from './race_map.js';
 import { createDomeRace, stepDome, startShake, ringOpenIn } from './dome_sim.js';
@@ -120,20 +122,24 @@ const IN_MAT = { matte: new THREE.MeshStandardMaterial({ vertexColors: true, rou
 // b86: sfInstall(material, top) puts the same grain on another surface (the road strip and the snow banks); top = how far
 // above the mound a pixel may be and still get it (the banks stand up to ROAD_SNOW.bank.h high)
 let sfInstall = null;
+// b120: soft shadows of the props on the floor, the road and the banks: one small picture per globe, made below from the prop grid
+const shadeU = { value: new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat) }; shadeU.value.needsUpdate = true;
 if (SFX.floor) {
   const f6 = (v) => v.toFixed(6), MD = TC.mound;
   let moundGl = 'float sfMound(float r) { ';
   for (let i = 1; i < MD.length; i++) moundGl += `if (r <= ${f6(MD[i][0])}) return ${f6(MD[i - 1][1])} + ${f6(MD[i][1] - MD[i - 1][1])} * (r - ${f6(MD[i - 1][0])}) / ${f6(MD[i][0] - MD[i - 1][0])}; `;
   moundGl += `return ${f6(MD[MD.length - 1][1])}; }\n`;
-  const SF_FN = 'varying vec3 sfW; varying float sfNy;\nfloat sfH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' + moundGl +
+  const SF_FN = 'uniform sampler2D sfShade; varying vec3 sfW; varying float sfNy;\nfloat sfH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' + moundGl +
     'float sfN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sfH(i), sfH(i + vec2(1.0, 0.0)), f.x), mix(sfH(i + vec2(0.0, 1.0)), sfH(i + vec2(1.0, 1.0)), f.x), f.y); }\n';
   const sfApply = (top) => `#include <color_fragment>
-  { float sfK = (1.0 - smoothstep(${f6(SFX.floorNear)}, ${f6(SFX.floorFar)}, length(vViewPosition))) * step(sfW.y, sfMound(length(sfW.xz)) + ${f6(top)}) * smoothstep(0.75, 0.92, sfNy);
+  { float sfF = step(sfW.y, sfMound(length(sfW.xz)) + ${f6(top)}) * smoothstep(0.75, 0.92, sfNy), sfK = (1.0 - smoothstep(${f6(SFX.floorNear)}, ${f6(SFX.floorFar)}, length(vViewPosition))) * sfF;
+    if (sfF > 0.0) diffuseColor.rgb *= 1.0 - ${f6(PSH.on ? PSH.dark : 0)} * texture2D(sfShade, sfW.xz / ${f6(PSH.span)} + 0.5).r;
     if (sfK > 0.0) { float sfG = sfN(sfW.xz / ${f6(SFX.floorFine)}) * 0.6 + sfN(sfW.xz / ${f6(SFX.floorCoarse)}) * 0.4; diffuseColor.rgb *= 1.0 + ${f6(SFX.floorGrain)} * (sfG - 0.5) * 2.0 * sfK;
       vec2 sfC = sfW.xz / ${f6(SFX.floorSparkCell)}; float sfS = step(${f6(1 - SFX.floorSparkShare)}, sfH(floor(sfC) + 17.0)) * (1.0 - smoothstep(0.12, 0.45, length(fract(sfC) - 0.5)));
       diffuseColor.rgb += ${f6(SFX.floorSpark)} * sfK * sfS; } }`;
   sfInstall = (m, top) => {
     m.onBeforeCompile = (sh) => {
+      sh.uniforms.sfShade = shadeU;
       sh.vertexShader = 'varying vec3 sfW; varying float sfNy;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  sfW = (modelMatrix * vec4(transformed, 1.0)).xyz; sfNy = normalize(mat3(modelMatrix) * objectNormal).y;');
       sh.fragmentShader = SF_FN + sh.fragmentShader.replace('#include <color_fragment>', sfApply(top));
     };
@@ -168,6 +174,7 @@ const base = new THREE.Mesh(new THREE.CylinderGeometry(TC.globeR * 0.86, TC.glob
 base.position.y = -0.07; globe.add(base);
 const room = new THREE.Group(); scene.add(room);
 const table = new THREE.Mesh(new THREE.BoxGeometry(3, 0.06, 2), new THREE.MeshStandardMaterial({ color: '#633C2A', roughness: 0.6 })); table.position.y = -0.17; room.add(table);
+const roomThings = Q.get('things') !== '0' ? createRoomThings(room) : null;
 // b48: the Kid's room outside the glass is the approved blurred room (art/kid/out/room.png): one background pass,
 // turned with the tilt like the room; snow drifts inside the globe (one draw, moved on the GPU)
 try { const bg = await new THREE.TextureLoader().loadAsync('assets/tex/room.jpg'); bg.mapping = THREE.EquirectangularReflectionMapping; bg.colorSpace = THREE.SRGBColorSpace; scene.background = bg; scene.backgroundIntensity = RA.roomLight; } catch (e) { console.error('room picture failed, plain room: ' + e.message); }
@@ -282,6 +289,8 @@ if (KID) {
 }
 // b58 boost feel (BOOST_FX): snow streaks in a ring round the view, one instanced draw, moved toward the camera while
 // the player is over top speed; the view widens with it. Positions kept in preallocated arrays.
+SEE.uRes.value = new THREE.Vector2(1, 1); SEE.uYou.value = new THREE.Vector4(0, 0, 0, 1);
+const DVa = new THREE.Vector3(), DVb = new THREE.Vector3(), DVc = new THREE.Vector3(), seeOn = R.seeThrough.on && Q.get('see') !== '0'; let diveOn = DIVE.on && Q.get('dive') !== '0', diveT0 = null;
 const BASE_FOV = 68, bfx = { amt: 0, z: new Float32Array(BF.streaks), a: new Float32Array(BF.streaks), r: new Float32Array(BF.streaks), v: new Float32Array(BF.streaks) };
 const streakMat = new THREE.MeshBasicMaterial({ color: BF.colour, transparent: true, opacity: BF.opacity, depthWrite: false });
 const streaks = new THREE.InstancedMesh(new THREE.BoxGeometry(BF.streakW, BF.streakW, BF.streakLen), streakMat, BF.streaks);
@@ -511,7 +520,7 @@ function collectProps() {
   const kartRoots = new Set(kartObjs.map((k) => k.g));
   const isKart = (o) => { for (let p = o; p; p = p.parent) if (kartRoots.has(p)) return true; return o === shadows; };
   scene.traverse((o) => { if (!(o.isMesh || o.isInstancedMesh) || o.isSprite) return; if (KID && (KID.root === o || KID.drawn.includes(o))) return;
-    if (o === glass || o === streaks || o === pileMesh || (kidGlass && o === kidGlass.rim) || (kidGlow && o === kidGlow.mesh) || (ceilRoad && ceilRoad.meshes.includes(o)) || isKart(o)) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m !== ribMat && !PROP_MATS.includes(m)) PROP_MATS.push(m); });
+    if (o === glass || (roomThings && o.material === roomThings.mat) || o === streaks || o === pileMesh || (kidGlass && o === kidGlass.rim) || (kidGlow && o === kidGlow.mesh) || (ceilRoad && ceilRoad.meshes.includes(o)) || isKart(o)) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m !== ribMat && !PROP_MATS.includes(m)) PROP_MATS.push(m); });
 }
 // b79f: props that cross his face fade there (KS.fade): a screen ellipse around his eyes, set each frame from where his
 // eyes project; inside it a prop keeps a share of itself (kfKeep at the centre, all at the rim).
@@ -566,6 +575,14 @@ if (R.camArm && Q.get('camarm') !== '0') try {
   const unz = async (b64) => new Uint16Array(await new Response(new Blob([Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   if (g) CAMG = { cell: cg.cell, n: cg.n, low: await unz(g.low), top: await unz(g.top) };
 } catch (e) { console.error('camera grid failed: ' + e.message); }
+// b120: the shadow picture: every grid cell a prop reaches down to the floor in, softened by two box blurs
+if (PSH.on && CAMG && Q.get('propshade') !== '0') {
+  const n = CAMG.n, sp = PSH.spread; let a = new Float32Array(n * n), b = new Float32Array(n * n);
+  for (let i = 0; i < n * n; i++) a[i] = CAMG.top[i] && CAMG.low[i] / 1000 < PSH.low ? 1 : 0;
+  for (let pass = 0; pass < 4; pass++) { const st = pass % 2 ? n : 1; for (let i = 0; i < n * n; i++) { let t = 0; const k = st === 1 ? i % n : i / n | 0; for (let d = -sp; d <= sp; d++) if (k + d >= 0 && k + d < n) t += a[i + d * st]; b[i] = t / (2 * sp + 1); } [a, b] = [b, a]; }
+  const px = new Uint8Array(n * n); for (let i = 0; i < n * n; i++) px[i] = Math.round(a[i] * 255);
+  const tx = new THREE.DataTexture(px, n, n, THREE.RedFormat); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.unpackAlignment = 1; tx.needsUpdate = true; shadeU.value.dispose(); shadeU.value = tx;
+}
 function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster(), kidPlay: Q.get('kidplay') !== '0', perks: Q.get('perks') !== '0', snowRoad: Q.get('snowroad') !== '0', setPiece: Q.get('setpiece') !== '0' }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
 let race = newRace();
 // the route: a faint painted line on the surface, one per layout, built once
@@ -1219,7 +1236,7 @@ function restart() {
   for (const k in shown) shown[k] = typeof shown[k] === 'number' ? -1 : ''; camReady = false; acc = 0; snowTold = false; trainTold = false; MOVER.on = false;
   for (const k in callIdx) callIdx[k] = 0;
   sndAir = false; sndSurf = false; sndHits = 0; sndFin = false;
-  sprayReset(); impactReset(); kpMsgT = 0; if (kidGlow) kidGlow.reset(); if (ceilRoad) ceilRoad.reset(); spdS = 0; rumT = 0; pileReset();
+  diveOn = DIVE.on && Q.get('dive') !== '0'; diveT0 = null; sprayReset(); impactReset(); kpMsgT = 0; if (kidGlow) kidGlow.reset(); if (ceilRoad) ceilRoad.reset(); spdS = 0; rumT = 0; pileReset();
 }
 
 // style writers, called only when the value changed (the caller compares against shown)
@@ -1629,7 +1646,7 @@ function drawHud(now) {
   setText('lap', 'Lap ' + Math.min(R.laps, Math.max(1, p.lap + 1)) + '/' + R.laps);
   setText('gate', 'Gate ' + (p.gate === 0 ? race.route.gates.length : p.gate) + '/' + race.route.gates.length);
   setText('clock', clockText(Math.max(0, p.finished ? p.finishT : race.t)));
-  setText('item', p.fl.m ? CRC.text[p.fl.m] : race.shake.phase === 2 ? CRC.ceiling : p.hop ? 'SNOW RIDE!' : p.air ? 'Falling!' : p.gripIn ? (p.wind >= G.windMin && facingDown(p) ? DV.letGoText : GRIP_TXT[Math.round(p.wind / G.windMax * 10)]) : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'BOOSTING' : p.surf > 0.1 ? 'Boost ready' : '-');
+  setText('item', p.fl.m ? CRC.text[p.fl.m] : race.shake.phase === 2 ? CRC.ceiling : p.hop ? 'SNOW RIDE!' : p.air ? 'Falling!' : p.gripIn ? (p.wind >= G.windMin && facingDown(p) ? DV.letGoText : GRIP_TXT[Math.round(p.wind / G.windMax * 10)]) : p.flingT > 0 ? 'SLINGSHOT!' : p.surfT > 0 ? 'BOOSTING' : p.surf > 0.1 ? 'Boost ready' : '');
   const sw = Math.round(p.surf / G.surfMax * 100);
   if (sw !== shown.surf) setSurf(sw);
   setText('call', nextLine); setOpacity('call', now < callUntil);
@@ -1719,8 +1736,9 @@ function loop(now) {
     // b72: the spring arm last, after the knock jolt, so nothing moves the camera back into a prop
     if (CAMG) armCamera(dtDraw);
     camera.up.copy(camUp); camera.lookAt(camLook);
+    if (diveOn) diveCamera();
     // b90: impact shake turns the aimed view (after the spring arm; the camera's place is not moved)
-    ipCamA.copy(camera.position); shakeCamera(dtDraw); ipCamB.copy(camera.position);
+    ipCamA.copy(camera.position); shakeCamera(dtDraw); ipCamB.copy(camera.position); if (seeOn) seeFrame();
     if (CINE && window.__cine) cineCamera(p);
     if (CAMLOG && camLogN < 30000 && race.phase !== 'countdown') { const pk = kartObjs[race.player].g.matrix.elements, o = camLogN * 8; CAMLOG[o] = camera.position.x; CAMLOG[o + 1] = camera.position.y; CAMLOG[o + 2] = camera.position.z; CAMLOG[o + 3] = pk[12]; CAMLOG[o + 4] = pk[13]; CAMLOG[o + 5] = pk[14]; CAMLOG[o + 6] = race.t; CAMLOG[o + 7] = race.karts[race.player].hop ? 1 : 0; camLogN++; }
     if (shopBox && fadeMats.length) fadeShop(p, dtDraw);
@@ -1744,6 +1762,7 @@ function loop(now) {
     if (KID_KEEP && KID && kidE === 0 && !kidRest) { KID.pose({}); kidRest = true; } else if (kidE > 0) kidRest = false;
     if (kidE > 0 || (KID_KEEP && KID)) placeKid(kidE); else if (kidIn) { KID.root.removeFromParent(); kidIn = false; KFU.kfOn.value = 0; }
     if (kidGlass) kidGlass.update(dtDraw, kidE, kH.x, kH.z);
+    if (roomThings) roomThings.update(dtDraw, kidE, kH.x, kH.z);
     if (BEN.on) BTS[4] = performance.now();
     const gqi = BEN.on ? gqBegin() : -1;
     if (!NO_RENDER) renderer.render(scene, camera); frames++;
@@ -1832,6 +1851,19 @@ requestAnimationFrame(loop);
 // small read-only test hooks
 // b72: spring arm (cam_arm.js, shared with tools/ride_picks.mjs). b73: pulls in smoothly (camArmIn) toward the soft arm, never
 // past the hard arm; grows back at camArmOut per second.
+// b120: from outside the globe down to the grid view during the first digit of the countdown
+function diveCamera() {
+  if (diveT0 === null) diveT0 = race.t; const u0 = race.phase === 'countdown' ? (race.t - diveT0) / DIVE.time : 1; if (u0 >= 1) { diveOn = false; return; }
+  const u = u0 * u0 * u0 * (u0 * (u0 * 6 - 15) + 10); DVa.subVectors(camLook, camPos).setY(0).normalize().multiplyScalar(-Math.sqrt(1 - DIVE.above * DIVE.above)); DVa.y = DIVE.above; DVa.multiplyScalar(DIVE.far); DVa.y += TC.domeLift;
+  DVa.lerp(camera.position, u); DVa.y += Math.sin(u * Math.PI) * DIVE.arc; camera.position.copy(DVa);
+  DVb.set(0, TC.domeLift * 0.6, 0).lerp(camLook, u); DVc.set(0, 1, 0).lerp(camUp, u).normalize(); camera.up.copy(DVc); camera.lookAt(DVb);
+}
+// b120: where the player's kart stands on the screen, for the karts that must not cover it (see_through.js)
+function seeFrame() {
+  camera.updateMatrixWorld(); const e = kartObjs[race.player].g.matrix.elements; DVa.set(e[12], e[13], e[14]).applyMatrix4(camera.matrixWorldInverse); const d = -DVa.z, q = SEE.uYou.value;
+  if (d < 0.004 || diveOn ) { q.z = 0; return; }
+  DVa.applyMatrix4(camera.projectionMatrix); q.x = DVa.x; q.y = DVa.y; q.z = d - R.seeThrough.behind; q.w = R.seeThrough.size / (d * Math.tan(camera.fov * Math.PI / 360)); renderer.getDrawingBufferSize(SEE.uRes.value);
+}
 function armCamera(dt) {
   const c = camera.position, dx = c.x - camPiv.x, dy = c.y - camPiv.y, dz = c.z - camPiv.z;
   // b73: hard arm (the limit, never passed) and soft arm (seen camArmSoft earlier, approached at camArmIn per second)

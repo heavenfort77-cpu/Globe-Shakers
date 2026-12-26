@@ -17,10 +17,14 @@ export function createKidGlass(parent, baseHex, track) {
         vec2 h = normalize(n.xz + vec2(1e-5)); float az = atan(h.x * dir.y - h.y * dir.x, dot(h, dir)), el = asin(clamp(n.y, -1.0, 1.0));
         float x = az + el * 0.55, high = smoothstep(-0.55, 0.1, el);
         float glare = (band(x, -0.50, -0.30, 0.015) + 0.75 * band(x, -0.24, -0.19, 0.012) + 0.6 * band(x, 0.55, 0.68, 0.015) + 0.4 * band(x, 0.73, 0.76, 0.010)) * high * smoothstep(1.5, 0.9, abs(az));
+        // b120 (review "you hardly see the glass"): a bright foot where the dome meets the globe, and the room's windows mirrored on it
+        float foot = 1.0 - smoothstep(${(Math.asin(-TC.domeLift / TC.globeR)).toFixed(4)}, ${(Math.asin(-TC.domeLift / TC.globeR) + KG.foot.high).toFixed(4)}, el), aw = atan(h.x, h.y), pane = 0.0;
+        for (int i = 0; i < 3; i++) { float dx = aw - (${KG.window.at.toFixed(3)} + float(i) * 2.0944); dx = atan(sin(dx), cos(dx)); vec2 q = vec2(dx + (el - ${KG.window.high.toFixed(3)}) * 0.35, el - ${KG.window.high.toFixed(3)}) / vec2(${KG.window.w.toFixed(3)}, ${KG.window.h.toFixed(3)});
+          vec2 e = smoothstep(vec2(1.0), vec2(0.93), abs(q)) , bar = smoothstep(vec2(0.05), vec2(0.09), abs(q)); pane += e.x * e.y * bar.x * bar.y * (0.65 + 0.35 * q.y); }
         float br = length(vec2(az * 1.0, (el + ${KG.breath.drop.toFixed(3)}) * 1.5)) / ${KG.breath.size.toFixed(3)};
         float fog = k * smoothstep(1.0, 0.15, br) * (0.45 + 0.55 * sin(t * ${(KG.breath.rate * 6.2832).toFixed(3)}));
-        float a = mix(${KG.haze.rest.toFixed(3)}, ${KG.haze.kid.toFixed(3)}, k) + graze * ${KG.edge.toFixed(3)} + glare * mix(${KG.glare.rest.toFixed(3)}, ${KG.glare.kid.toFixed(3)}, k) + max(0.0, fog) * ${KG.breath.opacity.toFixed(3)};
-        gl_FragColor = vec4(mix(haze, vec3(1.0), clamp(glare + fog + graze, 0.0, 1.0)), min(a, 0.85));
+        float a = mix(${KG.haze.rest.toFixed(3)}, ${KG.haze.kid.toFixed(3)}, k) + graze * ${KG.edge.toFixed(3)} + foot * foot * ${KG.foot.bright.toFixed(3)} + pane * ${KG.window.bright.toFixed(3)} + glare * mix(${KG.glare.rest.toFixed(3)}, ${KG.glare.kid.toFixed(3)}, k) + max(0.0, fog) * ${KG.breath.opacity.toFixed(3)};
+        gl_FragColor = vec4(mix(haze, vec3(1.0), clamp(glare + fog + graze + foot + pane, 0.0, 1.0)), min(a, 0.85));
         #include <colorspace_fragment>
       }` });
   const pane = new THREE.Mesh(new THREE.SphereGeometry(TC.globeR + 0.0015, 64, 32), m); pane.position.y = TC.domeLift; pane.renderOrder = 2; pane.updateMatrix(); pane.matrixAutoUpdate = false; parent.add(pane);

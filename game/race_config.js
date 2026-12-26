@@ -70,7 +70,9 @@ export const RACE = {
   // ---- view ----
   // pixel ratio cap (owner rule 31) and the chase camera: distance behind, height, look-ahead (world units)
   pixelRatio: 1.25,
-  camBack: 0.032,
+  // b120 (owner 2026-12-26 11:30, review "your kart is too small"; 4.2-4.4% of the screen's width): back 0.032 -> 0.026, camFollow 8 -> 16 (it
+  // trailed 6 mm further back at speed), BOOST_FX.fovAdd 9 -> 5, SPEED_FX.camFov 7 -> 4: about 5.5-6.2%
+  camBack: 0.026,
   camUp: 0.011,
   camAhead: 0.02,
   // b72: distance (world units) of the load warm-up's outside view, which sees the whole globe (radius 0.28, within the far plane)
@@ -81,6 +83,9 @@ export const RACE = {
   camArm: true,
   // the arm starts this far above the kart's base, along the surface normal (world units: the kart's top)
   camPivotUp: 0.004,
+  // b120: a rival between the camera and your kart dissolves where he covers it: on/off, size of the clear spot (world units), how far
+  // nearer than your kart he must be
+  seeThrough: { on: true, size: 0.0085, behind: 0.0075 },
   // the arm is tested every camArmStep along its length (world units)
   camArmStep: 0.002,
   // height margin kept above and below a prop surface (world units); sideways the grid is already 4 mm wider than the props
@@ -131,7 +136,7 @@ export const RACE = {
   // the arm ignores prop margin it starts in only this close to the kart (world units): the grid's 4 mm widening + camClear
   camSkip: 0.006,
   // camera follow softness (higher = tighter)
-  camFollow: 8,
+  camFollow: 16,
   // b53: faster follow during a dome loop or snow ride (the kart moves several times its driving speed there)
   camFollowMove: 30,
   // b98: seconds for the camera to reach camFollowMove when a ring ride or a Shake's take-off starts (0 = at once: the view
@@ -153,7 +158,8 @@ export const RACE = {
   dropOut: 0.65,
   // near and far planes (world units)
   near: 0.001,
-  far: 1.2,
+  // b120: 1.2 -> 2 (the dive sees the things on the far side of the table)
+  far: 2,
   // colours: room, glass
   colours: { room: '#2a1d18', glass: '#cfe6ff' },
 };
@@ -276,7 +282,7 @@ export const BOOST_FX = {
   start: 1.06,
   full: 1.3,
   // extra field of view at full effect (degrees)
-  fovAdd: 9,
+  fovAdd: 5,
   // seconds to rise to the target and to fall back
   rise: 0.12,
   fall: 0.35,
@@ -413,7 +419,7 @@ export const SPEED_FX = {
   floorTop: 0.0008,
   // S3 camera at speed: on/off; extra field of view at full speed share (degrees; the boost's own widening adds on top)
   cam: true,
-  camFov: 7,
+  camFov: 4,
   // speed share where the camera effect starts and where it is full; seconds to rise and to fall back
   camFrom: 0.4,
   camFull: 1.0,
@@ -445,12 +451,15 @@ export const SPEED_FX = {
   posts: true,
   postEvery: 5,
   postH: 0.003,
-  postW: 0.0009,
+  postW: 0.0008,
   // posts stand this far outside the border line (world units) so karts pass them, not through them
   postOut: 0.0016,
   // post colour per globe (others use postColour)
-  postColour: '#fff4dc',
-  postLook: { lny: '#ffcf3a', halloween: '#ff9a3a', valentine: '#ffb3cf', nye: '#ffd84a' },
+  // b120: stripes on the pole, then per globe: pole, stripe, ball and foot
+  postBands: 5,
+  postColours: ['#fff4dc', '#d8323c', '#ffd23f'],
+  postLook: { village: ['#ffffff', '#d8323c', '#2f8f4e'], workshop: ['#ffe9b8', '#2f6fd0', '#d8323c'], ice: ['#ffffff', '#6fb7ea', '#2f62b5'], nye: ['#2b2f66', '#ffd84a', '#ffffff'],
+    lny: ['#c8202c', '#ffcf3a', '#ffcf3a'], valentine: ['#ffffff', '#ff6f9f', '#d8204f'], easter: ['#ffffff', '#b58be0', '#ffd84a'], halloween: ['#33263f', '#ff8a2a', '#9ee04a'] },
 };
 // b82 (owner 2026-12-20 00:46 picks T3 "snow slides downhill: the whole snow cloud drifts and piles up on the low side" and
 // T4 "tilt gauge: a small globe icon on the HUD that tips with the real angle"; 08:07 "go"). The drift already exists (b64
@@ -1646,7 +1655,9 @@ export const KID_PLAY = {
   },
   // drawing: the glow on the watched road (colour, strength, slow pulses a second, height over the road), and seconds a
   // message stays up
-  look: { colour: '#ffc21a', opacity: 0.8, pulse: 0.8, lift: 0.0009, toast: 1.3 },
+  // b120 (owner 2026-12-26 11:30, review: the strip hid each globe's road colour for half a race): solid gold on the edges only; the middle keeps this
+  // share of it, and the running arrows add this much
+  look: { colour: '#ffc21a', opacity: 0.8, middle: 0.1, arrows: 0.22, pulse: 0.8, lift: 0.0009, toast: 1.3 },
   // texts on the pill under the top bar: [keyboard, touch] where the button is named
   text: {
     watch: 'The Kid is watching: show off!',
@@ -1745,6 +1756,32 @@ export const PERKS = {
 // b94 (owner 2026-12-24 00:22 "the kid does not read as outside globe"): what makes the glass and the globe's edge visible in
 // front of him (kid_glass.js). The rim is part of the globe all race long (an extra rim that came and went with the Kid was
 // turned down on 2026-12-12). race.html?kidglass=0 = the old plain glass.
+// b120 the Kid's things on the table outside the glass (room_art.js). at: direction from the globe's middle (degrees), far: distance,
+// sizes in world units (the globe's radius is 0.28)
+export const ROOM_THINGS = {
+  // on/off, height of the table's top, how matt they are
+  on: true,
+  table: -0.14,
+  rough: 0.45,
+  // while the Kid is in, a thing within reach of his head (cosine between its way and his) is pushed this much further out, at this rate (per
+  // second), so nothing ever stands before his face
+  push: 0.75,
+  pushFrom: 0.05,
+  pushRate: 7,
+  list: [
+    { make: 'mug', at: 40, far: 0.66, turn: 2.2, r: 0.17, h: 0.42, cup: '#f4ead6', band: '#c8323c', dot: '#ffffff', cocoa: '#5a3320', mallow: '#fff6e8' },
+    { make: 'jar', at: 165, far: 0.68, r: 0.12, h: 0.3, len: 0.52, pr: 0.022, cup: '#2f7fb8', trim: '#f2c14e', wood: '#e8c08a', pencils: ['#e2574c', '#f2b632', '#4fa86a', '#7a5fc0', '#ef8a3c', '#3f9fd6'] },
+    { make: 'books', at: 285, far: 0.72, turn: 0.35, page: '#f6ecd4', gold: '#e8bd55', list: [[0.46, 0.34, 0.1, '#7a3148', 0], [0.42, 0.32, 0.08, '#2f6b5a', 0.16], [0.38, 0.3, 0.11, '#c9772e', -0.12], [0.32, 0.26, 0.07, '#35508f', 0.22]] },
+    { make: 'bauble', at: 100, far: 0.62, turn: 0.8, r: 0.17, glass: '#2c8c78', band: '#f3ead8', gold: '#e8bd55' },
+    { make: 'gift', at: 228, far: 0.68, turn: 0.5, w: 0.34, h: 0.36, d: 0.34, paper: '#3a63b8', ribbon: '#f3c34b' },
+  ],
+};
+// b120 the dive (review "start each race outside the globe and dive in"): the camera starts outside, sees the whole globe on the table and is at the
+// grid view before "2". on/off, seconds, distance from the globe's middle, how much from above (0-1), extra height half way
+export const DIVE = { on: true, time: 1.45, far: 0.78, above: 0.52, arc: 0.1 };
+// b120 soft shadows where props stand on the floor (review "props seem to float"): on/off, darkness, how far they spread (grid cells of 2 mm),
+// how low a prop must reach to cast one (world units over the floor)
+export const PROP_SHADE = { on: true, dark: 0.42, spread: 5, low: 0.006, span: 0.46 };
 export const KID_GLASS = {
   // on/off
   on: true,
@@ -1752,8 +1789,12 @@ export const KID_GLASS = {
   haze: { rest: 0.05, kid: 0.2, colour: '#cfe0f2' },
   // slanted glare on the glass, between tells and while he is in
   glare: { rest: 0.04, kid: 0.34 },
-  // brighter where the glass is seen edge-on
-  edge: 0.3,
+  // brighter where the glass is seen edge-on (b120: 0.3 -> 0.5)
+  edge: 0.5,
+  // b120 the foot of the dome: how bright, how high it reaches (radians); the mirrored windows: brightness, first one's direction (three, a
+  // third of a turn apart), height of the middle, half width and half height (radians)
+  foot: { bright: 0.34, high: 0.16 },
+  window: { bright: 0.2, at: 0.6, high: 0.62, w: 0.2, h: 0.24 },
   // his breath on the glass: strength, size (radians), how far below the middle, breaths a second
   breath: { opacity: 0.55, size: 0.42, drop: 0.42, rate: 0.45 },
   // the globe's rim outside the foot of the glass: height over the floor, width, gap to the glass (units), colour where the

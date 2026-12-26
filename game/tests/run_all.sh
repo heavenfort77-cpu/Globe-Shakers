@@ -141,6 +141,9 @@ run ring_stills python3 -I tests/ring_stills.py $OUT/out/ring_stills/
 run retired_words python3 -I tests/retired_words_test.py
 run load_film python3 -I tests/load_film_test.py
 run results_board python3 -I tests/results_board_test.py $OUT/out/boards/
+# b120: the race view (size of your kart, road colour, rivals dissolve, the dive, giant things, top label)
+run view python3 -I tests/view_test.py
+run view_mut python3 -I tests/view_test.py --mutate
 run start_view python3 -I tests/start_view_test.py
 run start_view_control python3 -I tests/start_view_test.py --control
 run load_film_mut python3 -I tests/load_film_test.py --mutate

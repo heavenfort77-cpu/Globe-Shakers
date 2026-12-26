@@ -3,6 +3,7 @@
 // per felt material comes from a small table texture. Vehicles and beads: one shared standard material with colour,
 // roughness and metalness per vertex. A kart is two draw calls; the player's rider gets the fuzz shells (two more).
 import * as THREE from 'three';
+import { SEE, SEE_GLSL } from './see_through.js';
 import { KART_ART as K } from './race_config.js';
 
 async function unpack(url) {
@@ -37,11 +38,12 @@ const VS = `attribute float mat; attribute float ao; uniform float off; varying 
 void main() { vA = ao; vMat = mat; vM = normal; vT = position;
   vec3 p = position + normal * off; vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`;
-const FS = `uniform vec3 key, back; uniform sampler2D tx, kx, ramp; uniform float off, lay, rows, fibre, knit;
+const FS = SEE_GLSL + `uniform vec3 key, back; uniform sampler2D tx, kx, ramp; uniform float off, lay, rows, fibre, knit;
 varying vec3 vN, vT, vM, vV; varying float vA, vMat;
 vec3 rc(float c) { return texture2D(ramp, vec2((c + 0.5) / 5.0, (vMat + 0.5) / rows)).rgb; }
 float tri(sampler2D t, vec3 p, vec3 b) { return texture2D(t, p.xy).r * b.z + texture2D(t, p.zy).r * b.x + texture2D(t, p.xz).r * b.y; }
 void main() {
+  seeThrough();
   float isKnit = texture2D(ramp, vec2(4.5 / 5.0, (vMat + 0.5) / rows)).r;
   vec3 N = normalize(vN), b = pow(abs(normalize(vM)), vec3(5.0)); b /= b.x + b.y + b.z;
   vec3 p = vT * mix(fibre, knit, isKnit);
@@ -75,13 +77,14 @@ export async function loadKartArt(renderer, opts = {}) {
   const keyV = new THREE.Vector3(...K.key).normalize(), backV = new THREE.Vector3(...K.back).normalize();
   const feltMat = (off, lay) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: {
     key: { value: keyV }, back: { value: backV }, tx: { value: felt }, kx: { value: knit }, ramp: { value: ramp }, rows: { value: rows },
-    fibre: { value: K.fibre }, knit: { value: K.knit }, off: { value: off }, lay: { value: lay } } });
+    fibre: { value: K.fibre }, knit: { value: K.knit }, off: { value: off }, lay: { value: lay }, uYou: SEE.uYou, uRes: SEE.uRes } });
   const felts = [feltMat(0, 0)]; for (let i = 1; i <= K.fuzzLayers; i++) felts.push(feltMat(K.fuzz * i, i / K.fuzzLayers));
   // painted toys: colour, roughness and metalness per vertex; a small room reflection for the gold and chrome
   const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: K.envIntensity });
   paint.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 col; attribute vec2 rm; varying vec2 vRM;').replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = col; vRM = rm;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vRM;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRM.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vRM.y;');
+    s.uniforms.uYou = SEE.uYou; s.uniforms.uRes = SEE.uRes;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vRM;\n' + SEE_GLSL).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  seeThrough();').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRM.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vRM.y;');
   };
   {
     const e = new THREE.Scene(); e.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: K.envRoom, side: THREE.BackSide })));

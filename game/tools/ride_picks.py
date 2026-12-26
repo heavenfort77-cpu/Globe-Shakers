@@ -14,8 +14,8 @@ PROP_MIN_Y = 0.02
 # a ride must stay this far (m) from any prop triangle: the kart's bounding sphere is 4.7 mm (race_config kartHalfW/H/L 2.3, 2.5, 3.2 mm)
 CLEAR = 0.005
 # the chase camera during a ride (race.js: camBack behind along the chord, camUp above the mean normal) stays this far from
-# every prop and sees the kart (race_config camBack 0.032, camUp 0.011)
-CAM_CLEAR, CAM_BACK, CAM_UP = 0.004, 0.032, 0.011
+# every prop and sees the kart (race_config camBack 0.026 since b120, camUp 0.011)
+CAM_CLEAR, CAM_BACK, CAM_UP = 0.004, 0.026, 0.011
 J = json.load(open('assets/interiors.json')); RAW = gzip.decompress(base64.b64decode(J['buffers'][0]['uri'].split(',', 1)[1]))
 def acc(i):
     a = J['accessors'][i]; bv = J['bufferViews'][a['bufferView']]

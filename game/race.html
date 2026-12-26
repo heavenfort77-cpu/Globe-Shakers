@@ -23,6 +23,7 @@
   #map { right: 90px; top: 10px; width: 124px; height: 124px; }
   @media (max-height: 420px) { #map { right: 80px; top: 5px; width: 102px; height: 102px; } }
   body.film #map, body.fin #map { display: none; }
+  #item:empty { visibility: hidden; }
   #item { left: 50%; top: 10px; transform: translateX(-50%); min-width: 150px; text-align: center; padding: 6px 12px; border-radius: 12px; background: #0006; font-size: 16px; font-weight: 700; }
   #call { left: 50%; top: 56px; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fff; color: #3a2416; font-size: 18px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .2s; }
   /* b91: what the Kid sees: message and shake meter; and the beat ring of a shake (it shrinks onto the target) */
@@ -145,7 +146,7 @@
 <!-- b82 T4: tilt gauge (race.js drawGauge): a globe whose floor tips by the real sideways angle, arrow pointing downhill -->
 <div class="hud" id="tiltG" aria-hidden="true"><svg viewBox="-26 -26 52 52" width="100%" height="100%"><defs><clipPath id="tgClip"><circle r="20"/></clipPath></defs><circle r="21" fill="#16120f" stroke="#fff" stroke-width="2"/><g clip-path="url(#tgClip)"><g id="tgFloor"><rect x="-32" y="4" width="64" height="30" fill="#fff"/><rect x="-32" y="4" width="64" height="2.5" fill="#bcd6ee"/></g></g><path id="tgArrow" d="M0,-24 L6,-14 L-6,-14 Z" fill="#ffd23f" stroke="#3a2416" stroke-width="1" style="opacity:0"/></svg></div>
 <canvas class="hud" id="map" aria-hidden="true"></canvas>
-<div class="hud" id="item">-</div>
+<div class="hud" id="item"></div>
 <div class="hud" id="call"></div>
 <div class="hud" id="big"></div>
 <div class="hud" id="kp"><span id="kpT"></span><div id="kpM"><i id="kpF"></i></div></div>

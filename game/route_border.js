@@ -80,8 +80,11 @@ export function createBorder(scene, race, track, sp) {
   const glowMat = new THREE.MeshBasicMaterial({ color: BD.nextGlow });
   const geos = {}; for (const t of new Set([...set.edge, set.gate])) { const [sh, c] = parse(t); geos[t] = SHAPES[sh](BD.step * 0.92, c); }
   const posts = sp && sp.posts;
-  if (posts) { const c = (sp.postLook && sp.postLook[track]) || sp.postColour, w = sp.postW;
-    geos.__post = mergeGeometries([box(w, sp.postH, w, 0, sp.postH / 2, 0, c), box(w * 1.6, w * 1.6, w * 1.6, 0, sp.postH, 0, c)].map((g) => g.toNonIndexed())); }
+  // b120 (owner 2026-12-26 11:30, review "the roadside posts look unfinished: two plain boxes"): a striped pole with a ball on top, in the
+  // globe's own two colours, standing on a small foot
+  if (posts) { const [c, c2, c3] = sp.postLook[track] || sp.postColours, r = sp.postW / 2, h = sp.postH, n = sp.postBands, b = h / n, L = [];
+    for (let i = 0; i < n; i++) L.push(paint(new THREE.CylinderGeometry(r, r, b, 7, 1, true).translate(0, b * (i + 0.5), 0), i % 2 ? c2 : c));
+    L.push(paint(new THREE.CylinderGeometry(r * 1.5, r * 1.9, h * 0.1, 7).translate(0, h * 0.05, 0), c3), paint(new THREE.IcosahedronGeometry(r * 1.75, 1).translate(0, h + r * 1.2, 0), c3)); geos.__post = mergeGeometries(L.map((g) => (g.index ? g.toNonIndexed() : g))); }
   const M = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3();
   // the frame at route point i, moved across the route by off (world units)
   function frame(rt, i, off, out) {

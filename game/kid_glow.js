@@ -19,7 +19,7 @@ export function createKidGlow(scene, race) {
     fragmentShader: `uniform vec3 col; uniform float op, t; varying vec2 vU;
       void main() { float e = smoothstep(0.0, 0.1, vU.x) * smoothstep(1.0, 0.9, vU.x), s = abs(vU.y * 2.0 - 1.0);
         float rim = smoothstep(0.8, 0.9, s), run = 0.5 + 0.5 * sin(vU.x * 90.0 + s * 3.0 - t * 5.0);
-        gl_FragColor = vec4(mix(col, vec3(1.0, 0.93, 0.6), max(rim, run * run * 0.8)), op * e * (0.45 + 0.55 * max(rim, run)));
+        gl_FragColor = vec4(mix(col, vec3(1.0, 0.93, 0.6), max(rim, run * run * 0.8)), op * e * max(rim, ${KP.look.middle.toFixed(3)} + ${KP.look.arrows.toFixed(3)} * run * run * run));
         #include <colorspace_fragment>
       }` });
   const mesh = new THREE.Mesh(g, m); mesh.matrixAutoUpdate = false; mesh.visible = false; mesh.renderOrder = 1; scene.add(mesh);
