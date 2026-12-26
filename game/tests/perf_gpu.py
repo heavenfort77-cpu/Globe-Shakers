@@ -232,7 +232,7 @@ with sync_playwright() as p:
                     gate(f'Kid {t} {sz} in-view p95 <= {KID_P95} ms', kq.get('frames', 0) >= 30 and kq['p95'] <= KID_P95, f"{kq.get('p95')} ms over {kq.get('frames', 0)} Kid frames (no-Kid p95 {(r.get('noKid') or {}).get('p95')})")
                     gate(f'Kid {t} {sz} appears without a spike (worst of first 0.5 s <= {KID_APPEAR} ms)', ap.get('n', 0) >= 1 and ap['worst'] <= KID_APPEAR, f"worst {ap.get('worst')} ms over {ap.get('n', 0)} appearances")
                     gate(f'Kid {t} {sz} calls < 500, tris < 0.5M', r['calls'] < 500 and r['triangles'] < 500000, f"{r['calls']} calls, {r['triangles']} tris")
-        for t in SHAKE_TRACKS:
+        for t in list(SHAKE_TRACKS)[::-1]:
             tag = f'kid_{sz}_shake'; r = race_bench(t, tag, extra='&shake=8', w=w, h=h, dpr=dpr, touch=touch)
             if r is None: continue
             res[f'shakerace_{t}_{sz}'] = r
