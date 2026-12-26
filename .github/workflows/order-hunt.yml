@@ -1,0 +1,51 @@
+# b123 measurement only: tests/order_ladder.py, three arms x 5 repeats on Mac runners; results on ci-out-<branch>. Push order-*.
+name: order-hunt
+on:
+  push:
+    branches: ["order-*"]
+permissions:
+  contents: write
+jobs:
+  ladder:
+    runs-on: macos-15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3, 4, 5]
+        arm: [A, B, C]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install the browser
+        run: pip install playwright==1.63.0 && python -m playwright install chromium
+      - name: serve the game and measure
+        working-directory: game
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          sleep 2
+          mkdir -p "$RUNNER_TEMP/out"
+          python -I tests/order_ladder.py http://127.0.0.1:8765 "$RUNNER_TEMP/out/${{ matrix.arm }}${{ matrix.rep }}.json" ${{ matrix.arm }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: order-${{ matrix.arm }}${{ matrix.rep }}
+          path: ${{ runner.temp }}/out/*
+  merge:
+    needs: ladder
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - name: return the files on ci-out-<branch>
+        run: |
+          cd "$RUNNER_TEMP/parts"
+          echo "commit ${{ github.sha }} run ${{ github.run_number }}" > run.txt
+          git init -q && git checkout -q -b "ci-out-${{ github.ref_name }}" && git add -A
+          git -c user.name=heavenfort77-cpu -c user.email=344901505+heavenfort77-cpu@users.noreply.github.com commit -q -m "order ladder run ${{ github.run_number }} on ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "ci-out-${{ github.ref_name }}"
