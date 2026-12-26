@@ -1,0 +1,31 @@
+[   6.3s] server not ready: <urlopen error timed out>
+[  12.3s] server not ready: <urlopen error timed out>
+[  18.4s] server not ready: <urlopen error timed out>
+[  24.4s] server not ready: <urlopen error timed out>
+[  30.5s] server not ready: <urlopen error timed out>
+[  33.5s] server answers
+[  33.5s] browser launched: 153.0.8010.12
+[  36.3s] ref.html DOM ready
+[  36.6s] GPU: ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)
+[  36.7s] console error: Failed to load resource: the server responded with a status of 404 (File not found)
+[  36.7s] caps: {"EXT_disjoint_timer_query_webgl2": true, "KHR_parallel_shader_compile": true, "WEBGL_debug_renderer_info": true}
+[  36.7s] ref ready
+[  62.7s] ref measured: {"frames": 1196, "fps": 59.7985050373742, "p95": 18.200000000000728, "worst": 35.600000000000364, "over100": 0}
+[ 155.0s] finish banner measured: {"frames": 300, "p95": 17.7, "worst": 19.7, "over100": 0, "long": [], "prefetch": {"globe": "ice", "files": 2, "done": 2}, "warm": 3}
+[ 251.3s] finish cold_1 measured: {"frames": 299, "p95": 18.9, "worst": 37.4, "over100": 0, "long": [[-1510, 71.5]], "prefetch": {"globe": "ice", "files": 2, "done": 2}, "warm": 3}
+[ 344.3s] finish cold_2 measured: {"frames": 300, "p95": 18.9, "worst": 20.3, "over100": 0, "long": [], "prefetch": {"globe": "ice", "files": 2, "done": 2}, "warm": 3}
+[ 441.3s] finish cold_3 measured: {"frames": 299, "p95": 18.9, "worst": 20.9, "over100": 0, "long": [], "prefetch": {"globe": "ice", "files": 2, "done": 2}, "warm": 3}
+[ 533.7s] finish cold_4 measured: {"frames": 300, "p95": 18.8, "worst": 20.2, "over100": 0, "long": [], "prefetch": {"globe": "ice", "files": 2, "done": 2}, "warm": 3}
+PASS real GPU: ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)
+PASS finish banner this browser p95 <= 20 ms: 17.7 ms over 300 frames (1 s before to 4 s after)
+PASS finish banner this browser worst <= 100 ms, warm-up ran, no page errors: 19.7 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; 
+PASS finish banner cold 1 p95 <= 20 ms: 18.9 ms over 299 frames (1 s before to 4 s after)
+PASS finish banner cold 1 worst <= 100 ms, warm-up ran, no page errors: 37.4 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; 
+PASS finish banner cold 2 p95 <= 20 ms: 18.9 ms over 300 frames (1 s before to 4 s after)
+PASS finish banner cold 2 worst <= 100 ms, warm-up ran, no page errors: 20.3 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; 
+PASS finish banner cold 3 p95 <= 20 ms: 18.9 ms over 299 frames (1 s before to 4 s after)
+PASS finish banner cold 3 worst <= 100 ms, warm-up ran, no page errors: 20.9 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; 
+PASS finish banner cold 4 p95 <= 20 ms: 18.8 ms over 300 frames (1 s before to 4 s after)
+PASS finish banner cold 4 worst <= 100 ms, warm-up ran, no page errors: 20.2 ms, 0 over 100 ms, warm-up frames 3; long frames [ms from banner, ms]: []; 
+perf gate: 11 of 11 pass
+exit=0
