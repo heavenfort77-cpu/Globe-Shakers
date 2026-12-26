@@ -15,10 +15,11 @@ function build(rt) {
   rt.iceAt.forEach((i0, q) => {
     const rows = rt.iceN * sub, first = p.length / 3;
     for (let r = 0; r <= rows; r++) for (let k = 0; k < C; k++) {
-      // the ends are ragged: each column starts and stops a little earlier or later
-      const v = k / (C - 1) * 2 - 1, jag = (noise(k * 0.9 + q * 7, 3) - 0.5) * 5, f = i0 + Math.max(0, Math.min(rt.iceN, r / sub + (r === 0 ? Math.max(0, jag) : r === rows ? Math.min(0, jag) : 0)));
+      // the ends are ragged: each column starts and stops a little earlier or later (b123: its last four points are squeezed; moving only its
+      // last row put it behind its neighbours, and those folded triangles faced down and drew a black line at both ends)
+      const v = k / (C - 1) * 2 - 1, jag = (noise(k * 0.9 + q * 7, 3) - 0.5) * 5, f0 = Math.max(0, jag), f1 = rt.iceN + Math.min(0, jag), E = 4, u = r / sub, f = i0 + (u < E ? f0 + (E - f0) * u / E : u > rt.iceN - E ? rt.iceN - E + (f1 - rt.iceN + E) * (u - rt.iceN + E) / E : u);
       put(f, v * (ROAD_HALF - 0.0004), I.lift);
-      const x = r / sub * 0.35 + q * 40, y = v * 3, n1 = noise(x, y + 9), ln = Math.abs(noise(x * 0.8 + 3, y * 0.9 + 20) - 0.5), ln2 = Math.abs(noise(x * 0.5 + 60, y * 1.4) - 0.5), edge = Math.min((1 - Math.abs(v)) * 7, r / sub / 2.2, (rows - r) / sub / 2.2);
+      const x = (f - i0) * 0.35 + q * 40, y = v * 3, n1 = noise(x, y + 9), ln = Math.abs(noise(x * 0.8 + 3, y * 0.9 + 20) - 0.5), ln2 = Math.abs(noise(x * 0.5 + 60, y * 1.4) - 0.5), edge = Math.min((1 - Math.abs(v)) * 7, (f - i0 - f0) / 2.2, (i0 + f1 - f) / 2.2);
       col.copy(ice).lerp(deep, n1 * 0.9); const cr = Math.max(0, 1 - ln / 0.03, 1 - ln2 / 0.02); if (cr > 0) col.lerp(crack, Math.min(1, cr * 1.3)); if (edge < 1) col.lerp(rim, (1 - edge) * 0.85); c.push(col.r, col.g, col.b);
     }
     for (let r = 0; r < rows; r++) for (let k = 0; k < C - 1; k++) { const a = first + r * C + k, b = a + C; ix.push(a, b, a + 1, a + 1, b, b + 1); }
