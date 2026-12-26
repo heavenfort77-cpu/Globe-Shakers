@@ -1,0 +1,4 @@
+FAIL lny A: player pinned at most 5.5 s, rivals 1.1 s (over 4.5: 1 / 0); player pinned 5.8 s a race, 1.9 put-backs, mean place 8.0
+PASS lny B: player pinned at most 3.0 s, rivals 2.4 s (over 4.5: 0 / 0); player pinned 7.4 s a race, 2.5 put-backs, mean place 8.0
+pinned: 1 of 2 pass
+PASS mutation caught

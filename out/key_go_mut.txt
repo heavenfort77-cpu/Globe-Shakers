@@ -1,0 +1,5 @@
+FAIL village santa sleigh seed 1 slot 7: no key held, player moved 0 mm from 0.5 s to 3 s []
+village santa: 0 mm
+workshop elf: 50 mm
+key go test: 1 of 2 pass
+mutation caught

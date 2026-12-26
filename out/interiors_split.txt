@@ -1,0 +1,9 @@
+PASS village: its own file holds the approved interior
+PASS workshop: its own file holds the approved interior
+PASS ice: its own file holds the approved interior
+PASS nye: its own file holds the approved interior
+PASS lny: its own file holds the approved interior
+PASS valentine: its own file holds the approved interior
+PASS easter: its own file holds the approved interior
+PASS halloween: its own file holds the approved interior
+interiors split: PASS (8 of 8)

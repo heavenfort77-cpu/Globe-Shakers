@@ -1,0 +1,8 @@
+INFO village None
+FAIL village: halos on lit parts, glints, two draws, moving  [None]
+PASS village: no graphics or page error
+INFO nye None
+FAIL nye: halos on lit parts, glints, two draws, moving  [None]
+PASS nye: no graphics or page error
+sparkle: 2 of 4 pass
+PASS mutation caught

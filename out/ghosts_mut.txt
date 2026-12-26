@@ -1,0 +1,19 @@
+halloween novice ghosts ON  top4 100% win 0% race 96.1 s putbacks 0.00
+halloween pro ghosts ON  top4 75% win 50% race 93.5 s putbacks 0.00
+halloween novice ghosts off top4 50% win 0% race 95.7 s putbacks 0.00
+halloween pro ghosts off top4 75% win 50% race 92.4 s putbacks 0.00
+INFO a race: 1.9 hauntings, 4.3 karts pass a ghost out on the road, 4.1 caught (the player 1.38), 0.9 blew through on BOOST
+PASS the warning comes at least 0.4 s before they set off  [1.38 s]
+PASS not in the first 7 s  [31.9 s]
+PASS the first side changes every time
+PASS never starts in a Globe Shake
+FAIL at least 7 mm of road for a kart's middle at every moment  [-982.7 mm]
+PASS the lights are never out longer than set  [2.60 s]
+PASS it matters: at least one kart a race passes a ghost  [4.3]
+FAIL most who see it get by, some are caught  [97%]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+ghosts: FAIL (9 of 12)
+PASS mutation caught

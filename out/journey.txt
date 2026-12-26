@@ -1,0 +1,13 @@
+NOTE race sound on arrival: running (headless does not enforce autoplay; phone check needed)
+PASS opens on the V logo
+PASS title shows the splash art
+PASS title asks for a tap
+PASS the Kid opens with WHY
+PASS his line plays (voice clip started)
+PASS then HOW (three globes), in order
+PASS the race opens with the cup, rider and ride
+PASS results offer the next globe (2 of 3)
+PASS results offer picking globes again
+PASS globe 2 of the cup is the ice palace
+PASS no page errors on the whole journey
+journey: 11 of 11 pass

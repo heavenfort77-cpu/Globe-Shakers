@@ -1,0 +1,36 @@
+PASS phone landscape: controls card shown before set off, clock waiting
+PASS phone landscape: card names this device's controls and no other device's
+PASS phone landscape: b62 no LEAP: no LEAP button, card and pause help never say leap or loop
+FAIL phone landscape: card fits, Start visible without scrolling, >= 44 px: {"startBottom": 313.90625, "startH": 44, "vh": 305, "cardH": 311, "scrollH": 329}
+PASS phone landscape: second race on this device starts without the card
+PASS phone landscape: race starts after the card
+PASS phone landscape: touch buttons shown
+PASS phone landscape: touch targets >= 44 px
+PASS phone landscape: HUD and buttons inside the screen
+PASS phone landscape: nothing overlaps
+PASS phone landscape: steer pad clear of the buttons
+PASS phone landscape: every Kid caption fits (78 lines)
+PASS phone landscape: pause card Resume visible without scrolling
+PASS phone portrait: turn-your-phone card covers the screen, race waits
+PASS phone portrait: turning sideways removes it
+PASS laptop: controls card shown before set off, clock waiting
+PASS laptop: card names this device's controls and no other device's
+PASS laptop: b62 no LEAP: no LEAP button, card and pause help never say leap or loop
+PASS laptop: card fits, Start visible without scrolling, >= 44 px
+PASS laptop: second race on this device starts without the card
+PASS laptop: race starts after the card
+PASS laptop: HUD and buttons inside the screen
+PASS laptop: nothing overlaps
+PASS laptop: every Kid caption fits (78 lines)
+PASS laptop: pause card Resume visible without scrolling
+PASS desktop: controls card shown before set off, clock waiting
+PASS desktop: card names this device's controls and no other device's
+PASS desktop: b62 no LEAP: no LEAP button, card and pause help never say leap or loop
+PASS desktop: card fits, Start visible without scrolling, >= 44 px
+PASS desktop: second race on this device starts without the card
+PASS desktop: race starts after the card
+PASS desktop: HUD and buttons inside the screen
+PASS desktop: nothing overlaps
+PASS desktop: every Kid caption fits (78 lines)
+PASS desktop: pause card Resume visible without scrolling
+controls audit: 34 of 35 pass

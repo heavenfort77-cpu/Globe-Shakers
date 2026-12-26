@@ -1,0 +1,10 @@
+FAIL village: 27.9 bytes left behind a race (100 races)
+FAIL workshop: 28.1 bytes left behind a race (100 races)
+FAIL ice: 28.6 bytes left behind a race (100 races)
+FAIL nye: 27.9 bytes left behind a race (100 races)
+FAIL lny: 28.5 bytes left behind a race (100 races)
+FAIL valentine: 28.2 bytes left behind a race (100 races)
+FAIL easter: 28.2 bytes left behind a race (100 races)
+FAIL halloween: 28.4 bytes left behind a race (100 races)
+physics memory: FAIL (0 of 8)
+PASS mutation caught

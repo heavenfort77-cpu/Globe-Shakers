@@ -1,0 +1,8 @@
+PASS valentine held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2345, "covered": 442, "share": 0.1885, "floorHidden": 307, "propCovered": 170.25, "propShare": 0.0835, "kidSeen": 12645, "seenAt": [[119, 0, 147, 94, 79, 52, 21, 16], [120, 0, 192, 127, 107, 52, 21, 16], [121, 0, 192, 126, 106, 52, 21, 16]]}
+PASS valentine held: no page errors: 
+INFO valentine shake: tell from race t 8.05 s, measured 0.6 s in
+PASS valentine shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1063, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 13107, "seenAt": [[67, 0, 151, 84, 125, 35, 11, 14], [68, 0, 154, 89, 130, 35, 11, 14], [69, 0, 154, 89, 130, 35, 11, 14]]}
+PASS valentine shake: no page errors: 
+PASS valentine between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.30 {"kid": {"eyesNdc": [-0.014, -0.73, 0.998915], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.87}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS valentine between: no page errors: 
+kid cover: PASS (6 of 6)
