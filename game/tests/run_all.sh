@@ -117,7 +117,7 @@ run belts node tests/belts_test.mjs 60 --gate
 run belts_mut bash -c 'node tests/belts_test.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 run belts_page python3 -I tests/belts_page_test.py
 # b110 set-pieces: Valentine's chocolate puddles, Easter's giant eggs
-run puddles node tests/puddles_test.mjs 60 --gate
+run puddles node tests/puddles_test.mjs 240 --gate
 run puddles_mut bash -c 'node tests/puddles_test.mjs 4 --gate --mutate && echo "FAIL mutation not caught" && exit 1; echo "PASS mutation caught"'
 run puddles_page python3 -I tests/puddles_page_test.py
 run eggs node tests/eggs_test.mjs 60 --gate
