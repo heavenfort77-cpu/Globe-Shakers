@@ -1,0 +1,8 @@
+PASS A: two roads meet once  [337,566]
+FAIL A: no gate within 40 mm of it  [24 mm]
+PASS B: two roads meet once  [337,527]
+FAIL B: no gate within 40 mm of it  [14 mm]
+PASS every kart keeps to its own road over it  [0 jumps in 4622 steps]
+PASS every kart finishes  [0 of 16 not]
+PASS put back at most twice a race  [1.00 a race]
+cross mutation: FAIL (5 of 7)

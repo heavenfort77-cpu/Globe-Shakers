@@ -1,0 +1,7 @@
+halloween novice jack   top4 53% win 13% behind 1.3 s
+halloween novice santa  top4 85% win 15% behind 1.1 s
+halloween novice cupid  top4 55% win 5% behind 1.8 s
+halloween pro jack      top4 90% win 50% behind 0.7 s
+halloween pro santa     top4 95% win 60% behind 0.4 s
+halloween pro cupid     top4 90% win 48% behind 0.7 s
+PASS halloween: a player who uses no moves makes top 4 in 64% (at least 33%) and is at most 1.8 s behind the winner (2.6)

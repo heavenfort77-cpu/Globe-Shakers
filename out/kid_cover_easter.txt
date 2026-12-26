@@ -1,0 +1,8 @@
+PASS easter held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1477, "covered": 929.25, "share": 0.6291, "floorHidden": 847, "propCovered": 100.25, "propShare": 0.1591, "kidSeen": 6653, "seenAt": [[0, 52, 59, 40, 31, 42, 33, 28], [1, 52, 53, 56, 18, 36, 49, 15], [2, 52, 53, 56, 18, 36, 49, 15]]}
+PASS easter held: no page errors: 
+INFO easter shake: tell from race t 8.03 s, measured 0.6 s in
+PASS easter shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1597, "covered": 69.5, "share": 0.0435, "floorHidden": 0, "propCovered": 69.5, "propShare": 0.0435, "kidSeen": 17832, "seenAt": [[170, 0, 169, 161, 171, 0, 0, 0], [171, 0, 243, 238, 244, 0, 0, 0], [172, 0, 222, 209, 226, 0, 0, 0]]}
+PASS easter shake: no page errors: 
+PASS easter between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.35 {"kid": {"eyesNdc": [-0.088, -0.761, 0.999253], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.37}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS easter between: no page errors: 
+kid cover: PASS (6 of 6)
