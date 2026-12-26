@@ -1,0 +1,23 @@
+SUITE (one job per list): 21 of 21 lists clean
+OK   static: rc=0 0s, FAIL lines 0
+OK   config: rc=0 0s, FAIL lines 0
+OK   dome_sim: rc=0 73s, FAIL lines 0
+OK   phys_leak: rc=0 5s, FAIL lines 0
+OK   phys_leak_mut: rc=0 6s, FAIL lines 6
+OK   pinned: rc=0 23s, FAIL lines 0
+OK   pinned_mut: rc=0 20s, FAIL lines 4
+OK   roll_village: rc=0 1016s, FAIL lines 0
+OK   roll_workshop: rc=0 865s, FAIL lines 0
+OK   roll_halloween: rc=0 1491s, FAIL lines 0
+OK   roll_easter: rc=0 960s, FAIL lines 0
+OK   roll_mut_village: rc=0 686s, FAIL lines 6
+OK   roll_mut_workshop: rc=0 607s, FAIL lines 6
+OK   roll_mut_halloween: rc=0 491s, FAIL lines 6
+OK   roll_mut_easter: rc=0 917s, FAIL lines 6
+OK   puddles: rc=0 199s, FAIL lines 0
+OK   puddles_mut: rc=0 5s, FAIL lines 3
+OK   puddles_page: rc=0 138s, FAIL lines 0
+OK   roll_reach: rc=0 26s, FAIL lines 0
+OK   roll_reach_mut: rc=0 32s, FAIL lines 7
+OK   race_page: rc=0 740s, FAIL lines 0
+PASS every list returned
