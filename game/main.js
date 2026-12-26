@@ -110,7 +110,7 @@ async function loadInteriors() {
   const all = (await Promise.all(GLOBES.map((g) => loadGltfJson('assets/interiors/' + g.id + '.json')))).filter(Boolean); if (!all.length) return null;
   const scene = all[0].scene; for (let i = 1; i < all.length; i++) for (const o of [...all[i].scene.children]) scene.add(o); return { scene };
 }
-const [MITTENS, PG, PS, PW, PI] = await Promise.all([...['assets/mittens.json', 'assets/globe.json', 'assets/shelf.json', 'assets/wall.json'].map(loadGltfJson), loadInteriors()]);
+const [MITTENS, PG, PW, PI] = await Promise.all([...['assets/mittens.json', 'assets/globe.json', 'assets/wall.json'].map(loadGltfJson), loadInteriors()]);
 const KA = await kartArtIn;
 // prop materials by the material name Forma wrote (colours measured from the approved reference, CONFIG.props)
 const propMats = new Map();
@@ -135,11 +135,8 @@ function propMeshes(gltfScene) { const out = []; gltfScene.traverse((o) => { if 
 const room = new THREE.Group();
 const plankW = C.shelfGap * 4 + 0.3;
 // open-backed shelf (owner's reference: warm blurred lights behind sharp toys), so the wall and its glows show between the globes
-if (PS && !C.alone) { for (const m of propMeshes(PS.scene)) { if (m.material.name === 'shelf_back') continue; m.material = propMat(m.material.name); m.position.z += C.shelfZ; room.add(m); } }
-else {
-  for (const y of C.shelfY) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(plankW, 0.05, 0.5); p.position.set(0, y - 0.025, C.shelfZ); room.add(p); }
-  for (const s of [-1, 1]) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(0.06, C.shelfY[0] + 0.8, 0.5); p.position.set(s * plankW / 2, (C.shelfY[0] + 0.8) / 2, C.shelfZ); room.add(p); }
-}
+for (const y of C.shelfY) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(plankW, 0.05, 0.5); p.position.set(0, y - 0.025, C.shelfZ); room.add(p); }
+for (const s of [-1, 1]) { const p = new THREE.Mesh(GEO.box, mat(C.room.shelf)); p.scale.set(0.06, C.shelfY[0] + 0.8, 0.5); p.position.set(s * plankW / 2, (C.shelfY[0] + 0.8) / 2, C.shelfZ); room.add(p); }
 const table = new THREE.Mesh(GEO.box, mat(C.room.table)); table.scale.set(4.2, 0.08, 2.6); table.position.set(0, -0.04, 0.55); room.add(table);
 // the wall and its glows are the background: layer 1, blurred on desktop (look B), drawn as normal on phones (look A)
 if (PW) { for (const m of propMeshes(PW.scene)) { m.material = propMat(m.material.name); m.position.z += C.props.wallZ; m.layers.set(1); room.add(m); } }
@@ -323,7 +320,6 @@ function glowPoints(list, size, strength, layer) {
   // just in front of the wall and behind the shelf's back panel, so they show only where the wall itself shows
   for (let k = 0; k < C.glow.wallCount; k++) wall.push([x0 + (x1 - x0) * rnd(), y0 + (y1 - y0) * rnd(), C.props.wallZ + 0.006, C.glow.colours[k % C.glow.colours.length]]);
   glowPoints(wall, C.glow.wallSize, C.glow.wallStrength, 1);
-  if (!C.alone) glowPoints(C.glow.bulbs.map(([x, y]) => [x, y, C.shelfZ - C.glow.haloZ, '#FFD08A']), C.glow.haloSize, C.glow.haloStrength, 0);
 }
 
 // ---------------- desktop look B: blurred background layer, redrawn only when the camera moves ----------------
@@ -611,7 +607,6 @@ function bar(n) { return Math.max(0, Math.min(5, n)) * 20; }
 let leaving = -1, lastFocus = 0;
 function setShown(it, on) { if (globeOn[it.i] === on) return; globeOn[it.i] = on; it.g.visible = on; place(it.g); }
 function syncShown() {
-  if (!C.alone) return;
   if (S.stage === 'track' && S.focus !== lastFocus) { leaving = lastFocus; lastFocus = S.focus; }
   for (const it of globes) setShown(it, S.cup.indexOf(it.i) >= 0 || (act.kind && act.item === it) || (S.stage === 'track' && (it.i === S.focus || it.i === leaving)));
 }
@@ -627,7 +622,7 @@ function updateHud() {
   setShow(ui.prev, st === 'track' && !full); setShow(ui.next, st === 'track' && !full);
   const card = st === 'track' && !full && it && !picked; setShow(ui.gcard, !!card); setShow(ui.tcard, !!card); if (card) drawCard(it.i);
   if (card) { const d = it.def, dr = DRIVERS.find((x) => x.id === d.driver), v = dr && VEHICLES.find((x) => x.id === dr.home);
-    setText(ui.gv[0], dr ? dr.name + ' · ' + (v ? v.name : '') : ''); setText(ui.gv[1], d.song || TEXT.songToCome); }
+    setText(ui.gv[0], dr ? dr.name + ' · ' + (v ? v.name : '') : ''); setText(ui.gv[1], d.song); }
   setShow(ui.tray, st === 'track' && S.cup.length > 0);
   for (let k = 0; k < ui.chips.length; k++) { const g = S.slots[k]; setText(ui.chips[k], (k + 1) + ' · ' + (g >= 0 ? GLOBES[g].name : TEXT.emptySlot)); ui.chips[k].disabled = g < 0; }
   setShow(ui.hint, !!L);
@@ -650,12 +645,12 @@ function fit() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   const half = Math.tan(THREE.MathUtils.degToRad(C.fov / 2)) * camera.aspect, d0 = CAM.r0p.distanceTo(CAM.r0l), dT = CAM.tp.distanceTo(CAM.tl);
   const halfV = Math.tan(THREE.MathUtils.degToRad(C.fov / 2));
-  S.fitK = C.single ? Math.max(C.singleViewW / 2 / (half * d0), C.singleViewH / 2 / (halfV * d0)) : Math.max(C.minShelfFit, C.shelfViewWidth / 2 / (half * d0)); S.fitT = Math.max(1, C.tableViewWidth / 2 / (half * dT));
+  S.fitK = Math.max(C.singleViewW / 2 / (half * d0), C.singleViewH / 2 / (halfV * d0)); S.fitT = Math.max(1, C.tableViewWidth / 2 / (half * dT));
   // view distance and fog grow with the camera's pull-back so nothing is cut off on upright phones
   // the focused globe's half width on screen, for the arrows and the details card (CSS --gx); card above the globe when the side is too narrow
   S.lift = camera.aspect < 1 ? C.singleLiftUpright : C.singleLift;
-  if (C.single) { const gx = C.globeR / Math.max(C.singleViewW, C.singleViewH * camera.aspect) * innerWidth; document.documentElement.style.setProperty('--gx', gx.toFixed(0) + 'px');
-    ui.gcard.classList.toggle('top', innerWidth / 2 - gx - 86 < 150); ui.tcard.classList.toggle('top', innerWidth / 2 - gx - 86 < 150); }
+  const gx = C.globeR / Math.max(C.singleViewW, C.singleViewH * camera.aspect) * innerWidth; document.documentElement.style.setProperty('--gx', gx.toFixed(0) + 'px');
+    ui.gcard.classList.toggle('top', innerWidth / 2 - gx - 86 < 150); ui.tcard.classList.toggle('top', innerWidth / 2 - gx - 86 < 150);
   const k = Math.max(S.fitK, S.fitT, 1); camera.far = 8 * k; scene.fog.near = 3.2 * k; scene.fog.far = 7.5 * k; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   if (DOF.on) { const v = renderer.getDrawingBufferSize(V.ndc); const w = Math.max(2, Math.floor(v.x * C.dof.scale)), h = Math.max(2, Math.floor(v.y * C.dof.scale)); DOF.rtA.setSize(w, h); DOF.rtB.setSize(w, h); DOF.dirty = true; }
@@ -717,8 +712,8 @@ function updateCamera(dt) {
   S.rowB += (target - S.rowB) * Math.min(1, dt * C.rowSpeed);
   CAM.sp.lerpVectors(CAM.r0p, CAM.r1p, S.rowB); CAM.sl.lerpVectors(CAM.r0l, CAM.r1l, S.rowB);
   // one globe at a time: slide sideways to the focused globe's place on the shelf
-  if (C.single) { S.panX += (HOME_X[gi] - S.panX) * Math.min(1, dt * C.panSpeed); CAM.sp.x += S.panX; CAM.sl.x += S.panX; CAM.sp.y += S.lift; CAM.sl.y += S.lift;
-    if (leaving >= 0 && Math.abs(HOME_X[gi] - S.panX) < 0.01 && Math.abs(target - S.rowB) < 0.01) { leaving = -1; syncShown(); } }
+  S.panX += (HOME_X[gi] - S.panX) * Math.min(1, dt * C.panSpeed); CAM.sp.x += S.panX; CAM.sl.x += S.panX; CAM.sp.y += S.lift; CAM.sl.y += S.lift;
+  if (leaving >= 0 && Math.abs(HOME_X[gi] - S.panX) < 0.01 && Math.abs(target - S.rowB) < 0.01) { leaving = -1; syncShown(); }
   V.p.lerpVectors(CAM.sp, CAM.tp, ease(S.cam)); V.l.lerpVectors(CAM.sl, CAM.tl, ease(S.cam));
   V.a.subVectors(V.p, V.l).multiplyScalar(S.fitK + (S.fitT - S.fitK) * ease(S.cam)); V.p.copy(V.l).add(V.a);
   if (S.push > 0) { const u = ease(S.push); V.p.lerp(CAM.gp, u); V.l.lerp(CAM.gl, u); }

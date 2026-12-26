@@ -458,9 +458,8 @@ export const SPEED_FX = {
   // posts stand this far outside the border line (world units) so karts pass them, not through them
   postOut: 0.0016,
   // post colour per globe (others use postColour)
-  // b120: stripes on the pole, then per globe: pole, stripe, ball and foot
+  // b120: stripes on the pole; per globe: pole, stripe, ball and foot
   postBands: 5,
-  postColours: ['#fff4dc', '#d8323c', '#ffd23f'],
   postLook: { village: ['#ffffff', '#d8323c', '#2f8f4e'], workshop: ['#ffe9b8', '#2f6fd0', '#d8323c'], ice: ['#ffffff', '#6fb7ea', '#2f62b5'], nye: ['#2b2f66', '#ffd84a', '#ffffff'],
     lny: ['#c8202c', '#ffcf3a', '#ffcf3a'], valentine: ['#ffffff', '#ff6f9f', '#d8204f'], easter: ['#ffffff', '#b58be0', '#ffd84a'], halloween: ['#33263f', '#ff8a2a', '#9ee04a'] },
 };
@@ -749,14 +748,6 @@ export const DOME = {
   // b58: rivals wind a slingshot on purpose now and then: chance per step on a tilted floor and a straight (they let go
   // when wound, as before) [team]
   aiSlingChance: 0.007,
-  // route drawn as a faint painted line (owner 2026-12-12: "faint line of track, ring is distracting"): width, colour, opacity
-  lineWidth: 0.0022,
-  lineColour: '#fff6e0',
-  lineOpacity: 0.45,
-  // gates drawn as flat marks across the line, as wide as the gate: length along the route, colour; the next gate's colour
-  gateMarkLen: 0.0016,
-  gateMarkColour: '#e8d9a8',
-  nextGateColour: '#9dffb0',
   // the Kid's tilt: seconds between tilts, largest tilt (degrees), time to tip, share of tilts that go back to level
   tiltEvery: [6, 10],
   tiltMax: 25,
@@ -856,11 +847,10 @@ export const DOME = {
   // warnings before a tilt: the Kid's eyes turn first, then his mitten shows (s each; at least 0.4 by the fairness rule)
   eyesLead: 0.6,
   handLead: 0.6,
-  // gates: spacing along the route (world units), radius, a little extra reach so a gate is passed when brushed
+  // gates: spacing along the route (world units)
   gateGap: 0.13,
-  gateR: 0.026,
   // b65b (owner 2026-12-13 20:47: 8th at 2:44.0, winner 1:22.6): a gate counts when the kart passes it along the route
-  // within this distance of its centre (was gateR x 1.15 = 30 mm; a 0.4 s hand-steering player missed 15 gates in 18
+  // within this distance of its centre (was 30 mm; a 0.4 s hand-steering player missed 15 gates in 18
   // races, most 31-40 mm out, each costing about 27 s) [team start]
   gatePassR: 0.06,
   // b65b: a kart this far past a gate along the route without it counting is picked up at once and set down just before
@@ -875,8 +865,6 @@ export const DOME = {
   riFar: 0.1,
   // b65b: how far before the missed gate it is set down
   gateMissBack: 0.012,
-  // b65b: after a Globe Shake, a kart's next gate is taken from where it lands (off = proportional, as before)
-  gateShakeFix: true,
   // put-back: the Kid sets a kart at its last gate if it passes no gate for this long, or barely moves for stuckTime
   gateTimeout: 25,
   stuckTime: 3,
@@ -886,11 +874,10 @@ export const DOME = {
   shakeWarn: 1.5,
   shakeCeiling: 5,
   shakeLift: 2.5,
-  // b97 (owner 2026-12-24 05:15): the real ceiling ride. on/off (off = the old weak pull); seconds of flight up and down;
+  // b97 (owner 2026-12-24 05:15): the real ceiling ride. Seconds of flight up and down;
   // how long before the warning ends a kart may leave the road, once the sky over it is open; the ceiling track's distance
   // from the dome's top against the floor track's distance from the middle; no shake starts when the leader is closer to the
   // finish than this (s at top speed), so nobody finishes upside down
-  shakeRide: true,
   shakeUp: 1.4,
   shakeDown: 1.3,
   shakeEarly: 1.2,
@@ -982,7 +969,7 @@ export const ROAD_SNOW = {
 // sections; 12-24 08:33 "start"): snow covers the road but for one clear line that sweeps across. On the line: full speed. Off it: slowed
 // like the banks (ROAD_SNOW.slow by depth). BOOST ploughs through.
 export const SNOW_ROAD = {
-  // on/off (page: ?snowroad=0)
+  // on/off
   on: true,
   // globes that have them, and how many per lap at most (fewer where the road has no room clear of rides, crossings and the
   // start)
@@ -995,15 +982,12 @@ export const SNOW_ROAD = {
   len: 0.08,
   h: 0.003,
   ramp: 0.012,
-  // the clear line: half width, soft edge, and how far from the road's centre it starts (left) and ends (right): one sweep across
+  // the clear line down the middle of the road: half width, soft edge
   // (half width 0.005, sweep 0.0045 until b117: 10 of 21 mm clear)
   // (sweep 0.0035 until b118: a driver who reacts in 0.5 s was stuck in the snow in up to 50% of passes; now it runs straight down the middle,
   // owner 2026-12-24 21:25 "avoidable by human reaction?")
   lineHalf: 0.0072,
   lineEdge: 0.0016,
-  swing: 0,
-  // a road turning more than this over a stretch (radians) gets a straight lane down the middle
-  sharp: 1.75,
   // share of the slow-down left while BOOST burns
   plough: 0.15,
   // placing: kept clear of the start line, and of the rings and landings of snow rides; least distance between two (world units)
@@ -1423,8 +1407,6 @@ export const SET_PIECE = {
   },
 };
 export const BORDER = {
-  // on/off (off: the painted line and gate bar come back)
-  on: true,
   // distance of each border from the route's centre line: the gate's lane edge (laneW 0.065 u x 0.222 / 2 = 0.0072)
   // b95 (owner 2026-12-24 00:21 "road need to widen"): 0.0075 -> 0.011, 15 mm -> 22 mm wide, three karts abreast with room.
   // Measured first: 96-100% of the wider road is clear of props on all 16 routes, no overlaps but 4 samples on lny B
@@ -1716,7 +1698,7 @@ export const SPARKLE = {
 // b93 (owner 2026-12-13 11:25 "one perk per rider and per vehicle that works with what the race has now"; 2026-12-20 00:46 F4
 // perks instead of items): one perk each, on top of weight, acceleration and class. Values checked by tests/perk_report.mjs.
 export const PERKS = {
-  // on/off for all perks (race.html?perks=0 = off)
+  // on/off for all perks
   on: true,
   rider: {
     // Santa: share of the speed lost in a bump that he keeps

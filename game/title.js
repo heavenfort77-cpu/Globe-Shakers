@@ -119,5 +119,5 @@ addEventListener('resize', () => { if (state.phase === 'logo') fitLogo(); });
 window.__title = { get phase() { return state.phase; }, get ready() { return state.ready; } };
 
 if (SKIP) { intro.style.display = 'none'; title.style.display = 'none'; state.phase = 'skip'; }
-else if (Q.get('logostill') !== null) { state.phase = 'still'; fitLogo(); drawLogo(+Q.get('logostill')); }
+
 else { fitLogo(); state.raf = requestAnimationFrame(logoFrame); }

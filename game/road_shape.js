@@ -46,18 +46,17 @@ export function prepBanks(rt) {
   rt.bankK = K; CACHE.set(ck, K); return K;
 }
 
-// b99: the deep snow stretches of a route: rt.sdK depth share per sample (0 none), rt.sdL the clear line's place across the road.
+// b99: the deep snow stretches of a route: rt.sdK depth share per sample (0 none); the clear line runs down the middle.
 // Placed where the road is on the floor, crosses nothing and bends least; the same places every race
 export function prepStretches(rt, count) {
   if (rt.sdK) return;
-  const n = rt.n, K = rt.sdK = new Float32Array(n), Lt = rt.sdL = new Float32Array(n), aim = rt.sdAim = new Uint8Array(n); rt.sdAt = [];
+  const n = rt.n, K = rt.sdK = new Float32Array(n), aim = rt.sdAim = new Uint8Array(n); rt.sdAt = [];
   const w = Math.round(SR.len / rt.step), cols = RS.bank.cols, bad = new Uint8Array(n), start = Math.round(SR.fromStart / rt.step), ride = Math.round(SR.fromRide / rt.step), apart = Math.round(SR.apart / rt.step);
   prepBanks(rt);
   for (let i = 0; i < n; i++) if (Math.min(i, n - i) < start || rt.bankK[i * 2 * cols] < 0.99 || rt.bankK[(i * 2 + 1) * cols] < 0.99) bad[i] = 1;
   if (rt.busy) for (const [a, l] of rt.busy) for (let d = -Math.round(SR.fromPiece / rt.step); d <= l + Math.round(SR.fromPiece / rt.step); d++) bad[(a + d + 2 * n) % n] = 1;
   for (const c of rt.currents) { const end = c.i + Math.round(c.D / rt.step); for (const m of [c.i, end]) for (let d = -ride; d <= ride; d++) bad[(m + d + n) % n] = 1; for (let m = c.i; m <= end; m++) bad[m % n] = 1; }
-  // how far the road turns over a stretch starting at i (radians)
-  const bendOf = (i) => { let t = 0; for (let j = i; j <= i + w; j++) { const a = (j % n) * 3, b = ((j + 1) % n) * 3; t += Math.acos(Math.min(1, rt.tan[a] * rt.tan[b] + rt.tan[a + 1] * rt.tan[b + 1] + rt.tan[a + 2] * rt.tan[b + 2])); } return t; };
+  // how far the road turns from i over the next len points (radians)
   const turnOver = (i, len) => { let t = 0; for (let j = i + n; j <= i + n + len; j++) { const a = (j % n) * 3, b = ((j + 1) % n) * 3; t += Math.acos(Math.min(1, rt.tan[a] * rt.tan[b] + rt.tan[a + 1] * rt.tan[b + 1] + rt.tan[a + 2] * rt.tan[b + 2])); } return t; };
   const cand = [];
   for (let i = 0; i + w < n; i++) {
@@ -71,18 +70,14 @@ export function prepStretches(rt, count) {
   rt.sdTurn = cand.length ? cand[0][0] : -1;
   for (const [, i] of cand) { if (rt.sdAt.length >= count) break; if (rt.sdAt.every((q) => { const d = Math.abs(q - i); return Math.min(d, n - d) >= apart; })) rt.sdAt.push(i); }
   const r = SR.ramp / SR.len;
-  // rivals line up on the approach already (sdAim: aim along sdL here)
-  // the lane sweeps against the bend's turn (sg), so the short way round lies in the snow at one end only; in a sharp bend
-  // (over SR.sharp) it runs down the middle: swept either way there, the snow cost 12% or 58% (valentine)
-  const ap = Math.round(SR.aiLineUp / rt.step), sgn = rt.sdAt.map((i) => { const a = i * 3, b = ((i + w) % n) * 3, N = rt.nrm, T = rt.tan; return Math.sign((N[a + 1] * T[a + 2] - N[a + 2] * T[a + 1]) * T[b] + (N[a + 2] * T[a] - N[a] * T[a + 2]) * T[b + 1] + (N[a] * T[a + 1] - N[a + 1] * T[a]) * T[b + 2]) || 1; });
-  rt.sdAt.forEach((i, q) => { sgn[q] = bendOf(i) > SR.sharp ? 0 : -sgn[q]; });
-  rt.sdAt.forEach((i, q) => { for (let j = -ap; j <= w; j++) { const m = (i + j + n) % n; aim[m] = 1; if (j < 0) Lt[m] = SR.swing * sgn[q]; } });
-  rt.sdAt.forEach((i, q) => { for (let j = 0; j <= w; j++) { const u = j / w; K[(i + j) % n] = smooth(0, r, u) * (1 - smooth(1 - r, 1, u)); Lt[(i + j) % n] = SR.swing * sgn[q] * Math.cos(u * Math.PI); } });
+  // rivals line up on the approach already (sdAim: keep to the middle here)
+  const ap = Math.round(SR.aiLineUp / rt.step);
+  for (const i of rt.sdAt) { for (let j = -ap; j <= w; j++) aim[(i + j + n) % n] = 1; for (let j = 0; j <= w; j++) { const u = j / w; K[(i + j) % n] = smooth(0, r, u) * (1 - smooth(1 - r, 1, u)); } }
 }
 // snow height on the road at sample i, lat across it
 export function stretchAt(rt, i, lat) {
   const k = rt.sdK ? rt.sdK[i] : 0; if (k <= 0 || Math.abs(lat) > ROAD_HALF) return 0;
-  return SR.h * k * smooth(SR.lineHalf, SR.lineHalf + SR.lineEdge, Math.abs(lat - rt.sdL[i]));
+  return SR.h * k * smooth(SR.lineHalf, SR.lineHalf + SR.lineEdge, Math.abs(lat));
 }
 
 // snow height (world units) under a point lat across the route at sample i (lat: signed, along nrm x tan)

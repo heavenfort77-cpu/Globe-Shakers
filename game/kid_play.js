@@ -8,14 +8,14 @@
 import { KID_PLAY as KP, DOME as G, RACE as R } from './race_config.js';
 
 // length of a shake's phase 2 (b97: the flight up belongs to it)
-export const ceilT = G.shakeRide ? G.shakeUp + G.shakeCeiling : G.shakeCeiling;
+export const ceilT = G.shakeUp + G.shakeCeiling;
 export function createKidPlay(opts, rng) {
   const on = KP.on && opts.kidPlay !== false;
   return { brace: on && KP.brace.on, show: on && KP.show.on, earn: on && KP.show.on && KP.earn.on, ride: on && KP.ride.on,
     rand: rng((opts.seed || 1) * 53 + 29), eyes: on && KP.brace.on ? KP.brace.eyesLead : G.eyesLead, eyesT: 0, seen: 0, bluffed: false, bluffs: 0, spot: -1, beat: -1 };
 }
 // per kart: brace 0 none, 1 armed; bTry the bot's press time in this glance (-1: not this time); m the shake meter (0-1)
-export function createKartPlay() { return { prev: false, brace: 0, bTry: -1, hold: false, m: 0, fullT: 0, moveT: 0, place: 0, hits: 0, spent: false, tapT: -9, land: -1, daze: 1, dazeT: 0, braces: 0, stunts: 0, earned: 0, goodLand: 0 }; }
+export function createKartPlay() { return { prev: false, brace: 0, bTry: -1, hold: false, m: 0, fullT: 0, moveT: 0, place: 0, hits: 0, spent: false, land: -1, daze: 1, dazeT: 0, braces: 0, stunts: 0, earned: 0, goodLand: 0 }; }
 
 // FRAME-START (per-step code: no allocation, no closures, no lookups by name)
 // the glance starts: is it a bluff, which stretch does the Kid watch next, which bots try the brace

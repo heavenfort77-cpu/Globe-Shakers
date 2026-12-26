@@ -164,8 +164,6 @@ if (PI) {
     const m = new THREE.Mesh(o.geometry, mt); m.position.copy(o.position); m.position.y -= TC.baseTop; m.quaternion.copy(o.quaternion); m.scale.copy(o.scale);
     m.renderOrder = 1; m.updateMatrix(); m.matrixAutoUpdate = false; globe.add(m);
   }
-  // only this globe's interior is kept: the other seven are freed now
-  PI.scene.traverse((o) => { if (o.isMesh && !o.name.startsWith(TRACK + '__')) o.geometry.dispose(); });
 }
 const kidGlass = KGL.on && Q.get('kidglass') !== '0' ? createKidGlass(globe, GLOBE.base || '#b8323c', TRACK) : null;
 const glass = kidGlass ? kidGlass.pane : new THREE.Mesh(new THREE.SphereGeometry(TC.globeR + 0.0015, 64, 32), new THREE.MeshStandardMaterial({ color: R.colours.glass, transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }));
@@ -174,7 +172,7 @@ const base = new THREE.Mesh(new THREE.CylinderGeometry(TC.globeR * 0.86, TC.glob
 base.position.y = -0.07; globe.add(base);
 const room = new THREE.Group(); scene.add(room);
 const table = new THREE.Mesh(new THREE.BoxGeometry(3, 0.06, 2), new THREE.MeshStandardMaterial({ color: '#633C2A', roughness: 0.6 })); table.position.y = -0.17; room.add(table);
-const roomThings = Q.get('things') !== '0' ? createRoomThings(room) : null;
+const roomThings = createRoomThings(room);
 // b48: the Kid's room outside the glass is the approved blurred room (art/kid/out/room.png): one background pass,
 // turned with the tilt like the room; snow drifts inside the globe (one draw, moved on the GPU)
 try { const bg = await new THREE.TextureLoader().loadAsync('assets/tex/room.jpg'); bg.mapping = THREE.EquirectangularReflectionMapping; bg.colorSpace = THREE.SRGBColorSpace; scene.background = bg; scene.backgroundIntensity = RA.roomLight; } catch (e) { console.error('room picture failed, plain room: ' + e.message); }
@@ -576,37 +574,18 @@ if (R.camArm && Q.get('camarm') !== '0') try {
   if (g) CAMG = { cell: cg.cell, n: cg.n, low: await unz(g.low), top: await unz(g.top) };
 } catch (e) { console.error('camera grid failed: ' + e.message); }
 // b120: the shadow picture: every grid cell a prop reaches down to the floor in, softened by two box blurs
-if (PSH.on && CAMG && Q.get('propshade') !== '0') {
+if (PSH.on && CAMG) {
   const n = CAMG.n, sp = PSH.spread; let a = new Float32Array(n * n), b = new Float32Array(n * n);
   for (let i = 0; i < n * n; i++) a[i] = CAMG.top[i] && CAMG.low[i] / 1000 < PSH.low ? 1 : 0;
   for (let pass = 0; pass < 4; pass++) { const st = pass % 2 ? n : 1; for (let i = 0; i < n * n; i++) { let t = 0; const k = st === 1 ? i % n : i / n | 0; for (let d = -sp; d <= sp; d++) if (k + d >= 0 && k + d < n) t += a[i + d * st]; b[i] = t / (2 * sp + 1); } [a, b] = [b, a]; }
   const px = new Uint8Array(n * n); for (let i = 0; i < n * n; i++) px[i] = Math.round(a[i] * 255);
   const tx = new THREE.DataTexture(px, n, n, THREE.RedFormat); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.unpackAlignment = 1; tx.needsUpdate = true; shadeU.value.dispose(); shadeU.value = tx;
 }
-function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster(), kidPlay: Q.get('kidplay') !== '0', perks: Q.get('perks') !== '0', snowRoad: Q.get('snowroad') !== '0', setPiece: Q.get('setpiece') !== '0' }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
+function newRace() { const r = createDomeRace({ track: TRACK, seed: Q.has('seed') ? +Q.get('seed') : (Date.now() & 0xffff) + 1, roster: roster(), kidPlay: Q.get('kidplay') !== '0', setPiece: Q.get('setpiece') !== '0' }); r.phys = createDomePhysics(JOLT, r, BOXES[TRACK], RSET ? { cfg: RL, set: RSET } : null); return r; }
 let race = newRace();
-// the route: a faint painted line on the surface, one per layout, built once
-const LIFT = 0.0004, lineMat = new THREE.MeshBasicMaterial({ color: G.lineColour, transparent: true, opacity: G.lineOpacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-function routeLine(rt) {
-  const n = rt.n, v = new Float32Array((n + 1) * 6), idx = [];
-  for (let i = 0; i <= n; i++) {
-    const j = (i % n) * 3, nx = rt.nrm[j], ny = rt.nrm[j + 1], nz = rt.nrm[j + 2], tx = rt.tan[j], ty = rt.tan[j + 1], tz = rt.tan[j + 2];
-    const lx = (ny * tz - nz * ty) * G.lineWidth / 2, ly = (nz * tx - nx * tz) * G.lineWidth / 2, lz = (nx * ty - ny * tx) * G.lineWidth / 2;
-    v.set([rt.pos[j] + lx + nx * LIFT, rt.pos[j + 1] + ly + ny * LIFT, rt.pos[j + 2] + lz + nz * LIFT, rt.pos[j] - lx + nx * LIFT, rt.pos[j + 1] - ly + ny * LIFT, rt.pos[j + 2] - lz + nz * LIFT], i * 6);
-    if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(v, 3)); g.setIndex(idx); g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, lineMat); m.matrixAutoUpdate = false; m.renderOrder = 1; return m;
-}
-const lines = { A: routeLine(race.routes.A), B: routeLine(race.routes.B) };
-scene.add(lines.A, lines.B);
-// gates: flat marks across the line, as wide as the gate; the next gate in a brighter colour
-const markGeo = new THREE.BoxGeometry(G.gateR * 2, 0.0003, G.gateMarkLen);
-markGeo.computeBoundingSphere(); markGeo.boundingSphere.center.set(0, TC.domeLift, 0); markGeo.boundingSphere.radius = TC.globeR * 1.2;
-const gateInst = new THREE.InstancedMesh(markGeo, new THREE.MeshBasicMaterial({ color: G.gateMarkColour, polygonOffset: true, polygonOffsetFactor: -3 }), 64);
-const nextGate = new THREE.Mesh(new THREE.BoxGeometry(G.gateR * 2, 0.0005, G.gateMarkLen * 1.6), new THREE.MeshBasicMaterial({ color: G.nextGateColour, polygonOffset: true, polygonOffsetFactor: -4 }));
-for (const o of [gateInst, nextGate]) { o.matrixAutoUpdate = false; scene.add(o); }
-// b52: props border the route where the globe has a set; then the painted line and gate bars stay hidden
+// how far flat things float off the surface
+const LIFT = 0.0004;
+// b52: props border the route and mark the gates
 const border = createBorder(scene, race, TRACK, SFX);
 // b86 road strip and snow banks (one draw each for the shown layout); ROAD_SNOW.on false = off
 const roadSnow = createRoadSnow(scene, race, TRACK);
@@ -643,19 +622,11 @@ const M4 = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Vector3()
 const crossArt = race.route.cross2 && race.route.cross2.length > 1 ? createCrossArt(scene, race) : null; let crossTold = false;
 // b118: the map of the road in the race
 const raceMap = RM.on && Q.get('map') !== '0' ? createRaceMap($('map'), race, TRACK, race.karts.map((k) => (DRIVERS.find((d) => d.id === k.driver) || DRIVERS[0]).colour)) : null;
-let gatesFor = null;
 // a flat mark lying on the surface at route point i: x across the route, y the surface normal, z along the route
 function flatMatrix(rt, i, out) {
   const i3 = i * 3; P.set(rt.pos[i3], rt.pos[i3 + 1], rt.pos[i3 + 2]); N.set(rt.nrm[i3], rt.nrm[i3 + 1], rt.nrm[i3 + 2]); T.set(rt.tan[i3], rt.tan[i3 + 1], rt.tan[i3 + 2]);
   B.crossVectors(N, T); P.addScaledVector(N, LIFT); out.makeBasis(B, N, T); out.setPosition(P);
 }
-function buildGates() {
-  const rt = race.route; gatesFor = rt;
-  for (let g = 0; g < rt.gates.length; g++) { flatMatrix(rt, rt.gates[g], M4); gateInst.setMatrixAt(g, M4); }
-  gateInst.count = rt.gates.length; gateInst.instanceMatrix.needsUpdate = true;
-  lines.A.visible = !border && race.layout === 'A'; lines.B.visible = !border && race.layout === 'B'; gateInst.visible = !border;
-}
-buildGates();
 
 // b53 snow currents (plain shapes): a faint ribbon through the air, a flat ring at its start, pickups along it (b75f: small
 // flashing arrows pointing along the ride, owner 10:06; they were snowflakes).
@@ -1101,7 +1072,7 @@ function applyHide() {
     else if (h === 'bg') scene.background = new THREE.Color(R.colours.room);
     else if (h === 'snow') { for (const o of globe.children) if (o.isPoints) o.visible = false; }
     else if (h === 'interior') { for (const o of globe.children) if (Object.values(IN_MAT).includes(o.material)) o.visible = false; }
-    else if (h === 'border' && border) { for (const g of border.groups) g.visible = false; }
+    else if (h === 'border') { for (const g of border.groups) g.visible = false; }
     // b86m (measurement only): the road strip and snow banks not drawn (the sim still slows karts in the snow)
     else if (h === 'roadsnow' && roadSnow) { for (const m of roadSnow.meshes) m.visible = false; }
     else if (h === 'karts') hideKarts = true;
@@ -1229,7 +1200,7 @@ async function prefetchNext() {
   for (let i = 0; i < starts.length; i++) { await drainUrl('assets/voice/start_' + nx + '_' + (i + 1) + '.mp3'); window.__finPrefetch.done++; }
 }
 function restart() {
-  race.phys.destroy(); race = newRace(); buildGates();
+  race.phys.destroy(); race = newRace();
   kidE = 0; if (kidIn) { KID.root.removeFromParent(); kidIn = false; }
   if (kidOff) { kidOff = false; camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   makeKarts(); $('results').style.display = 'none'; resultsOpen = false; resultsShownAt = -1; finUp = false; finAt = -1; allHomeAt = -1; document.body.classList.remove('fin'); input.auto = AUTO; lastCall = -99; callUntil = 0;
@@ -1395,10 +1366,8 @@ function iceFrame() {
   const on = q.slide > F.slideFrom; if (on !== sliding) { sliding = on; if (on) play('scrape'); }
 }
 function drawGates() {
-  if (race.route !== gatesFor) buildGates();
   const p = race.karts[race.player], rt = race.route;
-  if (border) { border.update(rt, race.layout, p.gate, p.finished); nextGate.visible = false; }
-  else { flatMatrix(rt, rt.gates[p.gate], nextGate.matrix); nextGate.matrixWorldNeedsUpdate = true; nextGate.visible = !p.finished; }
+  border.update(rt, race.layout, p.gate, p.finished);
   if (roadSnow) roadSnow.update(race.layout);
   if (ceilRoad) ceilRoad.update(race, p.gate, dtDraw);
   if (fire) fire.update(race.fire, dtDraw);
@@ -1785,17 +1754,17 @@ function loop(now) {
 // they leave again after the warm-up draws below
 for (const r of ribs) { r.mesh.geometry.setDrawRange(0, 12); scene.add(r.mesh); } scene.add(flashSpr);
 ART.warm(renderer); renderer.compile(scene, camera);
-// draw every hidden piece once (both route lines, the next-gate mark, the hop dot) so none uploads mid-race; then restore
+// draw every hidden piece once so none uploads mid-race; then restore
 // b64: the downhill snow box too (hidden until the first tilt; its first draw uploaded mid-race: geometries 59 -> 60, a
 // 1.1 s frame on the real GPU, run 26 ice r2)
-for (const o of [lines.A, lines.B, nextGate, ...curSets.A, ...curSets.B]) o.visible = true;
+for (const o of [...curSets.A, ...curSets.B]) o.visible = true;
 if (slidePts) slidePts.visible = true;
 // b81: the spray pool drawn once too (its shader and buffers upload now), then emptied
 if (pileMesh) { pileU.uAmt.value = 1; pileMesh.visible = true; }
 if (sprPts) { sprAge.fill(0.5); sprPts.geometry.attributes.age.needsUpdate = true; sprPts.visible = true; }
 if (ipPts) { ipAge.fill(0.5); ipPts.geometry.attributes.age.needsUpdate = true; ipPts.visible = true; }
 flakeInst.count = flakeMats.A.length; for (let j = 0; j < flakeMats.A.length; j++) flakeInst.setMatrixAt(j, flakeMats.A[j]);
-if (border) border.showAll();
+border.showAll();
 camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
 renderer.render(scene, camera);
 // b72: and once from outside the globe, which sees all of it: the inside view above culls what is behind it (the front of the
@@ -1829,7 +1798,7 @@ if (KID) {
   KID.root.removeFromParent(); kidIn = false; KID.pose({});
   camera.position.set(0, TC.domeLift, TC.globeR * 0.5); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
 }
-buildGates(); nextGate.visible = false; curKey = -1; drawCurrents();
+curKey = -1; drawCurrents();
   for (const lay of ['A', 'B']) for (const o of ringObjs[lay]) o.st = -1; if (snow) snow.uniforms.off.value.set(0, 0);
 // b69b: the finish banner painted once at 1% with real text (every place word's glyphs), held two frames, then hidden;
 // window.__finWarm counts the frames it was on screen (the proof that the warm-up ran)

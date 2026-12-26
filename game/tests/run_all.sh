@@ -26,6 +26,8 @@ run dome_sim node tests/dome_sim_test.mjs
 run moves node tests/moves_test.mjs
 run moves_mut node tests/moves_test.mjs --mutate
 run perks node tests/perk_report.mjs 6 --gate
+# b122: the plain run was missing here too (only the mutations ran)
+run gate_rule_plain node tests/gate_rule_test.mjs
 run gate_rule node tests/gate_rule_test.mjs --mutate
 run gate_rule_near env MUT=near node tests/gate_rule_test.mjs --mutate
 run gate_rule_passr env MUT=passr node tests/gate_rule_test.mjs --mutate

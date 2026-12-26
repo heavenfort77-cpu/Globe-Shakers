@@ -3,7 +3,7 @@
 // Every kart: on the ceiling (upper globe, y > 0.28) for at least 4 s; on the way down nobody a
 // quarter of a gate or more behind comes out in front (closer than that is a tie); flights stay inside the globe and out of the props
 // (camgrid; karts whose wait ran out may brush one: at most 6% of flights); nobody finishes in a shake; after it every kart
-// races on (all 8 finish). --mutate: DOME.shakeRide off (the old weak pull) must fail.
+// races on (all 8 finish). --mutate: only 2 s on the ceiling must fail.
 // Usage (from game/): node tests/shake_ride_test.mjs [N=3] [--mutate]
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -11,7 +11,7 @@ import { DOME as G } from '../race_config.js';
 import { TRACK_CONFIG as TC } from '../tracks.js';
 import { camBlocked } from '../cam_arm.js';
 import initJolt from 'jolt-physics/wasm';
-if (process.argv.includes('--mutate')) G.shakeRide = false;
+if (process.argv.includes('--mutate')) G.shakeCeiling = 2;
 const { createDomeRace, stepDome, startShake, progOf } = await import('../dome_sim.js'), { createDomePhysics } = await import('../dome_phys.js'), { tooLate } = await import('../kid_play.js');
 const J = await initJolt(), BX = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url))), CG = JSON.parse(readFileSync(new URL('../assets/camgrid.json', import.meta.url))), un = (t) => new Uint16Array(new Uint8Array(gunzipSync(Buffer.from(t, 'base64'))).buffer);
 const RO = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'], N = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a))) || 3, fails = [];
@@ -21,7 +21,7 @@ for (const track of Object.keys(BX)) {
   const v = CG.globes[track], C = { cell: CG.cell, n: CG.n, low: un(v.low), top: un(v.top) }, a = { karts: 0, up: 0, least: 99, order: 0, jump: 0, flights: 0, prop: 0, propT: 0, out: 0, fin: 0, slow: 0, puts: 0, races: 0, gates: 0, stale: 0 };
   for (const layout of ['A', 'B']) for (let sd = 1; sd <= N; sd++) {
     const race = createDomeRace({ track, layout, seed: 40 + sd, roster: RO.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 3 })) }); race.phys = createDomePhysics(J, race, BX[track]); a.races++;
-    if (G.shakeRide && (race.routes.A.sky.stale || race.routes.B.sky.stale)) a.stale++;
+    if (race.routes.A.sky.stale || race.routes.B.sky.stale) a.stale++;
     const at = 24 + (sd * 11 + (layout === 'B' ? 5 : 0)) % 36, top = race.karts.map(() => 0), hit = race.karts.map(() => 0); let was = 0, done = false, pb = null;
     while (race.finishedN < 8 && race.t < 200) {
       if (!done && race.t >= at && !race.shake.phase) { if (!tooLate(race)) startShake(race, sd % 8); done = true; race.shake.used = 9; }

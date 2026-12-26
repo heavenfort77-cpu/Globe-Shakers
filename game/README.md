@@ -12,4 +12,4 @@
 - Quick: `node tests/static_check.mjs`, `node tests/config_check.mjs`, `node tests/dome_sim_test.mjs`.
 
 ## Page options
-`race.html?track=village&driver=santa&vehicle=sleigh&seed=5`; also `auto=1` (autopilot), `setpiece=0`, `snowroad=0`, `perks=0`, `bench=1` (frame rate card).
+`race.html?track=village&driver=santa&vehicle=sleigh&seed=5`; also `auto=1` (autopilot), `setpiece=0`, `bench=1` (frame rate card).

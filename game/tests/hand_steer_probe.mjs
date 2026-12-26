@@ -10,7 +10,7 @@ import { createDomePhysics } from '../dome_phys.js';
 import { RACE as R, DOME as G } from '../race_config.js';
 import initJolt from 'jolt-physics/wasm';
 if (process.env.KNOCK === '0') G.knockOn = false;
-if (process.env.MUTATE_GATES) { G.gatePassR = 0.03; G.gateMissPast = 1e9; G.gateShakeFix = false; }
+if (process.env.MUTATE_GATES) { G.gatePassR = 0.03; G.gateMissPast = 1e9; }
 const DELAY = +(process.env.DELAY ?? 0.25), LOOK = +(process.env.LOOK ?? G.aiLook), SIGN = +(process.env.SIGN ?? 1), GAIN = +(process.env.GAIN ?? 2.5);
 const J = await initJolt(); const BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];

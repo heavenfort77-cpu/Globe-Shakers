@@ -8,7 +8,7 @@ import { KID_SHOT as KS } from './race_config.js';
 import { TRACK_CONFIG as TC } from './tracks.js';
 
 const RIN2 = (Math.sqrt(TC.globeR ** 2 - TC.domeLift ** 2) - 0.002) ** 2;
-const TMP = { cover: 0, tried: 0, ahead: 0 };
+const TMP = { cover: 0, ahead: 0 };
 export { TMP as best };
 // FRAME-START
 // share of the line from (x, y, z) to (X, Y, Z) that a prop blocks: 1 as soon as one sample inside the floor's circle is blocked
@@ -20,12 +20,12 @@ function lineHit(G, x, y, z, X, Y, Z) {
 // cams: n camera places (x, y, z each); az: the heading to look round; eyeY, eyeR: height and distance of his eyes from the
 // globe's middle; half: half the gap between his eyes. Returns the best turn from az (radians); TMP.cover = share hidden
 export function pickSpot(G, cams, n, az, eyeY, eyeR, half) {
-  let turn = 0, low = 1e9; TMP.tried = 0;
+  let turn = 0, low = 1e9;
   for (let k = 0; k <= KS.spot.turns * 2; k++) {
     // 0, then left and right by turns, wider each time
     const o = Math.ceil(k / 2) * (k % 2 ? 1 : -1) * KS.spot.reach / KS.spot.turns, a = az + o, sx = Math.sin(a), sz = Math.cos(a); let hit = 0;
     for (let c = 0; c < n; c++) for (let e = -1; e <= 1; e++) hit += lineHit(G, cams[c * 3], cams[c * 3 + 1], cams[c * 3 + 2], sx * eyeR + sz * half * e, eyeY, sz * eyeR - sx * half * e) * (e ? 1 : 0.6);
-    const share = hit / (n * 2.6), score = share + Math.abs(o) / KS.spot.reach * KS.spot.straight; TMP.tried++; if (k === 0) TMP.ahead = share;
+    const share = hit / (n * 2.6), score = share + Math.abs(o) / KS.spot.reach * KS.spot.straight; if (k === 0) TMP.ahead = share;
     if (score < low - 1e-9) { low = score; turn = o; TMP.cover = share; }
   }
   return turn;

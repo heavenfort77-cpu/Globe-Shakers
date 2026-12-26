@@ -42,7 +42,7 @@ for (const track of Object.keys(SR.globes).filter((t) => SR.globes[t] && (!ONLY.
   const ctl = (L, at, how, side) => {
     const race = createDomeRace({ track, layout: L, seed: 1, kidPlay: false, roster: [{ driver: 'santa', vehicle: 'tincar', player: true }] }), rt = race.route, k = race.karts[0]; race.tilt.phase = 'wait'; race.tilt.t = 1e9;
     while (race.phase === 'countdown') stepDome(race, { steer: 0, go: 0 });
-    const lat = (i) => { const l = rt.sdL[(i + rt.n) % rt.n] || rt.sdL[at]; return how === 'line' ? l : (l || (side ? 1 : -1)) > 0 ? -FAR : FAR; };
+    const lat = () => (how === 'line' ? 0 : side ? -FAR : FAR);
     const s = (at - 20 + rt.n) % rt.n, B = (i) => { const j = i * 3, N = rt.nrm, T = rt.tan; return [N[j + 1] * T[j + 2] - N[j + 2] * T[j + 1], N[j + 2] * T[j] - N[j] * T[j + 2], N[j] * T[j + 1] - N[j + 1] * T[j]]; };
     const b0 = B(s); for (let a = 0; a < 3; a++) { k.p[a] = rt.pos[s * 3 + a] + b0[a] * lat(at); k.f[a] = rt.tan[s * 3 + a]; k.vel[a] = k.f[a] * 0.045; } k.ri = s; k.gate = Math.max(0, rt.gates.findIndex((g) => g > s)); k.lastGateT = race.t; k.surf = 1; k.putT = 0; race.tilt.t = 1e9;
     let t0 = 0, dp = 0, n = 0; const w = Math.round(SR.len / rt.step), end = race.t + 12;

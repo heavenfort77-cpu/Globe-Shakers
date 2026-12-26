@@ -18,7 +18,7 @@ const PASS_R0 = G.gatePassR;
 // b66b: MUT=passr: gates count only within 5 mm, pick-up on: karts that drive through a gate get picked up on the line
 if (MUT && process.env.MUT === 'passr') G.gatePassR = 0.005;
 else if (MUT && process.env.MUT === 'near') G.gateIdxNear = 1e9;
-else if (MUT) { G.gatePassR = 0.03; G.gateMissPast = 1e9; G.gateShakeFix = false; }
+else if (MUT) { G.gatePassR = 0.03; G.gateMissPast = 1e9; }
 const J = await initJolt(); const BOXES = JSON.parse(readFileSync(new URL('../assets/colliders.json', import.meta.url)));
 const ROSTER = ['santa:sleigh', 'elf:tincar', 'frost:skate', 'time:rocket', 'lion:dragon', 'cupid:choco', 'bunny:egg', 'jack:cauldron'];
 const TR = ['village', 'workshop', 'lny', 'nye', 'ice', 'halloween'], fails = [];
@@ -38,9 +38,10 @@ for (const track of TR) for (let s = 1; s <= 3; s++) {
     for (const k of race.karts) { const rt = race.route, L = rt.n, gi = rt.gates[k.gate], mv = (k.ri - ri0[k.i] + L) % L, tg = (gi - ri0[k.i] + L) % L;
       if (k.gate !== g0[k.i]) passD[k.i] = -1; else if (mv > 0 && mv <= 30 && tg > 0 && tg <= mv) passD[k.i] = Math.hypot(k.p[0] - rt.pos[gi * 3], k.p[1] - rt.pos[gi * 3 + 1], k.p[2] - rt.pos[gi * 3 + 2]); }
     for (const k of race.karts) if (k.putMiss && !pm[k.i]) { const rt = race.route, gi = rt.gates[g0[k.i]] * 3, r3 = k.ri * 3; if (Math.hypot(k.p[0] - rt.pos[r3], k.p[1] - rt.pos[r3 + 1], k.p[2] - rt.pos[r3 + 2]) < 0.03) { if (passD[k.i] >= 0 && passD[k.i] <= PASS_R0) onLine++; else offPass++; } if (process.env.V) console.log(`  pick-up ${track} s${s} kart ${k.i} t ${race.t.toFixed(1)} gate ${g0[k.i]}@${rt.gates[g0[k.i]]} riG ${rg[k.i]} ri ${k.ri} gate dist ${(Math.hypot(k.p[0] - rt.pos[gi], k.p[1] - rt.pos[gi + 1], k.p[2] - rt.pos[gi + 2]) * 1000).toFixed(0)} mm, from route ${(Math.hypot(k.p[0] - rt.pos[r3], k.p[1] - rt.pos[r3 + 1], k.p[2] - rt.pos[r3 + 2]) * 1000).toFixed(0)} mm, hop before ${hop[k.i]} n ${rt.n}`); }
+    // b101 changed the game on purpose: on the ceiling a gate counts once the kart is past it, however far, so that case is not a fault here
     // (4) a gate counted on the ground in this step (not a ride landing, a Shake switch or the gate set at its landing): the kart must be beside it
-    if (race.layout === lay) for (const k of race.karts) if (k.gate !== g0[k.i] && !hop[k.i] && !fix[k.i] && !k.finished) { const rt = race.route, gi = rt.gates[g0[k.i]], L = rt.n, dI = Math.min((k.ri - gi + L) % L, (gi - k.ri + L) % L); if (dI > 40) { far++; if (process.env.V) console.log(`  far gate ${track} s${s} kart ${k.i} gate ${g0[k.i]}@${gi} ri ${k.ri}`); } }
-    if (race.putBacks > pb) for (const k of race.karts) if (k.putT >= R.putBackTime - 1e-9 && lg[k.i] + R.step > G.gateTimeout) { timeouts++; if (process.env.V) { const rt = race.route, r3 = k.ri * 3, gi = rt.gates[k.gate]; console.log(`  timeout ${track} s${s} kart ${k.i} t ${race.t.toFixed(1)} gate ${k.gate}@${gi} ri ${k.ri} riG ${k.riG} from route ${(Math.hypot(k.p[0] - rt.pos[r3], k.p[1] - rt.pos[r3 + 1], k.p[2] - rt.pos[r3 + 2]) * 1000).toFixed(0)} mm air ${k.air} layout ${race.layout} shakeFix ${k.shakeFix} react ${k.react}`); } }
+    if (race.layout === lay) for (const k of race.karts) if (k.gate !== g0[k.i] && !hop[k.i] && !fix[k.i] && !k.finished) { const rt = race.route, gi = rt.gates[g0[k.i]], L = rt.n, dI = Math.min((k.ri - gi + L) % L, (gi - k.ri + L) % L); if (dI > 40 && !(rt.ceiling && dI === (k.ri - gi + L) % L)) { far++; if (process.env.V) console.log(`  far gate ${track} s${s} kart ${k.i} gate ${g0[k.i]}@${gi} ri ${k.ri}`); } }
+    if (race.putBacks > pb) for (const k of race.karts) if (k.putT >= R.putBackTime - 1e-9 && lg[k.i] + R.step > G.gateTimeout) { timeouts++; if (process.env.V) { const rt = race.route, r3 = k.ri * 3, gi = rt.gates[k.gate]; console.log(`  timeout ${track} s${s} kart ${k.i} t ${race.t.toFixed(1)} gate ${k.gate}@${gi} ri ${k.ri} riG ${k.riG} from route ${(Math.hypot(k.p[0] - rt.pos[r3], k.p[1] - rt.pos[r3 + 1], k.p[2] - rt.pos[r3 + 2]) * 1000).toFixed(0)} mm air ${k.air} layout ${race.layout} react ${k.react}`); } }
   }
   picks += race.gateMisses; race.phys.destroy();
 }
@@ -57,3 +58,4 @@ const m = /25 s timeout put-backs (\d+)/.exec(last); const hto = m ? +m[1] : -1;
 if (hto !== 0) fails.push(`hand-steering player had ${hto} gate-timeout put-backs`);
 for (const f of fails) console.log('FAIL', f);
 console.log(`gate rule${MUT ? ' mutation (old rule)' : ''}: ${fails.length ? (MUT ? 'CAUGHT' : 'FAIL') : (MUT ? 'NOT CAUGHT' : 'PASS')} (${4 - fails.length} of 4 pass)`);
+process.exitCode = !!fails.length === MUT ? 0 : 1;

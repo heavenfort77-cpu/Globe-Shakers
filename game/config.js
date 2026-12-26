@@ -100,23 +100,17 @@ export const CONFIG = {
   camTable: [[0, 1.05, 2.45], [0, 0.12, 0.5]],
   // vertical field of view in degrees
   fov: 42,
-  // visible width (scene units) the shelf camera fits to on any screen, so one shelf of four fills it
-  shelfViewWidth: 3.0,
-  // closest the shelf camera may come on very wide screens (share of its set distance)
-  minShelfFit: 0.55,
   // one globe at a time (owner 2026-12-11: "do as individual globe, we lose too much detail when stack"): the shelf camera
-  // centres on the focused globe and fits this width and height around it; false goes back to the whole shelf of four
-  single: true,
-  // visible width and height (scene units) round the focused globe: globe plus its track above, room for the HUD below
+  // centres on the focused globe and fits this width and height around it.
+  // Visible width and height (scene units) round the focused globe: globe plus its track above, room for the HUD below
   singleViewW: 0.72,
   singleViewH: 1.15,
   // move the aim up (+) or down (-) from the globe's centre (scene units): down lifts the globe clear of the bottom bar
   singleLift: -0.08,
   // the same on an upright screen, where the details card sits above the globe: aim higher so the globe sits lower, under the card
   singleLiftUpright: 0.07,
-  // globe alone (owner 2026-12-11: "Globe alone, no shelf"): no shelf, garland or bulb halos; while choosing only the
+  // globe alone (owner 2026-12-11: "Globe alone, no shelf"): while choosing only the
   // focused globe shows on the warm backdrop (plus the one sliding away and the picked ones on the table)
-  alone: true,
   // how fast the camera slides to the next globe (share of the gap closed per second)
   panSpeed: 7,
   // narrowest visible width the table camera keeps, for upright phones
@@ -184,9 +178,6 @@ export const CONFIG = {
     colours: ['#FFD08A', '#F2C14E', '#FF9A6A', '#FFE6B8', '#FFB070', '#A6C8FF', '#FF8FA6'],
     // how bright the wall sprites are (0..1)
     wallStrength: 0.55,
-    // halo round each garland bulb: size and strength; bulb positions [x, y] (z is in front of the shelf crown)
-    haloSize: 0.22, haloStrength: 0.8, haloZ: -0.12,
-    bulbs: [[-1.087, 1.6], [0, 1.6], [1.087, 1.6], [-1.63, 1.76], [-0.543, 1.76], [0.543, 1.76], [1.63, 1.76]],
   },
   // desktop look B (owner 2026-12-11): the wall and its glows rendered small, blurred, and redrawn only when the camera moves;
   // phones keep look A (no blur). scale = blur layer size as a share of the screen; passes = blur rounds; spread = blur step in texels
@@ -212,14 +203,6 @@ export const CONFIG = {
       inGloss: { roughness: 0.3 },
       // glass: plain transparent standard material (no transmission: frame rate first)
       glass: { color: '#dff0ff', roughness: 0.05, metalness: 0.1, opacity: 0.12 },
-      // shelf wood and its darker back panel
-      shelf_wood: { color: '#633C2A', roughness: 0.5 },
-      shelf_back: { color: '#3A1F2A', roughness: 0.8 },
-      // garland beads: reference cream and amber
-      bead_cream: { color: '#EBC7A5', roughness: 0.6 },
-      bead_amber: { color: '#D89B6A', roughness: 0.6 },
-      // bulbs glow with emissive colour instead of real lights (owner rule: 2-3 real lights)
-      bulb: { color: '#FFE6B8', emissive: '#FFC878', emissiveIntensity: 1.4, roughness: 0.4 },
       // wall: reference wallpaper and panelling
       wallpaper: { color: '#BF7D48', roughness: 0.9 },
       wainscot: { color: '#975429', roughness: 0.7 },
@@ -307,7 +290,6 @@ export const TEXT = {
   // the globe's details card (owner 2026-12-11: "details of globe"), from GDD sections 6 and 7
   cardDriver: 'Driver and ride',
   cardSong: 'Song',
-  songToCome: 'Coming soon',
   // b74: difficulty labels on the select screen, easiest first (CONFIG.difficulty.tiers)
   diffTiers: ['Easy', 'Medium', 'Hard'],
   // arrow buttons either side of the globe (owner 2026-12-11)
