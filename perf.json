@@ -1,0 +1,17 @@
+{
+ "parts": {},
+ "gates": [
+  {
+   "gate": "every part returned its results",
+   "pass": false,
+   "detail": "missing: base, kid-1080, kid-1440, kid-phone, finish",
+   "part": "merge"
+  },
+  {
+   "gate": "Kid coverage: every required size and globe measured",
+   "pass": false,
+   "detail": "missing: workshop 1920x1080x1, village 1920x1080x1, lny 1920x1080x1, workshop 2560x1440x1, village 2560x1440x1, lny 2560x1440x1, workshop 800x305x2.625t, village 800x305x2.625t, lny 800x305x2.625t",
+   "part": "merge"
+  }
+ ]
+}
