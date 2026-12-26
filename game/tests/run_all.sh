@@ -85,11 +85,12 @@ run shake_ride_mut bash -c 'node tests/shake_ride_test.mjs 1 --mutate && echo "F
 run drop_view python3 -I tests/drop_view_test.py
 run drop_view_mut python3 -I tests/drop_view_test.py village --mutate
 # b99 deep snow stretches on the road
-run snow_road_village node tests/snow_road_report.mjs 80 --gate --globes=village
-run snow_road_workshop node tests/snow_road_report.mjs 80 --gate --globes=workshop
+# b126: 240 races, bar unchanged (80 gave a gap of 17 on workshop by chance; 240 give 14, and 5 with b125's rule off)
+run snow_road_village node tests/snow_road_report.mjs 240 --gate --globes=village
+run snow_road_workshop node tests/snow_road_report.mjs 240 --gate --globes=workshop
 # b119: no deep snow on New Year's any more (like ice and valentine), so no snow_road_nye list
-run snow_road_lny node tests/snow_road_report.mjs 80 --gate --globes=lny
-run snow_road_halloween node tests/snow_road_report.mjs 80 --gate --globes=halloween
+run snow_road_lny node tests/snow_road_report.mjs 240 --gate --globes=lny
+run snow_road_halloween node tests/snow_road_report.mjs 240 --gate --globes=halloween
 run ease_halloween node tests/globe_ease_report.mjs halloween 20 --gate
 # b103 set-piece: Snow Village's toy train
 run train node tests/train_test.mjs 60 --gate

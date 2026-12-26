@@ -21,8 +21,8 @@ with sync_playwright() as p:
         if errs or mc >= 500 or mt >= 500000: fail += 1
         print(t, json.dumps(res[t]), flush=True); pg.close()
     # b114: a small screen: the bench times 20 s and a runner's software GPU drew only 24-29 frames of it at 1280 x 720 (the bar
-    # is 50 frames); the flow is the same at any size
-    pg = b.new_page(viewport={'width': 480, 'height': 270}); pg.goto('http://127.0.0.1:8765/race.html?track=village&bench=1')
+    # is 50 frames); the flow is the same at any size. b126: 240 x 135, as slow runners gave 44-46 at 480 x 270 (87 and 208 frames here), bar unchanged
+    pg = b.new_page(viewport={'width': 240, 'height': 135}); pg.goto('http://127.0.0.1:8765/race.html?track=village&bench=1')
     pg.wait_for_function('window.__race && window.__race.bench()', timeout=600000)
     r = pg.evaluate('window.__race.bench()'); vis = pg.evaluate("getComputedStyle(document.getElementById('results')).display")
     ok = r['frames'] > 50 and vis == 'flex'; fail += 0 if ok else 1

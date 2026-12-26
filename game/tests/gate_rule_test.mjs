@@ -56,6 +56,51 @@ const out = execFileSync('node', [new URL('./hand_steer_probe.mjs', import.meta.
 const last = out.trim().split('\n').at(-1); console.log('hand steer:', last);
 const m = /25 s timeout put-backs (\d+)/.exec(last); const hto = m ? +m[1] : -1;
 if (hto !== 0) fails.push(`hand-steering player had ${hto} gate-timeout put-backs`);
+// b126: the same rules asked directly, one kart set beside a gate and stepped once, on every gate of the six globes, both layouts. The races above
+// showed the old rule only through one hand-steered kart that lay stuck for 25 s, and since b125 the Kid lifts such a kart sooner.
+let wideN = 0, wideBad = 0, otherN = 0, otherBad = 0, missN = 0, missBad = 0;
+for (const track of TR) for (const layout of ['A', 'B']) {
+  const race = createDomeRace({ track, layout, seed: 7919, roster: ROSTER.map((r, i) => ({ driver: r.split(':')[0], vehicle: r.split(':')[1], player: i === 7 })), playerSkill: 'pro' });
+  race.phys = createDomePhysics(J, race, BOXES[track]);
+  while (race.phase !== 'race') stepDome(race, { auto: true });
+  const k = race.karts[0], rt = race.route, L = rt.n, V = 0.05;
+  // sets the kart at point a of the road, off metres to the side and back metres before it, its place on the route read as ri, driving on
+  const put = (g, a, ri, off, back) => {
+    const i3 = a * 3, T = [rt.tan[i3], rt.tan[i3 + 1], rt.tan[i3 + 2]], N = [rt.nrm[i3], rt.nrm[i3 + 1], rt.nrm[i3 + 2]];
+    const S = [N[1] * T[2] - N[2] * T[1], N[2] * T[0] - N[0] * T[2], N[0] * T[1] - N[1] * T[0]];
+    for (let c = 0; c < 3; c++) { k.p[c] = k.p0[c] = rt.pos[i3 + c] + S[c] * off - T[c] * back; k.f[c] = T[c]; k.n[c] = N[c]; k.vel[c] = T[c] * V; }
+    k.gate = g; k.ri = k.riG = ri; k.putT = 0; k.putMiss = false; k.hop = false; k.air = false; k.slowT = k.stT = 0; k.lastGateT = race.t; race.phys.warp?.(k); k.warp = true;
+  };
+  for (let g = 1; g < rt.gates.length; g++) {
+    const gi = rt.gates[g];
+    // (5) crossing the gate 45 mm to the side counts (the old 30 mm rule missed it)
+    put(g, gi, (gi - 1 + L) % L, 0.045, 0.0002); stepDome(race, { auto: true });
+    // (only where the kart did cross: before the gate's plane at the start of the step, past it after the step, on the ground, within the rule's 60 mm, its place on the
+    // road beside the gate; a prop can push it back, and inside a bend the nearest road is a stretch before the gate)
+    const q = gi * 3, gx = k.p[0] - rt.pos[q], gy = k.p[1] - rt.pos[q + 1], gz = k.p[2] - rt.pos[q + 2], past = gx * rt.tan[q] + gy * rt.tan[q + 1] + gz * rt.tan[q + 2];
+    const from = (k.p0[0] - rt.pos[q]) * rt.tan[q] + (k.p0[1] - rt.pos[q + 1]) * rt.tan[q + 1] + (k.p0[2] - rt.pos[q + 2]) * rt.tan[q + 2];
+    const beside = Math.min((k.ri - gi + L) % L, (gi - k.ri + L) % L) <= 40;
+    if (process.env.V && k.gate === g) console.log(`  wide ${track} ${layout} g${g}: ${(Math.hypot(gx, gy, gz) * 1000).toFixed(0)} mm, past the plane from ${(from * 1000).toFixed(2)} to ${(past * 1000).toFixed(2)} mm, air ${k.air}, ri-gi ${k.ri - gi}`);
+    if (!k.air && from < 0 && past >= 0 && beside && Math.hypot(gx, gy, gz) < PASS_R0 - 0.002) { wideN++; if (k.gate !== (g + 1) % rt.gates.length) wideBad++; }
+    // (6) a kart on another part of the road that comes past the gate's spot must not get it
+    // (it drives its own road there and crosses the gate's plane the right way; every such spot is taken)
+    const at = (i) => { const j = ((i % L) + L) % L * 3, q = gi * 3; return [rt.pos[j] - rt.pos[q], rt.pos[j + 1] - rt.pos[q + 1], rt.pos[j + 2] - rt.pos[q + 2]]; };
+    const pl = (v) => v[0] * rt.tan[gi * 3] + v[1] * rt.tan[gi * 3 + 1] + v[2] * rt.tan[gi * 3 + 2];
+    for (let i = 0; i < L; i++) {
+      const d = Math.min((i - gi + L) % L, (gi - i + L) % L), v = at(i); if (d <= 80 || Math.hypot(v[0], v[1], v[2]) > PASS_R0 - 0.004 || pl(v) >= 0 || pl(at(i + 1)) < 0) continue;
+      put(g, i, i, 0, 0); let got = false; for (let n = 0; n < 40 && !got; n++) { stepDome(race, { auto: true }); got = k.gate !== g; }
+      otherN++; if (got) otherBad++; if (process.env.V) console.log(`  other road ${track} ${layout} g${g}: ${(Math.hypot(v[0], v[1], v[2]) * 1000).toFixed(0)} mm, given ${got}`);
+    }
+    // (7) a kart that went by too wide is picked up by the Kid 30 mm on, not after 25 s
+    const pa = (gi + Math.ceil(0.04 / rt.step)) % L; put(g, pa, pa, 0, 0); stepDome(race, { auto: true });
+    if (!k.air) { missN++; if (!k.putMiss) missBad++; }
+  }
+  race.phys.destroy();
+}
+console.log(`direct: gate crossed 45 mm off centre not counted ${wideBad} of ${wideN}; gate counted from another part of the road ${otherBad} of ${otherN}; missed gate not picked up ${missBad} of ${missN}`);
+if (wideBad || wideN < 80) fails.push(`${wideBad} of ${wideN} gates crossed 45 mm off centre did not count`);
+if (otherBad || otherN < 1) fails.push(`${otherBad} of ${otherN} gates were given to a kart on another part of the road`);
+if (missBad || missN < 40) fails.push(`${missBad} of ${missN} missed gates were not picked up`);
 for (const f of fails) console.log('FAIL', f);
-console.log(`gate rule${MUT ? ' mutation (old rule)' : ''}: ${fails.length ? (MUT ? 'CAUGHT' : 'FAIL') : (MUT ? 'NOT CAUGHT' : 'PASS')} (${4 - fails.length} of 4 pass)`);
+console.log(`gate rule${MUT ? ' mutation (old rule)' : ''}: ${fails.length ? (MUT ? 'CAUGHT' : 'FAIL') : (MUT ? 'NOT CAUGHT' : 'PASS')} (${7 - fails.length} of 7 pass)`);
 process.exitCode = !!fails.length === MUT ? 0 : 1;
