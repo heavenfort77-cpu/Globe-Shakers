@@ -1,0 +1,17 @@
+FAIL nye: the race starts outside the globe  [0.18 from the middle (glass at 0.28)]
+PASS nye: the giant things stand in the room
+PASS nye: it is over your kart well before GO  [20 mm away at -1.2 s]
+FAIL nye: your kart is at least 5% of a 16:9 screen (middle value)  [4.1% over 464 frames]
+FAIL nye: rivals in the way dissolve all race long  [0 of 464 frames]
+PASS nye: no dash in the top label  [24 empty]
+PASS nye: b121 each rival shows one version, the far one at most half the triangles  [1 of 7 far; shares [0.34, 0.39, 0.33, 0.39, 0.32, 0.34, 0.33]]
+FAIL halloween: the race starts outside the globe  [0.19 from the middle (glass at 0.28)]
+PASS halloween: the giant things stand in the room
+PASS halloween: it is over your kart well before GO  [20 mm away at -1.2 s]
+FAIL halloween: your kart is at least 5% of a 16:9 screen (middle value)  [4.1% over 450 frames]
+FAIL halloween: rivals in the way dissolve all race long  [0 of 450 frames]
+PASS halloween: no dash in the top label  [40 empty]
+PASS halloween: b121 each rival shows one version, the far one at most half the triangles  [0 of 7 far; shares [0.34, 0.39, 0.33, 0.39, 0.32, 0.34, 0.33]]
+PASS halloween: the road stays purple where the Kid watches  [66% of the road ahead (without the strip 68%)]
+PASS no page errors
+view mutation: FAIL (10 of 16)

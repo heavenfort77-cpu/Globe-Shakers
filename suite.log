@@ -1,0 +1,1121 @@
+=== static rc=0 0s
+static check: PASS over 2101 lines
+=== SUITE DONE
+=== config rc=0 0s
+config check: PASS (32 select captions, 78 race lines)
+=== SUITE DONE
+=== lane_room rc=0 2s
+PASS halloween/B: solid props leave at least 15.5 mm of the road  [17.5 mm]
+PASS halloween/B: at least 12.5 mm of 21.4 mm free beside every hazard  [ghost 13.7 mm, ghost 13.7 mm]
+PASS halloween/B: one hazard at a time (at least 60.0 mm apart)  [94.0 mm]
+PASS halloween/B: at most one deep-snow stretch, its clear line at least 12.5 mm  [0, 21.4 mm]
+PASS halloween/B: the deep snow keeps clear of the set-piece  [9000.0 mm]
+PASS halloween/B: one tube a lap, over no hazard  [1 tubes, 0 over a hazard]
+PASS halloween/B: off the road is slow on the glass and the floor, the road is not  [glass 45% slower at 40 spots, floor 45% at 21, road 0%]
+lane room: PASS (92 of 92)
+=== SUITE DONE
+=== lane_room_mut rc=0 3s
+PASS halloween/B: solid props leave at least 15.5 mm of the road  [17.5 mm]
+FAIL halloween/B: at least 12.5 mm of 21.4 mm free beside every hazard  [ghost 7.1 mm, ghost 7.1 mm, ghost 7.1 mm]
+FAIL halloween/B: one hazard at a time (at least 60.0 mm apart)  [46.0 mm]
+PASS halloween/B: at most one deep-snow stretch, its clear line at least 12.5 mm  [0, 21.4 mm]
+PASS halloween/B: the deep snow keeps clear of the set-piece  [9000.0 mm]
+FAIL halloween/B: one tube a lap, over no hazard  [2 tubes, 0 over a hazard]
+FAIL halloween/B: off the road is slow on the glass and the floor, the road is not  [glass 0% slower at 40 spots, floor 0% at 21, road 0%]
+lane room: FAIL (38 of 100)
+=== SUITE DONE
+=== mouse rc=0 47s
+PASS left let go: BOOST only  [[False, True]]
+PASS both let go: neither  [[False, False]]
+PASS right-click opens no browser menu
+PASS S still grips
+PASS the pause card fits  [7-353 of 360]
+PASS a click on a card is not GRIP
+PASS no page errors
+mouse: PASS (9 of 9)
+=== SUITE DONE
+=== map rc=0 156s
+PASS each says what to look out for  [Bare ice, Chocolate puddles, Conveyor belts, Crossroads and fireworks, Dragon fire, Ghosts, Rolling egg, Toy train]
+PASS the map covers no other HUD part (phone)  [[]]
+PASS every dot stays on its road (tube rides aside, at most 8% of samples off)  [0 of 1552, worst 0.02]
+PASS the map changes with the layout and flashes  [{'A': 1, 'B': 1}]
+PASS it is redrawn, at most 12 times a second
+PASS off with map=0
+PASS no page errors
+map: PASS (9 of 9)
+=== SUITE DONE
+=== map_mut rc=0 156s
+PASS each says what to look out for  [Bare ice, Chocolate puddles, Conveyor belts, Crossroads and fireworks, Dragon fire, Ghosts, Rolling egg, Toy train]
+PASS the map covers no other HUD part (phone)  [[]]
+FAIL every dot stays on its road (tube rides aside, at most 8% of samples off)  [1560 of 1560, worst 0.81]
+PASS the map changes with the layout and flashes  [{'A': 1, 'B': 1}]
+PASS it is redrawn, at most 12 times a second
+PASS off with map=0
+PASS no page errors
+map mutation: FAIL (7 of 9)
+=== SUITE DONE
+=== reaction rc=0 151s
+reaction: PASS (a driver 0.3-0.5 s late: at most 10% of snow passes stuck in it, at most 20% of hazards hit)
+=== SUITE DONE
+=== ride_props rc=0 7s
+ride props: PASS (16 of 16 rides clear by 5 mm, their camera by 4 mm and in sight of the kart)
+=== SUITE DONE
+=== track rc=0 8s
+track check: PASS (252 of 252)
+summary: 1 village A 37.3s B 36.5s glass 34% Rmin 0.10u DI 16.7 | 2 workshop A 39.5s B 40.7s glass 20% Rmin 0.10u DI 19.6 | 3 easter A 37.8s B 36.7s glass 31% Rmin 0.10u DI 24.4 | 4 lny A 40.4s B 42.0s glass 21% Rmin 0.09u DI 25.6 | 5 nye A 36.9s B 37.6s glass 35% Rmin 0.10u DI 33.4 | 6 halloween A 39.4s B 41.9s glass 28% Rmin 0.09u DI 34.7 | 7 valentine A 36.5s B 36.0s glass 33% Rmin 0.09u DI 42.1 | 8 ice A 36.8s B 40.4s glass 13% Rmin 0.09u DI 48.6
+=== SUITE DONE
+=== dome_sim rc=0 93s
+landings moved by a bump in the same step (reported, not failed): 0
+dome race sim: PASS (34 of 34) in 92.8 s
+=== SUITE DONE
+=== pinned rc=0 22s
+PASS halloween B: player pinned at most 3.0 s, rivals 1.5 s (over 4.5: 0 / 0); player pinned 6.2 s a race, 2.8 put-backs, mean place 8.0
+PASS valentine A: player pinned at most 3.0 s, rivals 3.1 s (over 4.5: 0 / 0); player pinned 0.8 s a race, 1.0 put-backs, mean place 5.5
+PASS valentine B: player pinned at most 3.1 s, rivals 3.0 s (over 4.5: 0 / 0); player pinned 3.3 s a race, 1.5 put-backs, mean place 7.5
+PASS ice A: player pinned at most 3.0 s, rivals 2.2 s (over 4.5: 0 / 0); player pinned 9.2 s a race, 3.5 put-backs, mean place 8.0
+PASS ice B: player pinned at most 3.0 s, rivals 1.8 s (over 4.5: 0 / 0); player pinned 3.8 s a race, 0.8 put-backs, mean place 8.0
+PASS nye A: player pinned at most 3.9 s, rivals 2.9 s (over 4.5: 0 / 0); player pinned 0.7 s a race, 0.3 put-backs, mean place 7.5
+PASS nye B: player pinned at most 3.0 s, rivals 1.9 s (over 4.5: 0 / 0); player pinned 2.5 s a race, 1.0 put-backs, mean place 8.0
+pinned: 16 of 16 pass
+=== SUITE DONE
+=== pinned_mut rc=0 20s
+PASS valentine A: player pinned at most 4.3 s, rivals 4.4 s (over 4.5: 0 / 0); player pinned 1.9 s a race, 1.0 put-backs, mean place 5.8
+FAIL valentine B: player pinned at most 4.6 s, rivals 3.5 s (over 4.5: 1 / 0); player pinned 3.7 s a race, 0.5 put-backs, mean place 7.5
+PASS ice A: player pinned at most 4.5 s, rivals 2.2 s (over 4.5: 0 / 0); player pinned 6.4 s a race, 1.3 put-backs, mean place 8.0
+FAIL ice B: player pinned at most 5.0 s, rivals 2.8 s (over 4.5: 1 / 0); player pinned 4.6 s a race, 0.3 put-backs, mean place 8.0
+FAIL nye A: player pinned at most 4.7 s, rivals 3.7 s (over 4.5: 1 / 0); player pinned 0.9 s a race, 0.5 put-backs, mean place 7.5
+FAIL nye B: player pinned at most 5.3 s, rivals 1.6 s (over 4.5: 1 / 0); player pinned 3.5 s a race, 1.0 put-backs, mean place 8.0
+pinned: 6 of 16 pass
+PASS mutation caught
+=== SUITE DONE
+=== moves rc=0 1s
+moves gate: PASS (37 of 37)
+=== SUITE DONE
+=== moves_mut rc=0 1s
+mutation hold: caught (1 checks fail)
+mutation stick: caught (1 checks fail)
+mutation wind: caught (3 checks fail)
+moves mutation: PASS (3 of 3 caught)
+=== SUITE DONE
+=== perks rc=0 277s
+perk gate: PASS (no rider or vehicle more than 1.0 place from level)
+=== SUITE DONE
+=== gate_rule_plain rc=0 26s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+gate rule: PASS (4 of 4 pass)
+=== SUITE DONE
+=== gate_rule rc=0 20s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL hand-steering player had 1 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (3 of 4 pass)
+=== SUITE DONE
+=== gate_rule_near rc=0 16s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 0 (on the route line after driving through the gate: 0; on the line after passing it off the route: 0) (18 races, all karts)
+FAIL hand-steering player had 1 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (3 of 4 pass)
+=== SUITE DONE
+=== gate_rule_passr rc=0 18s
+bots: gate-timeout put-backs 0, missed-gate pick-ups 1683 (on the route line after driving through the gate: 1680; on the line after passing it off the route: 2) (18 races, all karts)
+FAIL 1680 pick-ups of karts that drove through their gate on the route line
+FAIL hand-steering player had 1 gate-timeout put-backs
+gate rule mutation (old rule): CAUGHT (2 of 4 pass)
+=== SUITE DONE
+=== learn_controls rc=0 21s
+learn controls gate: PASS (0 failing)
+=== SUITE DONE
+=== boost rc=0 9s
+boost gate: PASS (0 failing)
+=== SUITE DONE
+=== fall_call rc=0 17s
+fall call gate: FAIL (no Globe Shake lift happened: not measured)
+=== SUITE DONE
+=== overtake rc=0 23s
+260 overtaken calls in 48 races (5.4 a race); passer distance median 0.010, p90 0.022 (camera 0.03 behind, globe radius 0.28)
+  plain pass nearby (<= 0.08): 242 (93%)
+  passer riding a snow current or in the air: 17 (7%)
+overtake call gate: FAIL (1 calls in a Shake or the player's air)
+=== SUITE DONE
+=== fairness rc=0 12s
+=== SUITE DONE
+=== knock_report rc=0 8s
+=== SUITE DONE
+=== hill_report rc=0 8s
+=== SUITE DONE
+=== flow rc=1 202s
+PASS phone upright: details card clear of the globe and its track loop
+PASS phone upright: the globe in focus is grabbed by tapping it (1)
+PASS phone upright: focused globe centred and big, swipe sideways browses, tap grabs, no errors, look A (no blur)
+PASS Claude app sideways 800x305: HUD boxes do not overlap and leave the picked globes clear
+PASS phone sideways 844x390: HUD boxes do not overlap and leave the picked globes clear
+PASS phone upright 390x844: HUD boxes do not overlap and leave the picked globes clear
+PASS mitten file blocked: stand-in used, game plays
+flow test: 28 of 29 pass
+=== SUITE DONE
+=== pick_focus rc=0 225s
+pick focus test: 19 of 19 pass
+=== SUITE DONE
+=== pick_focus_mut rc=0 127s
+FAIL 1366x768 globe 3: mouse over the whole screen never focuses the picked globe (123 points, first [(1100, 260), (1190, 260), (1280, 260)])
+FAIL 1366x768 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL 1920x1080 globe 3: mouse over the whole screen never focuses the picked globe (247 points, first [(1550, 380), (1640, 380), (1730, 380)])
+FAIL 1920x1080 globe 3: the button still offers a pick and the globe card shows ({'grab': 'Put back', 'card': 'none'})
+FAIL the table tap was tested at least once (0 taps)
+pick focus test: 12 of 17 pass
+=== SUITE DONE
+=== key_go rc=0 373s
+key go test: 8 of 8 pass
+=== SUITE DONE
+=== key_go_mut rc=0 172s
+FAIL village santa sleigh seed 1 slot 7: no key held, player moved 0 mm from 0.5 s to 3 s []
+key go test: 1 of 2 pass
+=== SUITE DONE
+=== speed_fx rc=0 946s
+PASS phone: streaks show at speed in a share of frames
+PASS phone: wind up at speed
+PASS phone: no spray and no wind on the grid
+PASS phone: a pass-by swoosh played
+PASS phone: swoosh is a named effect
+PASS phone: no page errors
+PASS floor detail reaches the floor pixels (>= 1.3x the fine detail with it on)
+speed fx test: PASS (25 of 25)
+=== SUITE DONE
+=== speed_fx_mut rc=0 1101s
+FAIL phone: streaks show at speed in a share of frames: 8 of 262
+FAIL phone: wind up at speed: 0
+PASS phone: no spray and no wind on the grid
+FAIL phone: a pass-by swoosh played: 0
+FAIL phone: swoosh is a named effect: ['beep', 'go', 'eyes', 'hand', 'tilt', 'gate', 'surf', 'hop', 'land', 'bump', 'fall', 'shake', 'finish', 'whistle', 'chug']
+PASS phone: no page errors
+FAIL floor detail reaches the floor pixels (>= 1.3x the fine detail with it on): on 1.56, off 1.56
+speed fx mutation: CAUGHT (17 of 17 part-on lines failed)
+=== SUITE DONE
+=== tilt_fx rc=0 1331s
+PASS phone: pile grows past 0.4 in a held big tilt
+PASS phone: pile points downhill (and is up)
+PASS phone: pile flat and hidden on the grid (level)
+PASS phone: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS phone: pile never above 1
+PASS phone: gauge hidden at the finish
+PASS phone: no page errors
+tilt fx test: PASS (32 of 32)
+=== SUITE DONE
+=== tilt_fx_mut rc=0 1496s
+FAIL phone: pile grows past 0.4 in a held big tilt: max 0 over 287 frames
+FAIL phone: pile points downhill (and is up): bad 0, max 0
+PASS phone: pile flat and hidden on the grid (level)
+PASS phone: while level the pile never grows above the level share (0.02; it follows a starting tilt)
+PASS phone: pile never above 1
+PASS phone: gauge hidden at the finish
+PASS phone: no page errors
+tilt fx mutation: CAUGHT (12 of 12 part-on lines failed)
+=== SUITE DONE
+=== roll_village rc=0 1033s
+PASS village: none past the foot of the glass
+PASS village: none older than lifeMax + popOut
+PASS village: the culling sphere covers the floor (b83c)
+PASS village: no page errors (part 1)
+PASS village: every kart finishes with balls on
+PASS village: put-backs with balls no more than without + 2
+PASS village: no page errors (part 2)
+roll test: PASS (11 of 11)
+=== SUITE DONE
+=== roll_workshop rc=0 1422s
+PASS workshop: none past the foot of the glass
+PASS workshop: none older than lifeMax + popOut
+PASS workshop: the culling sphere covers the floor (b83c)
+PASS workshop: no page errors (part 1)
+PASS workshop: every kart finishes with balls on
+PASS workshop: put-backs with balls no more than without + 2
+PASS workshop: no page errors (part 2)
+roll test: PASS (11 of 11)
+=== SUITE DONE
+=== roll_halloween rc=0 814s
+PASS halloween: none past the foot of the glass
+PASS halloween: none older than lifeMax + popOut
+PASS halloween: the culling sphere covers the floor (b83c)
+PASS halloween: no page errors (part 1)
+PASS halloween: every kart finishes with balls on
+PASS halloween: put-backs with balls no more than without + 2
+PASS halloween: no page errors (part 2)
+roll test: PASS (11 of 11)
+=== SUITE DONE
+=== roll_easter rc=0 1115s
+PASS easter: none past the foot of the glass
+PASS easter: none older than lifeMax + popOut
+PASS easter: the culling sphere covers the floor (b83c)
+PASS easter: no page errors (part 1)
+PASS easter: every kart finishes with balls on
+PASS easter: put-backs with balls no more than without + 2
+PASS easter: no page errors (part 2)
+roll test: PASS (11 of 11)
+=== SUITE DONE
+=== roll_mut_village rc=0 618s
+FAIL village: balls are let go and go out again: None
+FAIL village: never more in play than the pool: (0, 0)
+FAIL village: none in play on the grid: (0, 0)
+FAIL village: none past the foot of the glass: 0
+FAIL village: none older than lifeMax + popOut: 0
+FAIL village: the culling sphere covers the floor (b83c): None
+PASS village: no page errors (part 1)
+roll mutation: CAUGHT (3 of 3 ball lines failed)
+=== SUITE DONE
+=== roll_mut_workshop rc=0 612s
+FAIL workshop: balls are let go and go out again: None
+FAIL workshop: never more in play than the pool: (0, 0)
+FAIL workshop: none in play on the grid: (0, 0)
+FAIL workshop: none past the foot of the glass: 0
+FAIL workshop: none older than lifeMax + popOut: 0
+FAIL workshop: the culling sphere covers the floor (b83c): None
+PASS workshop: no page errors (part 1)
+roll mutation: CAUGHT (3 of 3 ball lines failed)
+=== SUITE DONE
+=== roll_mut_halloween rc=0 608s
+FAIL halloween: balls are let go and go out again: None
+FAIL halloween: never more in play than the pool: (0, 0)
+FAIL halloween: none in play on the grid: (0, 0)
+FAIL halloween: none past the foot of the glass: 0
+FAIL halloween: none older than lifeMax + popOut: 0
+FAIL halloween: the culling sphere covers the floor (b83c): None
+PASS halloween: no page errors (part 1)
+roll mutation: CAUGHT (3 of 3 ball lines failed)
+=== SUITE DONE
+=== roll_mut_easter rc=0 731s
+FAIL easter: balls are let go and go out again: None
+FAIL easter: never more in play than the pool: (0, 0)
+FAIL easter: none in play on the grid: (0, 0)
+FAIL easter: none past the foot of the glass: 0
+FAIL easter: none older than lifeMax + popOut: 0
+FAIL easter: the culling sphere covers the floor (b83c): None
+PASS easter: no page errors (part 1)
+roll mutation: CAUGHT (3 of 3 ball lines failed)
+=== SUITE DONE
+=== impact_fx rc=0 260s
+PASS bumps and BOOST/slingshot starts shake the camera
+PASS bumps and BOOST/slingshot starts throw bursts
+PASS the burst pool never holds more than its 96
+PASS the burst pool empties again
+PASS the roll stays within maxRoll 1.5 deg
+PASS the shake never moves the camera's place (only turns the view)
+PASS no page errors
+impact fx: PASS (7 of 7)
+=== SUITE DONE
+=== impact_fx_mut rc=0 156s
+FAIL bumps and BOOST/slingshot starts shake the camera  [(0, 0)]
+FAIL bumps and BOOST/slingshot starts throw bursts  [(0, 0)]
+PASS the burst pool never holds more than its 96
+PASS the burst pool empties again
+PASS the roll stays within maxRoll 1.5 deg
+PASS the shake never moves the camera's place (only turns the view)
+PASS no page errors
+impact fx mutation: CAUGHT (2 of 2 effect lines failed with impactfx=0)
+=== SUITE DONE
+=== kid_play rc=0 221s
+PASS every race has a Globe Shake
+PASS the first shake comes after 18 s on average
+PASS a player who uses no moves places no worse than 10 points below kid play off
+PASS a skilled player gains or holds, and does not run away with it
+PASS a skilled player earns a shake in one race of three or more
+PASS a skilled player lands two braces a race or more
+PASS kid play off: none of it runs
+kid play gate: PASS (7 of 7)
+=== SUITE DONE
+=== kid_play_mut rc=0 29s
+PASS the first shake comes after 18 s on average
+PASS a player who uses no moves places no worse than 10 points below kid play off
+PASS a skilled player gains or holds, and does not run away with it
+FAIL a skilled player earns a shake in one race of three or more
+PASS a skilled player lands two braces a race or more
+PASS kid play off: none of it runs
+kid play gate: FAIL (6 of 7)
+PASS mutation caught
+=== SUITE DONE
+=== kid_play_page rc=0 576s
+PASS the gold glow shows on the road
+PASS the beat ring shows in the shake
+PASS taps on the beat count (3 or 4 of 4)
+PASS b97: upside down on the ceiling, camera too, the glowing track shown
+PASS and land well
+PASS GRIP pressed only at the mittens: no brace
+PASS no page errors
+kid play page: 10 of 10 pass
+=== SUITE DONE
+=== kid_play_page_mut rc=0 531s
+FAIL the beat ring shows in the shake  [0]
+FAIL taps on the beat count (3 or 4 of 4)  [0]
+PASS b97: upside down on the ceiling, camera too, the glowing track shown
+FAIL and land well  [0]
+PASS GRIP pressed only at the mittens: no brace
+PASS no page errors
+kid play page: 3 of 10 pass
+PASS mutation caught
+=== SUITE DONE
+=== sparkle rc=0 160s
+PASS lny: no graphics or page error
+PASS valentine: halos on lit parts, glints, two draws, moving
+PASS valentine: no graphics or page error
+PASS easter: halos on lit parts, glints, two draws, moving
+PASS easter: no graphics or page error
+PASS halloween: halos on lit parts, glints, two draws, moving
+PASS halloween: no graphics or page error
+sparkle: 16 of 16 pass
+=== SUITE DONE
+=== sparkle_mut rc=0 61s
+FAIL village: halos on lit parts, glints, two draws, moving  [None]
+PASS village: no graphics or page error
+FAIL nye: halos on lit parts, glints, two draws, moving  [None]
+PASS nye: no graphics or page error
+sparkle: 2 of 4 pass
+PASS mutation caught
+=== SUITE DONE
+=== kid_outside rc=0 441s
+PASS nye: his gap hides him no more than straight ahead
+PASS nye: no graphics or page error
+PASS valentine: he keeps his place while the view turns
+PASS valentine: hazed glass and the rim in front of him
+PASS valentine: his gap hides him no more than straight ahead
+PASS valentine: no graphics or page error
+PASS over the globes: at least a tenth less hidden than straight ahead
+kid outside: 13 of 13 pass
+=== SUITE DONE
+=== kid_outside_mut rc=0 202s
+FAIL nye: he keeps his place while the view turns  [{'tells': 3, 'moved': 0, 'turned': 0.43899999999999995, 'k': 0, 'frames': 109, 'q': {'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 0.973, 'e': 0, 'glass': None}}]
+FAIL nye: hazed glass and the rim in front of him  [{'tells': 3, 'moved': 0, 'turned': 0.43899999999999995, 'k': 0, 'frames': 109, 'q': {'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 0.973, 'e': 0, 'glass': None}}]
+FAIL nye: his gap hides him no more than straight ahead  [{'on': False, 'n': 0, 'cover': 0, 'ahead': 0, 'az': 0, 'view': 0.973, 'e': 0, 'glass': None}]
+PASS nye: no graphics or page error
+kid outside: 1 of 4 pass
+PASS mutation caught
+=== SUITE DONE
+=== shake_ride rc=0 20s
+PASS easter: nobody finishes in a shake, all 8 finish after it
+PASS halloween: every kart races on the ceiling for 4 s or more
+PASS halloween: the running order is kept on the way down
+PASS halloween: flights stay inside the globe
+PASS halloween: sky_picks.js fits the routes
+PASS halloween: flights clear of props (at most 6% brush one)
+PASS halloween: nobody finishes in a shake, all 8 finish after it
+shake ride: PASS (0 failing, 824 kart rides)
+=== SUITE DONE
+=== shake_ride_mut rc=0 12s
+FAIL halloween: every kart races on the ceiling for 4 s or more  [0 of 24, least 3.1 s]
+PASS halloween: the running order is kept on the way down
+PASS halloween: flights stay inside the globe
+PASS halloween: sky_picks.js fits the routes
+FAIL halloween: flights clear of props (at most 6% brush one)  [5 of 48]
+PASS halloween: nobody finishes in a shake, all 8 finish after it
+shake ride: FAIL (9 failing, 192 kart rides)
+PASS mutation caught
+=== SUITE DONE
+=== drop_view rc=0 706s
+PASS workshop: drop view turns at most 198 deg/s, rolls 263 (limit 350), 29 frames; rest of the race to there at most 92 at t 8.32 (limit 650) 
+PASS ice: drop view turns at most 300 deg/s, rolls 253 (limit 350), 26 frames; rest of the race to there at most 94 at t 8.3 (limit 650) 
+PASS nye: drop view turns at most 163 deg/s, rolls 275 (limit 350), 29 frames; rest of the race to there at most 74 at t 7.05 (limit 650) 
+PASS lny: drop view turns at most 203 deg/s, rolls 278 (limit 350), 26 frames; rest of the race to there at most 66 at t 12.83 (limit 650) 
+PASS valentine: drop view turns at most 257 deg/s, rolls 232 (limit 350), 29 frames; rest of the race to there at most 106 at t 5.47 (limit 650) 
+PASS easter: drop view turns at most 276 deg/s, rolls 225 (limit 350), 33 frames; rest of the race to there at most 92 at t 8.25 (limit 650) 
+PASS halloween: drop view turns at most 186 deg/s, rolls 123 (limit 350), 26 frames; rest of the race to there at most 57 at t 3.13 (limit 650) 
+drop view: PASS (8 of 8)
+=== SUITE DONE
+=== drop_view_mut rc=0 130s
+FAIL village: drop view turns at most 751 deg/s, rolls 544 (limit 350), 26 frames; rest of the race to there at most 132 at t 5.55 (limit 650) 
+drop view mutation: PASS (caught)
+=== SUITE DONE
+=== snow_road_village rc=0 94s
+village controlled pass, s (mean depth): line 1.68 (0.00) 1.68 (0.00) 1.68 (0.00) 1.68 (0.00) | far 2.47 (0.88) 2.00 (0.84) 2.48 (0.88) 2.00 (0.84) | boost 1.97 (0.86) 1.50 (0.47) 1.98 (0.86) 1.48 (0.48)
+village one pass: line 1.55 s (1634), deep 1.68 s (19), boost 1.26 s (6)
+PASS village: deep snow costs at least 15% more time than the clear line
+PASS village: BOOST through saves at least 60% of what the deep snow costs
+PASS village: rivals take the clear line most of the time
+PASS village: top 4 within 15 points of the same races without
+PASS village: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== snow_road_workshop rc=0 84s
+workshop controlled pass, s (mean depth): line 1.68 (0.00) 1.68 (0.00) 1.68 (0.00) 1.68 (0.00) | far 2.25 (0.87) 2.25 (0.87) 2.25 (0.87) 2.23 (0.87) | boost 1.73 (0.84) 1.73 (0.84) 1.73 (0.84) 1.73 (0.84)
+workshop one pass: line 1.52 s (3208), deep 1.69 s (7), boost 1.17 s (26)
+PASS workshop: deep snow costs at least 15% more time than the clear line
+PASS workshop: BOOST through saves at least 60% of what the deep snow costs
+PASS workshop: rivals take the clear line most of the time
+PASS workshop: top 4 within 15 points of the same races without
+PASS workshop: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== snow_road_lny rc=0 116s
+lny controlled pass, s (mean depth): line 1.68 (0.00) 1.68 (0.00) 1.68 (0.00) 1.68 (0.00) | far 2.28 (0.87) 2.22 (0.87) 2.23 (0.86) 2.27 (0.87) | boost 1.77 (0.84) 1.70 (0.84) 1.72 (0.84) 1.75 (0.85)
+lny one pass: line 1.56 s (2879), deep 1.62 s (72), boost NaN s (0)
+PASS lny: deep snow costs at least 15% more time than the clear line
+PASS lny: BOOST through saves at least 60% of what the deep snow costs
+PASS lny: rivals take the clear line most of the time
+PASS lny: top 4 within 15 points of the same races without
+PASS lny: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== snow_road_halloween rc=0 123s
+halloween controlled pass, s (mean depth): line 1.68 (0.00) 1.68 (0.00) | far 2.23 (0.88) 2.25 (0.87) | boost 1.73 (0.85) 1.73 (0.84)
+halloween one pass: line 1.56 s (933), deep 1.54 s (5), boost 1.19 s (15)
+PASS halloween: deep snow costs at least 15% more time than the clear line
+PASS halloween: BOOST through saves at least 60% of what the deep snow costs
+PASS halloween: rivals take the clear line most of the time
+PASS halloween: top 4 within 15 points of the same races without
+PASS halloween: no more put-backs
+snow road: PASS (7 of 7)
+=== SUITE DONE
+=== ease_halloween rc=0 89s
+PASS halloween: a player who uses no moves makes top 4 in 63% (at least 33%) and is at most 1.8 s behind the winner (2.6)
+=== SUITE DONE
+=== train rc=0 139s
+PASS no kart is ever inside it  [0 steps]
+PASS it matters: at least one kart a race meets it  [9.8]
+PASS the player is bumped now and then, not all the time  [0.27]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+train: PASS (11 of 11)
+=== SUITE DONE
+=== train_mut rc=0 7s
+PASS it matters: at least one kart a race meets it  [8.1]
+FAIL the player is bumped now and then, not all the time  [0.00]
+FAIL novice: top 4 within 15 points of the same races without it
+FAIL novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+train: FAIL (7 of 11)
+PASS mutation caught
+=== SUITE DONE
+=== train_page rc=0 155s
+PASS drawn where the sim has it  [0]
+PASS both lamps flash in the warning  [{'0': 1, '1': 1}]
+PASS it goes home, lamps off
+PASS six draws at most  [6]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+train page: PASS (8 of 8)
+=== SUITE DONE
+=== fire rc=0 98s
+PASS the clear side is at least 8 mm wide (a kart: 4.6)  [13.7 mm]
+PASS it matters: at least one kart a race passes during a breath  [2.1]
+PASS most who see it get by, some are caught  [17%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+fire: PASS (11 of 11)
+=== SUITE DONE
+=== fire_mut rc=0 6s
+FAIL it matters: at least one kart a race passes during a breath  [0.9]
+FAIL most who see it get by, some are caught  [100%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+fire: FAIL (8 of 11)
+PASS mutation caught
+=== SUITE DONE
+=== fire_page rc=0 189s
+PASS flames on that side while it burns  [81 of 81 frames]
+PASS both sides in turn
+PASS all gone at rest  [294 of 294 frames]
+PASS five draws at most  [5]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+fire page: PASS (9 of 9)
+=== SUITE DONE
+=== works rc=0 88s
+PASS the clear side is at least 8 mm wide (a kart: 4.6)  [13.7 mm]
+PASS it matters: at least one kart a race passes a burst  [8.7]
+PASS most who see it get by, some are caught  [18%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+fireworks: PASS (11 of 11)
+=== SUITE DONE
+=== works_mut rc=0 7s
+PASS it matters: at least one kart a race passes a burst  [11.4]
+FAIL most who see it get by, some are caught  [80%]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+FAIL pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+fireworks: FAIL (7 of 11)
+PASS mutation caught
+=== SUITE DONE
+=== cross rc=0 13s
+PASS A: two roads meet once  [337,566]
+PASS A: no gate within 40 mm of it  [48 mm]
+PASS B: two roads meet once  [337,527]
+PASS B: no gate within 40 mm of it  [48 mm]
+PASS every kart keeps to its own road over it  [0 jumps in 52791 steps]
+PASS every kart finishes  [0 of 192 not]
+PASS put back at most twice a race  [0.54 a race]
+cross: PASS (7 of 7)
+=== SUITE DONE
+=== cross_mut rc=0 2s
+PASS A: two roads meet once  [337,566]
+FAIL A: no gate within 40 mm of it  [24 mm]
+PASS B: two roads meet once  [337,527]
+FAIL B: no gate within 40 mm of it  [14 mm]
+PASS every kart keeps to its own road over it  [0 jumps in 4742 steps]
+PASS every kart finishes  [0 of 16 not]
+PASS put back at most twice a race  [1.50 a race]
+cross mutation: FAIL (5 of 7)
+=== SUITE DONE
+=== cross_page rc=0 380s
+PASS red exactly while a kart comes on the other road  [0 of 1260 ]
+PASS both roads get red and free  [[79, 48] [551, 582]]
+PASS the player is told
+PASS no crossing on the village
+PASS no page errors
+cross page: PASS (5 of 5)
+=== SUITE DONE
+=== cross_page_mut rc=0 261s
+FAIL red exactly while a kart comes on the other road  [254 of 1260 [[false,true],[true,false]]]
+PASS both roads get red and free  [[48, 79] [582, 551]]
+PASS the player is told
+PASS no crossing on the village
+PASS no page errors
+cross page mutation: FAIL (4 of 5)
+=== SUITE DONE
+=== works_page rc=0 373s
+PASS a burst for each one down, a light for each still to come  [93 of 93 frames]
+PASS the first side changes
+PASS all gone at rest  [1241 of 1241 frames]
+PASS three draws at most  [3]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+fireworks page: PASS (9 of 9)
+=== SUITE DONE
+=== ghosts rc=0 132s
+PASS the lights are never out longer than set  [2.60 s]
+PASS it matters: at least one kart a race passes a ghost  [5.0]
+PASS most who see it get by, some are caught  [13%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+ghosts: PASS (12 of 12)
+=== SUITE DONE
+=== ghosts_mut rc=0 10s
+PASS it matters: at least one kart a race passes a ghost  [4.3]
+FAIL most who see it get by, some are caught  [97%]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+ghosts: FAIL (9 of 12)
+PASS mutation caught
+=== SUITE DONE
+=== ghosts_page rc=0 418s
+PASS at rest: no ghosts, the lights at full  [609 of 609 frames]
+PASS two draws at most  [2]
+PASS caught: the lights go nearly out
+PASS and come back
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+ghosts page: PASS (10 of 10)
+=== SUITE DONE
+=== ice rc=0 71s
+PASS without GRIP at least 4 passes in 10 stay on the road  [62%]
+PASS rivals stay on the road in at least 6 passes of 10  [71%]
+PASS no trap: a pass takes at most a quarter longer than on the road  [1.90 s against 1.98 s]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+ice: PASS (9 of 9)
+=== SUITE DONE
+=== ice_mut rc=0 4s
+PASS rivals stay on the road in at least 6 passes of 10  [91%]
+PASS no trap: a pass takes at most a quarter longer than on the road  [2.01 s against 1.91 s]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+FAIL pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+ice: FAIL (7 of 9)
+PASS mutation caught
+=== SUITE DONE
+=== ice_page rc=0 219s
+PASS the ice of the layout in play is drawn  [403 of 403 frames]
+PASS the pill came before the first sheet
+PASS the player slides on it, and only there  [0.246 over 77 frames on ice]
+PASS one mesh a layout  [2]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+ice page: PASS (7 of 7)
+=== SUITE DONE
+=== belts rc=0 79s
+PASS drivers spend most of their time on the good belt  [72%]
+PASS the good belt pays: at least 7% quicker than plain road  [1.47 s against 1.81 s]
+PASS the bad belt costs, but is no trap  [2.44 s]
+PASS novice: top 4 within 15 points of the same races without them
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without them
+PASS pro: no more put-backs
+belts: PASS (9 of 9)
+=== SUITE DONE
+=== belts_mut rc=0 5s
+FAIL the good belt pays: at least 7% quicker than plain road  [1.92 s against 1.80 s]
+FAIL the bad belt costs, but is no trap  [1.77 s]
+PASS novice: top 4 within 15 points of the same races without them
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without them
+PASS pro: no more put-backs
+belts: FAIL (7 of 9)
+PASS mutation caught
+=== SUITE DONE
+=== belts_page rc=0 161s
+PASS both sides take turns
+PASS the arrows run  [11.2 to 58.49]
+PASS the pill came and a belt carried the player  [6]
+PASS four draws at most  [4]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+belts page: PASS (9 of 9)
+=== SUITE DONE
+=== puddles rc=1 48s
+PASS patterns change  [6.2 a race, 4 different]
+PASS it matters: at least 20 puddles passed a race  [28]
+PASS most get round, some drive in  [10%]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+puddles: FAIL (9 of 10)
+=== SUITE DONE
+=== puddles_mut rc=0 7s
+PASS it matters: at least 20 puddles passed a race  [30]
+FAIL most get round, some drive in  [100%]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+FAIL pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+puddles: FAIL (6 of 10)
+PASS mutation caught
+=== SUITE DONE
+=== puddles_page rc=0 152s
+PASS three draws at most  [3]
+PASS the chocolate on the screen never catches a touch
+PASS a splash puts chocolate on the screen
+PASS and it runs off again
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+puddles page: PASS (8 of 8)
+=== SUITE DONE
+=== eggs rc=0 77s
+PASS at least 8 mm beside an egg is free  [13.1 mm]
+PASS it matters: karts meet an egg at least 1.5 times a race  [19.0]
+PASS most get past, some are bumped  [7%]
+PASS novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+eggs: PASS (10 of 10)
+=== SUITE DONE
+=== eggs_mut rc=0 6s
+PASS it matters: karts meet an egg at least 1.5 times a race  [8.1]
+FAIL most get past, some are bumped  [100%]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+eggs: FAIL (7 of 10)
+PASS mutation caught
+=== SUITE DONE
+=== eggs_page rc=0 273s
+PASS the egg (b117: one) stands at the top in the warning  [27 of 27 frames]
+PASS every egg still rolling is drawn  [203 of 203 frames]
+PASS none at rest  [517 of 517 frames]
+PASS three draws at most  [2]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+eggs page: PASS (7 of 7)
+=== SUITE DONE
+=== piece_sound rc=0 57s
+PASS lny: huff 0.21, roar 0.33
+PASS nye: whizz 0.22, bang 0.41
+PASS halloween: wooo 0.21, boo 0.25
+PASS ice: scrape 0.23
+PASS workshop: tick 0.17, clunk 0.24
+PASS valentine: squelch 0.22
+PASS easter: rumble 0.15, crack 0.67
+piece sounds: PASS (7 of 7)
+=== SUITE DONE
+=== snow_road_mut rc=0 8s
+village one pass: line 1.50 s (77), deep NaN s (0), boost 1.17 s (1)
+FAIL village: deep snow costs at least 15% more time than the clear line
+PASS village: BOOST through saves at least 60% of what the deep snow costs
+PASS village: rivals take the clear line most of the time
+PASS village: top 4 within 15 points of the same races without
+PASS village: no more put-backs
+snow road: FAIL (6 of 7)
+PASS mutation caught
+=== SUITE DONE
+=== roll_reach rc=0 25s
+PASS village: mean touch share 1.12% >= 0.55% (half of the base's 1.1%)
+PASS easter: mean near share 5.92% >= 0.55% (half of the base's 1.1%)
+PASS easter: mean touch share 1.56% >= 0.30% (half of the base's 0.6%)
+PASS workshop: mean near share 6.83% >= 4.95% (half of the base's 9.9%)
+PASS workshop: mean touch share 2.46% >= 2.05% (half of the base's 4.1%)
+PASS halloween: mean near share 3.23% >= 1.50% (half of the base's 3%)
+PASS halloween: mean touch share 1.05% >= 0.45% (half of the base's 0.9%)
+roll reach: PASS (8 of 8)
+=== SUITE DONE
+=== roll_reach_mut rc=0 32s
+FAIL village: mean touch share 0.00% >= 0.55% (half of the base's 1.1%)
+FAIL easter: mean near share 0.00% >= 0.55% (half of the base's 1.1%)
+FAIL easter: mean touch share 0.00% >= 0.30% (half of the base's 0.6%)
+FAIL workshop: mean near share 0.00% >= 4.95% (half of the base's 9.9%)
+FAIL workshop: mean touch share 0.00% >= 2.05% (half of the base's 4.1%)
+FAIL halloween: mean near share 0.00% >= 1.50% (half of the base's 3%)
+FAIL halloween: mean touch share 0.00% >= 0.45% (half of the base's 0.9%)
+roll reach mutation: PASS (8 of 8 lines fail with nothing let go)
+=== SUITE DONE
+=== narrator rc=0 1144s
+PASS lny: every line said is a current line: []
+PASS easter: the first line names the globe: ["start_easter", "tilt", "slingshot"]
+PASS easter: every line said is a current line: []
+PASS cup race (from the flow): voices loaded and every line said is heard: voices 71, said 4, started 4, ctx running
+PASS a pass names the rider: 13 named of 18 passes
+PASS at least four kinds of moment called: boost, comeback, knock, lastLap, lose, overtake, overtaken, passed, passedBy, ride, shake, slingshot, start, tilt, win
+PASS no page errors
+narrator: 10 of 10 pass
+=== SUITE DONE
+=== journey rc=0 324s
+PASS his line plays (voice clip started)
+PASS then HOW (three globes), in order
+PASS the race opens with the cup, rider and ride
+PASS results offer the next globe (2 of 3)
+PASS results offer picking globes again
+PASS globe 2 of the cup is the ice palace
+PASS no page errors on the whole journey
+journey: 11 of 11 pass
+=== SUITE DONE
+=== race_page rc=1 1386s
+=== SUITE DONE
+=== sound rc=0 78s
+sound: PASS (19 of 19)
+=== SUITE DONE
+=== audio_unlock rc=0 48s
+PASS phone touch: after one touch the sound runs (context running, song playing True, at 3.50 s)
+PASS phone touch: no page errors 
+PASS laptop key: after one key press the sound runs (context running, song playing True, at 5.86 s)
+PASS laptop key: no page errors 
+audio unlock: PASS (4 of 4)
+=== SUITE DONE
+=== controls rc=0 618s
+PASS desktop: card fits, Start visible without scrolling, >= 44 px
+PASS desktop: second race on this device starts without the card
+PASS desktop: race starts after the card
+PASS desktop: HUD and buttons inside the screen
+PASS desktop: nothing overlaps
+PASS desktop: every Kid caption fits (78 lines)
+PASS desktop: pause card Resume visible without scrolling
+controls audit: 34 of 35 pass
+=== SUITE DONE
+=== knock_page rc=0 131s
+knock page: PASS (2 of 2)
+=== SUITE DONE
+=== teach rc=0 473s
+PASS laptop: grip prompt shown
+PASS laptop: b62 no LEAP prompt
+PASS laptop: race keeps normal speed while a prompt is up
+PASS laptop: prompts name this device's controls
+PASS laptop: skills done are remembered
+PASS laptop: memory survives a reload
+PASS laptop: no page errors
+teach test: PASS (19 of 19)
+=== SUITE DONE
+=== finish rc=0 1273s
+PASS 1366x768: banner says FINISH, the place and the globe
+PASS 1366x768: every kart keeps driving behind the banner (home or not)
+PASS 1366x768: race buttons hidden after the finish
+PASS 1366x768: next globe (ice) song and start line fetched during the banner
+PASS 1366x768: with no press the results come by themselves
+PASS 1366x768: results offer the next globe
+PASS 1366x768: no page errors
+finish test: PASS (28 of 28)
+=== SUITE DONE
+=== track_stills rc=0 2229s
+bench flow PASS {"track": "village", "frames": 58, "fps": 2.8, "p95": 733.3, "worst": 933.3, "over100": 43, "calls": 53, "triangles": 251386, "geometriesStart": 89, "geometriesEnd": 89, "pixelRatio": 1, "screen": "480x270", "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)", "cpuP95": 20.8, "cpuWorst": 23, "long": [{"sec": [4.5, 4.1, 0, 0.1, 0, 0.9, 0, 0.1], "prevSec": [0, 0, 0, 0, 0, 0, 0, 0], "kidE": 0, "t": 0.33, "ms": 333.2, "cpu": 9.7, "prevCpu": 0, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [15.6, 1.7, 0, 0.2, 0.2, 1, 0, 0], "prevSec": [0.6, 0.8, 0, 0.1, 0.1, 1, 0, 0], "kidE": 0, "t": 0.98, "ms": 633.3, "cpu": 18.7, "prevCpu": 2.7, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [8.9, 0.6, 0, 0.1, 0.9, 1.4, 0, 0], "prevSec": [15.6, 1.7, 0, 0.2, 0.2, 1, 0, 0], "kidE": 0, "t": 1.02, "ms": 33.3, "cpu": 11.9, "prevCpu": 18.7, "steps": 2, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": ""}, {"sec": [2.2, 0.8, 0, 0.1, 0.2, 1.2, 0, 0.1], "prevSec": [8.9, 0.6, 0, 0.1, 0.9, 1.4, 0, 0], "kidE": 0, "t": 1.33, "ms": 316.6, "cpu": 4.6, "prevCpu": 11.9, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [0.3, 4.3, 0, 0.1, 0.1, 2.4, 0, 0], "prevSec": [2.2, 0.8, 0, 0.1, 0.2, 1.2, 0, 0.1], "kidE": 0, "t": 1.67, "ms": 333.3, "cpu": 7.2, "prevCpu": 4.6, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [0.8, 0.8, 0, 0.1, 0.3, 1.2, 0, 0.1], "prevSec": [0.3, 4.3, 0, 0.1, 0.1, 2.4, 0, 0], "kidE": 0, "t": 2, "ms": 333.4, "cpu": 3.3, "prevCpu": 7.2, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [3.7, 0.8, 0, 0.1, 0.3, 2, 0, 0], "prevSec": [0.8, 0.8, 0, 0.1, 0.3, 1.2, 0, 0.1], "kidE": 0, "t": 2.35, "ms": 350, "cpu": 6.9, "prevCpu": 3.3, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [11.4, 0.8, 0, 0.1, 0.2, 1.3, 0, 0], "prevSec": [3.7, 0.8, 0, 0.1, 0.3, 2, 0, 0], "kidE": 0, "t": 3, "ms": 650, "cpu": 13.8, "prevCpu": 6.9, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [5.4, 0.7, 0, 0.1, 0.2, 1.4, 0, 0], "prevSec": [0.9, 0, 0, 0.1, 0, 0.9, 0, 0.1], "kidE": 0, "t": 3.7, "ms": 683.3, "cpu": 7.8, "prevCpu": 2, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [2.9, 0.6, 0, 0.1, 0.2, 3.9, 0, 0], "prevSec": [5.4, 0.7, 0, 0.1, 0.2, 1.4, 0, 0], "kidE": 0, "t": 4.03, "ms": 333.4, "cpu": 7.7, "prevCpu": 7.8, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [1.5, 0.7, 0, 0.1, 0.3, 1.7, 0, 0], "prevSec": [1.2, 0.4, 0, 0, 0.2, 0.9, 0, 0], "kidE": 0, "t": 4.7, "ms": 650, "cpu": 4.3, "prevCpu": 2.7, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [11, 0.7, 0, 0, 0.7, 2.2, 0, 0], "prevSec": [0.7, 0.5, 0, 0, 0.1, 3, 0, 0.1], "kidE": 0, "t": 5.37, "ms": 650.1, "cpu": 14.6, "prevCpu": 4.4, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [17.6, 0.9, 0, 0, 0.3, 1.9, 0, 0.1], "prevSec": [0.5, 0.3, 0, 0.1, 0, 3.8, 0, 0.1], "kidE": 0, "t": 6.02, "ms": 633.3, "cpu": 20.8, "prevCpu": 4.8, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [12.9, 1, 0, 0, 0.1, 1.1, 0, 0.1], "prevSec": [8.3, 0.6, 0, 0, 0.1, 1, 0, 0], "kidE": 0, "t": 6.35, "ms": 316.6, "cpu": 15.2, "prevCpu": 10, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [12.5, 1, 0, 0, 0.2, 1.1, 0, 0.1], "prevSec": [12.9, 1, 0, 0, 0.1, 1.1, 0, 0.1], "kidE": 0, "t": 6.68, "ms": 333.3, "cpu": 14.9, "prevCpu": 15.2, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [0.4, 0.8, 0, 0.1, 0.2, 0.9, 0, 0], "prevSec": [12.5, 1, 0, 0, 0.2, 1.1, 0, 0.1], "kidE": 0, "t": 7.03, "ms": 350, "cpu": 2.4, "prevCpu": 14.9, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [17, 0.7, 0, 0, 0.4, 4.1, 0, 0.1], "prevSec": [0.4, 0.8, 0, 0.1, 0.2, 0.9, 0, 0], "kidE": 0, "t": 7.35, "ms": 316.7, "cpu": 22.3, "prevCpu": 2.4, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [3.1, 0.7, 0, 0, 0.1, 2, 0, 0], "prevSec": [17, 0.7, 0, 0, 0.4, 4.1, 0, 0.1], "kidE": 0, "t": 7.7, "ms": 350, "cpu": 5.9, "prevCpu": 22.3, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [5.1, 0.8, 0, 0, 0.3, 2.1, 0, 0], "prevSec": [3.1, 0.7, 0, 0, 0.1, 2, 0, 0], "kidE": 0, "t": 8.03, "ms": 333.3, "cpu": 8.3, "prevCpu": 5.9, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [11.7, 0.7, 0, 0, 0.1, 1.3, 0, 0], "prevSec": [5.1, 0.8, 0, 0, 0.3, 2.1, 0, 0], "kidE": 0, "t": 8.37, "ms": 333.3, "cpu": 13.8, "prevCpu": 8.3, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [16.1, 0.7, 0, 0.1, 0.2, 2, 0, 0], "prevSec": [11.7, 0.7, 0, 0, 0.1, 1.3, 0, 0], "kidE": 0, "t": 8.7, "ms": 333.3, "cpu": 19.1, "prevCpu": 13.8, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [2.8, 0.7, 0, 0.1, 0.2, 0.9, 0, 0], "prevSec": [16.1, 0.7, 0, 0.1, 0.2, 2, 0, 0], "kidE": 0, "t": 9.05, "ms": 350, "cpu": 4.7, "prevCpu": 19.1, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [3.9, 0.9, 0.1, 0, 0.1, 1.1, 0, 0], "prevSec": [2.8, 0.7, 0, 0.1, 0.2, 0.9, 0, 0], "kidE": 0, "t": 9.38, "ms": 333.3, "cpu": 6.1, "prevCpu": 4.7, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [2.5, 2, 0, 0.2, 0.1, 3.3, 0, 0.1], "prevSec": [3.9, 0.9, 0.1, 0, 0.1, 1.1, 0, 0], "kidE": 0, "t": 10.05, "ms": 666.7, "cpu": 8.2, "prevCpu": 6.1, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [5.8, 1, 0, 0.1, 0.3, 2.3, 0, 0], "prevSec": [0.5, 0.4, 0, 0.1, 0.1, 1, 0, 0.1], "kidE": 0, "t": 10.72, "ms": 650, "cpu": 9.5, "prevCpu": 2.2, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [3, 1.2, 0, 0.1, 2.7, 2.6, 0, 0.2], "prevSec": [0.7, 0.4, 0, 0.1, 0.2, 0.9, 0, 0], "kidE": 0, "t": 11.4, "ms": 666.6, "cpu": 9.8, "prevCpu": 2.3, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [3.9, 3.9, 0, 0, 0.3, 2.8, 0, 0], "prevSec": [3, 1.2, 0, 0.1, 2.7, 2.6, 0, 0.2], "kidE": 0, "t": 11.73, "ms": 333.4, "cpu": 10.9, "prevCpu": 9.8, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [8.4, 1, 0, 0.5, 0.2, 1.3, 0, 0.1], "prevSec": [0.6, 0.3, 0, 0, 0.1, 1, 0, 0], "kidE": 0, "t": 12.4, "ms": 650, "cpu": 11.5, "prevCpu": 2, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [9.3, 0.8, 0, 0.1, 0.3, 2.3, 0, 0.1], "prevSec": [2.2, 0.4, 0, 0, 0.2, 1, 0, 0.1], "kidE": 0, "t": 13.08, "ms": 666.7, "cpu": 12.9, "prevCpu": 3.9, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [4.3, 1.5, 0, 0.1, 0.1, 1, 0, 0.1], "prevSec": [0.4, 0.4, 0, 0.1, 0.1, 0.7, 0, 0], "kidE": 0, "t": 13.78, "ms": 683.3, "cpu": 7.1, "prevCpu": 1.7, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [4.1, 0.9, 0, 0.1, 0.2, 1, 0, 0.1], "prevSec": [0.5, 0.5, 0, 0, 0.2, 0.9, 0, 0], "kidE": 0, "t": 14.48, "ms": 683.2, "cpu": 6.4, "prevCpu": 2.1, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [4.9, 1.1, 0, 0.1, 0.2, 1.3, 0, 0], "prevSec": [4.1, 0.9, 0, 0.1, 0.2, 1, 0, 0.1], "kidE": 0, "t": 14.72, "ms": 233.4, "cpu": 7.6, "prevCpu": 6.4, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [5.7, 0.8, 0, 0.1, 0.2, 1.1, 0, 0], "prevSec": [4.9, 1.1, 0, 0.1, 0.2, 1.3, 0, 0], "kidE": 0, "t": 14.83, "ms": 116.6, "cpu": 7.9, "prevCpu": 7.6, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": [[14.716, 233.4, 7.6, 3, ""]]}, {"sec": [1.2, 0.7, 0, 0, 0.3, 1.1, 0, 0], "prevSec": [5.7, 0.8, 0, 0.1, 0.2, 1.1, 0, 0], "kidE": 0, "t": 15.22, "ms": 383.3, "cpu": 3.4, "prevCpu": 7.9, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [1.3, 0.9, 0, 0.2, 0.1, 3.4, 0, 0], "prevSec": [1.2, 0.7, 0, 0, 0.3, 1.1, 0, 0], "kidE": 0, "t": 15.57, "ms": 350.1, "cpu": 5.9, "prevCpu": 3.4, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [8.7, 1, 0, 0, 0.3, 0.9, 0, 0], "prevSec": [1.3, 0.9, 0, 0.2, 0.1, 3.4, 0, 0], "kidE": 0, "t": 15.92, "ms": 349.9, "cpu": 10.9, "prevCpu": 5.9, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [16, 1.7, 0, 0, 0.2, 1.1, 0, 0.1], "prevSec": [8.7, 1, 0, 0, 0.3, 0.9, 0, 0], "kidE": 0, "t": 16.27, "ms": 350, "cpu": 19.1, "prevCpu": 10.9, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [17.6, 0.8, 0, 0.1, 0.2, 2.2, 0, 2.1], "prevSec": [16, 1.7, 0, 0, 0.2, 1.1, 0, 0.1], "kidE": 0, "t": 17, "ms": 733.3, "cpu": 23, "prevCpu": 19.1, "steps": 3, "tilt": "wait", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [11.6, 1.5, 0, 0.2, 5.1, 0.9, 0, 0.1], "prevSec": [7.8, 0.5, 0, 0, 0.1, 1.2, 0, 0], "kidE": 0.28, "t": 17.38, "ms": 366.6, "cpu": 19.4, "prevCpu": 9.6, "steps": 3, "tilt": "eyes", "shake": 0, "hop": false, "air": false, "ev": "tiltEyes", "before": []}, {"sec": [3.5, 1, 0, 0.1, 0.5, 3.8, 0, 0], "prevSec": [11.6, 1.5, 0, 0.2, 5.1, 0.9, 0, 0.1], "kidE": 0.56, "t": 17.77, "ms": 383.4, "cpu": 8.9, "prevCpu": 19.4, "steps": 3, "tilt": "eyes", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [10.6, 1, 0, 0.1, 0.2, 4.1, 0, 0], "prevSec": [3.5, 1, 0, 0.1, 0.5, 3.8, 0, 0], "kidE": 0.83, "t": 18.13, "ms": 366.5, "cpu": 16, "prevCpu": 8.9, "steps": 3, "tilt": "eyes", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [15.9, 1.3, 0.1, 0, 0.3, 1.5, 0, 0.1], "prevSec": [10.6, 1, 0, 0.1, 0.2, 4.1, 0, 0], "kidE": 1, "t": 18.58, "ms": 450, "cpu": 19.2, "prevCpu": 16, "steps": 3, "tilt": "eyes", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [12.1, 0.8, 0, 0, 0.2, 1.6, 0, 0.1], "prevSec": [15.9, 1.3, 0.1, 0, 0.3, 1.5, 0, 0.1], "kidE": 1, "t": 19.52, "ms": 933.3, "cpu": 14.8, "prevCpu": 19.2, "steps": 3, "tilt": "eyes", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}, {"sec": [6.1, 2.2, 0, 0.1, 0.3, 2.1, 0, 0.1], "prevSec": [2, 0.4, 0, 0, 0.2, 0.8, 0, 0.1], "kidE": 1, "t": 20.45, "ms": 916.6, "cpu": 10.9, "prevCpu": 3.5, "steps": 3, "tilt": "eyes", "shake": 0, "hop": false, "air": false, "ev": "", "before": []}], "gpuFrames": 56, "gpuP50": 336.48, "gpuP95": 460.78, "hide": "", "kid": {"frames": 7, "fps": 2, "p50": 383.4, "p95": 933.3, "worst": 933.3, "cpuP50": 14.8, "cpuP95": 19.4, "gpuFrames": 5, "gpuP50": 460.78, "gpuP95": 467.13}, "noKid": {"frames": 51, "fps": 3, "p50": 333.3, "p95": 683.3, "worst": 733.3, "cpuP50": 7.7, "cpuP95": 20.8, "gpuFrames": 51, "gpuP50": 333.93, "gpuP95": 371.99}, "kidHold": false, "kidAppear": {"n": 1, "worst": 383.4}, "sections": {"beforeLoop": {"kidMean": 8.83, "kidMax": 15.9, "noKidMean": 5.74, "noKidMax": 17.6}, "sim": {"kidMean": 1.17, "kidMax": 2.2, "noKidMean": 0.99, "noKidMax": 4.3}, "teachSound": {"kidMean": 0.01, "kidMax": 0.1, "noKidMean": 0, "noKidMax": 0.1}, "kartsTrack": {"kidMean": 0.07, "kidMax": 0.2, "noKidMean": 0.07, "noKidMax": 0.5}, "kidRoomCamera": {"kidMean": 0.97, "kidMax": 5.1, "noKidMean": 0.25, "noKidMax": 2.7}, "renderMain": {"kidMean": 2.11, "kidMax": 4.1, "noKidMean": 1.65, "noKidMax": 4.1}, "renderKid": {"kidMean": 0, "kidMax": 0, "noKidMean": 0, "noKidMax": 0}, "hud": {"kidMean": 0.07, "kidMax": 0.1, "noKidMean": 0.08, "noKidMax": 2.1}}, "heapMB": 26.1}
+track stills: PASS (9 of 9)
+=== SUITE DONE
+=== camera_props_1 rc=0 1107s
+PASS village/A: 932 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.8 mm, hard-arm snaps 6
+PASS workshop/B: 982 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 4.9 mm, hard-arm snaps 3
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_2 rc=0 1470s
+PASS ice/B: 868 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 5.7 mm, hard-arm snaps 4
+PASS nye/B: 963 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 7.3 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_3 rc=0 1450s
+PASS lny/A: 1073 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 3.3 mm, hard-arm snaps 8
+PASS valentine/B: 773 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 9.9 mm, hard-arm snaps 0
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== camera_props_4 rc=0 1690s
+PASS easter/B: 973 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 9.8 mm, hard-arm snaps 0
+PASS halloween/B: 1091 frames, kart hidden by a prop in 0, camera within 2 mm of a prop in 0, closest 6.8 mm, hard-arm snaps 2
+camera props: PASS (2 of 2)
+=== SUITE DONE
+=== ring_stills rc=0 975s
+PASS no page errors []
+PASS ring look seen: shut
+FAIL ring look seen: countdown
+PASS ring look seen: open
+ring stills: 3 of 4 pass
+=== SUITE DONE
+=== retired_words rc=0 400s
+PASS desktop race page, scripts off: 2 visible texts
+PASS desktop race loading: 3 visible texts
+PASS desktop race film wait: 33 visible texts
+PASS desktop race card / start: 33 visible texts
+PASS desktop mid-race: 8 visible texts
+PASS desktop title: 4 visible texts
+PASS desktop select: 16 visible texts
+retired words: PASS (14 of 14)
+=== SUITE DONE
+=== load_film rc=0 81s
+PASS phone first visit: race clock runs after the film
+PASS phone second visit: no wait, film ends with the loading (gone within its fade)
+PASS phone: no page errors
+PASS phone: a tap skips the wait, the film goes and the race clock runs
+PASS desktop: the desktop file, faded in
+PASS desktop: "Press Enter to skip", Enter skips, the race clock runs
+PASS film blocked: the race still loads with no wait, film hidden, no page errors
+load film: PASS (12 of 12)
+=== SUITE DONE
+=== results_board rc=0 754s
+PASS race 3: buttons on screen without scrolling
+PASS race 3: "Cup standings" button shown
+PASS cup board: totals equal the three boards' points
+PASS cup board: 8 rows, most points first, player marked, a place column per globe
+PASS cup board: title names the player's cup place; the race list is gone and the table shows (as seen, not just flagged)
+PASS cup board: the whole table and the buttons on screen without scrolling, nothing overlapping
+PASS no page errors
+results board: PASS (20 of 20)
+=== SUITE DONE
+=== interiors_split rc=0 0s
+PASS workshop: its own file holds the approved interior
+PASS ice: its own file holds the approved interior
+PASS nye: its own file holds the approved interior
+PASS lny: its own file holds the approved interior
+PASS valentine: its own file holds the approved interior
+PASS easter: its own file holds the approved interior
+PASS halloween: its own file holds the approved interior
+interiors split: PASS (8 of 8)
+=== SUITE DONE
+=== view rc=0 477s
+PASS halloween: it is over your kart well before GO  [20 mm away at -1.2 s]
+PASS halloween: your kart is at least 5% of a 16:9 screen (middle value)  [6.0% over 444 frames]
+PASS halloween: rivals in the way dissolve all race long  [435 of 444 frames]
+PASS halloween: no dash in the top label  [35 empty]
+PASS halloween: b121 each rival shows one version, the far one at most half the triangles  [1 of 7 far; shares [0.34, 0.39, 0.33, 0.39, 0.32, 0.34, 0.33]]
+PASS halloween: the road stays purple where the Kid watches  [61% of the road ahead (without the strip 66%)]
+PASS no page errors
+view: PASS (16 of 16)
+=== SUITE DONE
+=== view_mut rc=0 397s
+PASS halloween: it is over your kart well before GO  [20 mm away at -1.2 s]
+FAIL halloween: your kart is at least 5% of a 16:9 screen (middle value)  [4.1% over 450 frames]
+FAIL halloween: rivals in the way dissolve all race long  [0 of 450 frames]
+PASS halloween: no dash in the top label  [40 empty]
+PASS halloween: b121 each rival shows one version, the far one at most half the triangles  [0 of 7 far; shares [0.34, 0.39, 0.33, 0.39, 0.32, 0.34, 0.33]]
+PASS halloween: the road stays purple where the Kid watches  [66% of the road ahead (without the strip 68%)]
+PASS no page errors
+view mutation: FAIL (10 of 16)
+=== SUITE DONE
+=== start_view rc=0 346s
+PASS valentine seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS nye seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS halloween seed 23: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 5: at the start no kart stands between the camera and the player, YOU marker on
+PASS ice seed 23: at the start no kart stands between the camera and the player, YOU marker on
+start view: PASS (17 of 17)
+=== SUITE DONE
+=== start_view_control rc=0 360s
+FAIL valentine seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0209 (12 deg)']; marker True; errors []
+FAIL nye seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0211 (12 deg)']; marker True; errors []
+FAIL nye seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0210 (13 deg)']; marker True; errors []
+FAIL halloween seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0210 (12 deg)']; marker True; errors []
+FAIL halloween seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0339; in between: ['kart 3 at 0.0214 (12 deg)']; marker True; errors []
+FAIL ice seed 5: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 1 at 0.0212 (13 deg)']; marker True; errors []
+FAIL ice seed 23: at the start no kart stands between the camera and the player, YOU marker on: player at 0.0338; in between: ['kart 3 at 0.0208 (14 deg)']; marker True; errors []
+start view control: PASS (14 of 16 fail with the old camera)
+=== SUITE DONE
+=== load_film_mut rc=0 114s
+PASS phone first visit: race clock runs after the film
+FAIL phone second visit: no wait, film ends with the loading (gone within its fade): {'vis': True, 'on': True, 'src': 'assets/video/cutscene_phone.mp4', 't': 0, 'dur': 8.8, 'paused': True, 'w': 800, 'big': '3', 'bigOnTop': False, 'ready': True, 'rt': -2.17, 'phase': 'countdown'}
+PASS phone: no page errors
+PASS phone: a tap skips the wait, the film goes and the race clock runs
+PASS desktop: the desktop file, faded in
+PASS desktop: "Press Enter to skip", Enter skips, the race clock runs
+PASS film blocked: the race still loads with no wait, film hidden, no page errors
+load film mutation: PASS (2 of 2 caught)
+=== SUITE DONE
+=== retired_words_mut rc=0 421s
+FAIL desktop race page, scripts off: 3 visible texts, retired: ['DIV: LEAP']
+FAIL desktop race loading: 4 visible texts, retired: ['DIV: LEAP']
+FAIL desktop race film wait: 35 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP']
+FAIL desktop race card / start: 36 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP']
+FAIL desktop mid-race: 12 visible texts, retired: ['DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP', 'DIV: LEAP']
+PASS desktop title: 20 visible texts
+PASS desktop select: 16 visible texts
+retired words mutation: PASS (10 of 10 race-page looks caught)
+=== SUITE DONE
+=== results_board_mut rc=0 1128s
+PASS race 3: buttons on screen without scrolling
+PASS race 3: "Cup standings" button shown
+FAIL cup board: totals equal the three boards' points: board {'Santa (you)': 26, 'Elf': 24, 'Easter Bunny': 22, 'Jack Frost': 12, 'Lion Dancer': 11, "Jack-o'-Lantern": 10, 'Cupid': 9, 'Father Time': 0} vs boards {'Santa (you)': 26, 'Elf': 24, 'Easter Bunny': 22, "Jack-o'-Lantern": 10, 'Jack Frost': 12, 'Cupid': 9, 'Lion Dancer': 11, 'Father Time': 3}
+PASS cup board: 8 rows, most points first, player marked, a place column per globe
+PASS cup board: title names the player's cup place; the race list is gone and the table shows (as seen, not just flagged)
+PASS cup board: the whole table and the buttons on screen without scrolling, nothing overlapping
+PASS no page errors
+results board mutation: PASS (4 points/totals lines fail)
+=== SUITE DONE
+=== sling_knock_fx rc=0 1274s
+PASS every knock on the player starts one hit-stop
+PASS every knock on the player flashes once
+PASS the hold covers at least one frame per hit-stop
+PASS a slingshot drew a ribbon (8+ points), laid by distance
+PASS no ribbon or flash left in the scene after the race
+PASS race result unchanged with the three off ([101.95, 95.6833, 95.5333, 103.0833, 97.15, 95.8, 103.25, 93.1667] vs [101.95, 95.6833, 95.5333, 103.0833, 97.15, 95.8, 103.25, 93.1667])
+PASS no page errors
+sling knock fx: PASS (7 of 7)
+=== SUITE DONE
+=== sling_knock_fx_mut rc=0 773s
+FAIL every knock on the player starts one hit-stop
+FAIL every knock on the player flashes once
+FAIL the hold covers at least one frame per hit-stop
+FAIL a slingshot drew a ribbon (8+ points), laid by distance
+PASS no ribbon or flash left in the scene after the race
+PASS no page errors
+sling knock fx (mutated): FAIL (2 of 6)
+=== SUITE DONE
+=== load_resize rc=0 44s
+PASS no page errors
+PASS the race opens
+PASS snow sized for the screen after the last resize (305 vs 305)
+load resize: PASS (3 of 3)
+=== SUITE DONE
+=== load_resize_mut rc=0 50s
+FAIL no page errors  ["Cannot access 'snow' before initialization", "Cannot access 'snow' before initialization"]
+PASS the race opens
+PASS snow sized for the screen after the last resize (305 vs 305)
+load resize (mutated): FAIL (2 of 3)
+=== SUITE DONE
+=== kid_cover_village rc=0 655s
+PASS village held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2238, "covered": 1.25, "share": 0.0006, "floorHidden": 0, "propCovered": 1.25, "propShare": 0.0006, "kidSeen": 11766, "seenAt": [[172, 0, 218, 184, 126, 137, 121, 73], [173, 0, 220, 192, 134, 149, 137, 87], [174, 0, 224, 197, 138, 153, 142, 91]]}
+PASS village held: no page errors: 
+PASS village shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1558, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 12810, "seenAt": [[158, 0, 124, 77, 113, 8, 3, 2], [159, 0, 123, 76, 112, 8, 3, 2], [160, 0, 121, 74, 111, 8, 3, 2]]}
+PASS village shake: no page errors: 
+PASS village between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.35 {"kid": {"eyesNdc": [-0.604, -1.352, 0.998216], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.23}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS village between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_workshop rc=0 474s
+PASS workshop held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2539, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 12347, "seenAt": [[182, 42, 51, 37, 33, 8, 3, 2], [183, 42, 52, 37, 33, 8, 3, 2], [184, 42, 52, 38, 33, 8, 3, 2]]}
+PASS workshop held: no page errors: 
+PASS workshop shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2556, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 13138, "seenAt": [[191, 38, 54, 38, 33, 8, 3, 2], [192, 38, 54, 39, 34, 8, 3, 2], [193, 38, 55, 40, 35, 8, 3, 2]]}
+PASS workshop shake: no page errors: 
+PASS workshop between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.33 {"kid": {"eyesNdc": [-0.037, -0.798, 0.99907], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.63}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS workshop between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_ice rc=0 471s
+PASS ice held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2007, "covered": 1639.25, "share": 0.8168, "floorHidden": 1640, "propCovered": 0, "propShare": 0, "kidSeen": 6488, "seenAt": [[70, 36, 120, 117, 121, 0, 0, 0], [71, 36, 122, 130, 176, 8, 22, 61], [70, 37, 173, 164, 174, 0, 0, 0]]}
+PASS ice held: no page errors: 
+PASS ice shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2580, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 13388, "seenAt": [[239, 16, 96, 116, 135, 56, 84, 107], [236, 17, 96, 116, 135, 56, 84, 107], [237, 17, 96, 116, 135, 56, 84, 107]]}
+PASS ice shake: no page errors: 
+PASS ice between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.30 {"kid": {"eyesNdc": [0.044, -1.028, 0.998958], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": 19.05}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS ice between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_nye rc=0 620s
+PASS nye held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1795, "covered": 447.75, "share": 0.2494, "floorHidden": 0, "propCovered": 447.75, "propShare": 0.2494, "kidSeen": 8876, "seenAt": [[4, 8, 65, 50, 42, 8, 3, 2], [5, 8, 66, 51, 43, 8, 3, 2], [6, 8, 179, 143, 122, 8, 3, 2]]}
+PASS nye held: no page errors: 
+PASS nye shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 923, "covered": 172, "share": 0.1863, "floorHidden": 0, "propCovered": 172, "propShare": 0.1863, "kidSeen": 11255, "seenAt": [[52, 17, 44, 25, 36, 8, 3, 2], [53, 18, 125, 79, 115, 8, 3, 2], [53, 19, 86, 53, 77, 8, 3, 2]]}
+PASS nye shake: no page errors: 
+PASS nye between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.30 {"kid": {"eyesNdc": [1.005, -0.882, 0.997769], "model": true, "shot": false, "inScene": true, "upright": false, "reach": 1, "grip": 1, "gx": 19.85}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS nye between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_lny rc=0 645s
+PASS lny held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2112, "covered": 665.25, "share": 0.315, "floorHidden": 683, "propCovered": 9, "propShare": 0.0063, "kidSeen": 10057, "seenAt": [[238, 9, 42, 29, 17, 36, 24, 12], [239, 9, 56, 35, 19, 36, 23, 12], [237, 10, 41, 29, 17, 36, 23, 12]]}
+PASS lny held: no page errors: 
+PASS lny shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1867, "covered": 375.5, "share": 0.2011, "floorHidden": 0, "propCovered": 375.5, "propShare": 0.2011, "kidSeen": 14220, "seenAt": [[191, 44, 142, 75, 69, 88, 25, 14], [192, 44, 130, 84, 74, 69, 24, 13], [193, 44, 189, 152, 140, 62, 24, 13]]}
+PASS lny shake: no page errors: 
+PASS lny between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.33 {"kid": {"eyesNdc": [-0.114, -1.139, 0.998882], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -18.82}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS lny between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_valentine rc=0 629s
+PASS valentine held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2384, "covered": 461.25, "share": 0.1935, "floorHidden": 315, "propCovered": 185.25, "propShare": 0.0895, "kidSeen": 12664, "seenAt": [[120, 0, 146, 94, 79, 49, 19, 15], [121, 0, 191, 126, 106, 49, 19, 14], [122, 0, 190, 125, 104, 50, 19, 14]]}
+PASS valentine held: no page errors: 
+PASS valentine shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1036, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 13379, "seenAt": [[60, 0, 144, 77, 119, 36, 11, 14], [61, 0, 145, 78, 120, 36, 11, 14], [62, 0, 144, 76, 118, 36, 11, 14]]}
+PASS valentine shake: no page errors: 
+PASS valentine between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.32 {"kid": {"eyesNdc": [-0.019, -0.714, 0.998923], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.84}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS valentine between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_easter rc=0 478s
+PASS easter held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1467, "covered": 907, "share": 0.6183, "floorHidden": 830, "propCovered": 94.25, "propShare": 0.148, "kidSeen": 6810, "seenAt": [[0, 53, 70, 96, 31, 61, 93, 29], [1, 53, 70, 96, 31, 61, 93, 29], [0, 54, 39, 17, 5, 13, 7, 1]]}
+PASS easter held: no page errors: 
+PASS easter shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1673, "covered": 103.75, "share": 0.062, "floorHidden": 0, "propCovered": 103.75, "propShare": 0.062, "kidSeen": 18587, "seenAt": [[179, 0, 75, 41, 45, 56, 32, 21], [180, 0, 128, 84, 117, 68, 56, 49], [181, 0, 127, 84, 116, 52, 49, 45]]}
+PASS easter shake: no page errors: 
+PASS easter between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.32 {"kid": {"eyesNdc": [-0.093, -0.776, 0.999238], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.43}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS easter between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_halloween rc=0 702s
+PASS halloween held: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 2384, "covered": 87, "share": 0.0365, "floorHidden": 0, "propCovered": 87, "propShare": 0.0365, "kidSeen": 13868, "seenAt": [[21, 19, 57, 42, 37, 8, 3, 2], [22, 19, 61, 45, 39, 8, 3, 2], [23, 19, 64, 48, 40, 8, 3, 2]]}
+PASS halloween held: no page errors: 
+PASS halloween shake: eyes in frame, props cover at most 40% of what the floor leaves: {"eyePixels": 1640, "covered": 170, "share": 0.1037, "floorHidden": 0, "propCovered": 170, "propShare": 0.1037, "kidSeen": 15359, "seenAt": [[39, 26, 127, 80, 116, 8, 3, 2], [38, 27, 47, 28, 39, 8, 3, 2], [39, 27, 127, 80, 116, 8, 3, 2]]}
+PASS halloween shake: no page errors: 
+PASS halloween between tells: Kid kept in the scene and unseen: seen at [x, up, with him, without] [] t 5.32 {"kid": {"eyesNdc": [0.035, -0.611, 0.999319], "model": true, "shot": false, "inScene": true, "upright": true, "reach": 1, "grip": 1, "gx": -19.17}, "eyes": {"eyePixels": 0, "covered": 0, "share": 0, "floorHidden": 0, "propCovered": 0, "propShare": 0, "kidSeen": 0, "seenAt": []}}
+PASS halloween between: no page errors: 
+kid cover: PASS (6 of 6)
+=== SUITE DONE
+=== kid_cover_mut rc=0 1776s
+PASS workshop held: no page errors: 
+PASS workshop shake: no page errors: 
+PASS lny held: no page errors: 
+PASS lny shake: no page errors: 
+PASS nye held: no page errors: 
+PASS nye shake: no page errors: 
+PASS mutation caught (kidfade=0: props hide his eyes somewhere, the check sees it): eyes hidden past the line in 4 of 8 cases: lny held 1, lny shake 0.7133, nye held 0.9989, nye shake 0.6436
+kid cover mutation: PASS (9 of 9)
+=== SUITE DONE
+=== kid_flip rc=0 658s
+PASS not-upright samples: 75 (need 20)
+PASS eyes on screen when not upright: 100% of 75
+PASS eyes on screen when upright: 100% of 256
+PASS no page errors:  
+kid flip (village): PASS (4 of 4)
+=== SUITE DONE
+=== control_hold rc=0 632s
+PASS phone (two touches: steer + GRIP): controls held every frame through 2 tilts and a shake: 0 frames off of 514 sampled to race t 23.7; first []
+PASS phone: no page errors: 
+PASS laptop (keys: Left + S): controls held every frame through 2 tilts and a shake: 0 frames off of 499 sampled to race t 23.8; first []
+PASS laptop: no page errors: 
+control hold: PASS (4 of 4)
+=== SUITE DONE
+=== control_hold_mut rc=0 794s
+PASS phone (two touches: steer + GRIP) mutation caught (one dropped GRIP is seen): 390 frames off of 497; first [{"t": 5.18, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.23, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.28, "steer": 0, "grip": true, "tilt": "tilt", "kid": "", "shake": 0}]
+PASS phone: no page errors: 
+PASS laptop (keys: Left + S) mutation caught (one dropped GRIP is seen): 8 frames off of 490; first [{"t": 5.08, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.13, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}, {"t": 5.18, "steer": 1, "grip": false, "tilt": "tilt", "kid": "", "shake": 0}]
+PASS laptop: no page errors: 
+control hold mutation: PASS (4 of 4)
+=== SUITE DONE
+=== SUITE DONE

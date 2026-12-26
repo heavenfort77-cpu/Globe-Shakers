@@ -1,0 +1,17 @@
+PASS village A: player pinned at most 3.0 s, rivals 1.8 s (over 4.5: 0 / 0); player pinned 1.8 s a race, 0.5 put-backs, mean place 7.8
+PASS village B: player pinned at most 3.0 s, rivals 2.0 s (over 4.5: 0 / 0); player pinned 2.2 s a race, 0.5 put-backs, mean place 8.0
+PASS workshop A: player pinned at most 3.0 s, rivals 3.0 s (over 4.5: 0 / 0); player pinned 4.5 s a race, 2.0 put-backs, mean place 8.0
+PASS workshop B: player pinned at most 3.0 s, rivals 3.0 s (over 4.5: 0 / 0); player pinned 9.2 s a race, 2.8 put-backs, mean place 8.0
+PASS easter A: player pinned at most 3.0 s, rivals 0.9 s (over 4.5: 0 / 0); player pinned 1.7 s a race, 0.5 put-backs, mean place 8.0
+PASS easter B: player pinned at most 3.0 s, rivals 0.9 s (over 4.5: 0 / 0); player pinned 1.4 s a race, 0.3 put-backs, mean place 8.0
+PASS lny A: player pinned at most 3.0 s, rivals 1.1 s (over 4.5: 0 / 0); player pinned 4.4 s a race, 1.5 put-backs, mean place 8.0
+PASS lny B: player pinned at most 3.0 s, rivals 2.4 s (over 4.5: 0 / 0); player pinned 6.0 s a race, 1.3 put-backs, mean place 8.0
+PASS halloween A: player pinned at most 3.0 s, rivals 2.1 s (over 4.5: 0 / 0); player pinned 2.5 s a race, 0.8 put-backs, mean place 8.0
+PASS halloween B: player pinned at most 3.0 s, rivals 1.5 s (over 4.5: 0 / 0); player pinned 6.2 s a race, 2.8 put-backs, mean place 8.0
+PASS valentine A: player pinned at most 3.0 s, rivals 3.1 s (over 4.5: 0 / 0); player pinned 0.8 s a race, 1.0 put-backs, mean place 5.5
+PASS valentine B: player pinned at most 3.1 s, rivals 3.0 s (over 4.5: 0 / 0); player pinned 3.3 s a race, 1.5 put-backs, mean place 7.5
+PASS ice A: player pinned at most 3.0 s, rivals 2.2 s (over 4.5: 0 / 0); player pinned 9.2 s a race, 3.5 put-backs, mean place 8.0
+PASS ice B: player pinned at most 3.0 s, rivals 1.8 s (over 4.5: 0 / 0); player pinned 3.8 s a race, 0.8 put-backs, mean place 8.0
+PASS nye A: player pinned at most 3.9 s, rivals 2.9 s (over 4.5: 0 / 0); player pinned 0.7 s a race, 0.3 put-backs, mean place 7.5
+PASS nye B: player pinned at most 3.0 s, rivals 1.9 s (over 4.5: 0 / 0); player pinned 2.5 s a race, 1.0 put-backs, mean place 8.0
+pinned: 16 of 16 pass

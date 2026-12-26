@@ -1,0 +1,18 @@
+PASS village A: player pinned at most 3.4 s, rivals 1.8 s (over 4.5: 0 / 0); player pinned 1.4 s a race, 0.0 put-backs, mean place 7.8
+PASS village B: player pinned at most 3.4 s, rivals 2.0 s (over 4.5: 0 / 0); player pinned 2.8 s a race, 1.0 put-backs, mean place 8.0
+PASS workshop A: player pinned at most 4.0 s, rivals 1.7 s (over 4.5: 0 / 0); player pinned 5.9 s a race, 1.0 put-backs, mean place 8.0
+FAIL workshop B: player pinned at most 5.9 s, rivals 4.9 s (over 4.5: 2 / 1); player pinned 7.5 s a race, 1.5 put-backs, mean place 8.0
+FAIL easter A: player pinned at most 5.3 s, rivals 0.9 s (over 4.5: 1 / 0); player pinned 2.6 s a race, 0.5 put-backs, mean place 8.0
+PASS easter B: player pinned at most 3.5 s, rivals 0.9 s (over 4.5: 0 / 0); player pinned 2.0 s a race, 0.0 put-backs, mean place 8.0
+FAIL lny A: player pinned at most 6.4 s, rivals 1.1 s (over 4.5: 2 / 0); player pinned 10.5 s a race, 1.5 put-backs, mean place 8.0
+FAIL lny B: player pinned at most 4.9 s, rivals 2.4 s (over 4.5: 1 / 0); player pinned 7.0 s a race, 0.8 put-backs, mean place 8.0
+FAIL halloween A: player pinned at most 7.4 s, rivals 0.9 s (over 4.5: 2 / 0); player pinned 6.2 s a race, 1.3 put-backs, mean place 8.0
+FAIL halloween B: player pinned at most 4.8 s, rivals 1.5 s (over 4.5: 1 / 0); player pinned 4.7 s a race, 1.3 put-backs, mean place 8.0
+PASS valentine A: player pinned at most 4.3 s, rivals 4.4 s (over 4.5: 0 / 0); player pinned 1.9 s a race, 1.0 put-backs, mean place 5.8
+FAIL valentine B: player pinned at most 4.6 s, rivals 3.5 s (over 4.5: 1 / 0); player pinned 3.7 s a race, 0.5 put-backs, mean place 7.5
+PASS ice A: player pinned at most 4.5 s, rivals 2.2 s (over 4.5: 0 / 0); player pinned 6.4 s a race, 1.3 put-backs, mean place 8.0
+FAIL ice B: player pinned at most 5.0 s, rivals 2.8 s (over 4.5: 1 / 0); player pinned 4.6 s a race, 0.3 put-backs, mean place 8.0
+FAIL nye A: player pinned at most 4.7 s, rivals 3.7 s (over 4.5: 1 / 0); player pinned 0.9 s a race, 0.5 put-backs, mean place 7.5
+FAIL nye B: player pinned at most 5.3 s, rivals 1.6 s (over 4.5: 1 / 0); player pinned 3.5 s a race, 1.0 put-backs, mean place 8.0
+pinned: 6 of 16 pass
+PASS mutation caught

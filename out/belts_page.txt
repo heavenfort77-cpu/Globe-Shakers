@@ -1,0 +1,10 @@
+PASS the belts of the layout in play are drawn  [319 of 319 frames]
+PASS the green arrows are on the belt that runs forward  [319 of 319]
+PASS both sides take turns
+PASS the arrows run  [11.2 to 58.49]
+PASS the pill came and a belt carried the player  [6]
+PASS four draws at most  [4]
+PASS no page errors  [[]]
+PASS off with setpiece=0  [[]]
+PASS none on another globe  [[]]
+belts page: PASS (9 of 9)

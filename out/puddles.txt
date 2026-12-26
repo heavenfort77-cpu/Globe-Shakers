@@ -1,0 +1,16 @@
+valentine novice puddles ON  top4 58% win 3% race 76.6 s putbacks 0.50
+valentine pro puddles ON  top4 83% win 30% race 73.0 s putbacks 0.40
+valentine novice puddles off top4 42% win 5% race 76.4 s putbacks 0.50
+valentine pro puddles off top4 87% win 33% race 72.4 s putbacks 0.42
+INFO a race: 6.2 patterns, 27.8 puddles passed by all karts, 10% driven into; the player 3.2, into 0.03
+PASS not in the first 6 s  [7.0 s]
+PASS a new pattern never wells up within 0.15 u (3 s) of a kart  [0.16 u]
+PASS at least 8 mm beside every puddle is free  [13.7 mm]
+PASS patterns change  [6.2 a race, 4 different]
+PASS it matters: at least 20 puddles passed a race  [28]
+PASS most get round, some drive in  [10%]
+FAIL novice: top 4 within 15 points of the same races without it
+PASS novice: no more put-backs
+PASS pro: top 4 within 15 points of the same races without it
+PASS pro: no more put-backs
+puddles: FAIL (9 of 10)
