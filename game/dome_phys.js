@@ -41,8 +41,10 @@ function pickSources(race, boxes, cfg) {
 }
 function inBox(boxes, x, z, pad) { for (const [cx, cz, hx, hz] of boxes || []) if (Math.abs(x - cx) < hx + pad && Math.abs(z - cz) < hz + pad) return true; return false; }
 export function createDomePhysics(J, race, boxes, roll) {
+  // b124: Jolt copies every value it is given; tmp holds ours, all freed once the bodies stand (69-154 KB a race stayed behind before)
+  const tmp = [], T_ = (o) => { tmp.push(o); return o; };
   const of = new J.ObjectLayerPairFilterTable(2); of.EnableCollision(0, 1); of.EnableCollision(1, 1);
-  const bp = new J.BroadPhaseLayerInterfaceTable(2, 2); bp.MapObjectToBroadPhaseLayer(0, new J.BroadPhaseLayer(0)); bp.MapObjectToBroadPhaseLayer(1, new J.BroadPhaseLayer(1));
+  const bp = new J.BroadPhaseLayerInterfaceTable(2, 2); bp.MapObjectToBroadPhaseLayer(0, T_(new J.BroadPhaseLayer(0))); bp.MapObjectToBroadPhaseLayer(1, T_(new J.BroadPhaseLayer(1)));
   const st = new J.JoltSettings(); st.mObjectLayerPairFilter = of; st.mBroadPhaseLayerInterface = bp;
   st.mObjectVsBroadPhaseLayerFilter = new J.ObjectVsBroadPhaseLayerFilterTable(bp, 2, of, 2);
   const jolt = new J.JoltInterface(st); J.destroy(st);
@@ -53,20 +55,20 @@ export function createDomePhysics(J, race, boxes, roll) {
   // b103: the toy train moves: its parked boxes come out of the fixed props (set_piece.js holds its own moving box)
   if (race.train && boxes) { const T = SET_PIECE.train; boxes = boxes.filter(([cx, cz]) => !(cx > T.x0 - 0.005 && cx < T.railTo && Math.abs(cz - T.z) < 0.02)); }
   if (boxes && boxes.length) {
-    const cs = new J.StaticCompoundShapeSettings(), q = new J.Quat(0, 0, 0, 1), v = new J.Vec3(0, 0, 0), he = new J.Vec3(0, 0, 0);
+    const cs = T_(new J.StaticCompoundShapeSettings()), q = T_(new J.Quat(0, 0, 0, 1)), v = T_(new J.Vec3(0, 0, 0)), he = T_(new J.Vec3(0, 0, 0));
     for (const [cx, cz, hx, hz, h] of boxes) {
       const base = mound(Math.hypot(cx, cz)), hy = (h + 0.002) / 2;
       he.Set(hx * K, hy * K, hz * K); v.Set(cx * K, (base - 0.002 + hy) * K, cz * K);
       cs.AddShape(v, q, new J.BoxShapeSettings(he, Math.min(hx, hy, hz) * K * 0.2), 0);
     }
-    const shape = cs.Create().Get(), bcs = new J.BodyCreationSettings(shape, new J.RVec3(0, 0, 0), q, J.EMotionType_Static, 0);
+    const shape = cs.Create().Get(), bcs = new J.BodyCreationSettings(shape, T_(new J.RVec3(0, 0, 0)), q, J.EMotionType_Static, 0);
     const body = bi.CreateBody(bcs); J.destroy(bcs); bi.AddBody(body.GetID(), J.EActivation_DontActivate); propsId = body.GetID();
   }
   // karts: boxes the size they are drawn, mass from the driver's weight
   const ids = [];
   for (const k of race.karts) {
-    const cs = new J.BodyCreationSettings(new J.BoxShape(new J.Vec3(R.kartHalfW * K, R.kartHalfH * K, R.kartHalfL * K), R.kartHalfH * K * 0.4, null),
-      new J.RVec3(1e4 + k.i * 50, 0, 0), new J.Quat(0, 0, 0, 1), J.EMotionType_Dynamic, 1);
+    const cs = new J.BodyCreationSettings(new J.BoxShape(T_(new J.Vec3(R.kartHalfW * K, R.kartHalfH * K, R.kartHalfL * K)), R.kartHalfH * K * 0.4, null),
+      T_(new J.RVec3(1e4 + k.i * 50, 0, 0)), T_(new J.Quat(0, 0, 0, 1)), J.EMotionType_Dynamic, 1);
     cs.mGravityFactor = 0; cs.mRestitution = R.bumpRestitution; cs.mFriction = R.bumpFriction; cs.mMotionQuality = J.EMotionQuality_LinearCast;
     cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass = R.kartMass * k.dr.weight * (k.dr.shove || 1) * k.pk.hitMul;
     const b = bi.CreateBody(cs); J.destroy(cs); bi.AddBody(b.GetID(), J.EActivation_Activate); ids.push(b.GetID());
@@ -80,12 +82,14 @@ export function createDomePhysics(J, race, boxes, roll) {
     race.roll = { n: m, x: new Float64Array(m), z: new Float64Array(m), y: new Float64Array(m), vx: new Float64Array(m), vz: new Float64Array(m), x0: new Float64Array(m), z0: new Float64Array(m),
       on: new Uint8Array(m), age: new Float64Array(m), out: new Float64Array(m), src, srcT: new Float64Array(src.length), hits: 0, moved: 0, releases: 0, released: 0, vanished: 0, full: 0, next: 0 };
     for (let i = 0; i < m; i++) {
-      const cs = new J.BodyCreationSettings(new J.SphereShape(RL.radius * K), new J.RVec3((PARK + i * 20) * K, 0, 0), new J.Quat(0, 0, 0, 1), J.EMotionType_Dynamic, 1);
+      const cs = new J.BodyCreationSettings(new J.SphereShape(RL.radius * K), T_(new J.RVec3((PARK + i * 20) * K, 0, 0)), T_(new J.Quat(0, 0, 0, 1)), J.EMotionType_Dynamic, 1);
       cs.mGravityFactor = 0; cs.mRestitution = 0.3; cs.mFriction = 0.2; cs.mMotionQuality = J.EMotionQuality_LinearCast;
       cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass = RL.mass;
       const b = bi.CreateBody(cs); J.destroy(cs); bi.AddBody(b.GetID(), J.EActivation_Activate); rIds.push(b.GetID());
     }
   }
+  for (const o of tmp) J.destroy(o);
+  tmp.length = 0;
   // the foot of the glass: where the snow mound ends
   const rimR = TCF.mound[TCF.mound.length - 1][0], rWant = new Float64Array(rIds.length * 2);
   const pos = new J.RVec3(0, 0, 0), vel = new J.Vec3(0, 0, 0), rot = new J.Quat(0, 0, 0, 1), L = [0, 0, 0];

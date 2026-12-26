@@ -42,6 +42,8 @@ with sync_playwright() as p:
     check('restart in the same page', s2['phase'] in ('countdown', 'race') and s2['t'] < 10, json.dumps(s2))
     check('memory flat across restart', mem2['geometries'] <= mem1['geometries'] and mem2['textures'] <= mem1['textures'], f"{mem1} -> {mem2}")
     check('no page errors', not errors, ' | '.join(errors[:3]))
+    # b124: the finished page is closed first: it went on racing (restart above) beside the phone page, which then missed its 300 s on slow runners
+    pg.close()
     # phone sideways still from the same build (owner's phone is about 800 x 305)
     ph = b.new_page(viewport={'width': 800, 'height': 360}, has_touch=True, is_mobile=True); ph.set_default_navigation_timeout(180000)
     ph.goto('http://127.0.0.1:8765/race.html?auto=1&fast=8&tier=lock'); ph.wait_for_function('window.__race && window.__race.state().t > 6', timeout=300000)
